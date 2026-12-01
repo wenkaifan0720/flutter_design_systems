@@ -1,13 +1,14 @@
 // The words only Retro Desktop's parts say, and its date and number formats. The words every look says (Cancel, Close,
-// Today, Next month, Loading) are ui_core's RawWidgetsLocalizations, under MaterialLocalizations' names: the parts read them
-// there, so an app translates them once for every look by extending DefaultRawWidgetsLocalizations.
+// Today, Next month, Loading) are ui_core's RawWidgetsLocalizations, under MaterialLocalizations' names: the parts read
+// them there, so an app translates them once for every look by extending DefaultRawWidgetsLocalizations.
+import 'dart:async';
+
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:material_ui/material_ui.dart' show MaterialLocalizations;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/date_symbol_data_local.dart';
-
-import 'format.dart';
 
 /// The words only Retro Desktop's parts say when the caller gives none (a pager's name, a time picker's wheels, a
 /// stepper's buttons), and the locale its dates and numbers are formatted in. English ships
@@ -56,23 +57,25 @@ abstract class RetroDesktopLocalizations {
 
   /// Formats a count or reading with the locale's decimal separators.
   String formatNumber(num value) =>
-      RetroDesktopFormat.number(value, locale: localeName);
+      NumberFormat.decimalPattern(localeName).format(value);
 
   /// Formats calendar and clock digits without grouping.
-  String formatInteger(int value, {int digits = 1}) =>
-      RetroDesktopFormat.integer(value, digits: digits, locale: localeName);
+  String formatInteger(int value, {int digits = 1}) {
+    assert(digits > 0);
+    return NumberFormat('0' * digits, localeName).format(value);
+  }
 
   /// A month heading in the locale's date order.
   String formatMonthYear(DateTime value) =>
-      RetroDesktopFormat.monthYear(value, locale: localeName);
+      DateFormat.yMMMM(localeName).format(value);
 
   /// A complete date for a calendar cell's accessible name.
   String formatDate(DateTime value) =>
-      RetroDesktopFormat.date(value, locale: localeName);
+      DateFormat.yMMMMd(localeName).format(value);
 
   /// A ratio spoken as a localized percent.
   String formatPercent(double value) =>
-      RetroDesktopFormat.percent(value, locale: localeName);
+      NumberFormat.percentPattern(localeName).format(value);
 
   /// Describes a priority level without relying on its bar drawing.
   String priorityLabel(int level) => 'Priority ${formatInteger(level)}';
@@ -306,8 +309,10 @@ class _RetroDesktopLocalizationsDelegate
   bool isSupported(Locale locale) => true;
 
   @override
-  Future<RetroDesktopLocalizations> load(Locale locale) async {
-    await initializeDateFormatting();
+  Future<RetroDesktopLocalizations> load(Locale locale) {
+    // The dates' data ships with intl and is set up at once (the future only reports it done), so the words load in
+    // the frame that asks for them: an app's first frame shows its page, not an empty one while a future settles.
+    unawaited(initializeDateFormatting());
     final name =
         Intl.verifiedLocale(
           Intl.canonicalizedLocale(locale.toLanguageTag()),
@@ -315,9 +320,11 @@ class _RetroDesktopLocalizationsDelegate
           onFailure: (_) => null,
         ) ??
         'en_US';
-    return locale.languageCode == 'en'
-        ? RetroDesktopLocalizationsEn(localeName: name)
-        : _StockWords(localeName: name);
+    return SynchronousFuture<RetroDesktopLocalizations>(
+      locale.languageCode == 'en'
+          ? RetroDesktopLocalizationsEn(localeName: name)
+          : _StockWords(localeName: name),
+    );
   }
 
   @override
@@ -332,8 +339,8 @@ class _StockWords extends RetroDesktopLocalizationsEn {
 
 // The words when no look delegate was supplied, or its stock English: the text menu says the app's own editing words
 // (material_ui's delegates give them in its language); where it gives none, WidgetsApp's English defaults stand in, and
-// the Material words say them instead, which the look loads in the app's language (RetroDesktopTheme); else English.
-// A time picker's words and a picker's title are the app's RawWidgetsLocalizations' (ui_core speaks 30 languages; the titles
+// the Material words say them instead, which the look loads in the app's language (RetroDesktopTheme); else English. A
+// time picker's words and a picker's title are the app's RawWidgetsLocalizations' (ui_core speaks 30 languages; the titles
 // through its RawPickerWords); where they are its English ones, the look's English.
 class _WidgetWords extends RetroDesktopLocalizationsEn {
   _WidgetWords(

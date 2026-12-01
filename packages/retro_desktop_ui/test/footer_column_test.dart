@@ -32,10 +32,10 @@ void main() {
           child: RetroDesktopHost(brightness: Brightness.light, child: page!),
         ),
         home: RetroDesktopScaffold(
-          appBar: const RetroDesktopAppBar(title: 'Add a book'),
+          appBar: const RetroDesktopAppBar(title: Text('Add a book')),
           fullBleed: fullBleed,
           footer: RetroDesktopButton(
-            'Save',
+            const Text('Save'),
             isDefaultAction: true,
             onPressed: () {},
           ),
@@ -93,7 +93,10 @@ void main() {
           RetroDesktopWindowColumn(
             span: span,
             windows: const [
-              RetroDesktopWindow(title: 'Add a book', child: Text('Title')),
+              RetroDesktopWindow(
+                title: Text('Add a book'),
+                child: Text('Title'),
+              ),
             ],
           ),
         ],

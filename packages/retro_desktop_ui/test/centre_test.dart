@@ -44,20 +44,28 @@ void main() {
       await pump(
         tester,
         w,
-        RetroDesktopButton('Pay now', isDefaultAction: true, onPressed: () {}),
+        RetroDesktopButton(
+          const Text('Pay now'),
+          isDefaultAction: true,
+          onPressed: () {},
+        ),
       );
       centred(tester, find.byType(RetroDesktopButton), find.text('Pay now'));
     });
     testWidgets('line button @$w', (tester) async {
-      await pump(tester, w, RetroDesktopButton('Back', onPressed: () {}));
+      await pump(
+        tester,
+        w,
+        RetroDesktopButton(const Text('Back'), onPressed: () {}),
+      );
       centred(tester, find.byType(RetroDesktopButton), find.text('Back'));
     });
     testWidgets('chip @$w', (tester) async {
-      await pump(tester, w, const RetroDesktopChip('Taxi'));
+      await pump(tester, w, const RetroDesktopChip(Text('Taxi')));
       centred(tester, find.byType(RetroDesktopChip), find.text('Taxi'));
     });
     testWidgets('popup @$w', (tester) async {
-      await pump(tester, w, const RetroDesktopPopupButton('Current'));
+      await pump(tester, w, const RetroDesktopPopupButton(Text('Current')));
       centred(
         tester,
         find.byType(RetroDesktopPopupButton),
@@ -90,7 +98,7 @@ void main() {
       );
     });
     testWidgets('flag @$w', (tester) async {
-      await pump(tester, w, const RetroDesktopFlag('Late'));
+      await pump(tester, w, const RetroDesktopFlag(Text('Late')));
       centred(
         tester,
         find.byType(RetroDesktopFlag),

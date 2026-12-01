@@ -25,9 +25,9 @@ void main() {
     final semantics = tester.ensureSemantics();
     await _pump(tester, [
       RetroDesktopListTile(
-        title: 'Piranesi',
-        subtitle: 'Susanna Clarke',
-        trailing: const RetroDesktopTag('Read'),
+        title: const Text('Piranesi'),
+        subtitle: const Text('Susanna Clarke'),
+        trailing: const RetroDesktopTag(Text('Read')),
         onPressed: () {},
       ),
     ]);
@@ -45,10 +45,10 @@ void main() {
       var row = 0, more = 0;
       await _pump(tester, [
         RetroDesktopListTile(
-          title: 'Piranesi',
+          title: const Text('Piranesi'),
           onPressed: () => row++,
           trailing: RetroDesktopIconButton(
-            RetroDesktopGlyphs.more,
+            const Icon(RetroDesktopGlyphs.more),
             semanticLabel: 'More',
             onPressed: () => more++,
           ),
@@ -66,11 +66,11 @@ void main() {
     tester,
   ) async {
     await _pump(tester, [
-      RetroDesktopListTile(title: 'Fonts', onPressed: () {}),
+      RetroDesktopListTile(title: const Text('Fonts'), onPressed: () {}),
       RetroDesktopListTile(
-        title: 'Sounds',
+        title: const Text('Sounds'),
         onPressed: () {},
-        action: RetroDesktopButton('Open', onPressed: () {}),
+        action: RetroDesktopButton(const Text('Open'), onPressed: () {}),
       ),
     ]);
     final list = tester.getRect(find.byType(RetroDesktopList));

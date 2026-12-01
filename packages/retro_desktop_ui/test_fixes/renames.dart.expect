@@ -1,4 +1,6 @@
 // Each name retro_desktop_ui 0.5.0 renamed, used once; dart fix renames it (renames.dart.expect).
+// Names 2.0.0 gave back to a field's Widget slots (label, hint, helper, error) stay as written: dart fix leaves
+// them, and the analyzer asks for a Text where the words were a String.
 import 'package:retro_desktop_ui/retro_desktop_parts.dart';
 
 dynamic any;
@@ -6,13 +8,13 @@ dynamic any;
 void constructors() {
   RetroDesktopCheckRow(isError: any, subtitle: any);
   RetroDesktopPressable(isError: any);
-  RetroDesktopSearchField(errorText: any, hintText: any, helperText: any);
-  RetroDesktopInputOtp(errorText: any, obscureText: any, labelText: any, helperText: any);
-  RetroDesktopSelect(errorText: any, labelText: any, helperText: any);
-  RetroDesktopRadioGroup(errorText: any, labelText: any);
-  RetroDesktopPasswordField(errorText: any, labelText: any, hintText: any, helperText: any);
-  RetroDesktopInputGroup(errorText: any, labelText: any, hintText: any, helperText: any);
-  RetroDesktopCombobox(errorText: any, labelText: any, hintText: any, helperText: any);
+  RetroDesktopSearchField(error: any, hint: any, helper: any);
+  RetroDesktopInputOtp(error: any, obscureText: any, label: any, helper: any);
+  RetroDesktopSelect(error: any, label: any, helper: any);
+  RetroDesktopRadioGroup(error: any, label: any);
+  RetroDesktopPasswordField(error: any, label: any, hint: any, helper: any);
+  RetroDesktopInputGroup(error: any, label: any, hint: any, helper: any);
+  RetroDesktopCombobox(error: any, label: any, hint: any, helper: any);
   RetroDesktopDatePicker(firstDate: any, lastDate: any);
   RetroDesktopPartHead(isExpanded: any, subtitle: any);
   RetroDesktopTreeRow(isExpanded: any);
@@ -31,11 +33,11 @@ void constructors() {
   RetroDesktopChip(isEnabled: any);
   RetroDesktopChip.outlined(isEnabled: any);
   RetroDesktopTooltip(waitDuration: any);
-  RetroDesktopTextField(labelText: any, hintText: any, helperText: any, errorText: any);
-  RetroDesktopTextArea(labelText: any, hintText: any, helperText: any, errorText: any);
-  RetroDesktopFormField(labelText: any, errorText: any, helperText: any);
-  RetroDesktopInput(labelText: any, hintText: any);
-  RetroDesktopDateRangePicker(labelText: any);
+  RetroDesktopTextField(label: any, hint: any, helper: any, error: any);
+  RetroDesktopTextArea(label: any, hint: any, helper: any, error: any);
+  RetroDesktopFormField(label: any, error: any, helperText: any);
+  RetroDesktopTextField(labelText: any, hintText: any);
+  RetroDesktopDateRangePicker(label: any);
   showRetroDesktopDatePicker(any, firstDate: any, lastDate: any);
   RetroDesktopShapes.forAppearance(any);
   showRetroDesktopSnackBar(any, any);
@@ -66,44 +68,43 @@ void fields(
   RetroDesktopChoice p21,
   RetroDesktopNumberField p22,
   RetroDesktopScaffold p23,
-  RetroDesktopArrowButtonPainter p24,
   RetroDesktopDeskPainter p25,
   RetroDesktopChip p26,
   RetroDesktopTooltip p27,
   RetroDesktopTextField p28,
   RetroDesktopTextArea p29,
   RetroDesktopFormField p30,
-  RetroDesktopInput p31,
+  RetroDesktopTextField p31,
   RetroDesktopDateRangePicker p32,
   RetroDesktopThemeData p33,
 ) {
   p0.isError;
   p0.subtitle;
   p1.isError;
-  p2.errorText;
-  p2.hintText;
-  p2.helperText;
-  p3.errorText;
+  p2.error;
+  p2.hint;
+  p2.helper;
+  p3.error;
   p3.obscureText;
-  p3.labelText;
-  p3.helperText;
-  p4.errorText;
-  p4.labelText;
-  p4.helperText;
-  p5.errorText;
-  p5.labelText;
-  p6.errorText;
-  p6.labelText;
-  p6.hintText;
-  p6.helperText;
-  p7.errorText;
-  p7.labelText;
-  p7.hintText;
-  p7.helperText;
-  p8.errorText;
-  p8.labelText;
-  p8.hintText;
-  p8.helperText;
+  p3.label;
+  p3.helper;
+  p4.error;
+  p4.label;
+  p4.helper;
+  p5.error;
+  p5.label;
+  p6.error;
+  p6.label;
+  p6.hint;
+  p6.helper;
+  p7.error;
+  p7.label;
+  p7.hint;
+  p7.helper;
+  p8.error;
+  p8.label;
+  p8.hint;
+  p8.helper;
   p9.firstDate;
   p9.lastDate;
   p10.isExpanded;
@@ -123,23 +124,22 @@ void fields(
   p22.labelText;
   p23.appBar;
   p23.initials;
-  p24.colors;
   p25.colors;
   p26.isEnabled;
   p27.waitDuration;
-  p28.labelText;
-  p28.hintText;
-  p28.helperText;
-  p28.errorText;
-  p29.labelText;
-  p29.hintText;
-  p29.helperText;
-  p29.errorText;
-  p30.labelText;
-  p30.errorText;
+  p28.label;
+  p28.hint;
+  p28.helper;
+  p28.error;
+  p29.label;
+  p29.hint;
+  p29.helper;
+  p29.error;
+  p30.label;
+  p30.error;
   p30.helperText;
-  p31.labelText;
-  p31.hintText;
-  p32.labelText;
+  p31.label;
+  p31.hint;
+  p32.label;
   p33.textTheme;
 }

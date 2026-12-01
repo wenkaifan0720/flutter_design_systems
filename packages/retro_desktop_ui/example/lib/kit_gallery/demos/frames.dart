@@ -39,9 +39,9 @@ Widget kitSpecimenDesktop() => const KitDesk(
         span: 7,
         windows: [
           RetroDesktopWindow(
-            title: 'The active one',
-            icon: LucideIcons.calendarCheck,
-            status: ['3 open', '2 done'],
+            title: Text('The active one'),
+            icon: Icon(LucideIcons.calendarCheck),
+            status: [Text('3 open'), Text('2 done')],
             child: RetroDesktopDescriptionList([
               RetroDesktopFact('Open', '3'),
               RetroDesktopFact('Done', '2'),
@@ -53,10 +53,10 @@ Widget kitSpecimenDesktop() => const KitDesk(
         span: 5,
         windows: [
           RetroDesktopWindow(
-            title: 'Another',
+            title: Text('Another'),
             child: Text('Flat and quieter.'),
           ),
-          RetroDesktopWindowShade(title: 'A third, folded'),
+          RetroDesktopWindowShade(title: Text('A third, folded')),
         ],
       ),
     ],
@@ -70,11 +70,11 @@ Widget kitSpecimenWindow() => const KitDesk(
         span: 12,
         windows: [
           RetroDesktopWindow(
-            title: 'A window',
-            icon: LucideIcons.fileText,
-            info: '6 of 40',
-            infoEnd: 'By date',
-            status: ['Synced', '6 shown'],
+            title: Text('A window'),
+            icon: Icon(LucideIcons.fileText),
+            info: Text('6 of 40'),
+            infoEnd: Text('By date'),
+            status: [Text('Synced'), Text('6 shown')],
             child: Text('Every section of a page is one of these.'),
           ),
         ],
@@ -92,8 +92,8 @@ Widget kitSpecimenWindowClosing() => kitDismissible(
           span: 12,
           windows: [
             RetroDesktopWindow(
-              title: 'A window that closes',
-              icon: LucideIcons.fileText,
+              title: Text('A window that closes'),
+              icon: const Icon(LucideIcons.fileText),
               onClose: close,
               child: const Text(
                 'Press the box at the bar\'s start to close it. On a touch screen the bar stands taller, so the box reaches a finger.',
@@ -106,12 +106,12 @@ Widget kitSpecimenWindowClosing() => kitDismissible(
   ),
 );
 
-Widget kitSpecimenWell() => RetroDesktopWell(
+Widget kitSpecimenWell() => const RetroDesktopWell(
   child: RetroDesktopList(
     share: true,
-    children: const [
-      RetroDesktopListTile(title: 'One row', subtitle: 'On paper'),
-      RetroDesktopListTile(title: 'Another', subtitle: 'On paper'),
+    children: [
+      RetroDesktopListTile(title: Text('One row'), subtitle: Text('On paper')),
+      RetroDesktopListTile(title: Text('Another'), subtitle: Text('On paper')),
     ],
   ),
 );
@@ -125,24 +125,24 @@ Widget kitSpecimenToolbar() => kitAction(
       kitPopup('First folder', icon: LucideIcons.folder),
       const RetroDesktopToolRule(),
       RetroDesktopIconButton(
-        LucideIcons.tag,
+        const Icon(LucideIcons.tag),
         semanticLabel: 'Tag',
         onPressed: press,
       ),
       RetroDesktopIconButton(
-        LucideIcons.paperclip,
+        const Icon(LucideIcons.paperclip),
         semanticLabel: 'Attach',
         onPressed: press,
       ),
-      const RetroDesktopToolNote('Saved', icon: LucideIcons.cloudCheck),
+      const RetroDesktopToolNote('Saved', icon: Icon(LucideIcons.cloudCheck)),
     ],
   ),
 );
 
 Widget kitSpecimenShade() => const KitDesk(
   child: RetroDesktopWindowShade(
-    title: 'Inbox, 4 new',
-    icon: LucideIcons.inbox,
+    title: Text('Inbox, 4 new'),
+    icon: Icon(LucideIcons.inbox),
   ),
 );
 
@@ -150,13 +150,17 @@ Widget kitSpecimenAlert() => kitAction(
   'Reminder handled',
   (press) => KitDesk(
     child: RetroDesktopAlert(
-      icon: LucideIcons.alarmClock,
-      title: 'Due today at 14:00',
-      body: 'The step to take next is due this afternoon.',
-      meta: 'in 4 h',
+      icon: const Icon(LucideIcons.alarmClock),
+      title: Text('Due today at 14:00'),
+      body: Text('The step to take next is due this afternoon.'),
+      meta: Text('in 4 h'),
       actions: [
-        RetroDesktopButton('Snooze', onPressed: press),
-        RetroDesktopButton('Open it', isDefaultAction: true, onPressed: press),
+        RetroDesktopButton(Text('Snooze'), onPressed: press),
+        RetroDesktopButton(
+          Text('Open it'),
+          isDefaultAction: true,
+          onPressed: press,
+        ),
       ],
     ),
   ),
@@ -169,10 +173,10 @@ Widget kitSpecimenHead() => const RetroDesktopHeadline('3 left today');
 Widget kitSpecimenSubHead() => kitAction(
   'Storage settings opened',
   (press) => RetroDesktopSectionHeader(
-    'Storage',
-    subtitle: 'All saved',
+    Text('Storage'),
+    subtitle: Text('All saved'),
     trailing: RetroDesktopButton(
-      'Manage',
+      Text('Manage'),
       size: RetroDesktopButtonSize.small,
       onPressed: press,
     ),
@@ -181,15 +185,18 @@ Widget kitSpecimenSubHead() => kitAction(
 
 // Over the part it names, as it stands in an app (alone, it headed nothing: an empty strip). No triangle: this part
 // doesn't fold.
-Widget kitSpecimenPartHead() => const RetroDesktopColumn(
+Widget kitSpecimenPartHead() => const KitColumn(
   gap: 6,
   children: [
-    RetroDesktopPartHead('Next 4 hours', subtitle: 'sky, °C, rain %'),
+    RetroDesktopPartHead(
+      Text('Next 4 hours'),
+      subtitle: Text('sky, °C, rain %'),
+    ),
     RetroDesktopHourStrip(
       hours: [
         RetroDesktopHour(
           label: 'Now',
-          icon: LucideIcons.cloudRain,
+          icon: Icon(LucideIcons.cloudRain),
           value: 8,
           reading: '8°',
           kind: RetroDesktopSkyCondition.rain,
@@ -197,7 +204,7 @@ Widget kitSpecimenPartHead() => const RetroDesktopColumn(
         ),
         RetroDesktopHour(
           label: '10',
-          icon: LucideIcons.cloudDrizzle,
+          icon: Icon(LucideIcons.cloudDrizzle),
           value: 9,
           reading: '9°',
           kind: RetroDesktopSkyCondition.drizzle,
@@ -205,7 +212,7 @@ Widget kitSpecimenPartHead() => const RetroDesktopColumn(
         ),
         RetroDesktopHour(
           label: '11',
-          icon: LucideIcons.cloud,
+          icon: Icon(LucideIcons.cloud),
           value: 10,
           reading: '10°',
           kind: RetroDesktopSkyCondition.cloud,
@@ -213,7 +220,7 @@ Widget kitSpecimenPartHead() => const RetroDesktopColumn(
         ),
         RetroDesktopHour(
           label: '12',
-          icon: LucideIcons.sun,
+          icon: Icon(LucideIcons.sun),
           value: 11,
           reading: '11°',
           kind: RetroDesktopSkyCondition.sun,

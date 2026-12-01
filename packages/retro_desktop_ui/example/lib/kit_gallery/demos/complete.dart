@@ -83,8 +83,8 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenQuietButton() => kitAction(
   'More options opened',
   (press) => RetroDesktopButton.text(
-    'More options',
-    icon: RetroDesktopGlyphs.more,
+    Text('More options'),
+    icon: const Icon(RetroDesktopGlyphs.more),
     onPressed: press,
   ),
 );
@@ -93,26 +93,26 @@ Widget kitSpecimenDangerButton() => kitAction(
   // A plain button with the caution mark, as everywhere else: a window has one default button, and a destructive
   // action is never it.
   (press) => RetroDesktopButton(
-    'Delete document',
+    Text('Delete document'),
     isDestructiveAction: true,
     onPressed: press,
   ),
 );
 Widget kitSpecimenLink() => kitAction(
   'Guide opened',
-  (press) => RetroDesktopLink('Read the guide', onPressed: press),
+  (press) => RetroDesktopLink(Text('Read the guide'), onPressed: press),
 );
 const _places = [
   RetroDesktopNavItem(
     label: 'Documents',
     short: 'Files',
-    icon: RetroDesktopGlyphs.inbox,
+    icon: Icon(RetroDesktopGlyphs.inbox),
   ),
   // The gallery's own Settings glyph: the key.
   RetroDesktopNavItem(
     label: 'Settings',
     short: 'Settings',
-    icon: RetroDesktopGlyphs.key,
+    icon: Icon(RetroDesktopGlyphs.key),
   ),
 ];
 // A side navigation hugs its places: in a page of examples there is no window
@@ -151,8 +151,8 @@ Widget kitSpecimenStepProgress() => const RetroDesktopStepProgress(
   name: 'Set up this computer',
 );
 Widget kitSpecimenNotice() => const RetroDesktopBanner(
-  title: 'Saved locally',
-  message: 'Your changes will synchronize when you reconnect.',
+  title: Text('Saved locally'),
+  message: Text('Your changes will synchronize when you reconnect.'),
   tone: RetroDesktopTone.info,
 );
 Widget kitSpecimenBadge() => const RetroDesktopBadge(
@@ -168,16 +168,16 @@ Widget kitSpecimenCircularProgressIndicator() =>
 Widget kitSpecimenSkeleton() =>
     const RetroDesktopSkeleton(lines: 3, semanticLabel: 'Loading documents');
 Widget kitSpecimenSuccessState() => const RetroDesktopSuccessState(
-  title: 'All files copied',
-  message: 'You can close this window.',
+  title: Text('All files copied'),
+  message: Text('You can close this window.'),
 );
 Widget kitSpecimenEmptyState() => kitAction(
   'New document created',
   (press) => RetroDesktopEmptyState(
-    title: 'No documents yet',
-    message: 'Create a document to get started.',
+    title: Text('No documents yet'),
+    message: Text('Create a document to get started.'),
     action: RetroDesktopButton(
-      'New document',
+      Text('New document'),
       isDefaultAction: true,
       onPressed: press,
     ),
@@ -207,22 +207,25 @@ Widget kitSpecimenSurface() => kitValue(
   ),
 );
 Widget kitSpecimenCard() => const RetroDesktopCard(
-  title: 'Document details',
+  title: Text('Document details'),
   child: Text('A titled card holds ordinary application content.'),
 );
 Widget kitSpecimenGroupedList() => const RetroDesktopListSection(
-  title: 'Recent documents',
-  footer: 'Stored on this computer',
+  title: Text('Recent documents'),
+  footer: Text('Stored on this computer'),
   children: [
-    RetroDesktopListTile(title: 'Notes', subtitle: 'Today'),
-    RetroDesktopListTile(title: 'Plan', subtitle: 'Yesterday'),
+    RetroDesktopListTile(title: Text('Notes'), subtitle: Text('Today')),
+    RetroDesktopListTile(title: Text('Plan'), subtitle: Text('Yesterday')),
   ],
 );
 Widget kitSpecimenDivider() => const RetroDesktopDivider();
-Widget kitSpecimenAmount() =>
-    const RetroDesktopAmount('1,024', label: 'Storage used', unit: 'MB');
+Widget kitSpecimenAmount() => const RetroDesktopAmount(
+  '1,024',
+  label: Text('Storage used'),
+  unit: Text('MB'),
+);
 Widget kitSpecimenMeter() =>
-    const RetroDesktopMeter(label: 'Storage', value: 64, max: 100);
+    const RetroDesktopMeter(label: Text('Storage'), value: 64, max: 100);
 Widget kitSpecimenChart() => const RetroDesktopBarChart(
   semanticLabel: 'Files copied each day',
   labels: ['Mon', 'Tue', 'Wed', 'Thu'],

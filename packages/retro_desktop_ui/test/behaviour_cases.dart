@@ -95,7 +95,6 @@ void behaviourTests({required int part, required int parts}) {
     if (index % parts != part) continue;
     final editor = [
       'RetroDesktopTextField',
-      'RetroDesktopInput',
       'RetroDesktopSearchField',
       'RetroDesktopInputOtp',
       'RetroDesktopTextArea',
@@ -122,11 +121,11 @@ void behaviourTests({required int part, required int parts}) {
             _host(
               Builder(
                 builder: (context) => RetroDesktopButton(
-                  'Open dialog',
+                  const Text('Open dialog'),
                   onPressed: () => showRetroDesktopDialog<void>(
                     context,
                     builder: (_) => RetroDesktopDialog(
-                      title: 'Dialog body',
+                      title: const Text('Dialog body'),
                       actions: [entry.value(() => hits++)],
                     ),
                   ),

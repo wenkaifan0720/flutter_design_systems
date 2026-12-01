@@ -22,7 +22,7 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.all(20),
                   child: RetroDesktopWindow(
-                    title: 'Task details',
+                    title: const Text('Task details'),
                     onClose: closes ? () => closed++ : null,
                     child: const Text('Inside'),
                   ),

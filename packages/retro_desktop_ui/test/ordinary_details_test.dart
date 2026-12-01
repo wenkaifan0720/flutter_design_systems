@@ -117,7 +117,7 @@ void main() {
         await tester.pumpWidget(
           retroDesktopApp(
             const RetroDesktopCard(
-              title: 'Website refresh',
+              title: Text('Website refresh'),
               child: Text('Design and content'),
             ),
             dark: dark,

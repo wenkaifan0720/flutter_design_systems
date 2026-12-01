@@ -69,7 +69,7 @@ void main() {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       RetroDesktopButton(
-                        'Reverse rows',
+                        const Text('Reverse rows'),
                         onPressed: () => change(() => reversed = !reversed),
                       ),
                       RetroDesktopListSection(
@@ -149,16 +149,16 @@ void main() {
               maxWindowWidth: 720,
               sections: [
                 RetroDesktopListSection(
-                  title: 'Documents',
+                  title: const Text('Documents'),
                   children: [
                     RetroDesktopSwitchRow(
-                      label: 'Save automatically',
+                      label: const Text('Save automatically'),
                       subtitle: 'Keep your work as you make changes.',
                       value: true,
                       onChanged: (_) {},
                     ),
                     RetroDesktopSwitchRow(
-                      label: 'Keep an offline copy',
+                      label: const Text('Keep an offline copy'),
                       subtitle: 'Open your documents without a connection.',
                       value: false,
                       onChanged: (_) {},
@@ -277,7 +277,7 @@ void main() {
                       width: 360,
                       child: StatefulBuilder(
                         builder: (context, change) => RetroDesktopTabBar(
-                          tabs: const ['Recent', 'Shared'],
+                          tabs: const [Text('Recent'), Text('Shared')],
                           selectedIndex: selected,
                           onChanged: (value) => change(() => selected = value),
                           child: const Padding(

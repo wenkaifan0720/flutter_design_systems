@@ -14,7 +14,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/internal/parts.dart'
+import 'package:retro_desktop_ui/src/retro_desktop/parts/common.dart'
     show RetroDesktopSunkenPainter;
 
 const _size = Size(480, 480);
@@ -224,14 +224,17 @@ const _appearances = <String, RetroDesktopAppearance>{
 enum _Relief { raised, held, casts }
 
 void main() {
-  Widget button() => RetroDesktopButton('Cancel', onPressed: () {});
-  Widget defaultButton() =>
-      RetroDesktopButton('Save', isDefaultAction: true, onPressed: () {});
+  Widget button() => RetroDesktopButton(const Text('Cancel'), onPressed: () {});
+  Widget defaultButton() => RetroDesktopButton(
+    const Text('Save'),
+    isDefaultAction: true,
+    onPressed: () {},
+  );
   Widget tile() => _wide(
     RetroDesktopListTile(
-      title: 'Port Linden',
-      subtitle: 'Cloudy',
-      figure: '10°',
+      title: const Text('Port Linden'),
+      subtitle: const Text('Cloudy'),
+      figure: const Text('10°'),
       onPressed: () {},
     ),
   );
@@ -241,10 +244,17 @@ void main() {
     onChanged: _drop,
   );
   Widget slider() => _wide(
-    const RetroDesktopSlider(label: 'Volume', value: .5, onChanged: _drop),
+    const RetroDesktopSlider(
+      label: Text('Volume'),
+      value: .5,
+      onChanged: _drop,
+    ),
   );
   Widget card() => _wide(
-    const RetroDesktopCard(title: 'Documents', child: Text('Three documents')),
+    const RetroDesktopCard(
+      title: Text('Documents'),
+      child: Text('Three documents'),
+    ),
   );
   Widget floatingPlate() =>
       const RetroDesktopSurface(floating: true, child: Text('A desktop plate'));
@@ -258,9 +268,9 @@ void main() {
   );
   Widget window() => _wide(
     const RetroDesktopWindow(
-      title: 'Recent',
-      info: '6 of 40',
-      status: ['Synced'],
+      title: Text('Recent'),
+      info: Text('6 of 40'),
+      status: [Text('Synced')],
       child: RetroDesktopWell(child: SizedBox(height: 60)),
     ),
     360,
@@ -289,26 +299,27 @@ void main() {
     'a button held down': (part: button, act: _hold),
     'a focused button': (part: button, act: _focus),
     'a button out of use': (
-      part: () => const RetroDesktopButton('Cancel'),
+      part: () => const RetroDesktopButton(Text('Cancel')),
       act: null,
     ),
     'a default button': (part: defaultButton, act: null),
     'a default button held down': (part: defaultButton, act: _hold),
     'an icon button': (
       part: () => RetroDesktopIconButton(
-        RetroDesktopGlyphs.tag,
+        const Icon(RetroDesktopGlyphs.tag),
         semanticLabel: 'Tag',
         onPressed: () {},
       ),
       act: null,
     ),
     'a popup button': (
-      part: () => RetroDesktopPopupButton('Workshop', onPressed: () {}),
+      part: () =>
+          RetroDesktopPopupButton(const Text('Workshop'), onPressed: () {}),
       act: null,
     ),
     'a segmented button and its chosen segment': (
       part: () => const RetroDesktopSegmentedButton(
-        label: 'View',
+        label: Text('View'),
         value: 'list',
         segments: [
           RetroDesktopButtonSegment('list', 'List'),
@@ -361,7 +372,7 @@ void main() {
     'a range slider': (
       part: () => _wide(
         const RetroDesktopRangeSlider(
-          label: 'Price',
+          label: Text('Price'),
           values: RawRangeValues(20, 80),
           max: 100,
           onChanged: _drop,
@@ -387,7 +398,7 @@ void main() {
       part: () => _wide(
         const RetroDesktopLinearProgressIndicator(
           value: .6,
-          label: 'Uploading files',
+          label: Text('Uploading files'),
         ),
       ),
       act: null,
@@ -395,8 +406,8 @@ void main() {
     'a group box': (
       part: () => _wide(
         const RetroDesktopGroupBox(
-          title: 'Checklist',
-          count: '6 of 10',
+          title: Text('Checklist'),
+          count: Text('6 of 10'),
           child: SizedBox(height: 40),
         ),
       ),
@@ -405,7 +416,7 @@ void main() {
     'a tab bar': (
       part: () => _wide(
         const RetroDesktopTabBar(
-          tabs: ['Today', 'Later'],
+          tabs: [Text('Today'), Text('Later')],
           onChanged: _drop,
           selectedIndex: 0,
           child: SizedBox(height: 40),
@@ -418,9 +429,9 @@ void main() {
       part: () => _wide(
         RetroDesktopToolbar(
           children: [
-            RetroDesktopButton('New', onPressed: () {}),
+            RetroDesktopButton(const Text('New'), onPressed: () {}),
             const RetroDesktopToolRule(),
-            RetroDesktopButton('Open', onPressed: () {}),
+            RetroDesktopButton(const Text('Open'), onPressed: () {}),
           ],
         ),
         360,
@@ -444,11 +455,11 @@ void main() {
     'a dialog': (
       part: () => _wide(
         const RetroDesktopDialog(
-          title: 'Save changes?',
-          message: 'Your document has changed.',
+          title: Text('Save changes?'),
+          message: Text('Your document has changed.'),
           actions: [
             RetroDesktopDialogAction(
-              'Save',
+              Text('Save'),
               value: true,
               isDefaultAction: true,
             ),
@@ -464,9 +475,9 @@ void main() {
           value: '1.38 GB',
           of: 'of 5 GB',
           share: .28,
-          endLabel: '28%',
-          footStart: 'Used',
-          footEnd: '3.62 GB free',
+          endLabel: Text('28%'),
+          footStart: Text('Used'),
+          footEnd: Text('3.62 GB free'),
         ),
       ),
       act: null,
@@ -482,10 +493,10 @@ void main() {
           from: .31,
           to: .68,
           at: .39,
-          fromLabel: '07:22',
-          toLabel: '16:21',
-          startLabel: '00',
-          endLabel: '24',
+          fromLabel: Text('07:22'),
+          toLabel: Text('16:21'),
+          startLabel: Text('00'),
+          endLabel: Text('24'),
         ),
       ),
       act: null,
@@ -526,11 +537,15 @@ void main() {
     'an alert': (
       part: () => _wide(
         RetroDesktopAlert(
-          title: 'Due at 14:00',
-          body: 'The next step wants a warm room.',
+          title: const Text('Due at 14:00'),
+          body: const Text('The next step wants a warm room.'),
           actions: [
-            RetroDesktopButton('Snooze', onPressed: () {}),
-            RetroDesktopButton('Open', isDefaultAction: true, onPressed: () {}),
+            RetroDesktopButton(const Text('Snooze'), onPressed: () {}),
+            RetroDesktopButton(
+              const Text('Open'),
+              isDefaultAction: true,
+              onPressed: () {},
+            ),
           ],
         ),
         360,
@@ -550,7 +565,7 @@ void main() {
       act: null,
     ),
     'a day tile': (
-      part: () => const RetroDesktopDayTile(month: 'March', day: '14'),
+      part: () => const RetroDesktopDayTile(month: Text('March'), day: '14'),
       act: null,
     ),
     'the sunken painter': (
@@ -782,7 +797,7 @@ void main() {
     for (final direction in TextDirection.values) {
       await tester.pumpWidget(
         _app(
-          const RetroDesktopDayTile(month: 'March', day: '14'),
+          const RetroDesktopDayTile(month: Text('March'), day: '14'),
           direction,
           _appearances.values.first,
           false,

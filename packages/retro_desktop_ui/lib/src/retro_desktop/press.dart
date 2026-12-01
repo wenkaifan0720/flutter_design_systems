@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart' show RenderCustomPaint;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'behavior.dart';
 import 'pixels.dart';
 import 'theme.dart';
@@ -47,6 +47,7 @@ class RetroDesktopPressable extends StatelessWidget {
     this.ringInside = false,
     this.cursor,
     this.inside = false,
+    this.tapTargetSize,
   }) : assert(child != null || builder != null);
 
   /// A face with no state-dependent drawing.
@@ -128,6 +129,10 @@ class RetroDesktopPressable extends StatelessWidget {
   /// button): on a desk its reach is only pressed, so the face keeps its height.
   final bool inside;
 
+  /// The least area a press reaches, in place of the look's reach (a style's
+  /// [RetroDesktopStyle.tapTargetSize]); [Size.zero] hugs the face.
+  final Size? tapTargetSize;
+
   @override
   Widget build(BuildContext context) {
     final enabled = onPressed != null || onLongPress != null;
@@ -163,6 +168,7 @@ class RetroDesktopPressable extends StatelessWidget {
         inside: inside,
         ringInside: ringInside,
         focusShape: focusShape,
+        tapTargetSize: tapTargetSize,
         child: builder?.call(context, states) ?? child!,
       ),
     );
@@ -226,7 +232,14 @@ class RetroDesktopPressable extends StatelessWidget {
       ..add(
         DiagnosticsProperty<MouseCursor>('cursor', cursor, defaultValue: null),
       )
-      ..add(FlagProperty('inside', value: inside, ifTrue: 'inside'));
+      ..add(FlagProperty('inside', value: inside, ifTrue: 'inside'))
+      ..add(
+        DiagnosticsProperty<Size>(
+          'tapTargetSize',
+          tapTargetSize,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -241,11 +254,13 @@ Widget retroDesktopPressChrome(
   bool inside = false,
   bool ringInside = false,
   OutlinedBorder? focusShape,
+  Size? tapTargetSize,
 }) {
   final claim = RetroDesktopHighlightClaim._(states);
   return RetroDesktopReach(
     alignment: alignment,
     inside: inside,
+    tapTargetSize: tapTargetSize,
     child: _ClaimedHighlight(
       claim: claim,
       inside: ringInside,
@@ -254,7 +269,7 @@ Widget retroDesktopPressChrome(
         claim: claim,
         child: AnimatedOpacity(
           duration: RetroDesktopMotion.of(context).state,
-          curve: RetroDesktopMotion.of(context).standard,
+          curve: RetroDesktopMotion.of(context).stateCurve,
           opacity: states.contains(WidgetState.disabled) ? .5 : 1,
           child: child,
         ),
@@ -503,7 +518,7 @@ class _HighlightPainter extends CustomPainter {
         outline
             .copyWith(
               side: BorderSide(
-                color: ring.color,
+                color: ring.color ?? const Color(0xFF000000),
                 width: ring.width,
                 strokeAlign: within
                     ? BorderSide.strokeAlignInside
@@ -528,7 +543,7 @@ class _HighlightPainter extends CustomPainter {
     if (centre.isEmpty) return;
     final path = outline.getOuterPath(centre, textDirection: direction);
     final paint = Paint()
-      ..color = ring.color
+      ..color = ring.color ?? const Color(0xFF000000)
       ..style = PaintingStyle.stroke
       ..strokeWidth = w
       ..isAntiAlias = false;

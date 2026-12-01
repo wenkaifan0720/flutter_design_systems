@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'controls.dart';
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'theme.dart';
 import 'component_themes.dart';
 import 'tokens.dart';
+import 'parts/words.dart';
+import 'parts/face.dart' show retroDesktopPartStyled;
 
 /// Text that sets `*words*` in italic, and keeps all else as given: a sentence with one title in it.
 ///
@@ -135,31 +137,46 @@ class RetroDesktopHeadline extends StatelessWidget {
 /// A small head in the system face, with its line: inside a window, over what belongs to it.
 ///
 /// ```dart
-/// RetroDesktopSectionHeader('Storage and sync', subtitle: 'All changes saved', trailing: RetroDesktopButton('Manage', size: RetroDesktopButtonSize.small))
+/// RetroDesktopSectionHeader(Text('Storage and sync'), subtitle: Text('All changes saved'), trailing: RetroDesktopButton(Text('Manage'), size: RetroDesktopButtonSize.small))
 /// ```
 class RetroDesktopSectionHeader extends StatelessWidget {
   /// Creates a [RetroDesktopSectionHeader].
   const RetroDesktopSectionHeader(
     this.title, {
     super.key,
+    this.style,
     this.subtitle,
     this.trailing,
     this.leading,
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// Supporting text shown with the main content.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Optional content after the main content in reading order.
   final Widget? trailing;
 
   /// A drawing before the words, about 40 square: a `RetroDesktopDeskArt`.
   final Widget? leading;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final text = RetroDesktopColumn(
       gap: 2,
@@ -169,10 +186,10 @@ class RetroDesktopSectionHeader extends StatelessWidget {
         Semantics(
           container: true,
           header: true,
-          child: Text(title, style: t.textTheme.pixel(18, 18)),
+          child: RetroDesktopWords(title, style: t.textTheme.pixel(18, 18)),
         ),
         if (subtitle != null)
-          Text(
+          RetroDesktopWords(
             subtitle!,
             style: t.textTheme.meta.copyWith(color: t.colors.textSecondary),
           ),
@@ -193,36 +210,65 @@ class RetroDesktopSectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null));
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'subtitle',
+          retroDesktopPlainText(subtitle),
+          defaultValue: null,
+        ),
+      );
   }
 }
 
-/// A small head over what follows inside a window: a triangle if [isExpanded] says it can fold, a small note at its end.
+/// A small head over what follows inside a window: a triangle if [isExpanded] says it can fold, a small note at its
+/// end.
 ///
 /// ```dart
-/// RetroDesktopPartHead('Next 12 hours', subtitle: 'sky, °C, rain %', isExpanded: true)
+/// RetroDesktopPartHead(Text('Next 12 hours'), subtitle: Text('sky, °C, rain %'), isExpanded: true)
 /// ```
 class RetroDesktopPartHead extends StatelessWidget {
   /// Creates a [RetroDesktopPartHead].
   const RetroDesktopPartHead(
     this.title, {
     super.key,
+    this.style,
     this.subtitle,
     this.isExpanded,
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// Supporting text shown with the main content.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Whether the part under the head is open: a triangle pointing down, or right when false; null draws none.
   final bool? isExpanded;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Padding(
@@ -248,7 +294,7 @@ class RetroDesktopPartHead extends StatelessWidget {
                 const SizedBox(width: RetroDesktopSpacing.s8),
               ],
               Expanded(
-                child: Text(
+                child: RetroDesktopWords(
                   title,
                   style: t.textTheme.pixel(18, 18),
                   maxLines: 1,
@@ -259,7 +305,7 @@ class RetroDesktopPartHead extends StatelessWidget {
             ],
           ),
           if (subtitle != null)
-            Text(
+            RetroDesktopWords(
               subtitle!,
               style: t.textTheme.caption.copyWith(color: t.colors.textTertiary),
               maxLines: 1,
@@ -274,9 +320,22 @@ class RetroDesktopPartHead extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'subtitle',
+          retroDesktopPlainText(subtitle),
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<bool>('isExpanded', isExpanded, defaultValue: null),
       );
@@ -318,6 +377,9 @@ class RetroDesktopMonogram extends StatelessWidget {
   final String initials;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -340,9 +402,15 @@ class RetroDesktopMonogram extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: slot((s) => s.fill) ?? t.colors.text,
-          shape: (slot((s) => s.shape) ?? t.shapes.full).copyWith(
-            side: slot((s) => s.side) ?? BorderSide.none,
-          ),
+          shape: t.shapes
+              .styled(
+                slot((s) => s.shape),
+                t.shapes.full,
+                radius: slot((s) => s.borderRadius),
+                corners: slot((s) => s.corners),
+                textDirection: Directionality.of(context),
+              )
+              .copyWith(side: slot((s) => s.side) ?? BorderSide.none),
         ),
         child: Center(
           child: Padding(

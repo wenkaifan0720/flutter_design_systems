@@ -7,6 +7,9 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
+    show retroDesktopDeskWidth;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'pages/account_page.dart';
@@ -146,19 +149,19 @@ const _nav = [
   RetroDesktopNavItem(
     label: 'Today',
     short: 'Today',
-    icon: LucideIcons.house,
+    icon: Icon(LucideIcons.house),
     onPressed: _tap,
   ),
   RetroDesktopNavItem(
     label: 'Places',
     short: 'Places',
-    icon: LucideIcons.compass,
+    icon: Icon(LucideIcons.compass),
     onPressed: _tap,
   ),
   RetroDesktopNavItem(
     label: 'You',
     short: 'You',
-    icon: LucideIcons.user,
+    icon: Icon(LucideIcons.user),
     onPressed: _tap,
   ),
 ];
@@ -179,7 +182,8 @@ void main() {
   setUpAll(loadRetroDesktopFonts);
 
   test('every part that takes a callback is named in the table', () {
-    final found = _interactive();
+    // RetroDesktopInput is a code generator's glue, not the package's: it builds a RetroDesktopTextField, named here.
+    final found = _interactive()..remove('RetroDesktopInput');
     // A sample may show one class another way ('RetroDesktopButton (wide)', 'RetroDesktopButton.text'): its class
     // is the name before the first space or dot.
     final named = {
@@ -256,7 +260,7 @@ void main() {
               child: Padding(
                 padding: const EdgeInsets.all(20),
                 child: RetroDesktopWindow(
-                  title: 'A window',
+                  title: const Text('A window'),
                   onClose: closes ? () => closed++ : null,
                   child: const Text('Inside'),
                 ),

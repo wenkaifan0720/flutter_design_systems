@@ -166,7 +166,7 @@ void main() {
     await tester.tap(find.text('Dark'));
     await settle(tester);
     expect(theme().colors.brightness, Brightness.dark);
-    final second = RetroDesktopThemeData.palettes[1];
+    final second = shelfPalettes[1];
     await tester.tap(find.text(second.label));
     await settle(tester);
     expect(
@@ -202,20 +202,30 @@ void main() {
     }
   });
 
-  testWidgets("a palette's colours read left to right in an Arabic app too", (
-    tester,
-  ) async {
-    tester.platformDispatcher.localesTestValue = const [Locale('ar')];
-    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await openApp(tester, 390);
-    await goTo(tester, 'Settings');
-    final stripes = find.descendant(
-      of: find.byType(Swatches).first,
-      matching: find.byType(ColoredBox),
-    );
-    expect(
-      tester.getRect(stripes.at(0)).left,
-      lessThan(tester.getRect(stripes.at(1)).left),
-    );
-  });
+  testWidgets(
+    "each palette shows its swatch, as its theme draws by day and by night",
+    (tester) async {
+      await openApp(tester, 390);
+      await goTo(tester, 'Settings');
+      expect(
+        find.byType(RetroDesktopPaletteSwatch),
+        findsNWidgets(shelfPalettes.length),
+      );
+      for (final palette in shelfPalettes) {
+        for (final brightness in Brightness.values) {
+          final c = RetroDesktopThemeData.fromPalette(
+            palette,
+            brightness,
+          ).colors;
+          expect(
+            palette.swatchesFor(brightness),
+            [c.desktop, c.highlight, c.platinum],
+            reason:
+                '${palette.id} ${brightness.name}: the swatch is the theme it builds',
+          );
+        }
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

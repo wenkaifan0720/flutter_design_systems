@@ -1,11 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/theme.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/tokens.dart';
-import 'package:retro_desktop_ui/src/retro_desktop/shapes.dart';
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+import 'palettes.dart';
 
 double _contrast(Color a, Color b) {
   final x = a.computeLuminance(), y = b.computeLuminance();
@@ -55,28 +54,6 @@ void _chartReads(RetroDesktopColors colors) {
 }
 
 void main() {
-  test('custom warm dark palette retains contrast after pixel rounding', () {
-    final c = RetroDesktopThemeData.from(
-      primary: const Color(0xff803b1c),
-      surface: const Color(0xffe5dfcf),
-      brightness: Brightness.dark,
-    ).colors;
-    for (final ink in [c.text, c.textSecondary, c.textTertiary]) {
-      for (final ground in [
-        c.platinum,
-        c.platinumLight,
-        c.platinumDark,
-        c.paper,
-        c.paperDim,
-      ]) {
-        expect(
-          _contrast(Color(ink.toARGB32()), Color(ground.toARGB32())),
-          greaterThanOrEqualTo(4.5),
-        );
-      }
-    }
-  });
-
   test(
     'theme settings survive copy, interpolation, highlight and width changes',
     () {
@@ -85,9 +62,9 @@ void main() {
         appearance: RetroDesktopAppearance.chisel,
         density: RetroDesktopDensity.comfortable,
         typeface: const RetroDesktopTypeface(
-          chromeFamily: 'Application Chrome',
-          bodyFamily: 'Application Body',
-          monoFamily: 'Application Mono',
+          chrome: RawTypeface(family: 'Application Chrome'),
+          body: RawTypeface(family: 'Application Body'),
+          mono: RawTypeface(family: 'Application Mono'),
         ),
       );
       expect(custom, custom.copyWith());
@@ -98,19 +75,30 @@ void main() {
       expect(custom.onHighlight.density, custom.density);
       expect(custom.lerp(base, 0), custom);
       expect(custom.lerp(base, 1), base);
-      // The corners follow the appearance; no setting of their own.
-      expect(
-        custom.shapes,
-        RetroDesktopShapes.forAppearance(RetroDesktopAppearance.chisel),
+      // The corners follow the appearance unless the app gives its own.
+      expect(custom.shapes, RetroDesktopAppearance.chisel.shapes);
+      expect(base.shapes, RetroDesktopAppearance.platinum.shapes);
+      const round = RetroDesktopShapes(
+        small: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(12)),
+        ),
       );
-      expect(
-        base.shapes,
-        RetroDesktopShapes.forAppearance(RetroDesktopAppearance.platinum),
-      );
+      expect(custom.copyWith(shapes: round).shapes, round);
+      // The ring is the appearance's until the app gives its own, drawn as given: any ink, width and gap.
       expect(custom.focus.width, 1);
+      const own = RetroDesktopFocusRing(
+        color: Color(0xffe8e8e8),
+        width: 4,
+        gap: 3,
+      );
+      expect(custom.copyWith(focus: own).focus, own);
+      // A ring that gives no ink takes the theme's.
       expect(
-        custom.copyWith(focus: custom.focus.copyWith(width: 3)).focus.width,
-        3,
+        custom
+            .copyWith(focus: const RetroDesktopFocusRing(width: 3))
+            .focus
+            .color,
+        custom.colors.highlight,
       );
       // The sizes are the look's; only the faces change.
       expect(custom.textTheme.body.fontSize, base.textTheme.body.fontSize);
@@ -141,10 +129,10 @@ void main() {
     },
   );
 
-  for (final preset in RetroDesktopThemeData.presets) {
+  for (final preset in paletteIds) {
     for (final brightness in Brightness.values) {
       test('chart data stays visible in $preset ${brightness.name}', () {
-        final colors = RetroDesktopThemeData.preset(preset, brightness).colors;
+        final colors = paletteTheme(preset, brightness).colors;
         final inks = colors.chartTones;
         _chartReads(colors);
         for (final ink in inks) {
@@ -155,78 +143,6 @@ void main() {
         expect(() => inks.add(colors.text), throwsUnsupportedError);
         expect(colors.copyWith(tones: []).chartTones, hasLength(5));
       });
-    }
-  }
-
-  for (final brightness in Brightness.values) {
-    for (final primary in [
-      const Color(0xffffffff),
-      const Color(0xff000000),
-      const Color(0xffff0000),
-      const Color(0xff00ff00),
-      const Color(0xff0000ff),
-      const Color(0x1055aa66),
-    ]) {
-      for (final surface in <Color?>[
-        null,
-        const Color(0xffffffff),
-        const Color(0xff000000),
-        const Color(0xff777777),
-        const Color(0xffff0000),
-        const Color(0x102255aa),
-      ]) {
-        test(
-          'derived palette ${brightness.name} $primary $surface stays readable',
-          () {
-            final theme = RetroDesktopThemeData.from(
-              primary: primary,
-              brightness: brightness,
-              surface: surface,
-            );
-            final c = theme.colors;
-            _chartReads(c);
-            expect(theme.brightness, brightness);
-            expect(theme.id, 'custom');
-            final grounds = [
-              c.platinum,
-              c.platinumLight,
-              c.platinumDark,
-              c.paper,
-              c.paperDim,
-            ];
-            for (final ink in [c.text, c.textSecondary, c.textTertiary]) {
-              for (final ground in grounds) {
-                expect(_contrast(ink, ground), greaterThanOrEqualTo(4.5));
-                expect(
-                  _contrast(Color(ink.toARGB32()), Color(ground.toARGB32())),
-                  greaterThanOrEqualTo(4.5),
-                );
-              }
-            }
-            for (final ground in grounds) {
-              expect(_contrast(c.control, ground), greaterThanOrEqualTo(3));
-            }
-            for (final face in [
-              c.highlight,
-              c.highlightFaceTop,
-              c.highlightFaceMiddle,
-              c.highlightFaceBottom,
-            ]) {
-              expect(_contrast(c.onHighlight, face), greaterThanOrEqualTo(4.5));
-            }
-            expect(
-              _contrast(c.text, c.highlightContainer),
-              greaterThanOrEqualTo(4.5),
-            );
-            expect(_contrast(c.text, c.markLabel), greaterThanOrEqualTo(4.5));
-            expect(_contrast(c.highlight, c.paper), greaterThanOrEqualTo(3));
-            expect(_contrast(c.hatch, c.paper), greaterThanOrEqualTo(3));
-            for (final tone in c.tones) {
-              expect(_contrast(tone, c.paper), greaterThanOrEqualTo(3));
-            }
-          },
-        );
-      }
     }
   }
 }

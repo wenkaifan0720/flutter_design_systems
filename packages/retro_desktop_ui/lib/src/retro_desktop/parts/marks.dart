@@ -6,6 +6,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
+
 import '../glyphs.dart';
 import '../pixels.dart';
 import '../theme.dart';
@@ -202,17 +204,36 @@ Widget retroDesktopAlertArt(
   );
 }
 
-/// The tone an alert glyph stands for, or null for any other glyph: an alert given one of these opens with its picture.
-RetroDesktopTone? retroDesktopToneOfGlyph(IconData icon) =>
-    icon == RetroDesktopGlyphs.info
-    ? RetroDesktopTone.info
-    : icon == RetroDesktopGlyphs.circleCheck
-    ? RetroDesktopTone.success
-    : icon == RetroDesktopGlyphs.triangleAlert
-    ? RetroDesktopTone.warning
-    : icon == RetroDesktopGlyphs.circleAlert
-    ? RetroDesktopTone.danger
-    : null;
+/// The tone an alert's [icon] stands for, or null for any other: an alert given one of these opens with its picture.
+/// A tone's glyph is the look's own one ([RetroDesktopGlyphs.info] and the others), or its role ([RawGlyph.info] and
+/// the others) while [theme] draws that role in the look's own glyph; a role an app drew in its own glyph shows that.
+RetroDesktopTone? retroDesktopToneOfGlyph(
+  Widget? icon,
+  RetroDesktopThemeData theme,
+) {
+  if (icon is Icon) {
+    return switch (icon.icon) {
+      RetroDesktopGlyphs.info => RetroDesktopTone.info,
+      RetroDesktopGlyphs.circleCheck => RetroDesktopTone.success,
+      RetroDesktopGlyphs.triangleAlert => RetroDesktopTone.warning,
+      RetroDesktopGlyphs.circleAlert => RetroDesktopTone.danger,
+      _ => null,
+    };
+  }
+  if (icon is! RetroDesktopGlyph) return null;
+  final role = icon.role;
+  final tone = switch (role) {
+    RawGlyph.info => RetroDesktopTone.info,
+    RawGlyph.success => RetroDesktopTone.success,
+    RawGlyph.warning => RetroDesktopTone.warning,
+    RawGlyph.error => RetroDesktopTone.danger,
+    _ => null,
+  };
+  if (tone == null) return null;
+  // The look's own glyph for the role laid over the theme's leaves it as it was only when the theme drew it so.
+  final own = RawGlyphs.icons({role: RetroDesktopGlyphs.byRole[role]!});
+  return theme.glyphs.merge(own) == theme.glyphs ? tone : null;
+}
 
 const _watch = [
   '.....kkkkkk.....',

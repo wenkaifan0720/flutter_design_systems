@@ -1,4 +1,4 @@
-// The package's own Material and Cupertino words follow the app's language (lib/src/retro_desktop/internal/
+// The package's own Material and Cupertino words follow the app's language (lib/src/retro_desktop/parts/
 // platform_words.dart, the package's twin of the module's English file): an app that gives none of them, in German
 // or Arabic, gets material_ui's and cupertino_ui's translations, and a field's menu opens in that language on Android
 // and on iOS; a locale they don't know builds in English. An app's flutter_localizations gives package:flutter's

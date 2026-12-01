@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/rendering.dart';
 import 'package:ui_core/ui_core.dart';
@@ -10,6 +13,8 @@ import '../pixels.dart';
 import '../press.dart';
 import '../shapes.dart';
 import '../tokens.dart';
+import 'glyph.dart';
+import 'words.dart';
 
 /// Internal surface scale; public shape slots remain OutlinedBorder values.
 enum RetroDesktopFaceScale {
@@ -49,6 +54,12 @@ class RetroDesktopInnerOutline extends InheritedWidget {
   @override
   bool updateShouldNotify(RetroDesktopInnerOutline old) =>
       old.outline != outline;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<OutlinedBorder>('outline', outline));
+  }
 }
 
 /// Where a row stands in its group: first and last rows take the group's
@@ -74,6 +85,14 @@ class RetroDesktopRowPlace extends InheritedWidget {
   @override
   bool updateShouldNotify(RetroDesktopRowPlace old) =>
       old.first != first || old.last != last;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('first', value: first, ifTrue: 'first'))
+      ..add(FlagProperty('last', value: last, ifTrue: 'last'));
+  }
 }
 
 /// A row's outline in its group: the group's inner corners on the edges it
@@ -135,6 +154,12 @@ OutlinedBorder retroDesktopEdgeShape(
 /// with [ringInBox] the ring stands inside the part's box, the face giving it
 /// its room, so the part shows the size of every button beside it. [ringColor]
 /// inks the ring in place of the frame's.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+/// `foregroundBuilder`.
 Widget retroDesktopFace({
   required Widget child,
   required Set<WidgetState> states,
@@ -185,10 +210,10 @@ Widget retroDesktopFace({
 /// are how an error reads as one, in both appearances.
 Widget retroDesktopFieldNote(
   RetroDesktopThemeData t,
-  String text, {
+  Widget words, {
   required bool error,
 }) {
-  if (!error) return Text(text, style: t.textTheme.meta);
+  if (!error) return RetroDesktopWords(words, style: t.textTheme.meta);
   final style = t.textTheme.meta.copyWith(color: t.colors.text);
   final size = (style.fontSize ?? 12) + 2;
   return Row(
@@ -201,14 +226,14 @@ Widget retroDesktopFieldNote(
         child: Icon(RetroDesktopGlyphs.warning, size: size, color: style.color),
       ),
       const SizedBox(width: RetroDesktopSpacing.s4 + RetroDesktopSpacing.px),
-      Expanded(child: Text(text, style: style)),
+      Expanded(child: RetroDesktopWords(words, style: style)),
     ],
   );
 }
 
-/// A field's box while its value is wrong: a 2 lp line in the words' ink round it, over its sunk edge, as the note under
-/// it gains the warning sign. The look has no red; the heavier edge is how the box itself reads as wrong, by day and by
-/// night, and it stays inside the box, so the focus ring outside it still shows. It stands round the box with or
+/// A field's box while its value is wrong: a 2 lp line in the words' ink round it, over its sunk edge, as the note
+/// under it gains the warning sign. The look has no red; the heavier edge is how the box itself reads as wrong, by day
+/// and by night, and it stays inside the box, so the focus ring outside it still shows. It stands round the box with or
 /// without an error, drawing only while [on], so an error that turns up leaves the box's editor, its words and its
 /// focus where they are.
 Widget retroDesktopErrorEdge(
@@ -259,7 +284,7 @@ Color retroDesktopMiddleTone(Gradient gradient) {
 /// its glyph on the field's end inset.
 Widget retroDesktopFieldButton(
   BuildContext context, {
-  required IconData icon,
+  required Widget icon,
   required String label,
   VoidCallback? onPressed,
 }) {
@@ -271,7 +296,7 @@ Widget retroDesktopFieldButton(
     alignment: AlignmentDirectional.centerEnd,
     builder: (context, states) => Padding(
       padding: const EdgeInsets.all(RetroDesktopSpacing.s2),
-      child: Icon(
+      child: retroDesktopGlyph(
         icon,
         size: 15,
         color: states.contains(WidgetState.pressed)
@@ -284,7 +309,11 @@ Widget retroDesktopFieldButton(
 
 /// The rim a face draws around its content: its outline and its bevel.
 double retroDesktopFaceRim(RetroDesktopThemeData t) =>
-    t.strokes.regular + t.strokes.hairline;
+    t.strokes.regular + retroDesktopBevelWidth(t);
+
+/// How wide a raised part's bevel is drawn: the theme's hairline times its bevel's depth.
+double retroDesktopBevelWidth(RetroDesktopThemeData t) =>
+    t.strokes.hairline * t.bevel.depth;
 
 /// The focus ring of a part joined to its neighbours (a folder tab, a place on the menu bar, a stepper's value): inside
 /// the part, as a segmented button's cell draws it, so it crosses no neighbour and no outline it shares. Platinum's
@@ -440,7 +469,7 @@ retroDesktopChiselEdge(
   bool sunken = false,
   bool pressed = false,
 }) {
-  // By night hi sits barely above the grey (1.7:1), and a Chisel button read
+  // By night hi sits barely above the grey, and a Chisel button read
   // as a flat slab; its light step leans halfway to the control line instead.
   final light = c.brightness == Brightness.dark
       ? Color.lerp(c.bevelLight, c.control, .5)!
@@ -559,18 +588,23 @@ class _Face extends StatelessWidget {
         : retroDesktopChiselEdge(c, sunken: sunken, pressed: down && !sunken);
     final keepSide =
         slot((s) => s.side) != null || (edge != null && edge != c.control);
-    final shape =
-        (slot((s) => s.shape) ??
-                switch (scale) {
-                  RetroDesktopFaceScale.control => theme.shapes.small,
-                  RetroDesktopFaceScale.button => theme.shapes.button,
-                  RetroDesktopFaceScale.surface => theme.shapes.medium,
-                  RetroDesktopFaceScale.window => theme.shapes.large,
-                  RetroDesktopFaceScale.mark => theme.shapes.full,
-                })
-            .copyWith(side: side);
+    final shape = theme.shapes
+        .styled(
+          slot((s) => s.shape),
+          switch (scale) {
+            RetroDesktopFaceScale.control => theme.shapes.small,
+            RetroDesktopFaceScale.button => theme.shapes.button,
+            RetroDesktopFaceScale.surface => theme.shapes.medium,
+            RetroDesktopFaceScale.window => theme.shapes.large,
+            RetroDesktopFaceScale.mark => theme.shapes.full,
+          },
+          radius: slot((s) => s.borderRadius),
+          corners: slot((s) => s.corners),
+          textDirection: Directionality.of(context),
+        )
+        .copyWith(side: side);
     // Chisel's label moves a pixel down and toward the end while its button is held.
-    final moves = chisel && down && !sunken && bevel;
+    final moves = theme.bevel.insetOnPress && down && !sunken && bevel;
     // A ring inside the box takes its room from the face: the least size and
     // the padding, so the box shows what a button without one shows.
     final inBox = defaultRing && ringInBox
@@ -581,6 +615,43 @@ class _Face extends StatelessWidget {
       (least.width - 2 * inBox).clamp(0.0, double.infinity),
       (least.height - 2 * inBox).clamp(0.0, double.infinity),
     );
+    // The most and the fixed size, as ButtonStyle holds them: a fixed side is the size on that side, held between the
+    // least and the most. A ring in the box takes its room from them too.
+    double ringLess(double v) =>
+        v.isFinite ? (v - 2 * inBox).clamp(0.0, double.infinity) : v;
+    final most = slot((s) => s.maximumSize) ?? Size.infinite;
+    var sizes = BoxConstraints(
+      minWidth: minimum.width,
+      minHeight: minimum.height,
+      maxWidth: math.max(minimum.width, ringLess(most.width)),
+      maxHeight: math.max(minimum.height, ringLess(most.height)),
+    );
+    final fixed = slot((s) => s.fixedSize);
+    if (fixed != null) {
+      final held = sizes.constrain(
+        Size(ringLess(fixed.width), ringLess(fixed.height)),
+      );
+      if (fixed.width.isFinite) {
+        sizes = sizes.copyWith(minWidth: held.width, maxWidth: held.width);
+      }
+      if (fixed.height.isFinite) {
+        sizes = sizes.copyWith(minHeight: held.height, maxHeight: held.height);
+      }
+    }
+    // The style's own motion between states, else the look's.
+    final own = style?.motion ?? component.motion;
+    final reduced = rawReduceMotionOf(context);
+    final stateTime = own == null
+        ? motion.state
+        : reduced
+        ? Duration.zero
+        : RawMotion.durationOf(own, effects: true);
+    final stateCurve = own == null
+        ? motion.stateCurve
+        : RawMotion.curveOf(own, effects: true);
+    final alignment = style?.alignment ?? component.alignment;
+    final background = style?.backgroundBuilder ?? component.backgroundBuilder;
+    final foreground = style?.foregroundBuilder ?? component.foregroundBuilder;
     final given =
         slot((s) => s.padding) ??
         theme.density.apply(padding, Directionality.of(context));
@@ -612,8 +683,8 @@ class _Face extends StatelessWidget {
         chisel && bevel && scale == RetroDesktopFaceScale.button;
     final face = TweenAnimationBuilder<OutlinedBorder>(
       tween: _OutlineTween(begin: shape, end: shape),
-      duration: motion.state,
-      curve: motion.standard,
+      duration: stateTime,
+      curve: stateCurve,
       builder: (context, outline, _) => _decorate(
         context,
         outline,
@@ -621,13 +692,10 @@ class _Face extends StatelessWidget {
         fill,
         ink,
         ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: minimum.width,
-            minHeight: minimum.height,
-          ),
+          constraints: sizes,
           child: TweenAnimationBuilder<Decoration?>(
-            duration: motion.state,
-            curve: motion.standard,
+            duration: stateTime,
+            curve: stateCurve,
             tween: DecorationTween(
               end: ShapeDecoration(
                 color: fill,
@@ -636,8 +704,8 @@ class _Face extends StatelessWidget {
             ),
             builder: (context, decoration, child) =>
                 TweenAnimationBuilder<Decoration?>(
-                  duration: motion.state,
-                  curve: motion.standard,
+                  duration: stateTime,
+                  curve: stateCurve,
                   tween: DecorationTween(
                     end: ShapeDecoration(
                       color: overlay ?? const Color(0x00000000),
@@ -678,7 +746,7 @@ class _Face extends StatelessWidget {
               foreground: true,
               painter: _BevelPainter(
                 outline,
-                bevel ? theme.strokes.hairline : 0,
+                _bevelWidth(theme),
                 down || sunken
                     ? (bevelTint?.shade ?? c.bevelDark)
                     : (bevelTint?.light ?? c.bevelLight),
@@ -708,7 +776,7 @@ class _Face extends StatelessWidget {
               ),
               child: Padding(
                 padding: outline.dimensions.add(
-                  EdgeInsets.all(bevel ? theme.strokes.hairline : 0),
+                  EdgeInsets.all(_bevelWidth(theme)),
                 ),
                 // Content is clipped inside the rim, concentric with the
                 // outline: a fill flush with it (a header, a selected row)
@@ -720,28 +788,32 @@ class _Face extends StatelessWidget {
                       outline.dimensions
                               .resolve(Directionality.of(context))
                               .left +
-                          (bevel ? theme.strokes.hairline : 0),
+                          (_bevelWidth(theme)),
                       textDirection: Directionality.of(context),
                     ),
                     textDirection: Directionality.of(context),
                   ),
-                  child: Padding(
-                    padding: spacing,
-                    child: Transform.translate(
-                      // Away from the light: down and toward the end.
-                      offset: moves
-                          ? retroDesktopFall(Directionality.of(context), 1, 1)
-                          : Offset.zero,
-                      child: DefaultTextStyle.merge(
-                        style: textStyle,
-                        child: IconTheme.merge(
-                          data: IconThemeData(
-                            color: ink,
-                            size: slot((s) => s.iconSize) ?? 18,
-                          ),
-                          child: RetroDesktopInnerOutline(
-                            outline: _inner(context, outline, spacing),
-                            child: child,
+                  child: _behind(
+                    context,
+                    background,
+                    Padding(
+                      padding: spacing,
+                      child: Transform.translate(
+                        // Away from the light: down and toward the end.
+                        offset: moves
+                            ? retroDesktopFall(Directionality.of(context), 1, 1)
+                            : Offset.zero,
+                        child: DefaultTextStyle.merge(
+                          style: textStyle,
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              color: slot((s) => s.iconColor) ?? ink,
+                              size: slot((s) => s.iconSize) ?? 18,
+                            ),
+                            child: RetroDesktopInnerOutline(
+                              outline: _inner(context, outline, spacing),
+                              child: _content(context, alignment, foreground),
+                            ),
                           ),
                         ),
                       ),
@@ -754,8 +826,49 @@ class _Face extends StatelessWidget {
         ),
       ),
     );
-    return raisedChisel ? RawKeylineFace(child: face) : face;
+    final drawn = raisedChisel ? RawKeylineFace(child: face) : face;
+    // A style's cursor stands over the press's own.
+    final cursor = slot((s) => s.mouseCursor);
+    return cursor == null ? drawn : MouseRegion(cursor: cursor, child: drawn);
   }
+
+  // The bevel's width: the look's, times a style's depth (0 flat), on whole pixels.
+  double _bevelWidth(RetroDesktopThemeData theme) {
+    if (!bevel) return 0;
+    final width = retroDesktopBevelWidth(theme);
+    final depth = RetroDesktopStyle.first(
+      [style, component],
+      (s) => s.depth,
+      states,
+    );
+    return depth == null ? width : (width * depth).roundToDouble();
+  }
+
+  // The content: a style's foreground builder round it, at a style's alignment.
+  Widget _content(
+    BuildContext context,
+    AlignmentGeometry? alignment,
+    RawStyleWidgetBuilder? foreground,
+  ) {
+    final content = foreground == null
+        ? child
+        : foreground(context, states, child);
+    return alignment == null
+        ? content
+        : Align(
+            alignment: alignment,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: content,
+          );
+  }
+
+  // [inside] with a style's background builder under it, in the face's clip.
+  Widget _behind(
+    BuildContext context,
+    RawStyleWidgetBuilder? background,
+    Widget inside,
+  ) => background == null ? inside : background(context, states, inside);
 
   // The outline that content flush with this face's padding meets: the face's
   // own, inset by its rim, bevel and the least of its padding (concentric).
@@ -774,7 +887,7 @@ class _Face extends StatelessWidget {
     return RetroDesktopShapes.inset(
       outline,
       outline.side.strokeInset +
-          (bevel ? RetroDesktopTheme.of(context).strokes.hairline : 0) +
+          _bevelWidth(RetroDesktopTheme.of(context)) +
           least,
       textDirection: Directionality.of(context),
     );
@@ -799,7 +912,20 @@ class _Face extends StatelessWidget {
     // The PC drew no soft shadows: Chisel's raised parts stand on their bevel.
     // A shadow falls away from the light: to the end, down and to the left
     // right to left.
-    if (shadows != null && shadows!.isNotEmpty && !theme.chisel) {
+    // A style's shadows draw as given, in either appearance, in place of the face's own.
+    final given = RetroDesktopStyle.first(
+      [style, component],
+      (s) => s.shadows,
+      states,
+    );
+    if (given != null) {
+      if (given.isNotEmpty) {
+        face = DecoratedBox(
+          decoration: ShapeDecoration(shape: plain, shadows: given),
+          child: face,
+        );
+      }
+    } else if (shadows != null && shadows!.isNotEmpty && !theme.chisel) {
       final direction = Directionality.of(context);
       face = DecoratedBox(
         decoration: ShapeDecoration(
@@ -1248,4 +1374,76 @@ void retroDesktopBevelStep(
       ..isAntiAlias = false,
   );
   canvas.restore();
+}
+
+/// A part with no face of its own, styled: [style] over [component] (its part theme), resolved for [states]. The fill
+/// and the side draw behind it in the shape given (the small shape when none is), the padding stands round it, its size
+/// is held to at least the minimum size, and its words and glyphs that set no ink of their own take the foreground, the
+/// text style and the icon size. Untouched (every slot null) it is [child] as it was.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+/// `iconSize`.
+///
+/// ```dart
+/// retroDesktopPartStyled(context, component: RetroDesktopTheme.of(context).ratingTheme, child: const Text('5'))
+/// ```
+Widget retroDesktopPartStyled(
+  BuildContext context, {
+  required RetroDesktopStyle component,
+  RetroDesktopStyle? style,
+  Set<WidgetState> states = const {},
+  required Widget child,
+}) {
+  T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
+      RetroDesktopStyle.first([style, component], get, states);
+  final fill = slot((s) => s.fill);
+  final side = slot((s) => s.side);
+  final ink = slot((s) => s.foreground);
+  final iconInk = slot((s) => s.iconColor) ?? ink;
+  final text = slot((s) => s.textStyle);
+  final iconSize = slot((s) => s.iconSize);
+  final padding = slot((s) => s.padding);
+  final least = slot((s) => s.minimumSize);
+  var out = child;
+  if (text != null || ink != null) {
+    out = DefaultTextStyle.merge(
+      style: (text ?? const TextStyle()).copyWith(color: ink),
+      child: out,
+    );
+  }
+  if (iconInk != null || iconSize != null) {
+    out = IconTheme.merge(
+      data: IconThemeData(color: iconInk, size: iconSize),
+      child: out,
+    );
+  }
+  if (padding != null) out = Padding(padding: padding, child: out);
+  if (least != null) {
+    out = ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: least.width,
+        minHeight: least.height,
+      ),
+      child: out,
+    );
+  }
+  if (fill != null || side != null) {
+    final t = RetroDesktopTheme.of(context);
+    final shape = t.shapes.styled(
+      slot((s) => s.shape),
+      t.shapes.small,
+      radius: slot((s) => s.borderRadius),
+      corners: slot((s) => s.corners),
+      textDirection: Directionality.of(context),
+    );
+    out = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: fill,
+        shape: shape.copyWith(side: side ?? shape.side),
+      ),
+      child: out,
+    );
+  }
+  return out;
 }

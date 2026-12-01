@@ -23,13 +23,12 @@ Widget kitChromeDemo(Brightness brightness) => kitScreen(
     kitSection('Loading', children: [kitSpecimenLoadingState()]),
     kitSection('An error', children: [kitSpecimenErrorState()]),
     kitSection('The plain button', children: [kitSpecimenButton()]),
-    kitSection('The plain input', children: [kitSpecimenInput()]),
   ],
 );
 
 Widget kitSpecimenTopBar() => const RetroDesktopAppBar(
-  title: 'A page',
-  subtitle: 'A line under the title',
+  title: Text('A page'),
+  subtitle: Text('A line under the title'),
 );
 
 Widget kitSpecimenTabBar() => kitValue(
@@ -45,11 +44,11 @@ Widget kitSpecimenDeskStrip() => const RetroDesktopDeskStrip(
   items: [
     RetroDesktopStripItem(
       'Saved 08:18',
-      icon: LucideIcons.cloudCheck,
+      icon: Icon(LucideIcons.cloudCheck),
       highlighted: true,
     ),
-    RetroDesktopStripItem('Laptop', icon: LucideIcons.laptop),
-    RetroDesktopStripItem('Phone', icon: LucideIcons.smartphone),
+    RetroDesktopStripItem('Laptop', icon: Icon(LucideIcons.laptop)),
+    RetroDesktopStripItem('Phone', icon: Icon(LucideIcons.smartphone)),
   ],
 );
 
@@ -71,7 +70,7 @@ Widget kitSpecimenPhoto() => const RetroDesktopMedia(
   semanticLabel: 'A picture',
 );
 
-Widget kitSpecimenPictureCard() => const RetroDesktopGridOf(
+Widget kitSpecimenPictureCard() => const KitGrid(
   columns: 2,
   gap: 12,
   runGap: 12,
@@ -80,15 +79,15 @@ Widget kitSpecimenPictureCard() => const RetroDesktopGridOf(
     // fallback has its own section).
     RetroDesktopPictureCard(
       art: RetroDesktopObjectArt(RetroDesktopObject.letter),
-      title: 'One thing',
-      subtitle: 'A kind',
-      figure: '42',
+      title: Text('One thing'),
+      subtitle: Text('A kind'),
+      figure: Text('42'),
     ),
     RetroDesktopPictureCard(
       art: RetroDesktopObjectArt(RetroDesktopObject.folder),
-      title: 'Another',
-      subtitle: 'A kind',
-      figure: '38',
+      title: Text('Another'),
+      subtitle: Text('A kind'),
+      figure: Text('38'),
     ),
   ],
 );
@@ -97,26 +96,25 @@ Widget kitSpecimenLoadingState() =>
     const SizedBox(height: 180, child: RetroDesktopLoadingState());
 
 Widget kitSpecimenErrorState() => const RetroDesktopErrorState(
-  title: 'That did not load',
-  message: 'Check the line and try again.',
+  title: Text('That did not load'),
+  message: Text('Check the line and try again.'),
 );
 
 Widget kitSpecimenButton() => kitAction(
   'Button pressed',
-  (press) => RetroDesktopButton('A plain button', wide: true, onPressed: press),
+  (press) =>
+      RetroDesktopButton(Text('A plain button'), wide: true, onPressed: press),
 );
 
-Widget kitSpecimenInput() => const RetroDesktopInput(hintText: 'A plain input');
-
 Widget kitSpecimenScreen() => const RetroDesktopScaffold(
-  appBar: RetroDesktopAppBar(title: 'A page'),
+  appBar: RetroDesktopAppBar(title: Text('A page')),
   body: RetroDesktopDesktop(
     tiles: [
       RetroDesktopWindowColumn(
         span: 12,
         windows: [
           RetroDesktopWindow(
-            title: 'A page',
+            title: Text('A page'),
             child: RetroDesktopDescriptionList([
               RetroDesktopFact('A label', 'A value'),
             ]),

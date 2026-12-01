@@ -33,7 +33,7 @@ void main() {
                   active: active,
                   compact: false,
                   child: const RetroDesktopWindow(
-                    title: 'Profile',
+                    title: Text('Profile'),
                     child: Text('Your details'),
                   ),
                 ),

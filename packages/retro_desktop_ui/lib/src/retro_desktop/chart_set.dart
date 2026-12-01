@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 import 'chart.dart';
 import 'component_themes.dart';
 
-/// Values over a run (days, months) as lines on paper, every gridline named
-/// at a round value; a press or the arrows read a point.
+/// Values over a run (days, months) as lines on paper, every gridline named at a round value; a press or the arrows
+/// read a point.
 ///
 /// ```dart
 /// const RetroDesktopLineChart(semanticLabel: 'Visits', series: [RetroDesktopChartSeries('Visits', [9, 15, 22, 12])], labels: ['Mon', 'Tue', 'Wed', 'Thu'])
@@ -48,6 +48,12 @@ class RetroDesktopLineChart extends StatelessWidget {
   final bool loading;
 
   /// Overrides this part's component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -84,8 +90,7 @@ class RetroDesktopLineChart extends StatelessWidget {
   }
 }
 
-/// Values side by side as bars, the series hatched apart, every gridline
-/// named at a round value.
+/// Values side by side as bars, the series hatched apart, every gridline named at a round value.
 ///
 /// ```dart
 /// const RetroDesktopBarChart(semanticLabel: 'Files', series: [RetroDesktopChartSeries('Documents', [4, 8, 6, 12])], labels: ['Mon', 'Tue', 'Wed', 'Thu'])
@@ -126,6 +131,12 @@ class RetroDesktopBarChart extends StatelessWidget {
   final bool loading;
 
   /// Overrides this part's component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -162,8 +173,7 @@ class RetroDesktopBarChart extends StatelessWidget {
   }
 }
 
-/// A running amount as a line with the ground under it tinted: storage used,
-/// a balance.
+/// A running amount as a line with the ground under it tinted: storage used, a balance.
 ///
 /// ```dart
 /// const RetroDesktopAreaChart(semanticLabel: 'Disk used', series: [RetroDesktopChartSeries('Disk used', [12, 15, 21, 24, 30])], labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'])
@@ -204,6 +214,12 @@ class RetroDesktopAreaChart extends StatelessWidget {
   final bool loading;
 
   /// Overrides this part's component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -240,8 +256,7 @@ class RetroDesktopAreaChart extends StatelessWidget {
   }
 }
 
-/// Shares of a whole as a ring, each share hatched apart, the total in its
-/// hole.
+/// Shares of a whole as a ring, each share hatched apart, the total in its hole.
 ///
 /// ```dart
 /// const RetroDesktopPieChart(semanticLabel: 'Storage', series: [RetroDesktopChartSeries('Storage', [52, 28, 20])], labels: ['Documents', 'Pictures', 'Other'])
@@ -282,6 +297,12 @@ class RetroDesktopPieChart extends StatelessWidget {
   final bool loading;
 
   /// Overrides this part's component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override

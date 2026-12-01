@@ -6,33 +6,33 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/inventory.dart';
 
-import 'acts.dart';
-import 'acts_more.dart';
-import 'chart.dart';
-import 'chart_set.dart';
-import 'chrome.dart';
-import 'places.dart';
-import 'controls.dart';
-import 'entries.dart';
-import 'fields_more.dart';
-import 'glyphs.dart';
-import 'heads.dart';
-import 'holds_more.dart';
-import 'layout.dart'
+import '../acts.dart';
+import '../acts_more.dart';
+import '../chart.dart';
+import '../chart_set.dart';
+import '../chrome.dart';
+import '../places.dart';
+import '../controls.dart';
+import '../entries.dart';
+import '../fields_more.dart';
+import '../glyphs.dart';
+import '../heads.dart';
+import '../holds_more.dart';
+import '../parts/layout.dart'
     show RetroDesktopColumn, retroDesktopHugMost, retroDesktopHugs;
-import 'moves.dart';
-import 'pickers.dart';
-import 'pickers_more.dart';
-import 'raised.dart';
-import 'raised_more.dart';
-import 'rows.dart';
-import 'show.dart';
-import 'signatures/lists.dart';
-import 'tell.dart';
-import 'theme.dart';
-import 'tone.dart';
-import 'wayfinding.dart';
-import 'tokens.dart';
+import '../moves.dart';
+import '../pickers.dart';
+import '../pickers_more.dart';
+import '../raised.dart';
+import '../raised_more.dart';
+import '../rows.dart';
+import '../show.dart';
+import '../signatures/lists.dart';
+import '../tell.dart';
+import '../theme.dart';
+import '../tone.dart';
+import '../wayfinding.dart';
+import '../tokens.dart';
 
 void _none() {}
 void _drop(Object? _) {}
@@ -52,17 +52,17 @@ Widget _alone(BuildContext context, Widget field) => retroDesktopHugs(context)
 const _desk = RetroDesktopNavItem(
   label: 'Desktop',
   short: 'Desktop',
-  icon: RetroDesktopGlyphs.folder,
+  icon: Icon(RetroDesktopGlyphs.folder),
 );
 const _mail = RetroDesktopNavItem(
   label: 'Mail',
   short: 'Mail',
-  icon: RetroDesktopGlyphs.email,
+  icon: Icon(RetroDesktopGlyphs.email),
 );
 const _bin = RetroDesktopNavItem(
   label: 'Trash',
   short: 'Trash',
-  icon: RetroDesktopGlyphs.delete,
+  icon: Icon(RetroDesktopGlyphs.delete),
 );
 
 // The specimens' controllers: each specimen owns its own (_Own), made when it is first built and disposed with it, as
@@ -159,15 +159,19 @@ final RawInventory retroDesktopInventory = RawInventory(
         spacing: RetroDesktopSpacing.s8,
         runSpacing: RetroDesktopSpacing.s8,
         children: [
-          RetroDesktopButton('Save', isDefaultAction: true, onPressed: _none),
-          RetroDesktopButton('Cancel', onPressed: _none),
+          RetroDesktopButton(
+            Text('Save'),
+            isDefaultAction: true,
+            onPressed: _none,
+          ),
+          RetroDesktopButton(Text('Cancel'), onPressed: _none),
           // Room for the face a quiet button shows held, which stands out past its start by its padding.
           Padding(
             padding: EdgeInsetsDirectional.only(start: RetroDesktopSpacing.s10),
-            child: RetroDesktopButton.text('More', onPressed: _none),
+            child: RetroDesktopButton.text(Text('More'), onPressed: _none),
           ),
           RetroDesktopButton(
-            'Delete',
+            Text('Delete'),
             isDestructiveAction: true,
             onPressed: _none,
           ),
@@ -177,7 +181,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'IconButton',
       (_) => const RetroDesktopIconButton(
-        RetroDesktopGlyphs.search,
+        Icon(RetroDesktopGlyphs.search),
         semanticLabel: 'Find',
         onPressed: _none,
       ),
@@ -208,7 +212,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (_) => const RetroDesktopSplitButton(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: _none,
         actions: [
           RawSplitAction(label: 'Save as', onPressed: _none),
@@ -218,7 +222,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Link',
-      (_) => const RetroDesktopLink('Read the manual', onPressed: _none),
+      (_) => const RetroDesktopLink(Text('Read the manual'), onPressed: _none),
     ),
     RawInventoryEntry.present('Kbd', (_) => const RetroDesktopKbd('Ctrl+S')),
     // Inputs
@@ -327,7 +331,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'Slider',
       (_) => const RetroDesktopSlider(
-        label: 'Volume',
+        label: Text('Volume'),
         value: .6,
         onChanged: _drop,
       ),
@@ -335,7 +339,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'RangeSlider',
       (_) => const RetroDesktopRangeSlider(
-        label: 'Price',
+        label: Text('Price'),
         values: RawRangeValues(20, 80),
         max: 100,
         onChanged: _drop,
@@ -344,7 +348,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'SegmentedButton',
       (_) => const RetroDesktopSegmentedButton<String>(
-        label: 'View',
+        label: Text('View'),
         value: 'list',
         segments: [
           RetroDesktopButtonSegment('icons', 'Icons'),
@@ -355,7 +359,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Chip',
-      (_) => const RetroDesktopChip('Drafts', onPressed: _none),
+      (_) => const RetroDesktopChip(Text('Drafts'), onPressed: _none),
     ),
     RawInventoryEntry.present(
       'Rating',
@@ -425,7 +429,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     // Navigation
     RawInventoryEntry.present(
       'AppBar',
-      (_) => const RetroDesktopAppBar(title: 'Documents'),
+      (_) => const RetroDesktopAppBar(title: Text('Documents')),
     ),
     RawInventoryEntry.present(
       'NavigationBar',
@@ -454,7 +458,7 @@ final RawInventory retroDesktopInventory = RawInventory(
       'TabBar',
       (_) => const RetroDesktopTabBar(
         semanticLabel: 'Settings',
-        tabs: ['General', 'Sharing', 'Memory'],
+        tabs: [Text('General'), Text('Sharing'), Text('Memory')],
         onChanged: _drop,
       ),
     ),
@@ -513,47 +517,50 @@ final RawInventory retroDesktopInventory = RawInventory(
       'Scaffold',
       (_) => const RetroDesktopScaffold(
         scroll: false,
-        appBar: RetroDesktopAppBar(title: 'Documents'),
+        appBar: RetroDesktopAppBar(title: Text('Documents')),
         body: Center(child: Text('Four items')),
       ),
     ),
     RawInventoryEntry.present(
       'Card',
       (_) => const RetroDesktopCard(
-        title: 'Disk',
+        title: Text('Disk'),
         child: Text('40 MB free of 80 MB'),
       ),
     ),
     RawInventoryEntry.present(
       'ListTile',
       (_) => const RetroDesktopListTile(
-        title: 'Budget',
-        subtitle: '12 KB',
+        title: Text('Budget'),
+        subtitle: Text('12 KB'),
         onPressed: _none,
       ),
     ),
     RawInventoryEntry.present(
       'ListSection',
       (_) => const RetroDesktopListSection(
-        title: 'Recent',
+        title: Text('Recent'),
         children: [
           RetroDesktopListTile(
-            title: 'Budget',
+            title: Text('Budget'),
             onPressed: _none,
             isFirst: true,
           ),
-          RetroDesktopListTile(title: 'Letters', onPressed: _none),
+          RetroDesktopListTile(title: Text('Letters'), onPressed: _none),
         ],
       ),
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (_) => const RetroDesktopSectionHeader('Recent files', subtitle: 'Today'),
+      (_) => const RetroDesktopSectionHeader(
+        Text('Recent files'),
+        subtitle: Text('Today'),
+      ),
     ),
     RawInventoryEntry.present(
       'Disclosure',
       (_) => const RetroDesktopDisclosure(
-        title: 'Advanced',
+        title: Text('Advanced'),
         initiallyExpanded: true,
         child: Text('Memory and start-up disk'),
       ),
@@ -664,7 +671,10 @@ final RawInventory retroDesktopInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Tag',
-      (_) => const RetroDesktopTag('Draft', icon: RetroDesktopGlyphs.tag),
+      (_) => const RetroDesktopTag(
+        Text('Draft'),
+        icon: Icon(RetroDesktopGlyphs.tag),
+      ),
     ),
     RawInventoryEntry.present(
       'Media',
@@ -677,8 +687,8 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'EmptyState',
       (_) => const RetroDesktopEmptyState(
-        title: 'No documents',
-        message: 'A new document appears here.',
+        title: Text('No documents'),
+        message: Text('A new document appears here.'),
       ),
     ),
     RawInventoryEntry.present(
@@ -692,11 +702,11 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'Dialog',
       (_) => const RetroDesktopDialog(
-        title: 'Save changes?',
-        message: 'Your changes are lost if you don\'t save them.',
+        title: Text('Save changes?'),
+        message: Text('Your changes are lost if you don\'t save them.'),
         actions: [
           RetroDesktopButton(
-            'Save',
+            Text('Save'),
             wide: true,
             isDefaultAction: true,
             onPressed: _none,
@@ -707,7 +717,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'BottomSheet',
       (_) => const RetroDesktopBottomSheet(
-        title: 'Share',
+        title: Text('Share'),
         inPlace: true,
         child: Text('Anyone with the link can read it.'),
       ),
@@ -715,7 +725,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'Sheet',
       (_) => const RetroDesktopSheet(
-        title: 'Filters',
+        title: Text('Filters'),
         onClose: _none,
         child: Text('Kind and date'),
       ),
@@ -723,7 +733,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'ActionSheet',
       (_) => const RetroDesktopActionSheet(
-        title: 'Budget',
+        title: Text('Budget'),
         actions: [
           RetroDesktopActionSheetAction('Duplicate', onPressed: _none),
           RetroDesktopActionSheetAction(
@@ -732,14 +742,14 @@ final RawInventory retroDesktopInventory = RawInventory(
             onPressed: _none,
           ),
         ],
-        cancelLabel: 'Cancel',
+        cancelLabel: Text('Cancel'),
         onCancel: _none,
       ),
     ),
     RawInventoryEntry.present(
       'Popover',
       (_) => RetroDesktopPopover(
-        label: 'Share',
+        label: const Text('Share'),
         content: (context) => const Text('Anyone with the link can read it.'),
       ),
     ),
@@ -749,7 +759,7 @@ final RawInventory retroDesktopInventory = RawInventory(
       (_) => const RetroDesktopTooltip(
         message: 'Find a document',
         child: RetroDesktopIconButton(
-          RetroDesktopGlyphs.search,
+          Icon(RetroDesktopGlyphs.search),
           semanticLabel: 'Find',
           onPressed: _none,
         ),
@@ -769,8 +779,8 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'SnackBar',
       (_) => const RetroDesktopSnackBar(
-        'Saved to Documents',
-        actionLabel: 'Undo',
+        Text('Saved to Documents'),
+        actionLabel: Text('Undo'),
         onAction: _none,
         onDismissed: _none,
       ),
@@ -778,7 +788,7 @@ final RawInventory retroDesktopInventory = RawInventory(
     RawInventoryEntry.present(
       'Banner',
       (_) => const RetroDesktopBanner(
-        title: 'The disk is almost full',
+        title: Text('The disk is almost full'),
         tone: RetroDesktopTone.warning,
       ),
     ),
@@ -787,7 +797,7 @@ final RawInventory retroDesktopInventory = RawInventory(
       'LinearProgressIndicator',
       (_) => const RetroDesktopLinearProgressIndicator(
         value: .6,
-        label: 'Copying',
+        label: Text('Copying'),
       ),
     ),
     RawInventoryEntry.present(
@@ -805,13 +815,13 @@ final RawInventory retroDesktopInventory = RawInventory(
       'StatusView',
       (_) => const RetroDesktopStatusView(
         status: RetroDesktopStatus.error,
-        title: 'Could not load',
+        title: Text('Could not load'),
         onRetry: _none,
       ),
     ),
     RawInventoryEntry.present(
       'Meter',
-      (_) => const RetroDesktopMeter(label: 'Disk', value: .7),
+      (_) => const RetroDesktopMeter(label: Text('Disk'), value: .7),
     ),
     // Charts
     RawInventoryEntry.present(
@@ -873,7 +883,7 @@ final RawInventory retroDesktopInventory = RawInventory(
 /// out. It scrolls itself, so it fills a screen that does not scroll (RetroDesktopScaffold(scroll: false)).
 ///
 /// ```dart
-/// RetroDesktopScaffold(scroll: false, appBar: const RetroDesktopAppBar(title: 'Components'), body: const RetroDesktopInventoryGallery())
+/// RetroDesktopScaffold(scroll: false, appBar: const RetroDesktopAppBar(title: Text('Components')), body: const RetroDesktopInventoryGallery())
 /// ```
 class RetroDesktopInventoryGallery extends StatelessWidget {
   /// Creates a [RetroDesktopInventoryGallery].
@@ -921,7 +931,10 @@ class RetroDesktopInventoryGallery extends StatelessWidget {
           top: RetroDesktopSpacing.s20,
           bottom: RetroDesktopSpacing.s10,
         ),
-        child: RetroDesktopSectionHeader(group, subtitle: '$live of $total'),
+        child: RetroDesktopSectionHeader(
+          Text(group),
+          subtitle: Text('$live of $total'),
+        ),
       ),
       rowBuilder: (context, row, entry, specimen) {
         final height = retroDesktopInventoryHeights[row.id];

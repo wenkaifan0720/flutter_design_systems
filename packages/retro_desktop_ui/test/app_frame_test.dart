@@ -1,27 +1,30 @@
 // Retro Desktop's frame: RetroDesktopAppShell's places at a phone's width (the strip along the foot) and on a desk (the
 // menu bar), each place a tab; a stack of pages per place, a pushed page keeping the menu bar on a desk while the
 // phone's strip steps away; a page's own bar under the menu bar on a desk; a notice clear of the strip; the six
-// presets as named palettes; and a host that is at once by default, an app opting into a cross-fade.
+// palettes of test/palettes.dart as named palettes; and a host that is at once by default, an app opting into a
+// cross-fade.
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
+import 'palettes.dart';
+
 const _places = [
   RetroDesktopNavItem(
     label: 'Books',
     short: 'Books',
-    icon: RetroDesktopGlyphs.folder,
+    icon: Icon(RetroDesktopGlyphs.folder),
   ),
   RetroDesktopNavItem(
     label: 'Add a book',
     short: 'Add',
-    icon: RetroDesktopGlyphs.plus,
+    icon: Icon(RetroDesktopGlyphs.plus),
   ),
   RetroDesktopNavItem(
     label: 'Settings',
     short: 'Settings',
-    icon: RetroDesktopGlyphs.settings,
+    icon: Icon(RetroDesktopGlyphs.settings),
   ),
 ];
 
@@ -54,15 +57,15 @@ class _ShelledState extends State<_Shelled> {
     branches: [
       for (final item in _places)
         (context) => RetroDesktopScaffold(
-          appBar: RetroDesktopAppBar(title: item.label),
+          appBar: RetroDesktopAppBar(title: Text(item.label)),
           body: Builder(
             builder: (context) => RetroDesktopButton(
-              'Open ${item.short}',
+              Text('Open ${item.short}'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => RetroDesktopScaffold(
                     appBar: RetroDesktopAppBar(
-                      title: 'Inside ${item.short}',
+                      title: Text('Inside ${item.short}'),
                       leading: RetroDesktopAppBar.autoLeading(context),
                     ),
                     body: const Text('A page'),
@@ -181,13 +184,11 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 10));
   });
 
-  test("the six presets are named palettes, their swatches the presets' own colours", () {
-    expect([
-      for (final p in RetroDesktopThemeData.palettes) p.id,
-    ], RetroDesktopThemeData.presets);
-    for (final p in RetroDesktopThemeData.palettes) {
+  test("the six palettes are named palettes, their swatches the palettes' own colours", () {
+    expect([for (final p in namedPalettes) p.id], paletteIds);
+    for (final p in namedPalettes) {
       for (final b in Brightness.values) {
-        final c = RetroDesktopThemeData.preset(p.id, b).colors;
+        final c = paletteTheme(p.id, b).colors;
         expect(p.swatchesFor(b), [
           c.desktop,
           c.highlight,
@@ -198,7 +199,7 @@ void main() {
   });
 
   testWidgets(
-    "RetroDesktopHost builds the palette given, changes at once by default and cross-fades when the app asks",
+    "RetroDesktopHost wears the theme given, changes at once by default and cross-fades when the app asks",
     (tester) async {
       Color desk(WidgetTester tester) =>
           RetroDesktopTheme.of(tester.element(find.text('Shelf')))
@@ -206,15 +207,15 @@ void main() {
               .desktop;
       Widget host(String id, Duration duration) => MaterialApp(
         builder: (context, child) => RetroDesktopHost(
-          palette: RetroDesktopThemeData.palettes.firstWhere((p) => p.id == id),
+          theme: paletteTheme(id, Brightness.light),
           brightness: Brightness.light,
           duration: duration,
           child: child!,
         ),
         home: const Text('Shelf'),
       );
-      final lagoon = RetroDesktopThemeData.preset('lagoon', Brightness.light);
-      final berry = RetroDesktopThemeData.preset('berry', Brightness.light);
+      final lagoon = paletteTheme('lagoon', Brightness.light);
+      final berry = paletteTheme('berry', Brightness.light);
       await tester.pumpWidget(host('lagoon', Duration.zero));
       expect(desk(tester), lagoon.colors.desktop);
       await tester.pumpWidget(host('berry', Duration.zero));

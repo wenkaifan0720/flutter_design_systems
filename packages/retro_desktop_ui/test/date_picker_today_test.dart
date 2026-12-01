@@ -52,7 +52,7 @@ void main() {
         Builder(
           builder: (context) => Center(
             child: RetroDesktopButton(
-              'Due',
+              const Text('Due'),
               onPressed: () => showRetroDesktopDatePicker(
                 context,
                 today: DateTime(2031, 3, 20),

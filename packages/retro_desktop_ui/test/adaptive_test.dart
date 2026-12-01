@@ -6,11 +6,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/editing.dart'
+    show retroDesktopTouchEditing;
 
 import 'support.dart';
 
 import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
     show retroDesktopThemeWith;
+
+import 'palettes.dart';
 
 Widget _host(
   Widget child, {
@@ -198,7 +203,7 @@ void main() {
             context: context,
             locale: const Locale('en', 'GB'),
             child: RetroDesktopTheme(
-              data: RetroDesktopThemeData.berry(),
+              data: berry.theme(),
               child: Center(
                 child: SizedBox(
                   width: 300,
@@ -242,7 +247,7 @@ void main() {
     final menuContext = tester.element(
       find.byType(RetroDesktopTextContextMenu),
     );
-    expect(RetroDesktopTheme.of(menuContext).id, 'berry');
+    expect(RetroDesktopTheme.of(menuContext).colors, berry.day);
     expect(Localizations.localeOf(menuContext), const Locale('en', 'GB'));
     expect(MediaQuery.textScalerOf(menuContext).scale(10), 20);
     expect(MediaQuery.disableAnimationsOf(menuContext), isTrue);
@@ -367,7 +372,12 @@ void main() {
         reduceMotion: true,
         look: retroDesktopThemeWith(
           RetroDesktopThemeData.classic(),
-          motion: const RetroDesktopMotion(move: Duration(milliseconds: 200)),
+          motion: const RetroDesktopMotion(
+            move: RawMotion.timed(
+              duration: Duration(milliseconds: 200),
+              curve: Curves.linear,
+            ),
+          ),
         ),
       ),
     );

@@ -12,7 +12,7 @@ import '../example/lib/demo_art.dart';
 RetroDesktopHour _hour(int i, {String label = '10', String reading = '9°'}) =>
     RetroDesktopHour(
       label: label,
-      icon: LucideIcons.cloud,
+      icon: const Icon(LucideIcons.cloud),
       value: 8.0 + i,
       reading: reading,
       kind: RetroDesktopSkyCondition
@@ -27,7 +27,7 @@ RetroDesktopDayRange _day(
 }) => RetroDesktopDayRange(
   weekday: weekday,
   date: '${i + 1}',
-  icon: LucideIcons.sun,
+  icon: const Icon(LucideIcons.sun),
   low: i.toDouble(),
   high: i + 7.0,
   share: (i % 10) / 10,
@@ -39,7 +39,9 @@ Widget _inWindow(Widget child) => RetroDesktopDesktop(
   tiles: [
     RetroDesktopWindowColumn(
       span: 12,
-      windows: [RetroDesktopWindow(title: 'A window', child: child)],
+      windows: [
+        RetroDesktopWindow(title: const Text('A window'), child: child),
+      ],
     ),
   ],
 );
@@ -53,35 +55,36 @@ void main() {
   group('RetroDesktopWindow', () {
     check(
       'nothing but a title',
-      () => const RetroDesktopWindow(title: 'x', child: SizedBox.shrink()),
+      () =>
+          const RetroDesktopWindow(title: Text('x'), child: SizedBox.shrink()),
     );
     check(
       'a long title, info and status',
       () => const RetroDesktopWindow(
-        title: long,
-        icon: LucideIcons.mapPin,
-        info: longLine,
-        infoEnd: long,
-        infoFlag: long,
-        status: [longLine, long, longLine],
+        title: Text(long),
+        icon: Icon(LucideIcons.mapPin),
+        info: Text(longLine),
+        infoEnd: Text(long),
+        infoFlag: Text(long),
+        status: [Text(longLine), Text(long), Text(longLine)],
         child: Text(longLine),
       ),
     );
     check(
       'an empty status',
       () => const RetroDesktopWindow(
-        title: 'x',
-        status: [''],
+        title: Text('x'),
+        status: [Text('')],
         child: SizedBox.shrink(),
       ),
     );
     check(
       'a crowded toolbar',
       () => RetroDesktopWindow(
-        title: 'x',
+        title: const Text('x'),
         toolbar: RetroDesktopToolbar(
           children: [
-            for (var i = 0; i < 12; i++) const RetroDesktopChip(long),
+            for (var i = 0; i < 12; i++) const RetroDesktopChip(Text(long)),
             const RetroDesktopToolNote(longLine),
           ],
         ),
@@ -91,10 +94,10 @@ void main() {
     check(
       'an action in the foot',
       () => RetroDesktopWindow(
-        title: 'x',
-        status: const [longLine],
+        title: const Text('x'),
+        status: const [Text(longLine)],
         statusAction: RetroDesktopButton(
-          long,
+          const Text(long),
           size: RetroDesktopButtonSize.small,
           onPressed: () {},
         ),
@@ -104,8 +107,8 @@ void main() {
     check(
       'a window in a window',
       () => const RetroDesktopWindow(
-        title: 'x',
-        child: RetroDesktopWindow(title: long, child: Text(longLine)),
+        title: Text('x'),
+        child: RetroDesktopWindow(title: Text(long), child: Text(longLine)),
       ),
     );
   });
@@ -124,7 +127,9 @@ void main() {
         tiles: [
           RetroDesktopWindowColumn(
             span: 12,
-            windows: [RetroDesktopWindow(title: 'x', child: Text('Words'))],
+            windows: [
+              RetroDesktopWindow(title: Text('x'), child: Text('Words')),
+            ],
           ),
         ],
       ),
@@ -137,7 +142,10 @@ void main() {
             RetroDesktopWindowColumn(
               span: 1,
               windows: [
-                RetroDesktopWindow(title: 'Window $i', child: const Text(long)),
+                RetroDesktopWindow(
+                  title: Text('Window $i'),
+                  child: const Text(long),
+                ),
               ],
             ),
         ],
@@ -149,15 +157,21 @@ void main() {
         tiles: [
           RetroDesktopWindowColumn(
             span: 9,
-            windows: [RetroDesktopWindow(title: 'A', child: Text('Words'))],
+            windows: [
+              RetroDesktopWindow(title: Text('A'), child: Text('Words')),
+            ],
           ),
           RetroDesktopWindowColumn(
             span: 9,
-            windows: [RetroDesktopWindow(title: 'B', child: Text('Words'))],
+            windows: [
+              RetroDesktopWindow(title: Text('B'), child: Text('Words')),
+            ],
           ),
           RetroDesktopWindowColumn(
             span: 20,
-            windows: [RetroDesktopWindow(title: 'C', child: Text('Words'))],
+            windows: [
+              RetroDesktopWindow(title: Text('C'), child: Text('Words')),
+            ],
           ),
         ],
       ),
@@ -176,7 +190,7 @@ void main() {
           items: [
             RetroDesktopStripItem(
               long,
-              icon: LucideIcons.wifi,
+              icon: Icon(LucideIcons.wifi),
               highlighted: true,
             ),
             RetroDesktopStripItem(longLine),
@@ -185,7 +199,9 @@ void main() {
         tiles: [
           RetroDesktopWindowColumn(
             span: 12,
-            windows: [RetroDesktopWindow(title: 'x', child: Text('Words'))],
+            windows: [
+              RetroDesktopWindow(title: Text('x'), child: Text('Words')),
+            ],
           ),
         ],
       ),
@@ -197,8 +213,12 @@ void main() {
           RetroDesktopWindowColumn(
             span: 12,
             windows: [
-              RetroDesktopAlert(title: long, body: longLine, meta: long),
-              RetroDesktopWindowShade(title: long),
+              RetroDesktopAlert(
+                title: Text(long),
+                body: Text(longLine),
+                meta: Text(long),
+              ),
+              RetroDesktopWindowShade(title: Text(long)),
             ],
           ),
         ],
@@ -211,11 +231,15 @@ void main() {
         tiles: [
           RetroDesktopWindowColumn(
             span: 6,
-            windows: [RetroDesktopWindow(title: 'A', child: Text('Words'))],
+            windows: [
+              RetroDesktopWindow(title: Text('A'), child: Text('Words')),
+            ],
           ),
           RetroDesktopWindowColumn(
             span: 6,
-            windows: [RetroDesktopWindow(title: 'B', child: Text('Words'))],
+            windows: [
+              RetroDesktopWindow(title: Text('B'), child: Text('Words')),
+            ],
           ),
         ],
       ),
@@ -223,62 +247,73 @@ void main() {
   });
 
   group('RetroDesktopAlert', () {
-    check('a title', () => const RetroDesktopAlert(title: 'x'));
+    check('a title', () => const RetroDesktopAlert(title: Text('x')));
     check(
       'long words, many actions',
       () => RetroDesktopAlert(
-        title: long,
-        body: longLine,
-        meta: long,
+        title: const Text(long),
+        body: const Text(longLine),
+        meta: const Text(long),
         actions: [
           for (var i = 0; i < 6; i++)
-            RetroDesktopButton(long, onPressed: () {}),
-          RetroDesktopButton(long, isDefaultAction: true, onPressed: () {}),
+            RetroDesktopButton(const Text(long), onPressed: () {}),
+          RetroDesktopButton(
+            const Text(long),
+            isDefaultAction: true,
+            onPressed: () {},
+          ),
         ],
       ),
     );
   });
 
   group('RetroDesktopWindowShade', () {
-    check('a title', () => const RetroDesktopWindowShade(title: 'x'));
+    check('a title', () => const RetroDesktopWindowShade(title: Text('x')));
     check(
       'a long title, an icon',
-      () => const RetroDesktopWindowShade(title: long, icon: LucideIcons.bell),
+      () => const RetroDesktopWindowShade(
+        title: Text(long),
+        icon: Icon(LucideIcons.bell),
+      ),
     );
   });
 
   group('RetroDesktopHeroHeader, RetroDesktopDayTile', () {
     const tile = RetroDesktopDayTile(
-      month: 'MAR',
+      month: Text('MAR'),
       year: '2026',
       day: '14',
-      weekday: 'Saturday',
+      weekday: Text('Saturday'),
     );
     check('the tile alone', () => tile);
     check(
       'the tile with odd words',
       () => const RetroDesktopDayTile(
-        month: long,
+        month: Text(long),
         year: long,
         day: '1,234,567',
-        weekday: long,
+        weekday: Text(long),
       ),
     );
     check(
       'the tile empty',
-      () =>
-          const RetroDesktopDayTile(month: '', year: '', day: '', weekday: ''),
+      () => const RetroDesktopDayTile(
+        month: Text(''),
+        year: '',
+        day: '',
+        weekday: Text(''),
+      ),
     );
     check(
       'a title',
-      () => const RetroDesktopHeroHeader(object: tile, title: 'x'),
+      () => const RetroDesktopHeroHeader(object: tile, title: Text('x')),
     );
     check(
       'everything, long',
       () => const RetroDesktopHeroHeader(
         object: tile,
-        title: longLine,
-        eyebrow: long,
+        title: Text(longLine),
+        eyebrow: Text(long),
         progress: 1.4,
         progressLabel: longLine,
         flag: long,
@@ -294,13 +329,16 @@ void main() {
     );
     check(
       'no progress, below zero',
-      () =>
-          const RetroDesktopHeroHeader(object: tile, title: 'x', progress: -1),
+      () => const RetroDesktopHeroHeader(
+        object: tile,
+        title: Text('x'),
+        progress: -1,
+      ),
     );
     check(
       'in an active window on a phone and a desktop',
       () => _inWindow(
-        const RetroDesktopHeroHeader(object: tile, title: longLine),
+        const RetroDesktopHeroHeader(object: tile, title: Text(longLine)),
       ),
     );
   });
@@ -310,7 +348,7 @@ void main() {
     check('nothing', () => const RetroDesktopBigFigure(''));
     check(
       'a long number',
-      () => const RetroDesktopBigFigure('1,234,567,890.12', unit: long),
+      () => const RetroDesktopBigFigure('1,234,567,890.12', unit: Text(long)),
     );
     check(
       'in a zero width',
@@ -318,15 +356,15 @@ void main() {
     );
     check(
       'a figure',
-      () => const RetroDesktopFigureHero(value: '8', title: 'Showers'),
+      () => const RetroDesktopFigureHero(value: '8', title: Text('Showers')),
     );
     check(
       'everything, long',
       () => const RetroDesktopFigureHero(
         value: '1,234,567',
-        unit: long,
-        title: long,
-        subtitle: longLine,
+        unit: Text(long),
+        title: Text(long),
+        subtitle: Text(longLine),
         summary: longLine,
         reads: [
           (long, '1,234,567', long),
@@ -341,9 +379,9 @@ void main() {
       () => _inWindow(
         const RetroDesktopFigureHero(
           value: '8',
-          unit: '°',
-          title: long,
-          subtitle: longLine,
+          unit: Text('°'),
+          title: Text(long),
+          subtitle: Text(longLine),
           summary: longLine,
           reads: [('High', '11°', null)],
         ),
@@ -353,18 +391,18 @@ void main() {
       'a reading head',
       () => const RetroDesktopReadingHead(
         value: '1,234,567',
-        title: long,
-        subtitle: longLine,
+        title: Text(long),
+        subtitle: Text(longLine),
       ),
     );
   });
 
   group('RetroDesktopDocument, RetroDesktopChecklist', () {
-    check('a title', () => const RetroDesktopDocument(title: 'x'));
+    check('a title', () => const RetroDesktopDocument(title: Text('x')));
     check(
       'everything, long',
       () => const RetroDesktopDocument(
-        title: longLine,
+        title: Text(longLine),
         path: [long, long, long, long],
         meta: [(long, longLine), ('Edited', 'today'), ('', '')],
         tags: [long, 'Kept', long, ''],
@@ -372,7 +410,7 @@ void main() {
         paragraphs: [longLine, longLine, ''],
         children: [
           RetroDesktopChecklist(
-            title: long,
+            title: Text(long),
             items: [RetroDesktopCheckItem(longLine, value: true)],
           ),
         ],
@@ -380,12 +418,12 @@ void main() {
     );
     check(
       'an empty checklist',
-      () => const RetroDesktopChecklist(title: 'x', items: []),
+      () => const RetroDesktopChecklist(title: Text('x'), items: []),
     );
     check(
       'many items',
       () => RetroDesktopChecklist(
-        title: 'A list',
+        title: const Text('A list'),
         items: [
           for (var i = 0; i < 40; i++)
             RetroDesktopCheckItem(
@@ -401,7 +439,7 @@ void main() {
     check(
       'long words and chips',
       () => const RetroDesktopChecklist(
-        title: long,
+        title: Text(long),
         items: [
           RetroDesktopCheckItem(
             longLine,
@@ -415,14 +453,14 @@ void main() {
   });
 
   group('RetroDesktopTaskRow', () {
-    check('a title', () => const RetroDesktopTaskRow(title: 'x'));
+    check('a title', () => const RetroDesktopTaskRow(title: Text('x')));
     check(
       'everything, long',
       () => RetroDesktopTaskRow(
-        title: longLine,
-        subtitle: longLine,
+        title: const Text(longLine),
+        subtitle: const Text(longLine),
         overdue: long,
-        time: '1,234,567',
+        time: const Text('1,234,567'),
         flexibleTime: long,
         bell: true,
         priority: 1,
@@ -434,7 +472,7 @@ void main() {
     );
     check(
       'a priority nothing has',
-      () => const RetroDesktopTaskRow(title: 'x', priority: 9),
+      () => const RetroDesktopTaskRow(title: Text('x'), priority: 9),
     );
     check(
       'many in a list, in a window',
@@ -443,7 +481,7 @@ void main() {
           share: true,
           children: [
             for (var i = 0; i < 30; i++)
-              RetroDesktopTaskRow(title: 'Row $i', priority: i % 4),
+              RetroDesktopTaskRow(title: Text('Row $i'), priority: i % 4),
           ],
         ),
       ),
@@ -575,12 +613,12 @@ void main() {
           for (var i = 0; i < 24; i++)
             RetroDesktopFolder(
               long,
-              icon: LucideIcons.star,
+              icon: const Icon(LucideIcons.star),
               subtitle: longLine,
               selected: i == 1,
               art: RetroDesktopFolderArt(
                 selected: i == 1,
-                icon: LucideIcons.star,
+                icon: const Icon(LucideIcons.star),
               ),
             ),
         ],
@@ -639,7 +677,7 @@ void main() {
     check(
       'many rows, every depth, long words, past the ends',
       () => RetroDesktopTreeBars(
-        totalName: long,
+        totalName: const Text(long),
         total: '1,234,567,890.12',
         rows: [
           for (var i = 0; i < 30; i++)
@@ -680,7 +718,7 @@ void main() {
             d: RetroDesktopDayMarks(
               remaining: 99,
               completed: 99,
-              icon: LucideIcons.bell,
+              icon: const Icon(LucideIcons.bell),
               overdue: d.isOdd,
             ),
         },
@@ -709,7 +747,7 @@ void main() {
     check(
       'a head',
       () => RetroDesktopMonthHead(
-        long,
+        const Text(long),
         onPrevious: () {},
         onToday: () {},
         onNext: () {},
@@ -757,13 +795,13 @@ void main() {
         hours: [
           RetroDesktopHour(
             label: 'a',
-            icon: LucideIcons.sun,
+            icon: Icon(LucideIcons.sun),
             value: 5,
             reading: '5',
           ),
           RetroDesktopHour(
             label: 'b',
-            icon: LucideIcons.sun,
+            icon: Icon(LucideIcons.sun),
             value: 5,
             reading: '5',
           ),
@@ -799,16 +837,16 @@ void main() {
     check(
       'long words, a warning',
       () => RetroDesktopRangeShape(
-        unit: long,
-        keyLabel: longLine,
-        dry: long,
-        wet: long,
+        unit: const Text(long),
+        keyLabel: const Text(longLine),
+        dry: const Text(long),
+        wet: const Text(long),
         days: [
           for (var i = 0; i < 5; i++)
             const RetroDesktopDayRange(
               weekday: long,
               date: long,
-              icon: LucideIcons.sun,
+              icon: Icon(LucideIcons.sun),
               low: -40,
               high: 60,
               share: 2,
@@ -828,14 +866,14 @@ void main() {
           RetroDesktopDayRange(
             weekday: 'a',
             date: '1',
-            icon: LucideIcons.sun,
+            icon: Icon(LucideIcons.sun),
             low: 5,
             high: 5,
           ),
           RetroDesktopDayRange(
             weekday: 'b',
             date: '2',
-            icon: LucideIcons.sun,
+            icon: Icon(LucideIcons.sun),
             low: 5,
             high: 5,
           ),
@@ -865,7 +903,7 @@ void main() {
         ],
         spanFrom: 1,
         spanTo: 50,
-        spanWords: longLine,
+        spanWords: const Text(longLine),
         divider: 3,
         nowAt: 2,
       ),
@@ -913,9 +951,9 @@ void main() {
         value: '1,234,567,890.12',
         share: .5,
         of: long,
-        endLabel: longLine,
-        footStart: longLine,
-        footEnd: longLine,
+        endLabel: Text(longLine),
+        footStart: Text(longLine),
+        footEnd: Text(longLine),
       ),
     );
   });
@@ -950,10 +988,10 @@ void main() {
         from: .2,
         to: .8,
         at: .5,
-        fromLabel: long,
-        toLabel: long,
-        startLabel: longLine,
-        endLabel: longLine,
+        fromLabel: Text(long),
+        toLabel: Text(long),
+        startLabel: Text(longLine),
+        endLabel: Text(longLine),
       ),
     );
     check(
@@ -967,7 +1005,7 @@ void main() {
     check(
       'long facts, with leaders',
       () => const RetroDesktopDescriptionList([
-        RetroDesktopFact(long, longLine, icon: LucideIcons.wind),
+        RetroDesktopFact(long, longLine, icon: Icon(LucideIcons.wind)),
         RetroDesktopFact('Wind', long, figures: true),
       ], leaders: true),
     );

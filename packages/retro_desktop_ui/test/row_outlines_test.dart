@@ -12,34 +12,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 const _ratio = 2.0;
 
 final _variants = <String, Widget Function()>{
   'the default button': () => RetroDesktopButton(
-    'Open',
+    const Text('Open'),
     wide: true,
     isDefaultAction: true,
     onPressed: () {},
   ),
-  'an act button': () =>
-      RetroDesktopButton('New task', isDefaultAction: true, onPressed: () {}),
+  'an act button': () => RetroDesktopButton(
+    const Text('New task'),
+    isDefaultAction: true,
+    onPressed: () {},
+  ),
   'a push button': () =>
-      RetroDesktopButton('Discard', wide: true, onPressed: () {}),
+      RetroDesktopButton(const Text('Discard'), wide: true, onPressed: () {}),
   'a danger button': () => RetroDesktopButton(
-    'Delete',
+    const Text('Delete'),
     isDefaultAction: true,
     isDestructiveAction: true,
     onPressed: () {},
   ),
   'a split button': () => RetroDesktopSplitButton(
-    label: 'Save',
+    label: const Text('Save'),
     onPressed: () {},
     actions: [RawSplitAction(label: 'Save as…', onPressed: () {})],
   ),
-  'a popup': () => RetroDesktopPopupButton('Workshop', onPressed: () {}),
+  'a popup': () =>
+      RetroDesktopPopupButton(const Text('Workshop'), onPressed: () {}),
   'an icon button': () => RetroDesktopIconButton(
-    RetroDesktopGlyphs.tag,
+    const Icon(RetroDesktopGlyphs.tag),
     semanticLabel: 'Tag',
     onPressed: () {},
   ),
@@ -73,7 +78,11 @@ void main() {
           'line button\'s top and bottom beside it', (tester) async {
         final faults = <String>[];
         for (final width in const [390.0, 1440.0]) {
-          for (final density in RetroDesktopDensity.values) {
+          for (final density in const [
+            RetroDesktopDensity.standard,
+            RetroDesktopDensity.comfortable,
+            RetroDesktopDensity.compact,
+          ]) {
             for (final MapEntry(key: name, value: build) in _variants.entries) {
               tester.view.physicalSize = Size(width * _ratio, 300 * _ratio);
               tester.view.devicePixelRatio = _ratio;
@@ -82,7 +91,7 @@ void main() {
                 MaterialApp(
                   debugShowCheckedModeBanner: false,
                   builder: (context, page) => RetroDesktopTheme(
-                    data: RetroDesktopThemeData.preset('classic', brightness)
+                    data: paletteTheme('classic', brightness)
                         .copyWith(appearance: appearance)
                         .atWidth(MediaQuery.sizeOf(context).width)
                         .copyWith(density: density),
@@ -103,7 +112,7 @@ void main() {
                                 KeyedSubtree(
                                   key: _reference,
                                   child: RetroDesktopButton(
-                                    'Cancel',
+                                    const Text('Cancel'),
                                     onPressed: () {},
                                   ),
                                 ),
@@ -161,7 +170,7 @@ void main() {
 
               final a = outline(_reference), b = outline(_variant);
               final where =
-                  '$width ${density.name}: $name beside a line button';
+                  '$width ${density.share}: $name beside a line button';
               if (a == null || b == null) {
                 faults.add('$where: no outline found');
                 continue;

@@ -1,7 +1,7 @@
 /// Shared host for the Retro Desktop gallery's demo screens and catalog specimens.
 ///
 /// Every demo renders inside the environment a Retro Desktop page gets live: a
-/// MaterialApp under [RetroDesktopHost], themed by the preset the lab applied
+/// [RetroDesktopApp], themed by the preset the lab applied
 /// (theme.dart's [kitPreset]), with the appearance pinned explicitly because
 /// the preview host ignores the shell's simulated platform brightness.
 ///
@@ -9,9 +9,10 @@
 /// depends on.
 library;
 
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
+import 'package:retro_desktop_ui/retro_desktop_parts.dart'
+    show RetroDesktopColumn;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'theme.dart';
@@ -62,7 +63,10 @@ Widget kitDismissible(String name, Widget Function(VoidCallback) builder) =>
       true,
       (visible, change) => visible
           ? builder(() => change(false))
-          : RetroDesktopButton('Show $name', onPressed: () => change(true)),
+          : RetroDesktopButton(
+              Text('Show $name'),
+              onPressed: () => change(true),
+            ),
     );
 
 /// A working popup example, with its menu anchored to the trigger.
@@ -74,20 +78,27 @@ Widget kitPopup(String initial, {IconData? icon}) => kitValue(
       RetroDesktopMenuItem('Archive', 'Archive'),
     ],
     onSelected: change,
-    builder: (context, open) =>
-        RetroDesktopPopupButton(value, icon: icon, onPressed: open),
+    builder: (context, open) => RetroDesktopPopupButton(
+      Text(value),
+      icon: icon == null ? null : Icon(icon),
+      onPressed: open,
+    ),
   ),
 );
 
 /// The sample tabs a chrome demo shows.
 const kitTabs = [
-  RetroDesktopNavItem(label: 'Today', short: 'Today', icon: LucideIcons.house),
+  RetroDesktopNavItem(
+    label: 'Today',
+    short: 'Today',
+    icon: Icon(LucideIcons.house),
+  ),
   RetroDesktopNavItem(
     label: 'Places',
     short: 'Places',
-    icon: LucideIcons.compass,
+    icon: Icon(LucideIcons.compass),
   ),
-  RetroDesktopNavItem(label: 'You', short: 'You', icon: LucideIcons.user),
+  RetroDesktopNavItem(label: 'You', short: 'You', icon: Icon(LucideIcons.user)),
 ];
 
 List<RetroDesktopNavItem> _kitPlaces(ValueChanged<int> change) => [
@@ -120,7 +131,7 @@ Widget kitScreen({
 }) => _kitApp(
   brightness: brightness,
   home: RetroDesktopScaffold(
-    appBar: RetroDesktopAppBar(title: title),
+    appBar: RetroDesktopAppBar(title: Text(title)),
     footer: footer,
     fullBleed: bare || desk || maxWindowWidth != null,
     body: desk
@@ -164,20 +175,16 @@ Widget kitAppScreen({
   TextDirection? direction,
 }) => Semantics(
   container: true,
-  child: MaterialApp(
+  child: RetroDesktopApp(
     debugShowCheckedModeBanner: false,
     title: 'Retro Desktop',
     localizationsDelegates: kitWords(words),
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    builder: (context, child) => _kitDirected(
-      RetroDesktopHost(
-        light: kitTheme(Brightness.light),
-        dark: kitTheme(Brightness.dark),
-        brightness: brightness,
-        child: child ?? const SizedBox.shrink(),
-      ),
-      direction,
-    ),
+    theme: kitTheme(Brightness.light),
+    darkTheme: kitTheme(Brightness.dark),
+    brightness: brightness,
+    builder: (context, child) =>
+        _kitDirected(child ?? const SizedBox.shrink(), direction),
     home: home,
   ),
 );
@@ -191,7 +198,7 @@ Widget kitFilledScreen({
   brightness: brightness,
   home: RetroDesktopScaffold(
     scroll: false,
-    appBar: RetroDesktopAppBar(title: title),
+    appBar: RetroDesktopAppBar(title: Text(title)),
     body: body,
   ),
 );
@@ -219,7 +226,7 @@ class _KitBoundedWindow extends StatelessWidget {
           active: true,
           compact: true,
           child: RetroDesktopWindow(
-            title: title,
+            title: Text(title),
             child: RetroDesktopSections(children: sections),
           ),
         ),
@@ -274,9 +281,11 @@ Widget _kitDirected(Widget child, [TextDirection? direction]) =>
     };
 
 /// The preset's light and dark themes.
-RetroDesktopThemeData kitTheme(Brightness brightness) =>
-    kitShownTheme?.call(brightness) ??
-    RetroDesktopThemeData.preset(kitShownPreset, brightness);
+RetroDesktopThemeData kitTheme(Brightness brightness) {
+  final shown = kitShownTheme?.call(brightness);
+  if (shown != null) return shown;
+  return RetroDesktopThemeData.classic(brightness);
+}
 
 /// Whether a demo screen carries the sample menu bar (a brand and three
 /// sample places). The example app turns it off: its own app bar and side
@@ -289,25 +298,23 @@ Widget _kitApp({required Brightness brightness, required Widget home}) =>
       0,
       (active, change) => Semantics(
         container: true,
-        child: MaterialApp(
+        child: RetroDesktopApp(
           debugShowCheckedModeBanner: false,
           title: 'Retro Desktop',
           localizationsDelegates: kitWords(),
           supportedLocales: RawWidgetsLocalizations.supportedLocales,
+          theme: kitTheme(Brightness.light),
+          darkTheme: kitTheme(Brightness.dark),
+          brightness: brightness,
           builder: (context, child) => _kitDirected(
-            RetroDesktopHost(
-              light: kitTheme(Brightness.light),
-              dark: kitTheme(Brightness.dark),
-              brightness: brightness,
-              child: kitShownChrome
-                  ? RetroDesktopChromeScope(
-                      brand: _kitBrand,
-                      nav: _kitPlaces(change),
-                      active: active,
-                      child: child ?? const SizedBox.shrink(),
-                    )
-                  : child ?? const SizedBox.shrink(),
-            ),
+            kitShownChrome
+                ? RetroDesktopChromeScope(
+                    brand: _kitBrand,
+                    nav: _kitPlaces(change),
+                    active: active,
+                    child: child ?? const SizedBox.shrink(),
+                  )
+                : child ?? const SizedBox.shrink(),
           ),
           home: home,
         ),
@@ -322,9 +329,9 @@ Widget kitSection(String label, {required List<Widget> children}) =>
         // Keep each named component demonstration in its own reading group.
         container: true,
         explicitChildNodes: true,
-        child: RetroDesktopColumn(
+        child: KitColumn(
           gap: 12,
-          children: [RetroDesktopSectionHeader(label), ...children],
+          children: [RetroDesktopSectionHeader(Text(label)), ...children],
         ),
       ),
     );
@@ -381,21 +388,19 @@ Widget kitSpecimenStage({
   0,
   (active, change) => Semantics(
     container: true,
-    child: MaterialApp(
+    child: RetroDesktopApp(
       debugShowCheckedModeBanner: false,
       title: 'Retro Desktop',
       localizationsDelegates: kitWords(),
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      builder: (context, home) => RetroDesktopHost(
-        light: RetroDesktopThemeData.preset(style, Brightness.light),
-        dark: RetroDesktopThemeData.preset(style, Brightness.dark),
-        brightness: brightness,
-        child: RetroDesktopChromeScope(
-          brand: _kitBrand,
-          nav: _kitPlaces(change),
-          active: active,
-          child: home ?? const SizedBox.shrink(),
-        ),
+      theme: RetroDesktopThemeData.classic(),
+      darkTheme: RetroDesktopThemeData.classic(Brightness.dark),
+      brightness: brightness,
+      builder: (context, home) => RetroDesktopChromeScope(
+        brand: _kitBrand,
+        nav: _kitPlaces(change),
+        active: active,
+        child: home ?? const SizedBox.shrink(),
       ),
       home: _KitStage(frame: frame, child: child),
     ),
@@ -430,5 +435,92 @@ class _KitStage extends StatelessWidget {
       ),
       _KitPlace.screen => child,
     },
+  );
+}
+
+/// The gallery's own stack: [children] at the column's width, [gap] apart, on the look's column (the parts library's
+/// RetroDesktopColumn), which stands each row on a whole pixel: a part at a fractional offset draws its face on the
+/// pixel grid and its words off it.
+class KitColumn extends StatelessWidget {
+  /// A stack of [children].
+  const KitColumn({super.key, this.gap = 0, required this.children});
+
+  /// Space between children.
+  final double gap;
+
+  /// The stacked children, top to bottom.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) =>
+      RetroDesktopColumn(gap: gap, children: children);
+}
+
+/// The gallery's own grid: [columns] equal columns [gap] apart, each row as
+/// tall as its tallest child and [runGap] (or [gap]) under the one before.
+class KitGrid extends StatelessWidget {
+  /// A grid of [children].
+  const KitGrid({
+    super.key,
+    required this.columns,
+    this.gap = 8,
+    this.runGap,
+    required this.children,
+  });
+
+  /// How many columns each row has.
+  final int columns;
+
+  /// Space between columns.
+  final double gap;
+
+  /// Space between rows; [gap] when null.
+  final double? runGap;
+
+  /// The children, row by row.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => KitColumn(
+    gap: runGap ?? gap,
+    children: [
+      for (var i = 0; i < children.length; i += columns)
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: gap,
+            children: [
+              for (var k = i; k < i + columns; k++)
+                Expanded(
+                  child: k < children.length
+                      ? children[k]
+                      : const SizedBox.shrink(),
+                ),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
+/// The gallery's own pairing of an [object] and its words: the object at its
+/// own size, the words in the rest of the row.
+class KitBeside extends StatelessWidget {
+  /// [object] beside [child].
+  const KitBeside({super.key, required this.object, required this.child});
+
+  /// The object, at its own size.
+  final Widget object;
+
+  /// The words, in the rest of the row.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: 12,
+    children: [
+      object,
+      Expanded(child: child),
+    ],
   );
 }

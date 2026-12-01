@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 void _take(Object? _) {}
 
@@ -76,14 +77,17 @@ final _fills = <(String, Widget Function())>[
     'a progress bar',
     () => const RetroDesktopLinearProgressIndicator(
       value: .2,
-      label: 'Copying',
+      label: Text('Copying'),
       quiet: true,
     ),
   ),
   (
     'a slider',
-    () =>
-        const RetroDesktopSlider(label: 'Volume', value: .1, onChanged: _take),
+    () => const RetroDesktopSlider(
+      label: Text('Volume'),
+      value: .1,
+      onChanged: _take,
+    ),
   ),
 ];
 
@@ -98,7 +102,7 @@ void main() {
         builder: (context, child) => Directionality(
           textDirection: TextDirection.rtl,
           child: RetroDesktopTheme(
-            data: RetroDesktopThemeData.preset('classic', Brightness.light),
+            data: paletteTheme('classic', Brightness.light),
             child: child!,
           ),
         ),

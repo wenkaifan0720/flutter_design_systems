@@ -1,3 +1,211 @@
+## 2.0.0
+
+Retro Desktop goes from 0.9 to 2.0: the 1.0 round below never shipped on its own, and 2.0 adds what makes the look an
+app's own. From 2.0.0 a change that breaks an app comes only in a major release.
+
+- **Everything the look draws is a setting.** Nothing is held to a range any more: a shape, a corner's cut, a side's
+  width, a bevel's depth, a density's share, a stroke, a focus ring and a progress mark's size are drawn as given
+  (0.9 snapped a style's `shape` to the pixel grid, capped a cut at 2 and a side at 2, and held density between a
+  fifth less and a fifth more). `RetroDesktopShapes.onGrid` stays as a helper for an app that wants its own outline
+  kept to the grid; the parts no longer call it.
+- **Colours as given.** `RetroDesktopThemeData.from(primary:)` and `RetroDesktopThemeData(colors:)` use the colours
+  you give: no colour is walked lighter or darker to reach a contrast ratio, and the theme's `readable` is gone.
+  `RetroDesktopColors(chartTones:)` sets a chart's data inks as given; left out, they are five hues a fifth of the
+  wheel apart at one tone (dark by day, light by night) where 0.9 walked each to a contrast. The six palettes of the
+  look's own keep the inks 0.9 drew them in.
+- **Words are widgets.** A title, label, message or note takes a `Widget`: a `Text` is drawn in the look's lettering
+  (its own style merged over the part's), any other widget as given; the part's semantics read the text of a `Text`.
+  Fields take `label`, `hint`, `helper` and `error` widgets beside their strings; `RetroDesktopTable`,
+  `RetroDesktopDataTable`, `RetroDesktopTreeView`, `RetroDesktopToggleGroup`, `RetroDesktopChoices` and
+  `RetroDesktopCombobox` take a builder for their cells, labels or options; `RetroDesktopTooltip` takes `content`.
+  A router shell's `RetroDesktopTab` takes its glyph as a widget.
+- **A theme and a style for every part.** Eighteen more part themes on `RetroDesktopThemeData` (`tagTheme`,
+  `breadcrumbTheme`, `tableTheme`, `treeTheme`, `timelineTheme`, `calendarTheme`, `popoverTheme`,
+  `menuBarTheme`, `scrollTrackTheme`, `scrollThumbTheme`, `scrollArrowTheme`, `statusTheme`, `groupBoxTheme`,
+  `windowShadeTheme`, `ratingTheme`, `paginationTheme`, `colorPickerTheme`, `desktopTheme`), and a `style:` on
+  every part, the signature parts and states among them; a part's style wins over its theme, its theme over the
+  look's.
+- **Every style says what it reads.** Each part's `style` ends its doc with the slots the part reads ("Reads only
+  ..."). `RetroDesktopReorderableListView.style` was read nowhere (a no-op since it was added): it now draws the
+  list's frame, its rows' ground (`fill`) and their words (`foreground`, `textStyle`).
+- **An app's drawn glyph keeps its size.** A glyph an app draws with a builder (`RawGlyphs`) stands at the icon size
+  in force, centred, where a part gives it a fixed cell: it was stretched to the cell, as an `Icon` never is.
+- **Text styles by role.** `RetroDesktopThemeData(textStyles:)` takes a `RetroDesktopTextStyles`: a style of your own
+  merged over any role of `textTheme` (chrome, small, sub, head, big, title, body, row, read, note, caption, meta,
+  figure), with `copyWith`, `lerp` and equality.
+- **Signature options.** On the theme, each over the appearance's own: `desktop` (dither, solid, checker, bricks,
+  weave, a `RetroDesktopPattern.bitmap` of your own rows, a tiled `.image`), `titleBar` (pinstripes, band, gradient,
+  dither or plain; the title centred or at the start; boxes or buttons), `bevel` (depth, hard or soft, in on press),
+  `busy` (wristwatch or hourglass), `scrollArrows` (split, together or none), `strokes` and `focus`.
+- **Presets as code.** `example/lib/presets/presets.dart` and the README's Make it yours build five themes from these
+  settings (Teal desk, Graphite, One-bit, Workstation, Paper) for an app to copy; between them every option appears.
+
+- **Glyphs by role.** `RetroDesktopThemeData(glyphs:)` takes ui_core's `RawGlyphs`: the look's own glyph for each role
+  (the chevrons, close, check, sort, calendar, search, clear, the eye, the grip, busy and the rest) with yours merged
+  over it, `RawGlyphs.icons({RawGlyph.close: myIcon})` for icons or a builder for any widget; a role that points
+  mirrors right to left. `RetroDesktopGlyph(RawGlyph.close)` draws a role from the theme in a part of your own.
+- **Faces as ui_core's `RawTypeface`.** `RetroDesktopTypeface(chrome:, body:, mono:)` takes a `RawTypeface` each (its
+  family, package, fallback and cap height): words the look centres on a face stand on that face's own cap height.
+- **Tokens of your own.** `RetroDesktopThemeData(extensions:)` carries an app's `RawThemeExtension`s, copied and
+  lerped with the theme; `theme.extension<T>()` reads one.
+- **Motion as ui_core's `RawMotion`.** `RetroDesktopMotion(press:, state:, move:, raise:, travel:, leave:)` takes a
+  `RawMotion` each (`RawMotion.none`, `.timed(duration:, curve:)`, `.spring(...)`), still instant by default;
+  `RetroDesktopMotion.of(context)` gives the `RetroDesktopTimings` they come to, a duration and a curve per role, all
+  instant under Reduce Motion.
+- **Every style slot drawn.** A part's `style:` (`RetroDesktopStyle`, ui_core's `RawStyle`, which
+  `RetroDesktopStyle.from(fill:, foreground:, borderRadius:)` builds from plain values) now draws `iconColor`,
+  `borderRadius` (cut in the look's corners, or rounding your own border in its own corner style), `maximumSize`,
+  `fixedSize`, `alignment`, `mouseCursor`, `depth` (the bevel's width; 0 is flat), `shadows` (as given, by day and by
+  night), `tapTargetSize` (on the buttons; `Size.zero` hugs the face), `motion` and the background and foreground
+  builders.
+
+### Moving from 0.9
+
+1. Raise the constraint to `retro_desktop_ui: ^2.0.0`, and `ui_core: ^2.0.0` where the app names ui_core itself, and
+   run `dart fix --apply` (the package's `lib/fix_data.yaml`). It renames `RetroDesktopHost(light:, dark:)` and
+   `RetroDesktopPreview(light:, dark:)` to `theme:` and `darkTheme:` (and the fields),
+   `RetroDesktopRangeSlider(semanticFormatterCallback:)` to `valueLabel:`, and `RetroDesktopInput` to
+   `RetroDesktopTextField`.
+2. **Wrap words in `Text`.** dart fix cannot wrap an argument, so the analyzer lists each one ("The argument type
+   'String' can't be assigned to the parameter type 'Widget'"): `title: 'Save changes'` becomes
+   `title: const Text('Save changes')`, and a list of words `tabs: ['One', 'Two']` becomes
+   `tabs: const [Text('One'), Text('Two')]` (`RetroDesktopTabBar.tabs`, `RetroDesktopWindow.status`). The
+   parameters: `RetroDesktopActionSheet` (`title`, `message`, `cancelLabel`), `RetroDesktopAlert` (`title`, `body`,
+   `meta`), `RetroDesktopAmount` (`label`, `unit`), `RetroDesktopAppBar` (`title`, `subtitle`), `RetroDesktopBanner`
+   (`title`, `message`), `RetroDesktopBigFigure` (`unit`), `RetroDesktopBottomSheet` (`title`), `RetroDesktopButton`
+   (`label`), `RetroDesktopCard` (`title`), `RetroDesktopCheckRow` (`label`), `RetroDesktopChecklist` (`title`),
+   `RetroDesktopChip` (`label`), `RetroDesktopDayTile` (`month`, `weekday`), `RetroDesktopDialog` (`title`,
+   `message`), `RetroDesktopDialogAction` (`label`), `RetroDesktopDisclosure` (`title`, `subtitle`),
+   `RetroDesktopDocument` (`title`), `RetroDesktopEmpty` (`title`, `body`), `RetroDesktopEmptyState` (`title`,
+   `message`), `RetroDesktopErrorState` (`title`, `message`), `RetroDesktopFigureHero` (`title`, `unit`, `subtitle`),
+   `RetroDesktopFlag` (`label`), `RetroDesktopGaugeBlock` (`endLabel`, `footStart`, `footEnd`), `RetroDesktopGroupBox`
+   (`title`, `count`), `RetroDesktopHatchBars` (`spanWords`), `RetroDesktopHeroHeader` (`title`, `eyebrow`),
+   `RetroDesktopLinearProgressIndicator` (`label`), `RetroDesktopLink` (`label`), `RetroDesktopListSection` (`title`,
+   `footer`), `RetroDesktopListTile` (`title`, `subtitle`, `note`, `figure`), `RetroDesktopLoadingState` (`title`,
+   `message`), `RetroDesktopMeter` (`label`), `RetroDesktopMonthHead` (`title`), `RetroDesktopPartHead` (`title`,
+   `subtitle`), `RetroDesktopPictureCard` (`title`, `subtitle`, `figure`), `RetroDesktopPopover` (`label`),
+   `RetroDesktopPopupButton` (`value`), `RetroDesktopRangeShape` (`unit`, `keyLabel`, `dry`, `wet`),
+   `RetroDesktopRangeSlider` (`label`), `RetroDesktopReadingHead` (`title`, `subtitle`), `RetroDesktopSectionHeader`
+   (`title`, `subtitle`), `RetroDesktopSegmentedButton` (`label`), `RetroDesktopSheet` (`title`), `RetroDesktopSlider`
+   (`label`), `RetroDesktopSnackBar` (`message`, `title`, `actionLabel`), `RetroDesktopSpanBar` (`fromLabel`,
+   `toLabel`, `startLabel`, `endLabel`), `RetroDesktopSplitButton` (`label`), `RetroDesktopStatusView` (`title`,
+   `message`), `RetroDesktopSuccessState` (`title`, `message`), `RetroDesktopSwitchRow` (`label`),
+   `RetroDesktopTabBar` (`tabs`), `RetroDesktopTag` (`label`), `RetroDesktopTaskRow` (`title`, `subtitle`, `time`),
+   `RetroDesktopTreeBars` (`totalName`), `RetroDesktopWindow` (`title`, `info`, `infoEnd`, `infoFlag`, `status`),
+   `RetroDesktopWindowShade` (`title`).
+3. Icons: where a part took an `IconData`, wrap it: `icon: RetroDesktopGlyphs.book` is
+   `icon: const Icon(RetroDesktopGlyphs.book)`; a function that gave one (`iconOf`) returns the `Icon`, and a router
+   shell's `RetroDesktopTab(RetroDesktopGlyphs.folder, 'Files')` is `RetroDesktopTab(Icon(RetroDesktopGlyphs.folder),
+   'Files')`.
+4. Density and appearance: `RetroDesktopDensity.values` and a `switch` over the enum go; compare with the
+   constants or read `share`. `RetroDesktopAppearance` is a class too (its title bar, bevel, focus ring, busy mark
+   and scroll arrows open to `copyWith`): a `switch` over it needs a default branch.
+5. Focus: `copyWith(focus:)` takes a `RetroDesktopFocusRing` (colour, width, gap, inside or outside, dotted), any of
+   them drawn as given: `RetroDesktopFocusRing.platinum.copyWith(color: c)` is Platinum's ring in your colour.
+6. **Your own colours.** A brand colour 0.9 darkened to read is used as given: give `from(primary:)` the shade you
+   want to see, or set `colors.highlight` and `colors.onHighlight` yourself. A `surface` is used as given too: pass a
+   lighter one where 0.9's lift was relied on.
+7. **Your own shapes.** A style's `shape` or a theme's `shapes` that 0.9 snapped or replaced is drawn as given; to
+   keep 0.9's outline, pass it through `RetroDesktopTheme.of(context).shapes.onGrid(shape, fallback)`.
+8. The palettes: `RetroDesktopThemeData.presets`, `.palettes`, `.preset(id, brightness)`,
+   `RetroDesktopTheme.preset` and the factories `lagoon()`, `berry()`, `marmalade()`, `slate()` and `lime()` are
+   gone. Classic is `RetroDesktopThemeData.classic(brightness)` and `defaultPalette`. For another, copy its
+   `RetroDesktopColors` from the docs site and pass `RetroDesktopThemeData(colors:)` by day and by night to
+   `RetroDesktopApp(theme:, darkTheme:)` (or the host's); where the app stored a palette id it no longer offers, read
+   it as `defaultPalette`. A theme's `id` is `classic` or `custom`.
+9. Layout: `RetroDesktopColumn`, `RetroDesktopRow`, `RetroDesktopGridOf`, `RetroDesktopReach` and the other
+   layout helpers, `RetroDesktopPressable`, `RetroDesktopHighlight`, `RetroDesktopOnHighlight`,
+   `retroDesktopStates`, `retroDesktopTouchEditing` and `retroDesktopDeskWidth` are in
+   `package:retro_desktop_ui/retro_desktop_parts.dart`; import it where a file of your own builds a part with them.
+   The `Render*` classes are private but `RenderRetroDesktopColumn`, whose children carry
+   `RetroDesktopColumnParentData`.
+10. `RetroDesktopTab` is in `package:retro_desktop_ui/retro_desktop_host.dart`, with the host's pages.
+11. `RetroDesktopInventoryGallery` and the example's "All components" page are gone: the gallery shows every part by
+    kind. The text field's and text area's deprecated `initial` is gone: use `initialValue`.
+12. An app on `MaterialApp` with `RetroDesktopHost` in its `builder` may move to `RetroDesktopApp` (the same
+    parameters, and `theme`, `darkTheme`, `palette`, `brightness`, `density`) and drop material_ui; it need not.
+13. A file that imported `package:flutter/services.dart` only for the text input types may drop it
+    (`unnecessary_import`).
+14. **Faces.** `dart fix --apply` turns `RetroDesktopTypeface(chromeFamily: 'Brand')` into
+    `RetroDesktopTypeface(chrome: RawTypeface(family: 'Brand'))` (`bodyFamily` and `monoFamily` too). A read of
+    `typeface.chromeFamily` is `typeface.chrome.family`.
+15. **Motion.** A `Duration` given to `RetroDesktopMotion` is a `RawMotion`:
+    `RetroDesktopMotion(state: Duration(milliseconds: 100))` is
+    `RetroDesktopMotion(state: RawMotion.timed(duration: Duration(milliseconds: 100), curve: Curves.linear))` (0.9's
+    curve; leave `curve` out for ui_core's ease). Its `enter`, `exit` and `standard` curves are gone: each role carries
+    its own. `RetroDesktopMotion.of(context)` returns `RetroDesktopTimings`, whose durations read as before
+    (`.state`); dart fix renames its `standard`, `enter` and `exit` to `stateCurve`, `raiseCurve` and
+    `leaveCurve`.
+16. **A field's words from before 0.5.** `label`, `hint`, `helper` and `error` on a field are widgets again in 2.0,
+    so the 0.5 renames to `labelText`, `hintText`, `helperText` and `errorText` no longer run on them: where the
+    analyzer finds a `String` there, write the `...Text` name or wrap the words in `Text`.
+
+### From the 1.0 round
+
+- **ui_core 2.0.** This release needs ui_core 2.0.0.
+- **`RetroDesktopApp`: Retro Desktop's own app widget**, on Flutter's `WidgetsApp` as `CupertinoApp` is, with its
+  parameters (`home`, `routes`, `RetroDesktopApp.router`, `locale`, `builder` and the rest) and Retro Desktop's
+  own: `theme`, `darkTheme`, `palette`, `brightness` (null follows the device), `density` and `duration`. It
+  mounts `RetroDesktopHost`, builds every named route as a `RetroDesktopPageRoute` (the page changes in place),
+  gives the look's scroll bar, ui_core's words, Retro Desktop's dates and numbers, the direction of the app's language
+  (an Arabic or Hebrew app reads right to left with no translations of its own) and the Material and Cupertino words a
+  text field's menu reads. An app needs no MaterialApp and no material_ui import: the README installs
+  `retro_desktop_ui` alone. `MaterialApp`, `CupertinoApp` or `WidgetsApp` with `RetroDesktopHost` in its
+  `builder` works as before.
+- **One scroll bar, the look's.** `RetroDesktopScrollBehavior`, which `RetroDesktopApp` installs, gives an app's own
+  scroll views the theme's bar and no glow or stretch, so a list never shows Flutter's grey bar beside the look's.
+- **One palette and your own.** The package carries Classic, `RetroDesktopThemeData.defaultPalette` and
+  `RetroDesktopThemeData.classic(brightness)`, and the ways to build yours: `RetroDesktopThemeData.from(primary:)`
+  for a brand's highlight, `RetroDesktopThemeData(colors:)` for every colour (Classic's `colors` with `copyWith`),
+  and `RetroDesktopThemeData.fromPalette` for an app's own `RawNamedPalette`s in a palette menu. The five other
+  palettes (lagoon, berry, marmalade, slate, lime) are code to copy on the docs site; the suite keeps checking them as
+  an app's own colours. The README's Palettes section is now Colour.
+- **A palette swatch.** `RetroDesktopPaletteSwatch(palette)` draws `RetroDesktopThemeData.defaultPalette` (or an
+  app's own `RawNamedPalette`) beside its name in a settings choice: a little desk in the palette's colours, a
+  platinum window toward its trailing corner with its title bar in the highlight, all in the look's one-pixel outline,
+  so it keeps its edge on the page by day and by night. It takes an icon's size where it stands (the ambient
+  `IconTheme`), so it goes in a list tile's `leading`, a menu row or a segment's icon, and mirrors right to left.
+  The example's settings use it (they drew their own swatches) and the README's Colour section names it.
+- **Icons are widgets**, as Flutter's `NavigationDestination` and `MenuItemButton` take them: every part that took an
+  `IconData` for its glyph (a destination, a button group's item, a toggle's, a tag's, a banner's, a state view's, a
+  menu item's, a tree's `iconOf` and the rest) takes a `Widget` (an `Icon`, an image, a mark of the app's own),
+  drawn at the part's icon size in its ink. `RetroDesktopTab`, the host library's list of places, keeps its
+  `IconData`.
+- **`RetroDesktopDensity` is a class**, as Flutter's `VisualDensity` is: `standard`, `comfortable` and `compact`
+  stay as constants, `RetroDesktopDensity(share)` takes any step between 0.8 and 1.2, and `adaptivePlatformDensity`
+  is unchanged.
+- **A style's shape is held to the pixel grid** (`RetroDesktopShapes.onGrid`): a `RetroDesktopBorder` cuts its
+  corners by 0 to 2 whole pixels, a `CircleBorder` stays round, a `RoundedRectangleBorder` keeps corners of up to 8
+  pixels, snapped to whole ones, in Platinum (square in Chisel), and a larger radius, a stadium or any other border
+  gives the part its own shape back, where a stadium was drawn smooth and off the grid. A side keeps to 1 or 2 pixels.
+- **The focus ring takes a colour, not a shape.** A theme's `copyWith(focusColor:)` sets the ring's colour (held to
+  3:1 on the window's face); its geometry is the appearance's (Platinum's ring, Chisel's dotted rectangle).
+- **A notice stays long enough to act on.** `showRetroDesktopSnackBar` stands 5 seconds, 10 with an action (time to
+  reach it), unless given a `duration`; a pointer resting on it, the keyboard in it or a screen reader on one with an
+  action keeps it, as before.
+- **Focus shows for the keyboard only**, everywhere: a list table's row and a rating's star pressed with a pointer no
+  longer ring themselves (they showed the ring until the focus left), as the buttons, rows and the button that raised
+  a closed dialog already did.
+- Every choice control announces as ui_core's `RawSegmentedButton` does, and a test holds each to it: a segmented
+  button, `RetroDesktopChoices` and a one-choice toggle group read as radios in a group (checked, one of a mutually
+  exclusive group), a many-choice toggle group and a chip as toggle buttons (selected or not). The segmented button
+  and the choice tiles said only "selected".
+- **`RetroDesktopColumn` grows with what it holds.** A column under a window that grew later (the settings window's
+  Advanced disclosure opening) laid its rows past the window's foot by 6 pixels; it now takes its rows' height.
+- **The text input types come with the main library.** It re-exports `SmartDashesType`, `SmartQuotesType`,
+  `TextCapitalization`, `TextInputAction` and `TextInputType` from `package:flutter/services.dart`, as material_ui's
+  and cupertino_ui's text fields do.
+- **A long label is never cut mid-word.** At any text size a tab stands no wider than its strip and its label ends in
+  an ellipsis, as a tree row's and a list table row's do (a tab ran past the strip's edge, cut through a word); a
+  screen reader hears each whole. List rows, menu items and a select's options wrap and grow with their words.
+- **`RetroDesktopTag(style:)` and `RetroDesktopFlag(icon:)`**: a tag takes a `RetroDesktopStyle` as the other parts
+  do, and a flag its own glyph.
+- Each table's dartdoc says which to use: `RetroDesktopTable` for a few rows of facts, `RetroDesktopDataTable` for
+  rows to sort and choose, `RetroDesktopListTable` for a file-browser list of documents.
+- **Breaking: the main library is the parts an app places.** The five palettes, the look's layout stand-ins, the
+  page generator's glue, the component inventory and the building blocks a copied part uses leave it; "Moving from
+  0.9" lists each with what to use instead.
+
 ## 0.9.0
 
 - Needs ui_core 0.9.0, the API ui_core keeps for 1.0. retro_desktop_ui's libraries pass ui_core's on, so its renames
@@ -51,147 +259,341 @@
 ## 0.8.1
 
 - Requires ui_core 0.8.7.
-- On a phone a bottom sheet (`showRetroDesktopBottomSheet`) stands on `RetroDesktopAppShell`'s strip and on a page's foot, as the family's sheets do on ui_core's `RawBottomSheetRoute`, and a drag down closes it. It covered the strip, and with a home-indicator inset it stood above the inset with the strip's foot showing under it. On a desk it still opens as a window.
-- In English a date field's day and `RetroDesktopFormat.mediumDate` read month first, "Oct 2, 2026", as the docs said (ui_core 0.8.6 writes English dates so); British English and other languages keep their own order.
-- A description list's glyphs stand in one column at the start of the labels' column, the labels still against their values: each glyph stood just before its end-aligned label and stepped in and out with the labels' lengths.
-- On a desk a page's footer holds its buttons at the strip's end, on the desk's margin, as on a phone: they ended at the window's end, mid-strip on a wide desk.
-- Under `RetroDesktopAppShell` on a desk a page's own bar leaves its title to the window the page stands in, whose title bar says it: the title showed twice. A page's way back and its actions stay in its bar.
-- A text field's, a text area's and an input's first words are their `initialValue`, Flutter's name (`TextFormField.initialValue`); `initial` still gives them, deprecated, and `dart fix` moves it.
-- Fields keep to a line that reads: a text, password, date or select field, the combobox and an input group stand at most 520 wide (`RetroDesktopTextField.measure`), their label and note with them, at the start of a wider column. A form across a desk's window ran its fields 890 wide. A search field still stands as wide as the list it searches.
-- A segmented button's and a radio group's label is set as a list section's title is, as a group box's title headed its buttons: a settings page's headings match. One field's label stays in the reading face.
-- Docs: the host's section says how to offer the appearance (both themes built from the palette, `copyWith(appearance: ...)`); the form names `RawFormState.reset`, a text field's `initialValue` and `RetroDesktopFormat.mediumDate`; the places name `modeForWidth` for a sidebar; the shape table says a part's own corners are fixed (ui_core 0.8.5's corners: each appearance's pixel art).
+- On a phone a bottom sheet (`showRetroDesktopBottomSheet`) stands on `RetroDesktopAppShell`'s strip and on a page's
+foot, as the family's sheets do on ui_core's `RawBottomSheetRoute`, and a drag down closes it. It covered the strip,
+and with a home-indicator inset it stood above the inset with the strip's foot showing under it. On a desk it still
+opens as a window.
+- In English a date field's day and `RetroDesktopFormat.mediumDate` read month first, "Oct 2, 2026", as the docs said
+(ui_core 0.8.6 writes English dates so); British English and other languages keep their own order.
+- A description list's glyphs stand in one column at the start of the labels' column, the labels still against their
+values: each glyph stood just before its end-aligned label and stepped in and out with the labels' lengths.
+- On a desk a page's footer holds its buttons at the strip's end, on the desk's margin, as on a phone: they ended at
+the window's end, mid-strip on a wide desk.
+- Under `RetroDesktopAppShell` on a desk a page's own bar leaves its title to the window the page stands in, whose
+title bar says it: the title showed twice. A page's way back and its actions stay in its bar.
+- A text field's, a text area's and an input's first words are their `initialValue`, Flutter's name
+(`TextFormField.initialValue`); `initial` still gives them, deprecated, and `dart fix` moves it.
+- Fields keep to a line that reads: a text, password, date or select field, the combobox and an input group stand at
+most 520 wide (`RetroDesktopTextField.measure`), their label and note with them, at the start of a wider column. A
+form across a desk's window ran its fields 890 wide. A search field still stands as wide as the list it searches.
+- A segmented button's and a radio group's label is set as a list section's title is, as a group box's title headed
+its buttons: a settings page's headings match. One field's label stays in the reading face.
+- Docs: the host's section says how to offer the appearance (both themes built from the palette, `copyWith(appearance:
+...)`); the form names `RawFormState.reset`, a text field's `initialValue` and `RetroDesktopFormat.mediumDate`; the
+places name `modeForWidth` for a sidebar; the shape table says a part's own corners are fixed (ui_core 0.8.5's
+corners: each appearance's pixel art).
 
 ## 0.8.0
 
 - Requires ui_core 0.8.4.
-- `RetroDesktopAppShell` and `RetroDesktopAppShell.branches`: the app's places and its pages through ui_core's `RawAdaptiveShell`, at every width. Under `retroDesktopDeskWidth` the places stand in the phone's strip at the foot, the current one lit like a pressed key, the `action` a square button in its middle, and each page draws its own menu bar with the app's `brand`; on a desk the places are the menu bar's menus beside the `brand`, the `action`, `utility` and `initials` at its end, and each page's own bar stands under it with its way back, its subtitle and its actions. `modeForWidth` moves that width. A screen reader hears the places as tabs, the current one selected; the arrows move along them, Enter or Space chooses one, and F6 moves to the page. `.branches` keeps a stack of pages for each place: a page pushed on one keeps the menu bar while the phone's strip steps away, and back pops it. Notices stand above the strip.
-- `RetroDesktopAppAction` (icon, label, onPressed, accent), in the main library: the app's one act beside its places, a square button in the middle of the phone's strip and an icon at the menu bar's end on a desk.
-- **Breaking:** `RetroDesktopHost` moves to the main library (it left `package:retro_desktop_ui/retro_desktop_host.dart`): the app's one mount, around its navigator (an app's `builder:`). It takes a `palette`, one of `RetroDesktopThemeData.palettes` (the six presets as ui_core's `RawNamedPalette`s, for an app's palette picker), and builds both appearances from it when `light` or `dark` is left out. A change of appearance or palette is at once, as every Retro Desktop change of state is; an app that wants it to cross-fade gives a `duration` (at once under Reduce Motion all the same).
-- A text field checks itself in a `RawForm`: `validator`, `onSaved` and `autovalidateMode`, as Flutter's `TextFormField`. An error draws the field's edge heavier and the warning sign before its words.
-- `RetroDesktopDateField`: a day in a form, its box sunk as a text field's, showing the day in the one medium date (`RetroDesktopFormat.mediumDate`: "Oct 2, 2026", in the device's language) or its `hintText` while `value` is null; a press, Enter or Space opens the date dialog on the day shown. It stands as tall as a text field beside it, under a finger the whole reach. In a `RawForm` a `validator` checks the day.
-- In one column every field takes the column's width, as Material's fields do: a select and the combobox, from 600 wide up as below it (they stood at most 320 wide, at the column's start). A select standing alone (a toolbar's filter) is given a width, as a pop-up menu keeps to its items.
+- `RetroDesktopAppShell` and `RetroDesktopAppShell.branches`: the app's places and its pages through ui_core's
+`RawAdaptiveShell`, at every width. Under `retroDesktopDeskWidth` the places stand in the phone's strip at the foot,
+the current one lit like a pressed key, the `action` a square button in its middle, and each page draws its own menu
+bar with the app's `brand`; on a desk the places are the menu bar's menus beside the `brand`, the `action`, `utility`
+and `initials` at its end, and each page's own bar stands under it with its way back, its subtitle and its actions.
+`modeForWidth` moves that width. A screen reader hears the places as tabs, the current one selected; the arrows move
+along them, Enter or Space chooses one, and F6 moves to the page. `.branches` keeps a stack of pages for each place: a
+page pushed on one keeps the menu bar while the phone's strip steps away, and back pops it. Notices stand above the
+strip.
+- `RetroDesktopAppAction` (icon, label, onPressed, accent), in the main library: the app's one act beside its places,
+a square button in the middle of the phone's strip and an icon at the menu bar's end on a desk.
+- **Breaking:** `RetroDesktopHost` moves to the main library (it left
+`package:retro_desktop_ui/retro_desktop_host.dart`): the app's one mount, around its navigator (an app's `builder:`).
+It takes a `palette`, one of `RetroDesktopThemeData.palettes` (the six presets as ui_core's `RawNamedPalette`s, for an
+app's palette picker), and builds both appearances from it when `light` or `dark` is left out. A change of appearance
+or palette is at once, as every Retro Desktop change of state is; an app that wants it to cross-fade gives a
+`duration` (at once under Reduce Motion all the same).
+- A text field checks itself in a `RawForm`: `validator`, `onSaved` and `autovalidateMode`, as Flutter's
+`TextFormField`. An error draws the field's edge heavier and the warning sign before its words.
+- `RetroDesktopDateField`: a day in a form, its box sunk as a text field's, showing the day in the one medium date
+(`RetroDesktopFormat.mediumDate`: "Oct 2, 2026", in the device's language) or its `hintText` while `value` is null; a
+press, Enter or Space opens the date dialog on the day shown. It stands as tall as a text field beside it, under a
+finger the whole reach. In a `RawForm` a `validator` checks the day.
+- In one column every field takes the column's width, as Material's fields do: a select and the combobox, from 600
+wide up as below it (they stood at most 320 wide, at the column's start). A select standing alone (a toolbar's filter)
+is given a width, as a pop-up menu keeps to its items.
 - A select says it is expanded while its menu is open, as the combobox says its list is.
-- A list row's name reads its status tag; a control at a row's end keeps its own semantics node and its own press (a row's menu is reachable), and the rule above a row with an action runs under the action.
-- A reorderable row shows its focus ring on Tab after a mouse moved over it before any key: it follows ui_core's `RawFocusShown`.
-- A title bar draws only the boxes that act: a window that can't close draws no close box, as the period's. A page's subtitle stands in the info strip under its window's title. On a desk a page's own bar under the shell's menu bar and its footer's buttons keep to the page's window, not the screen's ends; on a phone the footer's buttons stand at its end too, as a dialog's. An app bar's way back stands 8 clear of its title. A description list draws its glyphs. Tags are flat.
+- A list row's name reads its status tag; a control at a row's end keeps its own semantics node and its own press (a
+row's menu is reachable), and the rule above a row with an action runs under the action.
+- A reorderable row shows its focus ring on Tab after a mouse moved over it before any key: it follows ui_core's
+`RawFocusShown`.
+- A title bar draws only the boxes that act: a window that can't close draws no close box, as the period's. A page's
+subtitle stands in the info strip under its window's title. On a desk a page's own bar under the shell's menu bar and
+its footer's buttons keep to the page's window, not the screen's ends; on a phone the footer's buttons stand at its
+end too, as a dialog's. An app bar's way back stands 8 clear of its title. A description list draws its glyphs. Tags
+are flat.
 - Tags', chips', segments' and chart legends' glyphs scale with text.
-- **Breaking:** a control's `label` is the words it draws; a name only a screen reader hears is `semanticLabel`. Renamed on 32 widgets: `RetroDesktopButtonGroup`, `RetroDesktopToggleGroup`, `RetroDesktopChart`, `RetroDesktopSparkline`, `RetroDesktopLineChart`, `RetroDesktopBarChart`, `RetroDesktopAreaChart`, `RetroDesktopPieChart`, `RetroDesktopMedia`, `RetroDesktopIconButton`, `RetroDesktopCheckbox`, `RetroDesktopChoiceBox`, `RetroDesktopTabBar`, `RetroDesktopSwitch`, `RetroDesktopScrollArea`, `RetroDesktopResizable`, `RetroDesktopTreeView`, `RetroDesktopNavigationDrawer`, `RetroDesktopNavigationRail`, `RetroDesktopPageDots`, `RetroDesktopMenu`, `RetroDesktopMenuBar`, `RetroDesktopListTile`, `RetroDesktopPicture`, `RetroDesktopSurface`, `RetroDesktopBadge`, `RetroDesktopCircularProgressIndicator`, `RetroDesktopSkeleton`, `RetroDesktopBreadcrumb`, `RetroDesktopPagination`, `RetroDesktopRating`, `RetroDesktopFileUpload`. `dart fix --apply` moves a caller (the parameter and the field).
-- **Breaking:** what 0.7.0 and 0.2.0 deprecated is gone: `RetroDesktopChromeMetrics.touchTarget` and `retroDesktopReach` (read the floor in effect, `RawTapTargets.of(context).touch`, or `RetroDesktopChromeMetrics.targetOf`), and `RetroDesktopThemeData.copyWith(motion:)` (`dart fix --apply` drops it; Retro Desktop is instant, as the period was).
-- Retro Desktop opens none of ui_core's `RawShapeScheme`: `RetroDesktopThemeData.shapes` says why in a table (corners are a whole-pixel stair or square by the appearance, strokes are whole pixels, the bevels are pixel art per appearance), and `appearance` is the choice it offers.
-- The example is Shelf, one app to copy: the host by day, by night and with the system, the shell with three places, a list with a pushed detail, a checked form with a date, a dialog, and settings with the six palettes. The gallery moved to `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`).
-- The README installs a whole app, mounts `RetroDesktopHost`, and builds an app from the shell, a list, a detail, a form and settings.
+- **Breaking:** a control's `label` is the words it draws; a name only a screen reader hears is `semanticLabel`.
+Renamed on 32 widgets: `RetroDesktopButtonGroup`, `RetroDesktopToggleGroup`, `RetroDesktopChart`,
+`RetroDesktopSparkline`, `RetroDesktopLineChart`, `RetroDesktopBarChart`, `RetroDesktopAreaChart`,
+`RetroDesktopPieChart`, `RetroDesktopMedia`, `RetroDesktopIconButton`, `RetroDesktopCheckbox`,
+`RetroDesktopChoiceBox`, `RetroDesktopTabBar`, `RetroDesktopSwitch`, `RetroDesktopScrollArea`,
+`RetroDesktopResizable`, `RetroDesktopTreeView`, `RetroDesktopNavigationDrawer`, `RetroDesktopNavigationRail`,
+`RetroDesktopPageDots`, `RetroDesktopMenu`, `RetroDesktopMenuBar`, `RetroDesktopListTile`, `RetroDesktopPicture`,
+`RetroDesktopSurface`, `RetroDesktopBadge`, `RetroDesktopCircularProgressIndicator`, `RetroDesktopSkeleton`,
+`RetroDesktopBreadcrumb`, `RetroDesktopPagination`, `RetroDesktopRating`, `RetroDesktopFileUpload`. `dart fix --apply`
+moves a caller (the parameter and the field).
+- **Breaking:** what 0.7.0 and 0.2.0 deprecated is gone: `RetroDesktopChromeMetrics.touchTarget` and
+`retroDesktopReach` (read the floor in effect, `RawTapTargets.of(context).touch`, or
+`RetroDesktopChromeMetrics.targetOf`), and `RetroDesktopThemeData.copyWith(motion:)` (`dart fix --apply` drops it;
+Retro Desktop is instant, as the period was).
+- Retro Desktop opens none of ui_core's `RawShapeScheme`: `RetroDesktopThemeData.shapes` says why in a table (corners
+are a whole-pixel stair or square by the appearance, strokes are whole pixels, the bevels are pixel art per
+appearance), and `appearance` is the choice it offers.
+- The example is Shelf, one app to copy: the host by day, by night and with the system, the shell with three places, a
+list with a pushed detail, a checked form with a date, a dialog, and settings with the six palettes. The gallery moved
+to `example/lib/gallery.dart` (`flutter run -t lib/gallery.dart`).
+- The README installs a whole app, mounts `RetroDesktopHost`, and builds an app from the shell, a list, a detail, a
+form and settings.
 
 ## 0.7.1
 
-- The light stands at the top start: the top left, and the top right under a right-to-left `Directionality`. Every bevel, groove and drop shadow takes its light and shade from it, in both appearances (buttons, fields, segmented buttons and toggles, sliders and their grips, a select's drop button, windows and their title boxes, group boxes, toolbars, list rows and heads, folder tiles, gauges, scale and span bars, menus, dialogs and the rest), and a held face's words and a held star sink away from it, so a part right to left is the mirror of itself left to right, through a press as at rest. Before, the light stood at the top left in either direction and the shadows fell to the right. A day tile's words keep to its face at the start, its sheets stepping out toward the end. Left-to-right drawing is unchanged, but for a part an app draws under a horizontal flip (`Transform.flip(flipX: true)`), which now keeps its light at the top left on the screen, as it is seen, where it turned round with the flip.
-- `RetroDesktopPixelGrid` draws by the reading direction of its box (`direction`, `litFromRight`): `bevel` lights the start, `grooveDown` cuts a groove with its shade toward the light, `fall` steps away from the light, and `lit` draws a part lit from the top left as its mirror right to left. Right to left, an x halfway between two device pixels snaps to the one toward the end, so a part lands on the grid as the mirror of itself. `RetroDesktopPixelPaint` gives its painter the ambient `Directionality` (`RenderRetroDesktopPixelPaint.direction`), and `RetroDesktopPixelGrid.plain` takes a `direction`. In `retro_desktop_parts`, `retroDesktopFall` gives the step away from the light for a direction (the `width` a `retroDesktopBevelStep` takes), and `RetroDesktopSunkenPainter` takes a `textDirection`.
-- Right to left, a `RetroDesktopSpanBar`'s mark stands with its middle on its value, as left to right. Before, it stood a pixel off its mirror.
+- The light stands at the top start: the top left, and the top right under a right-to-left `Directionality`. Every
+bevel, groove and drop shadow takes its light and shade from it, in both appearances (buttons, fields, segmented
+buttons and toggles, sliders and their grips, a select's drop button, windows and their title boxes, group boxes,
+toolbars, list rows and heads, folder tiles, gauges, scale and span bars, menus, dialogs and the rest), and a held
+face's words and a held star sink away from it, so a part right to left is the mirror of itself left to right, through
+a press as at rest. Before, the light stood at the top left in either direction and the shadows fell to the right. A
+day tile's words keep to its face at the start, its sheets stepping out toward the end. Left-to-right drawing is
+unchanged, but for a part an app draws under a horizontal flip (`Transform.flip(flipX: true)`), which now keeps its
+light at the top left on the screen, as it is seen, where it turned round with the flip.
+- `RetroDesktopPixelGrid` draws by the reading direction of its box (`direction`, `litFromRight`): `bevel` lights the
+start, `grooveDown` cuts a groove with its shade toward the light, `fall` steps away from the light, and `lit` draws a
+part lit from the top left as its mirror right to left. Right to left, an x halfway between two device pixels snaps to
+the one toward the end, so a part lands on the grid as the mirror of itself. `RetroDesktopPixelPaint` gives its
+painter the ambient `Directionality` (`RenderRetroDesktopPixelPaint.direction`), and `RetroDesktopPixelGrid.plain`
+takes a `direction`. In `retro_desktop_parts`, `retroDesktopFall` gives the step away from the light for a direction
+(the `width` a `retroDesktopBevelStep` takes), and `RetroDesktopSunkenPainter` takes a `textDirection`.
+- Right to left, a `RetroDesktopSpanBar`'s mark stands with its middle on its value, as left to right. Before, it
+stood a pixel off its mirror.
 - The README's floor line names ui_core's touch floor, 40.
 
 ## 0.7.0
 
 - Requires ui_core 0.7.2.
-- Tap targets follow ui_core's floor (`RawTapTargets`). Under a finger a control reaches 40 square, ui_core's touch floor; under a pointer the desk's rows and buttons stand at least 40 tall, or the pointer floor where it is taller. An app's `RawTapTargetScope` sets both, and the floor follows the input rather than the platform: a Mac with a touch screen (`input: RawInput.touch`) takes the touch floor, and an Android app driven by a mouse keeps the desk's. Before, the look's own 48 under a finger and 44 under a pointer, chosen by platform.
-- `RetroDesktopTheme` declares the floors it stands on, ui_core's (`RawTapTargets.fallback`), in a `RawTapTargetScope` for its subtree, unless the app declared its own above it. Before, it declared none.
-- On a phone, a window's close box reaches the touch floor in effect across the title bar's stripes, as its other controls do; before, the default floor whatever the app's `RawTapTargetScope` declared.
-- Deprecated: `RetroDesktopChromeMetrics.touchTarget` and `retroDesktopReach`, which name only the default touch floor. Read the floor in effect, `RawTapTargets.of(context).touch`, or `RetroDesktopChromeMetrics.targetOf`. Both are now getters, no longer constants.
-- `RetroDesktopBreadcrumb` and `RetroDesktopToolbar` lay out as ui_core's chip groups (`RawChipGroup`): each part's reach takes the room between the faces, so the crumbs and tools stand the look's spacing apart as drawn, and a trail that wraps starts each line at its start edge. Before, each reach was added to the spacing, so the faces stood further apart than the look's spacing, and a line of a wrapped trail that began with a link began further in.
-- `RetroDesktopThemeData.from` derives its palette with ui_core's palette maths (`RawPalette`). The machine's grey keeps the brand colour's hue at the period's lightness (no darker than tone 85 by day, no lighter than 34 by night); the words, the highlight, the edges and the chart's tones each take the nearest tone of their own hue that reads on every ground; and the highlight carries white words by day and black by night. Before, they were mixed toward the ink, black or white, until they read.
-- A sixth palette, lime: `RetroDesktopThemeData.lime()`, a sage grey on a lime-green desk with a deep lime highlight, and a lime lamp over moss at night. `RetroDesktopThemeData.presets` lists the six, classic first.
-- `RetroDesktopTypeface.fallback`: the families to draw a script the faces lack, given to every text style and to the Material theme the look builds, as `ThemeData.fontFamilyFallback` does.
-- Behind another window, a list table's selected row stays in sight by night: the machine's grey a step lighter than the paper. Before, it took the pressed grey, which by night is the paper's own, and the row read as unselected.
+- Tap targets follow ui_core's floor (`RawTapTargets`). Under a finger a control reaches 40 square, ui_core's touch
+floor; under a pointer the desk's rows and buttons stand at least 40 tall, or the pointer floor where it is taller. An
+app's `RawTapTargetScope` sets both, and the floor follows the input rather than the platform: a Mac with a touch
+screen (`input: RawInput.touch`) takes the touch floor, and an Android app driven by a mouse keeps the desk's. Before,
+the look's own 48 under a finger and 44 under a pointer, chosen by platform.
+- `RetroDesktopTheme` declares the floors it stands on, ui_core's (`RawTapTargets.fallback`), in a `RawTapTargetScope`
+for its subtree, unless the app declared its own above it. Before, it declared none.
+- On a phone, a window's close box reaches the touch floor in effect across the title bar's stripes, as its other
+controls do; before, the default floor whatever the app's `RawTapTargetScope` declared.
+- Deprecated: `RetroDesktopChromeMetrics.touchTarget` and `retroDesktopReach`, which name only the default touch
+floor. Read the floor in effect, `RawTapTargets.of(context).touch`, or `RetroDesktopChromeMetrics.targetOf`. Both are
+now getters, no longer constants.
+- `RetroDesktopBreadcrumb` and `RetroDesktopToolbar` lay out as ui_core's chip groups (`RawChipGroup`): each part's
+reach takes the room between the faces, so the crumbs and tools stand the look's spacing apart as drawn, and a trail
+that wraps starts each line at its start edge. Before, each reach was added to the spacing, so the faces stood further
+apart than the look's spacing, and a line of a wrapped trail that began with a link began further in.
+- `RetroDesktopThemeData.from` derives its palette with ui_core's palette maths (`RawPalette`). The machine's grey
+keeps the brand colour's hue at the period's lightness (no darker than tone 85 by day, no lighter than 34 by night);
+the words, the highlight, the edges and the chart's tones each take the nearest tone of their own hue that reads on
+every ground; and the highlight carries white words by day and black by night. Before, they were mixed toward the ink,
+black or white, until they read.
+- A sixth palette, lime: `RetroDesktopThemeData.lime()`, a sage grey on a lime-green desk with a deep lime highlight,
+and a lime lamp over moss at night. `RetroDesktopThemeData.presets` lists the six, classic first.
+- `RetroDesktopTypeface.fallback`: the families to draw a script the faces lack, given to every text style and to the
+Material theme the look builds, as `ThemeData.fontFamilyFallback` does.
+- Behind another window, a list table's selected row stays in sight by night: the machine's grey a step lighter than
+the paper. Before, it took the pressed grey, which by night is the paper's own, and the row read as unselected.
 - A description list's label and its value share a baseline. Before, the smaller label stood 2 pixels below its value.
-- A date picker's and a time picker's titles are in the app's language (ui_core's `RawPickerWords`) where it is not English. Before, they read "Choose a date" and "Choose a time" in every language.
-- The README opens with a first app of ten lines; the example's Type and colour page shows the six palettes by day and by night.
+- A date picker's and a time picker's titles are in the app's language (ui_core's `RawPickerWords`) where it is not
+English. Before, they read "Choose a date" and "Choose a time" in every language.
+- The README opens with a first app of ten lines; the example's Type and colour page shows the six palettes by day and
+by night.
 
 ## 0.6.1
 
-- A `RetroDesktopSegmentedButton`'s segments and a `RetroDesktopRadioGroup`'s options measure their words again when the system's fonts change, so from 600, where the group keeps to its widest word, every word stands whole in the face it is drawn in. A web app draws a script its faces lack (Arabic) in a face the browser fetches after the first frame, and the group kept the width it had measured before that face came: an Arabic segment lost its last letter, "منخفضة" reading "منخفض".
+- A `RetroDesktopSegmentedButton`'s segments and a `RetroDesktopRadioGroup`'s options measure their words again when
+the system's fonts change, so from 600, where the group keeps to its widest word, every word stands whole in the face
+it is drawn in. A web app draws a script its faces lack (Arabic) in a face the browser fetches after the first frame,
+and the group kept the width it had measured before that face came: an Arabic segment lost its last letter, "منخفضة"
+reading "منخفض".
 
 ## 0.6.0
 
-- Requires ui_core 0.6.0. The kit's names the look shows take ui_core 0.6.0's `Raw` names (`RawWidgetsLocalizations` for `DesignLocalizations`, `RawCombobox` for `DesignCombobox`, and the rest); the old names still compile, deprecated, and `dart fix` moves them.
+- Requires ui_core 0.6.0. The kit's names the look shows take ui_core 0.6.0's `Raw` names (`RawWidgetsLocalizations`
+for `DesignLocalizations`, `RawCombobox` for `DesignCombobox`, and the rest); the old names still compile, deprecated,
+and `dart fix` moves them.
 - `RetroDesktopDialog` takes `constraints`, as Material's `Dialog` does: by default the window is at most 520 wide.
-- `showRetroDesktopDatePicker`'s window is as wide as its month and the window's margins, with the month on its middle. Before, on a desk the month took three fifths of a 520 window and the rest stood empty.
-- A sheet raised by `showRetroDesktopBottomSheet` carries its close box alone in its title bar, on a desk too: a modal sheet is neither zoomed nor shaded. Before, on a desk it carried zoom and collapse boxes that did nothing.
-- A title bar without zoom and collapse boxes (a phone's window, a sheet) runs its stripes on to its end, as far in from it as they start from the close box's side. Before, they stopped short where the boxes would stand, an empty slot.
-- A list that opens from a focused `RetroDesktopCombobox` hangs clear of the field's focus ring, on whichever side it opens, as a `RetroDesktopSelect`'s does. Before, it covered the ring's foot.
-- A notice from `showRetroDesktopSnackBar` sets its words and keys on one line when they fit, the keys at the line's end; on a desk it is as wide as they need, up to 520, on its room's middle. A notice too long for one line keeps its keys below its words, at the end. Before, the keys always stood on a row of their own, in a box 520 wide on a desk.
-- On a phone a notice stands 12 in from the screen's sides, as a page's window does, so their edges line up. Before, it stood 16 in.
+- `showRetroDesktopDatePicker`'s window is as wide as its month and the window's margins, with the month on its
+middle. Before, on a desk the month took three fifths of a 520 window and the rest stood empty.
+- A sheet raised by `showRetroDesktopBottomSheet` carries its close box alone in its title bar, on a desk too: a modal
+sheet is neither zoomed nor shaded. Before, on a desk it carried zoom and collapse boxes that did nothing.
+- A title bar without zoom and collapse boxes (a phone's window, a sheet) runs its stripes on to its end, as far in
+from it as they start from the close box's side. Before, they stopped short where the boxes would stand, an empty
+slot.
+- A list that opens from a focused `RetroDesktopCombobox` hangs clear of the field's focus ring, on whichever side it
+opens, as a `RetroDesktopSelect`'s does. Before, it covered the ring's foot.
+- A notice from `showRetroDesktopSnackBar` sets its words and keys on one line when they fit, the keys at the line's
+end; on a desk it is as wide as they need, up to 520, on its room's middle. A notice too long for one line keeps its
+keys below its words, at the end. Before, the keys always stood on a row of their own, in a box 520 wide on a desk.
+- On a phone a notice stands 12 in from the screen's sides, as a page's window does, so their edges line up. Before,
+it stood 16 in.
 - The note and success balloons on a notice or an alert turn their tails with the text, right to left.
-- The day numbers in `RetroDesktopCalendar` (ui_core's calendar, `RawCalendarDayDetails.label`) and in `RetroDesktopDatePicker` are in the app's digits: Arabic-Indic in Arabic. `RetroDesktopDatePicker` writes its month's name and its weekdays in ui_core's words too (`DesignLocalizations.formatMonthYear` and `formatShortWeekday`), as `RetroDesktopCalendar` does, so a month reads in one language and one set of digits. Before, they were the look's English words and ASCII digits in every language.
+- The day numbers in `RetroDesktopCalendar` (ui_core's calendar, `RawCalendarDayDetails.label`) and in
+`RetroDesktopDatePicker` are in the app's digits: Arabic-Indic in Arabic. `RetroDesktopDatePicker` writes its month's
+name and its weekdays in ui_core's words too (`DesignLocalizations.formatMonthYear` and `formatShortWeekday`), as
+`RetroDesktopCalendar` does, so a month reads in one language and one set of digits. Before, they were the look's
+English words and ASCII digits in every language.
 
 ## 0.5.0
 
 - Needs ui_core 0.5.1.
-- Field words take `InputDecoration`'s names: `label` is `labelText`, `hint` is `hintText`, `helper` (and `RetroDesktopNumberField.note`, `RetroDesktopFormField.help`) is `helperText`, and `error` is `errorText`, on `RetroDesktopTextField`, `RetroDesktopTextArea`, `RetroDesktopSearchField`, `RetroDesktopPasswordField`, `RetroDesktopInputGroup`, `RetroDesktopInputOtp`, `RetroDesktopSelect`, `RetroDesktopRadioGroup`, `RetroDesktopCombobox`, `RetroDesktopFormField`, `RetroDesktopNumberField`, `RetroDesktopInput` and `RetroDesktopDateRangePicker`. `dart fix` renames them.
+- Field words take `InputDecoration`'s names: `label` is `labelText`, `hint` is `hintText`, `helper` (and
+`RetroDesktopNumberField.note`, `RetroDesktopFormField.help`) is `helperText`, and `error` is `errorText`, on
+`RetroDesktopTextField`, `RetroDesktopTextArea`, `RetroDesktopSearchField`, `RetroDesktopPasswordField`,
+`RetroDesktopInputGroup`, `RetroDesktopInputOtp`, `RetroDesktopSelect`, `RetroDesktopRadioGroup`,
+`RetroDesktopCombobox`, `RetroDesktopFormField`, `RetroDesktopNumberField`, `RetroDesktopInput` and
+`RetroDesktopDateRangePicker`. `dart fix` renames them.
 - `RetroDesktopInputOtp.obscure` is `obscureText`, as `TextField` names it. `dart fix` renames it.
-- `RetroDesktopCheckRow.error` and `RetroDesktopPressable.error` are `isError`, as `Checkbox` names it. `dart fix` renames them.
-- `note` is `subtitle` on `RetroDesktopCheckRow`, `RetroDesktopSwitchRow`, `RetroDesktopRadio`, `RetroDesktopListTableRow`, `RetroDesktopDisclosure`, `RetroDesktopSectionHeader`, `RetroDesktopPartHead`, `RetroDesktopFolder`, `RetroDesktopFile`, `RetroDesktopFigureHero`, `RetroDesktopReadingHead` and `RetroDesktopChoice`, as `ListTile` names it. `RetroDesktopListTile` keeps its `note`, the line under its `subtitle`. `dart fix` renames them.
-- `RetroDesktopPartHead.open` and `RetroDesktopTreeRow.open` are `isExpanded`, as `ExpansionPanel` names it. `dart fix` renames them.
-- `RetroDesktopDatePicker` and `showRetroDesktopDatePicker`: `first` and `last` are `firstDate` and `lastDate`, as `showDatePicker` names them. `dart fix` renames them.
+- `RetroDesktopCheckRow.error` and `RetroDesktopPressable.error` are `isError`, as `Checkbox` names it. `dart fix`
+renames them.
+- `note` is `subtitle` on `RetroDesktopCheckRow`, `RetroDesktopSwitchRow`, `RetroDesktopRadio`,
+`RetroDesktopListTableRow`, `RetroDesktopDisclosure`, `RetroDesktopSectionHeader`, `RetroDesktopPartHead`,
+`RetroDesktopFolder`, `RetroDesktopFile`, `RetroDesktopFigureHero`, `RetroDesktopReadingHead` and
+`RetroDesktopChoice`, as `ListTile` names it. `RetroDesktopListTile` keeps its `note`, the line under its `subtitle`.
+`dart fix` renames them.
+- `RetroDesktopPartHead.open` and `RetroDesktopTreeRow.open` are `isExpanded`, as `ExpansionPanel` names it. `dart
+fix` renames them.
+- `RetroDesktopDatePicker` and `showRetroDesktopDatePicker`: `first` and `last` are `firstDate` and `lastDate`, as
+`showDatePicker` names them. `dart fix` renames them.
 - `RetroDesktopTooltip.wait` is `waitDuration`, as `Tooltip` names it. `dart fix` renames it.
-- `RetroDesktopScaffold.topBar` is `appBar`, as `Scaffold` names it, and `who` is `initials`, the two letters it shows. `dart fix` renames them.
+- `RetroDesktopScaffold.topBar` is `appBar`, as `Scaffold` names it, and `who` is `initials`, the two letters it
+shows. `dart fix` renames them.
 - `RetroDesktopThemeData.type` is `textTheme`, as `ThemeData` names it. `dart fix` renames it.
 - `RetroDesktopChip.enabled` is `isEnabled`, as `FilterChip` names it. `dart fix` renames it.
 - `RetroDesktopArrowButtonPainter.c` and `RetroDesktopDeskPainter.c` are `colors`. `dart fix` renames them.
-- `RetroDesktopShapes.of` is `RetroDesktopShapes.forAppearance`: in Flutter an `of` takes a `BuildContext`. `dart fix` renames it.
-- `RetroDesktopColors.dark` and `RetroDesktopThemeData.dark` are `brightness`, a `Brightness`, as `ColorScheme` and `ThemeData` name it; `RetroDesktopColors(brightness:)` and `copyWith(brightness:)` take one. Code that read the bool compares with `Brightness.dark` instead.
-- `RetroDesktopTextField.password` and `revealLabels` are gone: a password with its eye, its autofill hints and no suggestions is a `RetroDesktopPasswordField`. A text field with `obscureText`, or one asking for a visible password, takes no corrections or suggestions.
-- The form wiring leaves the public API: `decorate`, `failureLine` and `nameOnly` on `RetroDesktopTextField`, and `decorate` and `failureLine` on `RetroDesktopSearchField` and `RetroDesktopInputOtp`, are gone.
-- `showRetroDesktopSnackBar` shows its notice in ui_core's toaster, in the new `RetroDesktopToaster` that `RetroDesktopHost` installs above the navigator. A notice stands above `RetroDesktopNavigationBar` and a `RetroDesktopScaffold`'s footer (ui_core's `RawToasterKeepClear`), following them as they come and go, and at the foot on a page pushed over the bar. Before, it stood on the screen's foot, over the bar. A new notice still replaces the one showing; F6 now takes the keyboard to it and back, and a swipe sideways dismisses it.
-- `showRetroDesktopSnackBar`'s `bottom` is gone: a notice keeps clear of the bars by itself, and a bar of your own does the same wrapped in `RawToasterKeepClear`. `dart fix` removes it.
+- `RetroDesktopShapes.of` is `RetroDesktopShapes.forAppearance`: in Flutter an `of` takes a `BuildContext`. `dart fix`
+renames it.
+- `RetroDesktopColors.dark` and `RetroDesktopThemeData.dark` are `brightness`, a `Brightness`, as `ColorScheme` and
+`ThemeData` name it; `RetroDesktopColors(brightness:)` and `copyWith(brightness:)` take one. Code that read the bool
+compares with `Brightness.dark` instead.
+- `RetroDesktopTextField.password` and `revealLabels` are gone: a password with its eye, its autofill hints and no
+suggestions is a `RetroDesktopPasswordField`. A text field with `obscureText`, or one asking for a visible password,
+takes no corrections or suggestions.
+- The form wiring leaves the public API: `decorate`, `failureLine` and `nameOnly` on `RetroDesktopTextField`, and
+`decorate` and `failureLine` on `RetroDesktopSearchField` and `RetroDesktopInputOtp`, are gone.
+- `showRetroDesktopSnackBar` shows its notice in ui_core's toaster, in the new `RetroDesktopToaster` that
+`RetroDesktopHost` installs above the navigator. A notice stands above `RetroDesktopNavigationBar` and a
+`RetroDesktopScaffold`'s footer (ui_core's `RawToasterKeepClear`), following them as they come and go, and at the foot
+on a page pushed over the bar. Before, it stood on the screen's foot, over the bar. A new notice still replaces the
+one showing; F6 now takes the keyboard to it and back, and a swipe sideways dismisses it.
+- `showRetroDesktopSnackBar`'s `bottom` is gone: a notice keeps clear of the bars by itself, and a bar of your own
+does the same wrapped in `RawToasterKeepClear`. `dart fix` removes it.
 - A `RetroDesktopCombobox`'s text input says whether its list is open (expanded), where a screen reader hears it.
-- `RetroDesktopDatePicker(autofocus:)` focuses the chosen day when the picker appears; `showRetroDesktopDatePicker` opens on it, so the arrows go on from there.
-- A focused chosen day in `RetroDesktopDatePicker` and `RetroDesktopCalendar`, and a focused chosen row in `RetroDesktopTreeView` and `RetroDesktopDataTable`, ring in the chosen words' colour, as a focused face already does. Before, Platinum drew the ring in the highlight on the highlight, where it didn't show, and Chisel's dots stayed dark on it.
-- A field's help and its error are read on its text field in `RetroDesktopInputGroup`, `RetroDesktopSearchField`, `RetroDesktopCombobox` and `RetroDesktopInputOtp`, as in `RetroDesktopTextField`: a screen reader heard the help nowhere, and the error only apart from the field.
-- `RetroDesktopSectionHeader`'s title is a heading to a screen reader, on a node of its own: under `RetroDesktopScaffold` it was not a heading, and the words after it joined it.
-- `RetroDesktopColorPicker` takes a `value` and an `onChanged`, as Flutter's pickers do, and its `controller` is optional. Without one, the picker keeps a controller of its own, starts at `value`, moves to a new `value`, and disposes it. A handed-in controller is still the caller's to dispose.
-- `RetroDesktopCalendar` takes `firstDate`, `lastDate` and a `value`, and its `controller` is optional. Without one, the calendar keeps a controller of its own for one day, chooses a new `value` and turns to its month, and disposes it. Hand in a controller for a range or a set of days.
+- `RetroDesktopDatePicker(autofocus:)` focuses the chosen day when the picker appears; `showRetroDesktopDatePicker`
+opens on it, so the arrows go on from there.
+- A focused chosen day in `RetroDesktopDatePicker` and `RetroDesktopCalendar`, and a focused chosen row in
+`RetroDesktopTreeView` and `RetroDesktopDataTable`, ring in the chosen words' colour, as a focused face already does.
+Before, Platinum drew the ring in the highlight on the highlight, where it didn't show, and Chisel's dots stayed dark
+on it.
+- A field's help and its error are read on its text field in `RetroDesktopInputGroup`, `RetroDesktopSearchField`,
+`RetroDesktopCombobox` and `RetroDesktopInputOtp`, as in `RetroDesktopTextField`: a screen reader heard the help
+nowhere, and the error only apart from the field.
+- `RetroDesktopSectionHeader`'s title is a heading to a screen reader, on a node of its own: under
+`RetroDesktopScaffold` it was not a heading, and the words after it joined it.
+- `RetroDesktopColorPicker` takes a `value` and an `onChanged`, as Flutter's pickers do, and its `controller` is
+optional. Without one, the picker keeps a controller of its own, starts at `value`, moves to a new `value`, and
+disposes it. A handed-in controller is still the caller's to dispose.
+- `RetroDesktopCalendar` takes `firstDate`, `lastDate` and a `value`, and its `controller` is optional. Without one,
+the calendar keeps a controller of its own for one day, chooses a new `value` and turns to its month, and disposes it.
+Hand in a controller for a range or a set of days.
 
 ## 0.4.1
 
-- A default `RetroDesktopButton` with no `onPressed` lays its highlight down and stands as a plain button out of use in its grey ring, as it does in a window behind. Before, it kept a washed-out highlight face, so a button out of use looked two ways.
-- A destructive `RetroDesktopButton` carries the alerts' stop sign before its words, the look's own pixel picture, on the face it would have anyway. Before, it carried a line caution glyph.
-- `RetroDesktopDialogAction` takes `isDestructiveAction`. In the button row of a `RetroDesktopDialog` or `RetroDesktopBottomSheet`, one destructive action that isn't the default stands apart at the row's start, at least 24 from the others, as the period's alerts set Don't Save. When the buttons stack, they keep their order.
-- On a desk, a `RetroDesktopWindow` with `onClose` has a title bar as tall as one without, so two windows side by side keep their titles level and the bar holds still as a closable window opens. Before, the close box's padded target made the bar 7 taller. A finger's reach still grows the bar.
-- `RetroDesktopGlyphs.signOut` turns with the text: in right-to-left text its arrow points out of the words, to the left. It is now Lucide's `logOutDir`.
-- `RetroDesktopDatePicker` and `showRetroDesktopDatePicker` take a `today`, as Material's `currentDate` does. The calendar outlines that day. Before, it outlined the device's date, which could stand beside the chosen day and read as a span.
-- A list that opens under a focused `RetroDesktopSelect` hangs clear of the field's focus ring, so the ring stays whole. Before, the list sat on the ring's foot.
+- A default `RetroDesktopButton` with no `onPressed` lays its highlight down and stands as a plain button out of use
+in its grey ring, as it does in a window behind. Before, it kept a washed-out highlight face, so a button out of use
+looked two ways.
+- A destructive `RetroDesktopButton` carries the alerts' stop sign before its words, the look's own pixel picture, on
+the face it would have anyway. Before, it carried a line caution glyph.
+- `RetroDesktopDialogAction` takes `isDestructiveAction`. In the button row of a `RetroDesktopDialog` or
+`RetroDesktopBottomSheet`, one destructive action that isn't the default stands apart at the row's start, at least 24
+from the others, as the period's alerts set Don't Save. When the buttons stack, they keep their order.
+- On a desk, a `RetroDesktopWindow` with `onClose` has a title bar as tall as one without, so two windows side by side
+keep their titles level and the bar holds still as a closable window opens. Before, the close box's padded target made
+the bar 7 taller. A finger's reach still grows the bar.
+- `RetroDesktopGlyphs.signOut` turns with the text: in right-to-left text its arrow points out of the words, to the
+left. It is now Lucide's `logOutDir`.
+- `RetroDesktopDatePicker` and `showRetroDesktopDatePicker` take a `today`, as Material's `currentDate` does. The
+calendar outlines that day. Before, it outlined the device's date, which could stand beside the chosen day and read as
+a span.
+- A list that opens under a focused `RetroDesktopSelect` hangs clear of the field's focus ring, so the ring stays
+whole. Before, the list sat on the ring's foot.
 - A `RetroDesktopChart` whose values are all zero stands on a scale from 0 to 1. Before, its scale ran from −1 to 1.
-- On a phone, a `RetroDesktopColorPicker`'s hue and alpha strips reach 48 high, as every control does there, each still drawn 14 high in the middle. Before, they reached 44. On a desk they keep 44.
-- `RetroDesktopColors`, `RetroDesktopIllustrationColors`, `RetroDesktopChartSeries`, `RetroDesktopChart` and `RetroDesktopShellAction` have const constructors. The lists they take (`tones`, `sky`, `values`, `series`, `labels`) are kept as given, not copied, as Flutter's widgets keep theirs: don't change a list after handing it in.
-- The example app opens a page from the shared link form only, `/#/text-fields?theme=dark&dir=rtl`. The older `?page=…&night=1` form is gone.
+- On a phone, a `RetroDesktopColorPicker`'s hue and alpha strips reach 48 high, as every control does there, each
+still drawn 14 high in the middle. Before, they reached 44. On a desk they keep 44.
+- `RetroDesktopColors`, `RetroDesktopIllustrationColors`, `RetroDesktopChartSeries`, `RetroDesktopChart` and
+`RetroDesktopShellAction` have const constructors. The lists they take (`tones`, `sky`, `values`, `series`, `labels`)
+are kept as given, not copied, as Flutter's widgets keep theirs: don't change a list after handing it in.
+- The example app opens a page from the shared link form only, `/#/text-fields?theme=dark&dir=rtl`. The older
+`?page=…&night=1` form is gone.
 
 ## 0.4.0
 
 - **Breaking:** stands on ui_core 0.4.0. Flutter 3.47 or later, as before.
-- **Renamed:** the ui_core types in this package's API take ui_core 0.4.0's `Raw` names. For example, `RetroDesktopMenuBar.menus` is a `List<RawMenuEntry>`, and `RetroDesktopDataTable.controller` is a `RawDataTableController`. The old names still work as deprecated typedefs, and `dart fix --apply` renames them.
-- `RetroDesktopRadioGroup` is built on Flutter's `RadioGroup`, with a `RawRadio` for each option. The keys work as before. As with Flutter's `Radio`, a radio shows hover and focus while focus highlights are traditional (on a desktop, or once a mouse or a key was used), so its focus also shows after a mouse click. On iOS and macOS an unchosen radio reads as not selected.
-- `RetroDesktopTooltip` is built on Flutter's `RawTooltip`. It shows on hover after its wait, on keyboard focus and on a long press, and rises and falls on the look's spring, as before. Run the pointer along a row of controls, and each tip waits its turn, as Flutter's do. Before, the next tip showed at once. A press hides a tip the pointer brought, as Flutter's do; before, the tip stayed while the control was held. A finger held anywhere on the area the tip belongs to shows it, as a resting pointer already did; before, only a finger held on the control itself did.
-- When the buttons of a `RetroDesktopDialog` or a `RetroDesktopBottomSheet` don't fit in one row (long labels on a phone, large text), they stand in one column at the trailing end, each as wide as the widest, the default one on top. Before, the ones that didn't fit wrapped onto a row below.
+- **Renamed:** the ui_core types in this package's API take ui_core 0.4.0's `Raw` names. For example,
+`RetroDesktopMenuBar.menus` is a `List<RawMenuEntry>`, and `RetroDesktopDataTable.controller` is a
+`RawDataTableController`. The old names still work as deprecated typedefs, and `dart fix --apply` renames them.
+- `RetroDesktopRadioGroup` is built on Flutter's `RadioGroup`, with a `RawRadio` for each option. The keys work as
+before. As with Flutter's `Radio`, a radio shows hover and focus while focus highlights are traditional (on a desktop,
+or once a mouse or a key was used), so its focus also shows after a mouse click. On iOS and macOS an unchosen radio
+reads as not selected.
+- `RetroDesktopTooltip` is built on Flutter's `RawTooltip`. It shows on hover after its wait, on keyboard focus and on
+a long press, and rises and falls on the look's spring, as before. Run the pointer along a row of controls, and each
+tip waits its turn, as Flutter's do. Before, the next tip showed at once. A press hides a tip the pointer brought, as
+Flutter's do; before, the tip stayed while the control was held. A finger held anywhere on the area the tip belongs to
+shows it, as a resting pointer already did; before, only a finger held on the control itself did.
+- When the buttons of a `RetroDesktopDialog` or a `RetroDesktopBottomSheet` don't fit in one row (long labels on a
+phone, large text), they stand in one column at the trailing end, each as wide as the widest, the default one on top.
+Before, the ones that didn't fit wrapped onto a row below.
 
 ## 0.3.3
 
-- In Chisel, a focused radio's dotted rectangle stands round its label, a pixel clear of the words, as the PC drew it. The radio's sunken disc keeps its bevel and its dot. Platinum's focus ring is unchanged.
-- A radio group takes its keyboard from ui_core's shared radio group, as every look's does. Tab enters on the chosen option, or on the first one you can choose, and a second Tab leaves the group. The arrow keys move and choose, wrap at the ends and skip options that are out of use; in right-to-left text, Left moves forward. Home and End no longer jump to the first or last option in a radio group. Use the arrows instead.
+- In Chisel, a focused radio's dotted rectangle stands round its label, a pixel clear of the words, as the PC drew it.
+The radio's sunken disc keeps its bevel and its dot. Platinum's focus ring is unchanged.
+- A radio group takes its keyboard from ui_core's shared radio group, as every look's does. Tab enters on the chosen
+option, or on the first one you can choose, and a second Tab leaves the group. The arrow keys move and choose, wrap at
+the ends and skip options that are out of use; in right-to-left text, Left moves forward. Home and End no longer jump
+to the first or last option in a radio group. Use the arrows instead.
 - Stands on ui_core 0.3.4.
 
 ## 0.3.2
 
-- A chart's axes are measured again when a face arrives after the first frame, in the reader's locale. An Arabic reader's values (on the web their digits come from a fallback face fetched after the first frame) read whole instead of ending in "…٤", and the day letters under the chart are no longer clipped.
+- A chart's axes are measured again when a face arrives after the first frame, in the reader's locale. An Arabic
+reader's values (on the web their digits come from a fallback face fetched after the first frame) read whole instead
+of ending in "…٤", and the day letters under the chart are no longer clipped.
 
 ## 0.3.1
 
-- Keyboard focus follows the rounded ends of Platinum button groups, toggles and split buttons. On parts joined to their neighbours (folder tabs, the places on the menu bar, a number field's value) Platinum draws its focus ring inside the part, clear of the next one.
-- The zoom and shade glyphs stand on the middle of their Platinum title-bar boxes, and every window control is centered on the device pixel grid. A window's title and its glyph stand on the same middle line as the boxes at every pixel ratio.
-- A chart's value axis is as wide as its widest value, so the values start at the chart's edge, in line with the words and buttons around it.
-- `RetroDesktopFormField` takes `mergeSemantics`, as ui_core's field does. Left null, the field reads what its control brings: one control (a text field, a select, a switch) takes the field's name, help and error; several (radios, a segmented button, chips, a row of boxes, a number field's value and its steps, a password and its Show button) keep their own screen-reader nodes, so a tap with semantics on reaches the control tapped, not the field's first; and the name is said once where the control already says it. A number field's value stands in a node of its own, so a tap through the semantics tree on - or + no longer puts the keys in the value.
-- Moving the pointer away from an open menu clears its title and row highlight immediately. The menu stays open for another selection.
-- Segmented controls and fields with prefixes or suffixes adapt to their labels at larger text sizes. Document and window titles reflow when a fallback font loads. Amounts due stay visible while invoice columns scroll.
-- A time picker names its hour, minute and AM/PM fields, and says AM and PM, in the app's language, from ui_core's `DesignLocalizations` (they were English in every language). `RetroDesktopLocalizations.delegate` takes every locale: a German or Arabic app that installs it no longer has Flutter's unsupported-locale warning, and its dates and numbers follow the app's locale.
-- List rows announce their subtitles, window titles are announced once per group, and step counts keep their reading order in right-to-left layouts.
-- The Papers example remembers saved contact details, disables document commands for an empty search, and keeps the confirmation actions clear on phones.
+- Keyboard focus follows the rounded ends of Platinum button groups, toggles and split buttons. On parts joined to
+their neighbours (folder tabs, the places on the menu bar, a number field's value) Platinum draws its focus ring
+inside the part, clear of the next one.
+- The zoom and shade glyphs stand on the middle of their Platinum title-bar boxes, and every window control is
+centered on the device pixel grid. A window's title and its glyph stand on the same middle line as the boxes at every
+pixel ratio.
+- A chart's value axis is as wide as its widest value, so the values start at the chart's edge, in line with the words
+and buttons around it.
+- `RetroDesktopFormField` takes `mergeSemantics`, as ui_core's field does. Left null, the field reads what its control
+brings: one control (a text field, a select, a switch) takes the field's name, help and error; several (radios, a
+segmented button, chips, a row of boxes, a number field's value and its steps, a password and its Show button) keep
+their own screen-reader nodes, so a tap with semantics on reaches the control tapped, not the field's first; and the
+name is said once where the control already says it. A number field's value stands in a node of its own, so a tap
+through the semantics tree on - or + no longer puts the keys in the value.
+- Moving the pointer away from an open menu clears its title and row highlight immediately. The menu stays open for
+another selection.
+- Segmented controls and fields with prefixes or suffixes adapt to their labels at larger text sizes. Document and
+window titles reflow when a fallback font loads. Amounts due stay visible while invoice columns scroll.
+- A time picker names its hour, minute and AM/PM fields, and says AM and PM, in the app's language, from ui_core's
+`DesignLocalizations` (they were English in every language). `RetroDesktopLocalizations.delegate` takes every locale:
+a German or Arabic app that installs it no longer has Flutter's unsupported-locale warning, and its dates and numbers
+follow the app's locale.
+- List rows announce their subtitles, window titles are announced once per group, and step counts keep their reading
+order in right-to-left layouts.
+- The Papers example remembers saved contact details, disables document commands for an empty search, and keeps the
+confirmation actions clear on phones.
 
 ## 0.3.0
 
@@ -302,7 +704,8 @@ Retro Desktop on ui_core 0.2.0.
   every platform, one map for Flutter's `ThemeData.pageTransitionsTheme` and material_ui's (the README's setup and
   "Pages change in place"); a Material page route pushed under `RetroDesktopTheme` in a `material_ui` app already
   changes this way.
-- **Menus come and go at once.** A menu bar's menu, a split button's menu and a popover faded in over a quarter second and
+- **Menus come and go at once.** A menu bar's menu, a split button's menu and a popover faded in over a quarter second
+and
   lingered as long after their item was chosen (ui_core keeps a closing panel until its presence spring settles); they
   now stand whole in their first frame and are gone in the first frame after a choice, as the period's menus were.
 - **An open list shows its choice.** In a select's list, a combobox's list and a menu with a choice (a menu bar's

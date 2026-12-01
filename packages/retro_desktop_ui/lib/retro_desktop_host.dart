@@ -13,16 +13,11 @@
 /// {@canonicalFor host.RetroDesktopPreview}
 /// {@canonicalFor host.RetroDesktopSheetPage}
 /// {@canonicalFor host.RetroDesktopShellAction}
-/// {@canonicalFor host.RetroDesktopUtility}
+/// {@canonicalFor host.RetroDesktopTab}
 /// {@canonicalFor host.retroDesktopAppAction}
-/// {@canonicalFor inventory}
-/// {@canonicalFor inventory.RetroDesktopInventoryGallery}
-/// {@canonicalFor inventory.retroDesktopInventory}
-/// {@canonicalFor inventory.retroDesktopInventoryHeights}
 library;
 
 export 'package:ui_core/host.dart';
 
 export 'src/retro_desktop/chrome_metrics.dart';
 export 'src/retro_desktop/host.dart';
-export 'src/retro_desktop/inventory.dart';

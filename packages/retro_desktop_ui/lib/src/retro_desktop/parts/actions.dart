@@ -38,6 +38,14 @@ class RetroDesktopActionBar extends StatelessWidget {
       children: children,
     ),
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('spacing', spacing))
+      ..add(IntProperty('apart', apart, defaultValue: null));
+  }
 }
 
 /// Whether [context] stands in a [RetroDesktopActionBar]: a button there keeps to its words in the row, and takes the

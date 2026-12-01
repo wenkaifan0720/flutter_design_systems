@@ -9,16 +9,17 @@ import 'package:flutter/widgets.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-import 'theme.dart';
-import 'chrome_metrics.dart';
+import '../theme.dart';
+import '../chrome_metrics.dart';
 
-/// A control's reach, ui_core's `RawTapTargetPadding` at the look's floors: the area a press reaches, the box a screen reader
-/// outlines and the layout are one. On a phone at least the touch floor each way (`RawTapTargets.of(context).touch`, 40 by default) to a finger, its drawing
-/// unchanged at [alignment] in it (the middle, unless the drawing must keep an edge where it was); on a desk at least
-/// [RetroDesktopChromeMetrics.target] logical pixels high and at least the pointer's floor wide (`RawTapTargets`, 24), so a face starts where its column
-/// does. A control [inside] another's face (a field's eye or clear button) is laid out at the pointer's floor both ways on
-/// a desk, which the field's line holds, so it never makes the field taller. A press anywhere in the reach lands on the
-/// drawing. The width a stretching parent gives passes through, so a control that fills its row still does. Not
+/// A control's reach, ui_core's `RawTapTargetPadding` at the look's floors: the area a press reaches, the box a screen
+/// reader outlines and the layout are one. On a phone at least the touch floor each way
+/// (`RawTapTargets.of(context).touch`, 40 by default) to a finger, its drawing unchanged at [alignment] in it (the
+/// middle, unless the drawing must keep an edge where it was); on a desk at least [RetroDesktopChromeMetrics.target]
+/// logical pixels high and at least the pointer's floor wide (`RawTapTargets`, 24), so a face starts where its column
+/// does. A control [inside] another's face (a field's eye or clear button) is laid out at the pointer's floor both ways
+/// on a desk, which the field's line holds, so it never makes the field taller. A press anywhere in the reach lands on
+/// the drawing. The width a stretching parent gives passes through, so a control that fills its row still does. Not
 /// exported: the controls wear it themselves.
 ///
 /// ```dart
@@ -31,6 +32,7 @@ class RetroDesktopReach extends StatelessWidget {
     this.alignment = Alignment.center,
     this.inside = false,
     this.keepsPoint = false,
+    this.tapTargetSize,
     this.child,
   });
 
@@ -43,6 +45,9 @@ class RetroDesktopReach extends StatelessWidget {
   /// Whether a press past the drawing lands on the nearest point of it rather than its middle: a field's caret goes
   /// where the press was.
   final bool keepsPoint;
+
+  /// The least the reach is laid out, in place of [floor] (a style's tap target size); [Size.zero] hugs the drawing.
+  final Size? tapTargetSize;
 
   /// The control's drawing.
   final Widget? child;
@@ -60,14 +65,14 @@ class RetroDesktopReach extends StatelessWidget {
   static double least(BuildContext context) =>
       RetroDesktopChromeMetrics.targetOf(context);
 
-  /// Whether the reach is laid out across as well as down: on a touch screen, where Flutter's tap-target guidelines read
-  /// a target by its box (as a padded Material target is); on a desk the face keeps its own width.
+  /// Whether the reach is laid out across as well as down: on a touch screen, where Flutter's tap-target guidelines
+  /// read a target by its box (as a padded Material target is); on a desk the face keeps its own width.
   static bool padsAcross(BuildContext context) =>
       RetroDesktopChromeMetrics.touchOf(context);
 
   @override
   Widget build(BuildContext context) {
-    final reach = floor(context, inside: inside);
+    final reach = tapTargetSize ?? floor(context, inside: inside);
     // ui_core's tap target, the face at [alignment] in it on whole device pixels. A field whose caret follows the press
     // keeps the look's own reach, which lays out the same way but presses the nearest point of the field.
     if (keepsPoint || child == null) {
@@ -96,8 +101,13 @@ class RetroDesktopReach extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('inside', value: inside, ifTrue: 'inside'))
+      ..add(FlagProperty('keepsPoint', value: keepsPoint, ifTrue: 'keepsPoint'))
       ..add(
-        FlagProperty('keepsPoint', value: keepsPoint, ifTrue: 'keepsPoint'),
+        DiagnosticsProperty<Size>(
+          'tapTargetSize',
+          tapTargetSize,
+          defaultValue: null,
+        ),
       );
   }
 }
@@ -107,12 +117,12 @@ class _OwnReach extends SingleChildRenderObjectWidget {
   final Alignment alignment;
   final Size floor;
   @override
-  RenderRetroDesktopReach createRenderObject(BuildContext context) =>
-      RenderRetroDesktopReach(floor, alignment);
+  _RenderRetroDesktopReach createRenderObject(BuildContext context) =>
+      _RenderRetroDesktopReach(floor, alignment);
   @override
   void updateRenderObject(
     BuildContext context,
-    RenderRetroDesktopReach renderObject,
+    _RenderRetroDesktopReach renderObject,
   ) => renderObject
     ..floor = floor
     ..alignment = alignment;
@@ -212,9 +222,9 @@ class _RenderOwnHeight extends RenderShiftedBox {
 }
 
 /// Render object used by the corresponding desktop layout widget.
-class RenderRetroDesktopReach extends RenderShiftedBox {
-  /// Creates a [RenderRetroDesktopReach].
-  RenderRetroDesktopReach(this._floor, this._alignment) : super(null);
+class _RenderRetroDesktopReach extends RenderShiftedBox {
+  /// Creates a [_RenderRetroDesktopReach].
+  _RenderRetroDesktopReach(this._floor, this._alignment) : super(null);
 
   /// The least the reach is laid out ([RetroDesktopReach.floor]).
   Size get floor => _floor;
@@ -301,11 +311,11 @@ class RenderRetroDesktopReach extends RenderShiftedBox {
   }
 }
 
-/// A part with its own size keeps it, whatever its parent asks. A stretching Column or Row hands tight constraints, which a
-/// SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come apart. Here the
-/// part stands at [alignment] in the room (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
-/// if the room is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
-/// content.
+/// A part with its own size keeps it, whatever its parent asks. A stretching Column or Row hands tight constraints,
+/// which a SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come
+/// apart. Here the part stands at [alignment] in the room (the start edge unless it is centred by design: left in LTR,
+/// mirrored in RTL) and, if the room is smaller than the part, scales down whole. Give one side, or none, for a part
+/// whose other side follows its content.
 Widget retroDesktopOwnSize({
   double? width,
   double? height,
@@ -324,8 +334,9 @@ Widget retroDesktopOwnSize({
 }
 
 /// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the room. With an
-/// [aspect] it keeps it whatever it is handed: a stretching Row asks for a height as well, and a bare AspectRatio gives in
-/// and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row its words.
+/// [aspect] it keeps it whatever it is handed: a stretching Row asks for a height as well, and a bare AspectRatio gives
+/// in and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row
+/// its words.
 ///
 /// ```dart
 /// RetroDesktopFill(maxWidth: 480, child: const Text('Readable content'))
@@ -464,7 +475,7 @@ class _RenderRetroDesktopFill extends RenderAligningShiftedBox {
 }
 
 /// Marks a child of a `RetroDesktopColumn` as taking a share of the slack (CSS `flex: 1`).
-class RetroDesktopGrow extends ParentDataWidget<_RetroDesktopColumnData> {
+class RetroDesktopGrow extends ParentDataWidget<RetroDesktopColumnParentData> {
   /// Creates a [RetroDesktopGrow].
   const RetroDesktopGrow({
     super.key,
@@ -481,7 +492,7 @@ class RetroDesktopGrow extends ParentDataWidget<_RetroDesktopColumnData> {
   final bool fills;
   @override
   void applyParentData(RenderObject renderObject) {
-    final d = renderObject.parentData as _RetroDesktopColumnData;
+    final d = renderObject.parentData as RetroDesktopColumnParentData;
     if (!d.grow || d.most != most || d.fills != fills) {
       d.grow = true;
       d.most = most;
@@ -494,15 +505,21 @@ class RetroDesktopGrow extends ParentDataWidget<_RetroDesktopColumnData> {
   Type get debugTypicalAncestorWidgetClass => RetroDesktopColumn;
 }
 
-class _RetroDesktopColumnData extends ContainerBoxParentData<RenderBox> {
+/// What a [RetroDesktopColumn] keeps of each child: whether it grows into the slack ([RetroDesktopGrow]), and how.
+class RetroDesktopColumnParentData extends ContainerBoxParentData<RenderBox> {
+  /// Whether the child takes a share of the slack.
   bool grow = false;
+
+  /// Whether the child has no height of its own to measure, and takes only its share.
   bool fills = false;
+
+  /// How much past its own height the child may grow; null for no limit.
   double? most;
 }
 
-/// A column that is safe everywhere. Children stretch to its width. Under a bounded height (a card in a `RetroDesktopRow` on a
-/// desktop) the `RetroDesktopGrow` children share the slack evenly, floored at their own height; under a scroll view they just
-/// take their own height. Use it in place of Column + Expanded inside any card.
+/// A column that is safe everywhere. Children stretch to its width. Under a bounded height (a card in a
+/// `RetroDesktopRow` on a desktop) the `RetroDesktopGrow` children share the slack evenly, floored at their own height;
+/// under a scroll view they just take their own height. Use it in place of Column + Expanded inside any card.
 ///
 /// ```dart
 /// RetroDesktopColumn(gap: 12, children: const [Text('First'), Text('Second')])
@@ -560,8 +577,11 @@ class RetroDesktopColumn extends MultiChildRenderObjectWidget {
 /// Render object used by the corresponding desktop layout widget.
 class RenderRetroDesktopColumn extends RenderBox
     with
-        ContainerRenderObjectMixin<RenderBox, _RetroDesktopColumnData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _RetroDesktopColumnData> {
+        ContainerRenderObjectMixin<RenderBox, RetroDesktopColumnParentData>,
+        RenderBoxContainerDefaultsMixin<
+          RenderBox,
+          RetroDesktopColumnParentData
+        > {
   /// Creates a [RenderRetroDesktopColumn].
   RenderRetroDesktopColumn(
     this._gap,
@@ -603,8 +623,8 @@ class RenderRetroDesktopColumn extends RenderBox
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! _RetroDesktopColumnData) {
-      child.parentData = _RetroDesktopColumnData();
+    if (child.parentData is! RetroDesktopColumnParentData) {
+      child.parentData = RetroDesktopColumnParentData();
     }
   }
 
@@ -651,7 +671,7 @@ class RenderRetroDesktopColumn extends RenderBox
     var total = _gaps();
     for (var c = firstChild; c != null; c = childAfter(c)) {
       final fills =
-          (c.parentData as _RetroDesktopColumnData).fills &&
+          (c.parentData as RetroDesktopColumnParentData).fills &&
           constraints.hasBoundedHeight;
       c.layout(
         fills ? BoxConstraints.tightFor(width: w, height: 0) : natural,
@@ -666,14 +686,22 @@ class RenderRetroDesktopColumn extends RenderBox
         : math.max(total, constraints.minHeight);
     final growers = [
       for (var c = firstChild; c != null; c = childAfter(c))
-        if ((c.parentData as _RetroDesktopColumnData).grow) c,
+        if ((c.parentData as RetroDesktopColumnParentData).grow) c,
     ];
+    // Bounded, a grower stands exactly its share. Under a least height alone it stands at least its share: a tight
+    // height would make it a relayout boundary, and a body that grows later (a disclosure opening in a window stretched
+    // to its neighbour's foot) would stand past the column, which never measured it again.
+    BoxConstraints grown(double h) => constraints.hasBoundedHeight
+        ? BoxConstraints.tightFor(width: w, height: h)
+        : BoxConstraints(minWidth: w, maxWidth: w, minHeight: h);
     if (target > total && growers.isNotEmpty) {
       height = target;
       // CSS flex: 1 with min-height auto: an even share, floored at each child's own height.
       var room = target - _gaps();
       for (var c = firstChild; c != null; c = childAfter(c)) {
-        if (!(c.parentData as _RetroDesktopColumnData).grow) room -= hs[c]!;
+        if (!(c.parentData as RetroDesktopColumnParentData).grow) {
+          room -= hs[c]!;
+        }
       }
       final open = [...growers];
       var settled = false;
@@ -681,7 +709,7 @@ class RenderRetroDesktopColumn extends RenderBox
         settled = true;
         final share = room / open.length;
         for (final c in [...open]) {
-          final most = (c.parentData as _RetroDesktopColumnData).most;
+          final most = (c.parentData as RetroDesktopColumnParentData).most;
           final limit = most == null ? double.infinity : hs[c]! + most;
           if (hs[c]! > share) {
             room -= hs[c]!;
@@ -691,25 +719,19 @@ class RenderRetroDesktopColumn extends RenderBox
             room -= limit;
             open.remove(c);
             settled = false;
-            c.layout(
-              BoxConstraints.tightFor(width: w, height: limit),
-              parentUsesSize: true,
-            );
+            c.layout(grown(limit), parentUsesSize: true);
           }
         }
       }
       final share = open.isEmpty ? 0.0 : room / open.length;
       for (final c in open) {
-        c.layout(
-          BoxConstraints.tightFor(width: w, height: share),
-          parentUsesSize: true,
-        );
+        c.layout(grown(share), parentUsesSize: true);
       }
     }
     // Whole pixels, as a browser snaps boxes: a 1 px rule at a fractional y paints as two faint lines.
     var y = 0.0;
     for (var c = firstChild; c != null; c = childAfter(c)) {
-      (c.parentData as _RetroDesktopColumnData).offset = Offset(
+      (c.parentData as RetroDesktopColumnParentData).offset = Offset(
         0,
         y.roundToDouble(),
       );
@@ -731,10 +753,10 @@ class RenderRetroDesktopColumn extends RenderBox
     if (_spineX != null && _spineColor != null && firstChild != null) {
       final first = firstChild!, last = lastChild!;
       final y0 =
-          (first.parentData as _RetroDesktopColumnData).offset.dy +
+          (first.parentData as RetroDesktopColumnParentData).offset.dy +
           first.size.height / 2;
       final y1 =
-          (last.parentData as _RetroDesktopColumnData).offset.dy +
+          (last.parentData as RetroDesktopColumnParentData).offset.dy +
           last.size.height / 2;
       final x = _dir == TextDirection.ltr
           ? _spineX!
@@ -779,18 +801,15 @@ class RetroDesktopEqualRow extends MultiChildRenderObjectWidget {
   final int? columns;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderRetroDesktopEqualRow(
+      _RenderRetroDesktopEqualRow(
         flex,
         gap,
         Directionality.of(context),
         columns,
       );
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderRetroDesktopEqualRow renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderRetroDesktopEqualRow)
       ..flex = flex
       ..gap = gap
       ..columns = columns
@@ -810,12 +829,12 @@ class RetroDesktopEqualRow extends MultiChildRenderObjectWidget {
 class _EqualRowData extends ContainerBoxParentData<RenderBox> {}
 
 /// Render object used by the corresponding desktop layout widget.
-class RenderRetroDesktopEqualRow extends RenderBox
+class _RenderRetroDesktopEqualRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EqualRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _EqualRowData> {
-  /// Creates a [RenderRetroDesktopEqualRow].
-  RenderRetroDesktopEqualRow(this._flex, this._gap, this._dir, this._columns);
+  /// Creates a [_RenderRetroDesktopEqualRow].
+  _RenderRetroDesktopEqualRow(this._flex, this._gap, this._dir, this._columns);
   List<int> _flex;
   double _gap;
   TextDirection _dir;
@@ -952,8 +971,9 @@ class RenderRetroDesktopEqualRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A row on the 12-column grid inside a window: `RetroDesktopRow(spans: [7, 5], children: [a, b])`. From 1024 wide its children
-/// sit side by side and share a height. Below that they stack, 12 between. A page's windows are placed by `RetroDesktopDesktop`.
+/// A row on the 12-column grid inside a window: `RetroDesktopRow(spans: [7, 5], children: [a, b])`. From 1024 wide its
+/// children sit side by side and share a height. Below that they stack, 12 between. A page's windows are placed by
+/// `RetroDesktopDesktop`.
 ///
 /// ```dart
 /// RetroDesktopRow(spans: const [1, 2], children: const [Text('Label'), Text('Value')])
@@ -1042,13 +1062,10 @@ class RetroDesktopFitRow extends MultiChildRenderObjectWidget {
   final bool shrink;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderRetroDesktopFitRow(this, Directionality.of(context));
+      _RenderRetroDesktopFitRow(this, Directionality.of(context));
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderRetroDesktopFitRow renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderRetroDesktopFitRow)
       .._w = this
       .._dir = Directionality.of(context)
       ..markNeedsLayout();
@@ -1076,12 +1093,12 @@ class RetroDesktopFitRow extends MultiChildRenderObjectWidget {
 class _FitRowData extends ContainerBoxParentData<RenderBox> {}
 
 /// Render object used by the corresponding desktop layout widget.
-class RenderRetroDesktopFitRow extends RenderBox
+class _RenderRetroDesktopFitRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FitRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _FitRowData> {
-  /// Creates a [RenderRetroDesktopFitRow].
-  RenderRetroDesktopFitRow(this._w, this._dir);
+  /// Creates a [_RenderRetroDesktopFitRow].
+  _RenderRetroDesktopFitRow(this._w, this._dir);
   RetroDesktopFitRow _w;
   TextDirection _dir;
   @override
@@ -1207,13 +1224,10 @@ class RetroDesktopAutoRow extends MultiChildRenderObjectWidget {
   final double gap;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderRetroDesktopAutoRow(gap, Directionality.of(context));
+      _RenderRetroDesktopAutoRow(gap, Directionality.of(context));
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderRetroDesktopAutoRow renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderRetroDesktopAutoRow)
       .._gap = gap
       .._dir = Directionality.of(context)
       ..markNeedsLayout();
@@ -1229,12 +1243,12 @@ class RetroDesktopAutoRow extends MultiChildRenderObjectWidget {
 class _AutoRowData extends ContainerBoxParentData<RenderBox> {}
 
 /// Render object used by the corresponding desktop layout widget.
-class RenderRetroDesktopAutoRow extends RenderBox
+class _RenderRetroDesktopAutoRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _AutoRowData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _AutoRowData> {
-  /// Creates a [RenderRetroDesktopAutoRow].
-  RenderRetroDesktopAutoRow(this._gap, this._dir);
+  /// Creates a [_RenderRetroDesktopAutoRow].
+  _RenderRetroDesktopAutoRow(this._gap, this._dir);
   double _gap;
   TextDirection _dir;
   @override
@@ -1406,13 +1420,15 @@ class RetroDesktopSplit extends MultiChildRenderObjectWidget {
   final bool bottoms;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderRetroDesktopSplit(gap, runGap, Directionality.of(context), bottoms);
+      _RenderRetroDesktopSplit(
+        gap,
+        runGap,
+        Directionality.of(context),
+        bottoms,
+      );
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderRetroDesktopSplit renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderRetroDesktopSplit)
       .._gap = gap
       .._runGap = runGap
       .._bottoms = bottoms
@@ -1433,12 +1449,12 @@ class RetroDesktopSplit extends MultiChildRenderObjectWidget {
 class _SplitData extends ContainerBoxParentData<RenderBox> {}
 
 /// Render object used by the corresponding desktop layout widget.
-class RenderRetroDesktopSplit extends RenderBox
+class _RenderRetroDesktopSplit extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SplitData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _SplitData> {
-  /// Creates a [RenderRetroDesktopSplit].
-  RenderRetroDesktopSplit(this._gap, this._runGap, this._dir, this._bottoms);
+  /// Creates a [_RenderRetroDesktopSplit].
+  _RenderRetroDesktopSplit(this._gap, this._runGap, this._dir, this._bottoms);
   double _gap, _runGap;
   TextDirection _dir;
   bool _bottoms;
@@ -1648,8 +1664,8 @@ Widget retroDesktopWholeWords(String text, TextStyle style, Widget child) =>
     );
 
 /// An object beside its words: a fob, a medal, a vault, a small chart or picture. The object keeps its size up to
-/// [maxObject] of the width; the words take the rest. If the words would get under [minWords], they go under the
-/// object instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
+/// [maxObject] of the width; the words take the rest. If the words would get under [minWords], they go under the object
+/// instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
 ///
 /// ```dart
 /// RetroDesktopBeside(object: const Icon(RetroDesktopGlyphs.folder), child: const RetroDesktopDescriptionList([RetroDesktopFact('Holds', '1.4 GB')]))
@@ -1679,7 +1695,7 @@ class RetroDesktopBeside extends MultiChildRenderObjectWidget {
   final bool objectAtEnd;
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      RenderRetroDesktopBeside(
+      _RenderRetroDesktopBeside(
         gap,
         minWords,
         maxObject,
@@ -1687,11 +1703,8 @@ class RetroDesktopBeside extends MultiChildRenderObjectWidget {
         Directionality.of(context),
       );
   @override
-  void updateRenderObject(
-    BuildContext context,
-    RenderRetroDesktopBeside renderObject,
-  ) {
-    renderObject
+  void updateRenderObject(BuildContext context, RenderObject renderObject) {
+    (renderObject as _RenderRetroDesktopBeside)
       .._gap = gap
       .._minWords = minWords
       .._maxObject = maxObject
@@ -1716,12 +1729,12 @@ class RetroDesktopBeside extends MultiChildRenderObjectWidget {
 class _BesideData extends ContainerBoxParentData<RenderBox> {}
 
 /// Render object used by the corresponding desktop layout widget.
-class RenderRetroDesktopBeside extends RenderBox
+class _RenderRetroDesktopBeside extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _BesideData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _BesideData> {
-  /// Creates a [RenderRetroDesktopBeside].
-  RenderRetroDesktopBeside(
+  /// Creates a [_RenderRetroDesktopBeside].
+  _RenderRetroDesktopBeside(
     this._gap,
     this._minWords,
     this._maxObject,

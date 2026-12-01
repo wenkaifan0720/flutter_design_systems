@@ -5,6 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
+    show RetroDesktopOnHighlight;
+import 'package:retro_desktop_ui/src/retro_desktop/internal/inventory.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 
 // ignore: avoid_relative_lib_imports — the example app's gallery is what this test checks; example/ is not a dependency of the package.
 import '../example/lib/kit_gallery/kit.dart';
@@ -260,7 +265,7 @@ final helpers = <String, Widget Function(BuildContext)>{
         child: const Text('Press'),
       ),
       const RetroDesktopTriangleMark(AxisDirection.right),
-      RetroDesktopDialogAction<bool>('Done', onPressed: () {}),
+      RetroDesktopDialogAction<bool>(const Text('Done'), onPressed: () {}),
       SizedBox(
         height: 200,
         child: RetroDesktopTextContextMenu(
@@ -280,15 +285,37 @@ final helpers = <String, Widget Function(BuildContext)>{
     child: const Text('Theme'),
   ),
   'host': (context) => RetroDesktopHost(
-    light: RetroDesktopTheme.of(context),
-    dark: RetroDesktopTheme.of(context),
+    theme: RetroDesktopTheme.of(context),
+    darkTheme: RetroDesktopTheme.of(context),
     child: const Text('Hosted'),
+  ),
+  'app': (context) => SizedBox(
+    height: 300,
+    child: RetroDesktopApp(
+      theme: RetroDesktopTheme.of(context),
+      darkTheme: RetroDesktopTheme.of(context),
+      debugShowCheckedModeBanner: false,
+      home: const RetroDesktopScaffold(
+        appBar: RetroDesktopAppBar(title: Text('App')),
+        body: Text('An app'),
+      ),
+    ),
+  ),
+  'palette swatch': (context) => const Row(
+    children: [
+      RetroDesktopPaletteSwatch(RetroDesktopThemeData.defaultPalette),
+      RetroDesktopPaletteSwatch(
+        RetroDesktopThemeData.defaultPalette,
+        size: 32,
+        brightness: Brightness.dark,
+      ),
+    ],
   ),
   'preview': (context) => SizedBox(
     height: 400,
     child: RetroDesktopPreview(
-      light: RetroDesktopTheme.of(context),
-      dark: RetroDesktopTheme.of(context),
+      theme: RetroDesktopTheme.of(context),
+      darkTheme: RetroDesktopTheme.of(context),
       child: const RetroDesktopScaffold(body: Text('Preview')),
     ),
   ),
@@ -300,12 +327,12 @@ final helpers = <String, Widget Function(BuildContext)>{
         RetroDesktopNavItem(
           label: 'Books',
           short: 'Books',
-          icon: RetroDesktopGlyphs.folder,
+          icon: Icon(RetroDesktopGlyphs.folder),
         ),
         RetroDesktopNavItem(
           label: 'Settings',
           short: 'Settings',
-          icon: RetroDesktopGlyphs.settings,
+          icon: Icon(RetroDesktopGlyphs.settings),
         ),
       ],
       selectedIndex: 0,
@@ -359,7 +386,7 @@ void main() {
                     onChanged: (_) {},
                   ),
                   RetroDesktopSegmentedButton<String>(
-                    label: 'View',
+                    label: const Text('View'),
                     value: 'list',
                     segments: const [
                       RetroDesktopButtonSegment('list', 'List'),
@@ -647,6 +674,9 @@ void main() {
           // The source-only router adapter is exercised by navigation_layout_test;
           // its dependency cannot appear in the standalone UI package.
           expected.remove('RetroDesktopShell');
+          // RetroDesktopInput is a code generator's glue, not the package's: it builds a RetroDesktopTextField, whose
+          // specimen this covers.
+          expected.remove('RetroDesktopInput');
           expect(
             expected.difference(built),
             isEmpty,

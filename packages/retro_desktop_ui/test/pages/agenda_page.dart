@@ -1,6 +1,7 @@
 // A day to work through. Its star is the task list under RetroDesktopHeroHeader with a RetroDesktopDayTile, in an active window with
 // everything else beside it. Copy it for a list of things to do today: errands, doses, a shift, a run sheet.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class AgendaPage extends StatelessWidget {
@@ -10,7 +11,7 @@ class AgendaPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RetroDesktopScaffold(
-      appBar: const RetroDesktopAppBar(title: 'Today'),
+      appBar: const RetroDesktopAppBar(title: Text('Today')),
       body: RetroDesktopDesktop(
         active: 'Today',
         tiles: [
@@ -18,21 +19,21 @@ class AgendaPage extends StatelessWidget {
             span: 8,
             windows: [
               RetroDesktopWindow(
-                title: 'Today',
-                icon: LucideIcons.calendarCheck,
-                status: const ['5 open', '2 done'],
+                title: const Text('Today'),
+                icon: const Icon(LucideIcons.calendarCheck),
+                status: const [Text('5 open'), Text('2 done')],
                 padding: EdgeInsets.zero,
                 child: RetroDesktopColumn(
                   children: [
                     const RetroDesktopHeroHeader(
                       object: RetroDesktopDayTile(
-                        month: 'MAR',
+                        month: Text('MAR'),
                         year: '2026',
                         day: '14',
-                        weekday: 'Saturday',
+                        weekday: Text('Saturday'),
                       ),
-                      eyebrow: 'Good morning',
-                      title: '3 left today',
+                      eyebrow: Text('Good morning'),
+                      title: Text('3 left today'),
                       progress: .4,
                       progressLabel: '2 of 5 done',
                     ),
@@ -42,9 +43,11 @@ class AgendaPage extends StatelessWidget {
                           share: true,
                           children: [
                             RetroDesktopTaskRow(
-                              title: 'Confirm the first thing',
-                              subtitle: 'Before 15:00, it needs a yes',
-                              time: '15:00',
+                              title: const Text('Confirm the first thing'),
+                              subtitle: const Text(
+                                'Before 15:00, it needs a yes',
+                              ),
+                              time: const Text('15:00'),
                               bell: true,
                               priority: 1,
                               selected: true,
@@ -52,29 +55,29 @@ class AgendaPage extends StatelessWidget {
                               onPressed: onOpen,
                             ),
                             RetroDesktopTaskRow(
-                              title: 'Choose the second thing',
-                              subtitle: 'Two to pick from',
-                              time: '19:00',
+                              title: const Text('Choose the second thing'),
+                              subtitle: const Text('Two to pick from'),
+                              time: const Text('19:00'),
                               priority: 2,
                               onChanged: (_) {},
                             ),
                             RetroDesktopTaskRow(
-                              title: 'Settle the third thing',
-                              subtitle: 'Any time today',
+                              title: const Text('Settle the third thing'),
+                              subtitle: const Text('Any time today'),
                               flexibleTime: 'any time',
                               priority: 3,
                               onChanged: (_) {},
                             ),
                             RetroDesktopTaskRow(
-                              title: 'Done before breakfast',
-                              subtitle: 'Done 08:10',
+                              title: const Text('Done before breakfast'),
+                              subtitle: const Text('Done 08:10'),
                               priority: 2,
                               value: true,
                               onChanged: (_) {},
                             ),
                             RetroDesktopTaskRow(
-                              title: 'Also done this morning',
-                              subtitle: 'Done 09:05',
+                              title: const Text('Also done this morning'),
+                              subtitle: const Text('Done 09:05'),
                               priority: 3,
                               value: true,
                               onChanged: (_) {},
@@ -92,8 +95,8 @@ class AgendaPage extends StatelessWidget {
             span: 4,
             windows: [
               const RetroDesktopWindow(
-                title: 'This week',
-                icon: LucideIcons.calendarDays,
+                title: Text('This week'),
+                icon: Icon(LucideIcons.calendarDays),
                 child: RetroDesktopDescriptionList([
                   RetroDesktopFact('Open', '12'),
                   RetroDesktopFact('Done', '4'),
@@ -101,28 +104,28 @@ class AgendaPage extends StatelessWidget {
                 ], leaders: true),
               ),
               RetroDesktopWindow(
-                title: 'Waiting on',
-                icon: LucideIcons.hourglass,
-                info: '3 people',
+                title: const Text('Waiting on'),
+                icon: const Icon(LucideIcons.hourglass),
+                info: const Text('3 people'),
                 child: RetroDesktopWell(
                   child: RetroDesktopList(
                     share: true,
                     children: [
                       RetroDesktopListTile(
-                        title: 'A reply from the first person',
-                        subtitle: 'Asked on Monday',
+                        title: const Text('A reply from the first person'),
+                        subtitle: const Text('Asked on Monday'),
                         leading: const RetroDesktopMonogram('AB'),
                         onPressed: onOpen,
                       ),
                       RetroDesktopListTile(
-                        title: 'A signature from the second',
-                        subtitle: 'Asked on Tuesday',
+                        title: const Text('A signature from the second'),
+                        subtitle: const Text('Asked on Tuesday'),
                         leading: const RetroDesktopMonogram('CD'),
                         onPressed: onOpen,
                       ),
                       RetroDesktopListTile(
-                        title: 'A date from the third',
-                        subtitle: 'Asked yesterday',
+                        title: const Text('A date from the third'),
+                        subtitle: const Text('Asked yesterday'),
                         leading: const RetroDesktopMonogram('EF'),
                         onPressed: onOpen,
                       ),
@@ -131,8 +134,8 @@ class AgendaPage extends StatelessWidget {
                 ),
               ),
               const RetroDesktopWindowShade(
-                title: 'Someday, 9 things',
-                icon: LucideIcons.archive,
+                title: Text('Someday, 9 things'),
+                icon: Icon(LucideIcons.archive),
               ),
             ],
           ),

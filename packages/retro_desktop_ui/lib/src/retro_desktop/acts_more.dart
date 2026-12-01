@@ -9,16 +9,18 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'controls.dart' show RetroDesktopTriangleMark;
-import 'internal/face.dart';
-import 'internal/parts.dart';
-import 'internal/presence.dart';
+import 'parts/face.dart';
+import 'parts/common.dart';
+import 'parts/presence.dart';
 
-import 'layout.dart' show RetroDesktopReach;
+import 'parts/layout.dart' show RetroDesktopReach;
 import 'press.dart';
 import 'shapes.dart';
 import 'theme.dart';
-import 'internal/caps.dart';
+import 'parts/caps.dart';
 import 'tokens.dart';
+import 'parts/glyph.dart';
+import 'parts/words.dart';
 
 /// How far a joined strip's frame stands in from its segments' reach, above
 /// and below: the strip shows a button's height (beside one, the same top and
@@ -51,13 +53,25 @@ Widget _joined(BuildContext context, List<Widget> segments) {
   final rim = retroDesktopFaceRim(t);
   // The frame's outline, for the segments at its ends: a held one's well meets
   // it there concentric (Platinum's rounded frame; Chisel's is square).
-  final frame =
-      RetroDesktopStyle.first<OutlinedBorder>(
-        [t.buttonTheme],
-        (s) => s.shape,
-        const {},
-      ) ??
-      t.shapes.button;
+  final frame = t.shapes.styled(
+    RetroDesktopStyle.first<OutlinedBorder>(
+      [t.buttonTheme],
+      (s) => s.shape,
+      const {},
+    ),
+    t.shapes.button,
+    radius: RetroDesktopStyle.first(
+      [t.buttonTheme],
+      (s) => s.borderRadius,
+      const {},
+    ),
+    corners: RetroDesktopStyle.first(
+      [t.buttonTheme],
+      (s) => s.corners,
+      const {},
+    ),
+    textDirection: Directionality.of(context),
+  );
   final rtl = Directionality.of(context) == TextDirection.rtl;
   Widget placed(int i) {
     final first = i == 0, last = i == segments.length - 1;
@@ -145,8 +159,8 @@ Widget _joined(BuildContext context, List<Widget> segments) {
 Widget _segment(
   BuildContext context,
   Set<WidgetState> states, {
-  String? label,
-  IconData? icon,
+  Widget? label,
+  Widget? icon,
   bool chosen = false,
   Widget? trailing,
 }) {
@@ -173,14 +187,13 @@ Widget _segment(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          if (icon != null) Icon(icon, size: 16, color: ink),
+          if (icon != null) retroDesktopGlyph(icon, size: 16, color: ink),
           if (icon != null && label != null)
             const SizedBox(width: RetroDesktopSpacing.s6),
           if (label != null)
             Flexible(
               child: RetroDesktopCaps(
-                style: t.textTheme.chrome,
-                Text(
+                RetroDesktopWords(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -260,7 +273,7 @@ class RetroDesktopButtonGroupItem {
   final String? label;
 
   /// The glyph on the segment.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Called when the segment is pressed; null makes it unavailable.
   final VoidCallback? onPressed;
@@ -269,17 +282,17 @@ class RetroDesktopButtonGroupItem {
   final String? tooltip;
 }
 
-/// Actions joined edge to edge in one frame, as the period's toolbars joined
-/// back and forward, or bold, italic and underline. Each segment presses on
-/// its own; none stays chosen (that is a [RetroDesktopToggleGroup]).
+/// Actions joined edge to edge in one frame, as the period's toolbars joined back and forward, or bold, italic and
+/// underline. Each segment presses on its own; none stays chosen (that is a [RetroDesktopToggleGroup]).
 ///
 /// ```dart
-/// RetroDesktopButtonGroup(items: [RetroDesktopButtonGroupItem(icon: RetroDesktopGlyphs.chevronLeft, tooltip: 'Back', onPressed: () {}), RetroDesktopButtonGroupItem(icon: RetroDesktopGlyphs.chevronRight, tooltip: 'Forward', onPressed: () {})])
+/// RetroDesktopButtonGroup(items: [RetroDesktopButtonGroupItem(icon: Icon(RetroDesktopGlyphs.chevronLeft), tooltip: 'Back', onPressed: () {}), RetroDesktopButtonGroupItem(icon: Icon(RetroDesktopGlyphs.chevronRight), tooltip: 'Forward', onPressed: () {})])
 /// ```
 class RetroDesktopButtonGroup extends StatelessWidget {
   /// Creates a [RetroDesktopButtonGroup].
   const RetroDesktopButtonGroup({
     super.key,
+    this.style,
     required this.items,
     this.semanticLabel,
   });
@@ -290,8 +303,21 @@ class RetroDesktopButtonGroup extends StatelessWidget {
   /// The group's accessible name.
   final String? semanticLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return Semantics(
       container: true,
@@ -306,7 +332,15 @@ class RetroDesktopButtonGroup extends StatelessWidget {
             focusShape: retroDesktopItemShape(t),
             builder: (context, states) => _cell(
               context,
-              _segment(context, states, label: item.label, icon: item.icon),
+              _segment(
+                context,
+                states,
+                label: switch (item.label) {
+                  final v? => Text(v),
+                  _ => null,
+                },
+                icon: item.icon,
+              ),
             ),
           ),
       ]),
@@ -316,15 +350,21 @@ class RetroDesktopButtonGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RetroDesktopButtonGroupItem>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
-/// Toggles joined in one frame: each chosen one stays held in, as a toolbar's
-/// bold or a view switch did. One or many ([multiple]); the arrow keys move
-/// along it. ui_core's toggle group carries the keys, focus and semantics.
+/// Toggles joined in one frame: each chosen one stays held in, as a toolbar's bold or a view switch did. One or many
+/// ([multiple]); the arrow keys move along it. ui_core's toggle group carries the keys, focus and semantics.
 ///
 /// ```dart
 /// RetroDesktopToggleGroup<String>(values: const ['b', 'i', 'u'], selected: const {'b'}, labelOf: (v) => v.toUpperCase(), multiple: true, onChanged: (_) {})
@@ -333,10 +373,12 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   /// Creates a [RetroDesktopToggleGroup].
   const RetroDesktopToggleGroup({
     super.key,
+    this.style,
     required this.values,
     required this.selected,
     required this.onChanged,
     required this.labelOf,
+    this.labelBuilder,
     this.iconOf,
     this.showLabels = true,
     this.multiple = false,
@@ -357,8 +399,13 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   /// Each value's words (its accessible name when [showLabels] is false).
   final String Function(T value) labelOf;
 
+  /// An item's label as a widget, drawn in its segment in [labelOf]'s place (a [Text] in the segment's capitals);
+  /// [labelOf] stays what a screen reader reads.
+  final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
+  labelBuilder;
+
   /// Each value's glyph, if any.
-  final IconData? Function(T value)? iconOf;
+  final Widget? Function(T value)? iconOf;
 
   /// Whether the words stand on the segments; false shows glyphs alone.
   final bool showLabels;
@@ -375,8 +422,21 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   /// The group's accessible name.
   final String? semanticLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final least = RetroDesktopReach.least(context);
     return RawSegmentedButton<T>(
       options: values,
@@ -393,7 +453,10 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
         final face = _segment(
           context,
           states,
-          label: showLabels ? labelOf(value) : null,
+          label: showLabels
+              ? labelBuilder?.call(context, value, states) ??
+                    Text(labelOf(value))
+              : null,
           icon: iconOf?.call(value),
           chosen: states.contains(WidgetState.selected),
         );
@@ -411,6 +474,13 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<T>('values', values))
       ..add(IterableProperty<T>('selected', selected))
@@ -420,9 +490,7 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
       ..add(
         ObjectFlagProperty<String Function(T value)>.has('labelOf', labelOf),
       )
-      ..add(
-        ObjectFlagProperty<IconData? Function(T value)>.has('iconOf', iconOf),
-      )
+      ..add(ObjectFlagProperty<Widget? Function(T value)>.has('iconOf', iconOf))
       ..add(
         FlagProperty(
           'showLabels',
@@ -439,17 +507,17 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A button with its own menu: the main action on its face, the others behind
-/// the arrow beside it. ui_core's split button carries the menu, its keys and
-/// focus.
+/// A button with its own menu: the main action on its face, the others behind the arrow beside it. ui_core's split
+/// button carries the menu, its keys and focus.
 ///
 /// ```dart
-/// RetroDesktopSplitButton(label: 'Save', onPressed: () {}, actions: [RawSplitAction(label: 'Save as…', onPressed: () {})])
+/// RetroDesktopSplitButton(label: Text('Save'), onPressed: () {}, actions: [RawSplitAction(label: 'Save as…', onPressed: () {})])
 /// ```
 class RetroDesktopSplitButton extends StatelessWidget {
   /// Creates a [RetroDesktopSplitButton].
   const RetroDesktopSplitButton({
     super.key,
+    this.style,
     required this.label,
     required this.onPressed,
     required this.actions,
@@ -458,7 +526,7 @@ class RetroDesktopSplitButton extends StatelessWidget {
   });
 
   /// The main action's words.
-  final String label;
+  final Widget label;
 
   /// The main action; null disables the button.
   final VoidCallback? onPressed;
@@ -467,16 +535,29 @@ class RetroDesktopSplitButton extends StatelessWidget {
   final List<RawSplitAction> actions;
 
   /// The main action's glyph.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The arrow's accessible name.
   final String? menuLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final least = RetroDesktopReach.least(context);
     return RawSplitButton(
-      label: label,
+      label: (retroDesktopPlainText(label) ?? ''),
       onPressed: onPressed,
       // A disabled button is disabled whole: its arrow doesn't open either.
       actions: onPressed == null ? const [] : actions,
@@ -491,7 +572,15 @@ class RetroDesktopSplitButton extends StatelessWidget {
         final RawSplitButtonDetails(part: part, states: states, isOpen: open) =
             details;
         final face = part == RawSplitPart.main
-            ? _segment(context, states, label: label, icon: icon)
+            ? _segment(
+                context,
+                states,
+                label: switch (retroDesktopPlainText(label)) {
+                  final v? => Text(v),
+                  _ => null,
+                },
+                icon: icon,
+              )
             : _segment(
                 context,
                 {...states, if (open) WidgetState.pressed},
@@ -535,11 +624,18 @@ class RetroDesktopSplitButton extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(IterableProperty<RawSplitAction>('actions', actions))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(StringProperty('menuLabel', menuLabel, defaultValue: null));
   }
 }

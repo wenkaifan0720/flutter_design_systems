@@ -7,6 +7,7 @@
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'still_pixels.dart';
 import 'support.dart';
@@ -32,8 +33,8 @@ void main() {
         Widget row({bool enabled = true}) => SizedBox(
           width: 300,
           child: RetroDesktopListTile(
-            title: 'Project notes',
-            subtitle: 'Edited today',
+            title: const Text('Project notes'),
+            subtitle: const Text('Edited today'),
             onPressed: _noop,
             enabled: enabled,
           ),
@@ -62,8 +63,8 @@ void main() {
           const SizedBox(
             width: 300,
             child: RetroDesktopListTile(
-              title: 'Project notes',
-              subtitle: 'Edited today',
+              title: Text('Project notes'),
+              subtitle: Text('Edited today'),
             ),
           ),
         );

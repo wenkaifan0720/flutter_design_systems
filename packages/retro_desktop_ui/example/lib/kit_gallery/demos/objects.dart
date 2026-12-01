@@ -20,24 +20,25 @@ Widget kitObjectsDemo(Brightness brightness) => kitScreen(
 );
 
 Widget kitSpecimenDayTile() => const RetroDesktopDayTile(
-  month: 'MAR',
+  month: Text('MAR'),
   year: '2026',
   day: '14',
-  weekday: 'Saturday',
+  weekday: Text('Saturday'),
 );
 
-Widget kitSpecimenBigFigure() => const RetroDesktopBigFigure('8', unit: '°');
+Widget kitSpecimenBigFigure() =>
+    const RetroDesktopBigFigure('8', unit: Text('°'));
 
 Widget kitSpecimenHero() => Builder(
   builder: (context) => RetroDesktopHeroHeader(
     object: const RetroDesktopDayTile(
-      month: 'MAR',
+      month: Text('MAR'),
       year: '2026',
       day: '14',
-      weekday: 'Saturday',
+      weekday: Text('Saturday'),
     ),
-    eyebrow: 'Good morning',
-    title: '3 left today',
+    eyebrow: Text('Good morning'),
+    title: Text('3 left today'),
     progress: .4,
     progressLabel: context.say('2 of 5 done'),
     flag: '1 overdue',
@@ -52,20 +53,20 @@ Widget kitSpecimenHero() => Builder(
 
 Widget kitSpecimenFigureHero() => const RetroDesktopFigureHero(
   value: '8',
-  unit: '°',
-  title: 'Showers',
-  subtitle: 'Clearing by 14:00',
+  unit: Text('°'),
+  title: Text('Showers'),
+  subtitle: Text('Clearing by 14:00'),
   reads: [('High', '11°', null), ('Low', '4°', null), ('Rain', '6.4', 'mm')],
   summary: 'Showers ease by midday, dry until evening, then rain again.',
 );
 
 Widget kitSpecimenReadingHead() => const RetroDesktopReadingHead(
   value: '28',
-  title: 'Good',
-  subtitle: 'Nothing to mention today.',
+  title: Text('Good'),
+  subtitle: Text('Nothing to mention today.'),
 );
 
 Widget kitSpecimenEmpty() => const RetroDesktopEmpty(
-  title: 'Nothing here yet',
-  body: 'It will show up here when the first one comes in.',
+  title: Text('Nothing here yet'),
+  body: Text('It will show up here when the first one comes in.'),
 );

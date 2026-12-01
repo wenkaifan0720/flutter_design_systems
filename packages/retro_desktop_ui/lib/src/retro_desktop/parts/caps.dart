@@ -1,36 +1,46 @@
 // A face's one-line label, drawn with its capitals on the middle of its box (ui_core's RawCapCenter): what centres
-// the box then centres the capitals, not the line, whose ascent and descent differ by face. The look's two label faces:
-// Jersey 15's capitals are 750 of its 1350 units, Atkinson Hyperlegible Next's 0.668 of its size.
+// the box then centres the capitals, not the line, whose ascent and descent differ by face. The theme puts its faces,
+// each with its cap height (RetroDesktopTypeface), in a RawTypefaceScope, so a label finds its capitals by its own face.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show BoxParentData, RenderShiftedBox;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The capitals' height over the size, for [family] (a package-qualified name included).
-double retroDesktopCapHeight(String? family) {
-  final f = family ?? '';
-  if (f.endsWith('Jersey15')) return 750 / 1350;
-  return .668;
+import '../fonts.dart';
+import '../theme.dart';
+
+/// The capitals' height over the size of [family] (a [TextStyle.fontFamily], a package-qualified name included): its
+/// face's in the theme's [RawTypefaceScope], else ui_core's table ([RawCapCenter.knownCapHeights]), else the reading
+/// face's.
+double retroDesktopCapHeight(BuildContext context, String? family) {
+  final scoped = RawTypefaceScope.capHeightOf(context, family);
+  if (scoped != null) return scoped;
+  if (family != null) {
+    final bare = family.startsWith('packages/')
+        ? family.split('/').skip(2).join('/')
+        : family;
+    final known = RawCapCenter.knownCapHeights[bare];
+    if (known != null) return known;
+  }
+  return _readingCaps(context);
 }
 
-/// [child], one line of words on a face, drawn with its capitals on its box's middle. [style] is the label's own style
-/// when it sets a family; otherwise the face's text style gives it.
+// The reading face's capitals: what a face neither the scope nor the table knows is centred by.
+double _readingCaps(BuildContext context) =>
+    RetroDesktopTheme.of(context).typeface.body.capHeight ??
+    RetroDesktopTypeface.atkinsonNext.capHeight!;
+
+/// [child], one line of words on a face, drawn with its capitals on its box's middle, found by the label's own face.
 class RetroDesktopCaps extends StatelessWidget {
   /// Wraps [child].
-  const RetroDesktopCaps(this.child, {super.key, this.style});
+  const RetroDesktopCaps(this.child, {super.key});
 
   /// The label.
   final Widget child;
 
-  /// The label's own style, if it names a family.
-  final TextStyle? style;
-
   @override
-  Widget build(BuildContext context) => RawCapCenter(
-    capHeightFactor: retroDesktopCapHeight(
-      style?.fontFamily ?? DefaultTextStyle.of(context).style.fontFamily,
-    ),
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      RawCapCenter(capHeightFactor: _readingCaps(context), child: child);
 }
 
 /// The first line of words in [style] (merged over the place's default) at the reader's text size: its height, and
@@ -55,7 +65,7 @@ class RetroDesktopCaps extends StatelessWidget {
   final line = probe.height;
   probe.dispose();
   final caps =
-      retroDesktopCapHeight(words.fontFamily) *
+      retroDesktopCapHeight(context, words.fontFamily) *
       scaler.scale(words.fontSize ?? 14);
   return (line: line, middle: (baseline + .5).floorToDouble() - caps / 2);
 }
@@ -77,6 +87,14 @@ class RetroDesktopOnCaps extends StatelessWidget {
   Widget build(BuildContext context) {
     final at = retroDesktopCapsLine(context, style);
     return _OnCaps(line: at.line, middle: at.middle, child: child);
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<TextStyle>('style', style, defaultValue: null),
+    );
   }
 }
 

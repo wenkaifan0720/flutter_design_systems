@@ -2,6 +2,7 @@
 // amounts as bars and the quiet facts. Its star is RetroDesktopFigureHero with RetroDesktopHourStrip under it. Copy it for anything
 // measured through time: weather, power, a tide, a dose. Name the sky's kinds with `RetroDesktopSkyCondition`, or leave the strip out.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ReadingsPage extends StatelessWidget {
@@ -12,7 +13,7 @@ class ReadingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return RetroDesktopScaffold(
-      appBar: const RetroDesktopAppBar(title: 'Right now'),
+      appBar: const RetroDesktopAppBar(title: Text('Right now')),
       body: RetroDesktopDesktop(
         active: 'Right now',
         tiles: [
@@ -20,13 +21,13 @@ class ReadingsPage extends StatelessWidget {
             span: 3,
             windows: [
               RetroDesktopWindow(
-                title: 'Places',
-                icon: LucideIcons.mapPin,
-                info: '2 places',
+                title: const Text('Places'),
+                icon: const Icon(LucideIcons.mapPin),
+                info: const Text('2 places'),
                 statusAction: RetroDesktopButton(
-                  'Add place',
+                  const Text('Add place'),
                   size: RetroDesktopButtonSize.small,
-                  icon: LucideIcons.plus,
+                  icon: const Icon(LucideIcons.plus),
                   onPressed: onOpen,
                 ),
                 child: RetroDesktopWell(
@@ -34,17 +35,17 @@ class ReadingsPage extends StatelessWidget {
                     share: true,
                     children: [
                       RetroDesktopListTile(
-                        title: 'First place',
-                        subtitle: 'Showers',
-                        figure: '8°',
+                        title: const Text('First place'),
+                        subtitle: const Text('Showers'),
+                        figure: const Text('8°'),
                         leading: const Icon(LucideIcons.cloudRain, size: 18),
                         selected: true,
                         onPressed: onOpen,
                       ),
                       RetroDesktopListTile(
-                        title: 'Second place',
-                        subtitle: 'Cloudy',
-                        figure: '10°',
+                        title: const Text('Second place'),
+                        subtitle: const Text('Cloudy'),
+                        figure: const Text('10°'),
                         leading: const Icon(LucideIcons.cloud, size: 18),
                         onPressed: onOpen,
                       ),
@@ -53,35 +54,39 @@ class ReadingsPage extends StatelessWidget {
                 ),
               ),
               const RetroDesktopWindow(
-                title: 'Details',
+                title: Text('Details'),
                 child: RetroDesktopDescriptionList([
-                  RetroDesktopFact('Wind', '24 km/h', icon: LucideIcons.wind),
+                  RetroDesktopFact(
+                    'Wind',
+                    '24 km/h',
+                    icon: Icon(LucideIcons.wind),
+                  ),
                   RetroDesktopFact(
                     'Humidity',
                     '81%',
-                    icon: LucideIcons.droplets,
+                    icon: Icon(LucideIcons.droplets),
                   ),
                   RetroDesktopFact(
                     'Pressure',
                     '1,004 hPa',
-                    icon: LucideIcons.gauge,
+                    icon: Icon(LucideIcons.gauge),
                   ),
                   RetroDesktopFact(
                     'Visibility',
                     '18 km',
-                    icon: LucideIcons.eye,
+                    icon: Icon(LucideIcons.eye),
                   ),
                 ], leaders: true),
               ),
               const RetroDesktopWindow(
-                title: 'Air',
-                icon: LucideIcons.wind,
+                title: Text('Air'),
+                icon: Icon(LucideIcons.wind),
                 child: RetroDesktopSections(
                   children: [
                     RetroDesktopReadingHead(
                       value: '28',
-                      title: 'Good',
-                      subtitle: 'Nothing to mention today.',
+                      title: Text('Good'),
+                      subtitle: Text('Nothing to mention today.'),
                     ),
                     RetroDesktopScaleBar(
                       at: .14,
@@ -93,7 +98,10 @@ class ReadingsPage extends StatelessWidget {
                       ],
                     ),
                     RetroDesktopDivider.etched(),
-                    RetroDesktopPartHead('Last 5 days', subtitle: 'index'),
+                    RetroDesktopPartHead(
+                      Text('Last 5 days'),
+                      subtitle: Text('index'),
+                    ),
                     RetroDesktopDayBars(
                       values: [41, 52, 33, 24, 28],
                       labels: [
@@ -115,18 +123,21 @@ class ReadingsPage extends StatelessWidget {
             span: 9,
             windows: [
               RetroDesktopWindow(
-                title: 'Right now',
-                icon: LucideIcons.mapPin,
-                info: 'Wed 11 March, 09:20',
-                status: const ['High 11° at 13:00', 'Low 5° by 21:00'],
+                title: const Text('Right now'),
+                icon: const Icon(LucideIcons.mapPin),
+                info: const Text('Wed 11 March, 09:20'),
+                status: const [
+                  Text('High 11° at 13:00'),
+                  Text('Low 5° by 21:00'),
+                ],
                 padding: EdgeInsets.zero,
                 child: RetroDesktopColumn(
                   children: [
                     const RetroDesktopFigureHero(
                       value: '8',
-                      unit: '°',
-                      title: 'Showers',
-                      subtitle: 'Clearing by 14:00',
+                      unit: Text('°'),
+                      title: Text('Showers'),
+                      subtitle: Text('Clearing by 14:00'),
                       reads: [
                         ('High', '11°', null),
                         ('Low', '4°', null),
@@ -144,15 +155,15 @@ class ReadingsPage extends StatelessWidget {
                       child: const RetroDesktopColumn(
                         children: [
                           RetroDesktopPartHead(
-                            'Next 6 hours',
-                            subtitle: 'sky, °C, rain %',
+                            Text('Next 6 hours'),
+                            subtitle: Text('sky, °C, rain %'),
                             isExpanded: true,
                           ),
                           RetroDesktopHourStrip(
                             hours: [
                               RetroDesktopHour(
                                 label: 'Now',
-                                icon: LucideIcons.cloudRain,
+                                icon: Icon(LucideIcons.cloudRain),
                                 value: 8,
                                 reading: '8°',
                                 kind: RetroDesktopSkyCondition.rain,
@@ -160,7 +171,7 @@ class ReadingsPage extends StatelessWidget {
                               ),
                               RetroDesktopHour(
                                 label: '10',
-                                icon: LucideIcons.cloudDrizzle,
+                                icon: Icon(LucideIcons.cloudDrizzle),
                                 value: 9,
                                 reading: '9°',
                                 kind: RetroDesktopSkyCondition.drizzle,
@@ -168,7 +179,7 @@ class ReadingsPage extends StatelessWidget {
                               ),
                               RetroDesktopHour(
                                 label: '11',
-                                icon: LucideIcons.cloud,
+                                icon: Icon(LucideIcons.cloud),
                                 value: 10,
                                 reading: '10°',
                                 kind: RetroDesktopSkyCondition.cloud,
@@ -176,7 +187,7 @@ class ReadingsPage extends StatelessWidget {
                               ),
                               RetroDesktopHour(
                                 label: '12',
-                                icon: LucideIcons.cloudSun,
+                                icon: Icon(LucideIcons.cloudSun),
                                 value: 11,
                                 reading: '11°',
                                 kind: RetroDesktopSkyCondition.partSun,
@@ -184,14 +195,14 @@ class ReadingsPage extends StatelessWidget {
                               ),
                               RetroDesktopHour(
                                 label: '13',
-                                icon: LucideIcons.sun,
+                                icon: Icon(LucideIcons.sun),
                                 value: 11,
                                 reading: '11°',
                                 kind: RetroDesktopSkyCondition.sun,
                               ),
                               RetroDesktopHour(
                                 label: '14',
-                                icon: LucideIcons.sun,
+                                icon: Icon(LucideIcons.sun),
                                 value: 10,
                                 reading: '10°',
                                 kind: RetroDesktopSkyCondition.sun,
@@ -210,18 +221,18 @@ class ReadingsPage extends StatelessWidget {
                 span: 5,
                 windows: [
                   RetroDesktopWindow(
-                    title: 'Five days',
-                    icon: LucideIcons.calendarDays,
-                    info: 'Low to high, °C',
+                    title: Text('Five days'),
+                    icon: Icon(LucideIcons.calendarDays),
+                    info: Text('Low to high, °C'),
                     child: RetroDesktopRangeShape(
-                      keyLabel: 'Rain chance, mm',
-                      dry: 'dry',
-                      wet: 'wet',
+                      keyLabel: Text('Rain chance, mm'),
+                      dry: Text('dry'),
+                      wet: Text('wet'),
                       days: [
                         RetroDesktopDayRange(
                           weekday: 'Today',
                           date: '11',
-                          icon: LucideIcons.cloudRain,
+                          icon: Icon(LucideIcons.cloudRain),
                           low: 4,
                           high: 11,
                           share: .8,
@@ -230,7 +241,7 @@ class ReadingsPage extends StatelessWidget {
                         RetroDesktopDayRange(
                           weekday: 'Thu',
                           date: '12',
-                          icon: LucideIcons.cloud,
+                          icon: Icon(LucideIcons.cloud),
                           low: 6,
                           high: 10,
                           share: .4,
@@ -239,7 +250,7 @@ class ReadingsPage extends StatelessWidget {
                         RetroDesktopDayRange(
                           weekday: 'Fri',
                           date: '13',
-                          icon: LucideIcons.sun,
+                          icon: Icon(LucideIcons.sun),
                           low: 3,
                           high: 9,
                           share: .1,
@@ -248,7 +259,7 @@ class ReadingsPage extends StatelessWidget {
                         RetroDesktopDayRange(
                           weekday: 'Sat',
                           date: '14',
-                          icon: LucideIcons.sun,
+                          icon: Icon(LucideIcons.sun),
                           low: 1,
                           high: 8,
                           amount: '0',
@@ -256,7 +267,7 @@ class ReadingsPage extends StatelessWidget {
                         RetroDesktopDayRange(
                           weekday: 'Sun',
                           date: '15',
-                          icon: LucideIcons.cloudSun,
+                          icon: Icon(LucideIcons.cloudSun),
                           low: 2,
                           high: 9,
                           share: .2,
@@ -271,10 +282,10 @@ class ReadingsPage extends StatelessWidget {
                 span: 4,
                 windows: [
                   RetroDesktopWindow(
-                    title: 'Rain',
-                    icon: LucideIcons.umbrella,
-                    info: 'Next 12 hours, mm',
-                    infoEnd: '3.8 mm',
+                    title: Text('Rain'),
+                    icon: Icon(LucideIcons.umbrella),
+                    info: Text('Next 12 hours, mm'),
+                    infoEnd: Text('3.8 mm'),
                     child: RetroDesktopHatchBars(
                       values: [.8, 1.4, .6, .2, 0, 0, 0, .1, .3, .5, .9, 1.2],
                       max: 1.5,

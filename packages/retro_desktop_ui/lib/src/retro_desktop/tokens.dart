@@ -1,24 +1,34 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// How much room the parts give their contents, in Flutter's steps. A part's
-/// padding and gaps scale with it; its touch target keeps its floor.
+/// How much room the parts give their contents, as a share of the look's own. A part's padding and gaps scale with it,
+/// each to a whole logical pixel; its touch target keeps its floor.
 ///
-/// The theme's default is [adaptivePlatformDensity]: [compact] where a
-/// pointer is the usual input (macOS, Windows, Linux), [standard] on touch.
-enum RetroDesktopDensity {
+/// The three steps are [standard], [comfortable] and [compact]; an app passes any share of its own
+/// (`RetroDesktopDensity(0.9)`, `RetroDesktopDensity(1.5)`): each padding and gap still lands on a whole pixel.
+///
+/// The theme's default is [adaptivePlatformDensity]: [compact] where a pointer is the usual input (macOS, Windows,
+/// Linux), [standard] on touch.
+@immutable
+class RetroDesktopDensity with Diagnosticable {
+  /// A density that gives the parts [share] of the look's own room: 1 is [standard].
+  const RetroDesktopDensity(this.share);
+
   /// The look's own spacing.
-  standard(1),
+  static const RetroDesktopDensity standard = RetroDesktopDensity(1);
 
   /// A fifth more room: for reading, or for hands less sure of a pointer.
-  comfortable(1.2),
+  static const RetroDesktopDensity comfortable = RetroDesktopDensity(1.2);
 
   /// A fifth less room: a desktop's denser rows and toolbars.
-  compact(.8);
+  static const RetroDesktopDensity compact = RetroDesktopDensity(.8);
 
-  const RetroDesktopDensity(this._factor);
+  /// The share of the look's own room: 1 is [standard].
+  final double share;
 
-  final double _factor;
+  double get _factor => share;
 
   /// The density a platform expects: [compact] on macOS, Windows and Linux,
   /// [standard] on Android, iOS and Fuchsia.
@@ -51,6 +61,22 @@ enum RetroDesktopDensity {
       (resolved.right * horizontal).roundToDouble(),
       (resolved.bottom * vertical).roundToDouble(),
     );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is RetroDesktopDensity && other.share == share;
+
+  @override
+  int get hashCode => share.hashCode;
+
+  @override
+  String toStringShort() => 'RetroDesktopDensity($share)';
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DoubleProperty('share', share));
   }
 }
 
@@ -108,80 +134,71 @@ abstract final class RetroDesktopSpacing {
   static const double s40 = 40;
 }
 
-/// The look's line widths, read by a part that draws in its hand: a
-/// 1 px frame and rule, as the period drew them, and a 2 px heavy line (a
-/// default button's ring, Platinum's focus ring). Not a setting.
+/// The look's line widths, read by every part that draws in its hand: a 1 px frame and rule, as the period drew them,
+/// and a 2 px heavy line (a default button's ring). An app sets its own on the theme
+/// (`RetroDesktopThemeData(strokes:)`); a width that is not a whole pixel draws anti-aliased, off the period's grid.
+///
+/// ```dart
+/// const RetroDesktopStrokes(regular: 2, heavy: 3)
+/// ```
 @immutable
-class RetroDesktopStrokes {
-  const RetroDesktopStrokes._();
-
-  /// The look's widths.
-  static const RetroDesktopStrokes standard = RetroDesktopStrokes._();
-
-  /// The width of fine rules in logical pixels.
-  double get hairline => 1;
-
-  /// The width of ordinary outlines in logical pixels.
-  double get regular => 1;
-
-  /// The width of emphasized outlines in logical pixels.
-  double get heavy => 2;
-}
-
-/// The look's faces: Jersey 15 for its chrome and display words, Atkinson
-/// Hyperlegible Next for reading, Atkinson Hyperlegible Mono for figures that
-/// line up. A brand's fonts, or a script these lack, replace them here.
-@immutable
-class RetroDesktopTypeface {
-  /// Creates a [RetroDesktopTypeface].
-  const RetroDesktopTypeface({
-    this.chromeFamily = 'Jersey15',
-    this.bodyFamily = 'AtkinsonNext',
-    this.monoFamily = 'AtkinsonMono',
-    this.fallback = const [],
+class RetroDesktopStrokes with Diagnosticable {
+  /// Line widths in logical pixels.
+  const RetroDesktopStrokes({
+    this.hairline = 1,
+    this.regular = 1,
+    this.heavy = 2,
   });
 
-  /// The font family used for chrome and display labels.
-  final String chromeFamily;
+  /// The look's widths.
+  static const RetroDesktopStrokes standard = RetroDesktopStrokes();
 
-  /// The font family used for reading text.
-  final String bodyFamily;
+  /// The width of fine rules in logical pixels.
+  final double hairline;
 
-  /// The font family used for aligned numeric text.
-  final String monoFamily;
+  /// The width of ordinary outlines in logical pixels.
+  final double regular;
 
-  /// Faces to fall back on, in order, for a glyph the faces lack. Every text
-  /// style the theme builds names them (`TextStyle.fontFamilyFallback`), and
-  /// so does the Material theme under the look's parts, as Material's
-  /// `ThemeData.fontFamilyFallback` does: on the web a face the app loads at
-  /// run time (a Noto Sans JP subset, say) draws only where a style names it.
-  final List<String> fallback;
+  /// The width of emphasized outlines in logical pixels.
+  final double heavy;
 
-  /// Returns a copy with the supplied values replaced.
-  RetroDesktopTypeface copyWith({
-    String? chromeFamily,
-    String? bodyFamily,
-    String? monoFamily,
-    List<String>? fallback,
-  }) => RetroDesktopTypeface(
-    chromeFamily: chromeFamily ?? this.chromeFamily,
-    bodyFamily: bodyFamily ?? this.bodyFamily,
-    monoFamily: monoFamily ?? this.monoFamily,
-    fallback: fallback ?? this.fallback,
+  /// A copy with the given widths replaced.
+  RetroDesktopStrokes copyWith({
+    double? hairline,
+    double? regular,
+    double? heavy,
+  }) => RetroDesktopStrokes(
+    hairline: hairline ?? this.hairline,
+    regular: regular ?? this.regular,
+    heavy: heavy ?? this.heavy,
+  );
+
+  /// Between [a] and [b].
+  static RetroDesktopStrokes lerp(
+    RetroDesktopStrokes a,
+    RetroDesktopStrokes b,
+    double t,
+  ) => RetroDesktopStrokes(
+    hairline: lerpDouble(a.hairline, b.hairline, t)!,
+    regular: lerpDouble(a.regular, b.regular, t)!,
+    heavy: lerpDouble(a.heavy, b.heavy, t)!,
   );
 
   @override
   bool operator ==(Object other) =>
-      other is RetroDesktopTypeface &&
-      chromeFamily == other.chromeFamily &&
-      bodyFamily == other.bodyFamily &&
-      monoFamily == other.monoFamily &&
-      listEquals(fallback, other.fallback);
+      other is RetroDesktopStrokes &&
+      other.hairline == hairline &&
+      other.regular == regular &&
+      other.heavy == heavy;
   @override
-  int get hashCode => Object.hash(
-    chromeFamily,
-    bodyFamily,
-    monoFamily,
-    Object.hashAll(fallback),
-  );
+  int get hashCode => Object.hash(hairline, regular, heavy);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('hairline', hairline, defaultValue: 1))
+      ..add(DoubleProperty('regular', regular, defaultValue: 1))
+      ..add(DoubleProperty('heavy', heavy, defaultValue: 2));
+  }
 }

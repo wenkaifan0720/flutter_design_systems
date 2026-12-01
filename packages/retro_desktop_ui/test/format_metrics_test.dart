@@ -3,27 +3,57 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
-import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
-  test('English formatters work before a delegate loads date symbols', () {
-    expect(RetroDesktopFormat.number(1234.5), '1,234.5');
-    expect(RetroDesktopFormat.integer(7, digits: 2), '07');
-    expect(
-      RetroDesktopFormat.monthYear(DateTime(2026, 11, 7)),
+  for (final (locale, number, integer, month, date, percent) in [
+    (
+      const Locale('en'),
+      '1,234.5',
+      '07',
       'November 2026',
-    );
-    expect(RetroDesktopFormat.date(DateTime(2026, 11, 7)), 'November 7, 2026');
-    expect(RetroDesktopFormat.percent(.42), '42%');
-  });
-  test('formatters honor explicitly loaded locale symbols', () async {
-    await initializeDateFormatting('de');
-    expect(RetroDesktopFormat.number(1234.5, locale: 'de'), '1.234,5');
-    expect(
-      RetroDesktopFormat.monthYear(DateTime(2026, 3), locale: 'de'),
-      'März 2026',
-    );
-  });
+      'Saturday, November 7, 2026',
+      '42%',
+    ),
+    (
+      const Locale('de'),
+      '1.234,5',
+      '07',
+      'November 2026',
+      'Samstag, 7. November 2026',
+      matches(RegExp(r'^42\s%$')),
+    ),
+    (const Locale('ar'), '١٬٢٣٤٫٥', '٠٧', 'نوفمبر ٢٠٢٦', null, null),
+  ]) {
+    testWidgets("formats in the reader's language: ${locale.languageCode}", (
+      tester,
+    ) async {
+      late BuildContext at;
+      await tester.pumpWidget(
+        WidgetsApp(
+          color: const Color(0xFF000000),
+          locale: locale,
+          supportedLocales: RawWidgetsLocalizations.supportedLocales,
+          localizationsDelegates: const [RawWidgetsLocalizations.delegate],
+          builder: (context, _) => Builder(
+            builder: (context) {
+              at = context;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      final day = DateTime(2026, 11, 7);
+      expect(RetroDesktopFormat.number(at, 1234.5), number);
+      expect(RetroDesktopFormat.integer(at, 7, digits: 2), integer);
+      expect(RetroDesktopFormat.monthYear(at, day), month);
+      if (date != null) expect(RetroDesktopFormat.date(at, day), date);
+      if (percent != null) expect(RetroDesktopFormat.percent(at, .42), percent);
+      expect(
+        RetroDesktopFormat.mediumDate(at, day),
+        RawWidgetsLocalizations.forLocale(locale).formatMediumDate(day),
+      );
+    });
+  }
   testWidgets('chrome minimum follows the host platform', (tester) async {
     late double minimum;
     await tester.pumpWidget(

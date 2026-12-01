@@ -9,6 +9,8 @@ import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/src/retro_desktop/theme.dart'
     show retroDesktopThemeWith;
 
+import 'palettes.dart';
+
 Widget host(
   Widget child,
   RetroDesktopThemeData theme, {
@@ -39,19 +41,19 @@ void main() {
   const blue = Color(0xff003366),
       red = Color(0xffaa0000),
       green = Color(0xff006622);
-  for (final preset in RetroDesktopThemeData.presets) {
+  for (final preset in paletteIds) {
     for (final brightness in Brightness.values) {
       testWidgets('$preset $brightness active window keeps readable body ink', (
         tester,
       ) async {
-        final theme = RetroDesktopThemeData.preset(preset, brightness);
+        final theme = paletteTheme(preset, brightness);
         await tester.pumpWidget(
           host(
             const RetroDesktopWindowScope(
               active: true,
               compact: false,
               child: RetroDesktopWindow(
-                title: 'Active window',
+                title: Text('Active window'),
                 child: Text('Plain body'),
               ),
             ),
@@ -71,7 +73,7 @@ void main() {
   ]) {
     for (final sizeScale in [.9, 1.15]) {
       testWidgets(
-        'field target survives density ${density.name} and text $sizeScale',
+        'field target survives density ${density.share} and text $sizeScale',
         (tester) async {
           final semantics = tester.ensureSemantics();
           try {
@@ -106,7 +108,7 @@ void main() {
             hours: [
               RetroDesktopHour(
                 label: 'Now',
-                icon: RetroDesktopGlyphs.cloudRain,
+                icon: Icon(RetroDesktopGlyphs.cloudRain),
                 value: 8,
                 reading: '8°',
                 kind: RetroDesktopSkyCondition.rain,
@@ -114,7 +116,7 @@ void main() {
               ),
               RetroDesktopHour(
                 label: 'Next',
-                icon: RetroDesktopGlyphs.cloudRain,
+                icon: Icon(RetroDesktopGlyphs.cloudRain),
                 value: 10,
                 reading: '10°',
                 kind: RetroDesktopSkyCondition.rain,
@@ -154,7 +156,12 @@ void main() {
   ) async {
     final theme = retroDesktopThemeWith(
       RetroDesktopThemeData.classic(),
-      motion: const RetroDesktopMotion(state: Duration(milliseconds: 200)),
+      motion: const RetroDesktopMotion(
+        state: RawMotion.timed(
+          duration: Duration(milliseconds: 200),
+          curve: Curves.linear,
+        ),
+      ),
     );
     const snapshot = ValueKey('overlay-snapshot');
     Widget sample(Color overlay, {bool reduce = false}) => host(
@@ -163,7 +170,7 @@ void main() {
         child: RepaintBoundary(
           key: snapshot,
           child: RetroDesktopButton(
-            'Overlay',
+            const Text('Overlay'),
             wide: true,
             onPressed: () {},
             style: RetroDesktopStyle(
@@ -247,10 +254,10 @@ void main() {
       await tester.pumpWidget(
         host(
           const RetroDesktopDayTile(
-            month: 'November',
+            month: Text('November'),
             year: '2026',
             day: '6',
-            weekday: 'Wednesday',
+            weekday: Text('Wednesday'),
             style: RetroDesktopStyle(
               minimumSize: WidgetStatePropertyAll(Size(180, 200)),
               shape: WidgetStatePropertyAll(
@@ -295,7 +302,7 @@ void main() {
       await tester.pumpWidget(
         host(
           RetroDesktopButton(
-            'Commit',
+            const Text('Commit'),
             isDefaultAction: true,
             onPressed: () {},
             focusNode: focus,
@@ -323,7 +330,7 @@ void main() {
     (tester) async {
       final base = RetroDesktopThemeData.classic();
       Widget button() => RetroDesktopButton(
-        'Go',
+        const Text('Go'),
         size: RetroDesktopButtonSize.small,
         onPressed: () {},
       );
@@ -349,7 +356,7 @@ void main() {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              RetroDesktopButton('Apply', onPressed: () {}),
+              RetroDesktopButton(const Text('Apply'), onPressed: () {}),
               const Expanded(child: Text('Details')),
             ],
           ),
@@ -374,40 +381,67 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('arbitrary application outline reaches the rendered face', (
-    tester,
-  ) async {
-    const outline = StadiumBorder();
-    await tester.pumpWidget(
-      host(
-        RetroDesktopButton(
-          'Custom outline',
-          onPressed: () {},
-          style: const RetroDesktopStyle(
-            shape: WidgetStatePropertyAll(outline),
-            fill: WidgetStatePropertyAll(blue),
-            side: WidgetStatePropertyAll(BorderSide(color: red, width: 3)),
+  testWidgets(
+    'an app\'s outline is drawn as given; a small round reaches the face',
+    (tester) async {
+      Future<List<ShapeBorder>> drawn(
+        OutlinedBorder outline, {
+        BorderSide side = const BorderSide(color: red, width: 3),
+      }) async {
+        await tester.pumpWidget(
+          host(
+            RetroDesktopButton(
+              const Text('Custom outline'),
+              onPressed: () {},
+              style: RetroDesktopStyle(
+                shape: WidgetStatePropertyAll(outline),
+                fill: const WidgetStatePropertyAll(blue),
+                side: WidgetStatePropertyAll(side),
+              ),
+            ),
+            RetroDesktopThemeData.classic(),
           ),
+        );
+        return [
+          for (final w in tester.widgetList<ClipPath>(
+            find.descendant(
+              of: find.byType(RetroDesktopButton),
+              matching: find.byType(ClipPath),
+            ),
+          ))
+            if (w.clipper case final ShapeBorderClipper c) c.shape,
+        ];
+      }
+
+      // A stadium is drawn as given, smooth and off the pixel grid: the look keeps no outline of its own over an app's.
+      final stadium = await drawn(const StadiumBorder());
+      expect(stadium, isNotEmpty);
+      expect(stadium.whereType<StadiumBorder>(), isNotEmpty);
+      // A round of a few pixels is Platinum's own kind: it reaches the face, corners and all (no rim, so the face's
+      // clip is the outline itself).
+      const round = RoundedRectangleBorder(
+        borderRadius: BorderRadius.horizontal(left: Radius.circular(3)),
+      );
+      final rounded = await drawn(round, side: BorderSide.none);
+      // The face's clip stands inside the button's own rim: its left corners round, its right ones stay square.
+      final corners = rounded
+          .whereType<RoundedRectangleBorder>()
+          .map((s) => s.borderRadius.resolve(TextDirection.ltr))
+          .toList();
+      expect(
+        corners.any(
+          (r) =>
+              r.topLeft.x > 0 &&
+              r.bottomLeft.x > 0 &&
+              r.topRight == Radius.zero &&
+              r.bottomRight == Radius.zero,
         ),
-        RetroDesktopThemeData.classic(),
-      ),
-    );
-    final clips = tester.widgetList<ClipPath>(
-      find.descendant(
-        of: find.byType(RetroDesktopButton),
-        matching: find.byType(ClipPath),
-      ),
-    );
-    expect(
-      clips.any(
-        (w) =>
-            w.clipper is ShapeBorderClipper &&
-            (w.clipper! as ShapeBorderClipper).shape is StadiumBorder,
-      ),
-      isTrue,
-    );
-    expect(tester.takeException(), isNull);
-  });
+        isTrue,
+        reason: '$corners',
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('comfortable padding stays usable at 2x text in RTL, Chisel', (
     tester,
@@ -422,28 +456,28 @@ void main() {
           child: Column(
             children: [
               const RetroDesktopWindow(
-                title: 'A longer window title',
+                title: Text('A longer window title'),
                 child: RetroDesktopTextField(
                   labelText: 'Search',
                   hintText: 'Search files',
                 ),
               ),
               RetroDesktopTabBar(
-                tabs: const ['First tab', 'Second tab'],
+                tabs: const [Text('First tab'), Text('Second tab')],
                 selectedIndex: 0,
                 onChanged: (_) {},
               ),
               const RetroDesktopBanner(
-                title: 'Saved',
-                message: 'Your changes are on this computer.',
+                title: Text('Saved'),
+                message: Text('Your changes are on this computer.'),
               ),
               const RetroDesktopLinearProgressIndicator(
-                label: 'Copying files',
+                label: Text('Copying files'),
                 value: .5,
               ),
               RetroDesktopListTile(
-                title: 'Local folder',
-                note: 'Available offline',
+                title: const Text('Local folder'),
+                note: const Text('Available offline'),
                 onPressed: () {},
               ),
             ],
@@ -493,7 +527,7 @@ void main() {
             child: Column(
               children: [
                 RetroDesktopGroupBox(
-                  title: 'Settings group',
+                  title: Text('Settings group'),
                   child: Text('Group content', key: bodyKey),
                 ),
                 RetroDesktopTable(

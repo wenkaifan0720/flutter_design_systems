@@ -1,6 +1,6 @@
 // The loader brings Lucide's glyphs with the faces, so a web build never
-// draws an icon as an empty box, and the README gives one list of delegates,
-// the example's, with no flutter_localizations anywhere.
+// draws an icon as an empty box, and the README's first app is the example's
+// way in (RetroDesktopApp, the look's one import), with no flutter_localizations.
 import 'dart:convert';
 import 'dart:io';
 
@@ -32,28 +32,35 @@ void main() {
     expect(files('AtkinsonMono'), 3);
   });
 
-  test(
-    "the README's delegates are the example's, with no flutter_localizations",
-    () {
-      // The README names them in its prose; the example lists them as lines.
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      final example = File('example/lib/main.dart').readAsStringSync();
-      for (final line in [
-        'supportedLocales: RawWidgetsLocalizations.supportedLocales,',
-        'RawWidgetsLocalizations.delegate,',
-        'RetroDesktopLocalizations.delegate,',
-        '...GlobalMaterialLocalizations.delegates,',
-      ]) {
-        expect(readme, contains(line.substring(0, line.length - 1)));
-        expect(example, contains(line));
-      }
-      expect(readme, contains('no `flutter_localizations`'));
-      expect(
-        File('example/pubspec.yaml').readAsStringSync(),
-        isNot(contains('flutter_localizations')),
-      );
-    },
-  );
+  test("the README's first app is the example's way in: RetroDesktopApp, the look's one import, no flutter_localizations", () {
+    final readme = File('README.md').readAsStringSync();
+    final flat = readme.replaceAll(RegExp(r'\s+'), ' ');
+    final example = File('example/lib/main.dart').readAsStringSync();
+    expect(readme, contains('flutter pub add retro_desktop_ui\n'));
+    final first = RegExp(r'## A first app\s+```dart\n([\s\S]*?)```')
+        .firstMatch(readme)!
+        .group(1)!;
+    expect(
+      RegExp(
+        r"^import '([^']+)';",
+        multiLine: true,
+      ).allMatches(first).map((m) => m.group(1)),
+      ['package:retro_desktop_ui/retro_desktop_ui.dart'],
+    );
+    expect(first, contains('RetroDesktopApp('));
+    for (final source in [example, first]) {
+      expect(source, isNot(contains('material_ui')));
+      expect(source, isNot(contains('MaterialApp(')));
+    }
+    expect(example, contains('RetroDesktopApp('));
+    const locales =
+        'supportedLocales: RawWidgetsLocalizations.supportedLocales';
+    expect(example, contains('$locales,'));
+    expect(flat, contains(locales));
+    expect(flat, contains('no `flutter_localizations` is needed'));
+    expect(
+      File('example/pubspec.yaml').readAsStringSync(),
+      isNot(contains('flutter_localizations')),
+    );
+  });
 }

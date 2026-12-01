@@ -19,12 +19,12 @@ Widget kitRaisedDemo(Brightness brightness) => kitScreen(
 );
 
 const _firstRow = RetroDesktopListTile(
-  title: 'Project notes',
-  subtitle: 'Edited today',
+  title: Text('Project notes'),
+  subtitle: Text('Edited today'),
 );
 const _secondRow = RetroDesktopListTile(
-  title: 'Archive',
-  subtitle: '12 documents',
+  title: Text('Archive'),
+  subtitle: Text('12 documents'),
 );
 
 Widget _raised(Widget child, {double height = 360, bool bottom = false}) =>
@@ -76,12 +76,16 @@ Widget kitSpecimenDialog() => kitDismissible(
   'dialog',
   (close) => _raised(
     RetroDesktopDialog(
-      title: 'Keep your changes?',
-      message: 'Save this document before closing its window.',
+      title: Text('Keep your changes?'),
+      message: Text('Save this document before closing its window.'),
       tone: RetroDesktopTone.warning,
       actions: [
-        RetroDesktopButton('Discard', onPressed: close),
-        RetroDesktopButton('Save', isDefaultAction: true, onPressed: close),
+        RetroDesktopButton(Text('Discard'), onPressed: close),
+        RetroDesktopButton(
+          Text('Save'),
+          isDefaultAction: true,
+          onPressed: close,
+        ),
       ],
     ),
   ),
@@ -90,11 +94,11 @@ Widget kitSpecimenBottomSheet() => kitDismissible(
   'sheet',
   (close) => _raised(
     RetroDesktopBottomSheet(
-      title: 'Choose a destination',
+      title: Text('Choose a destination'),
       onClose: close,
       actions: [
         RetroDesktopButton(
-          'Move here',
+          Text('Move here'),
           isDefaultAction: true,
           onPressed: close,
         ),
@@ -104,12 +108,12 @@ Widget kitSpecimenBottomSheet() => kitDismissible(
         child: RetroDesktopList(
           children: [
             RetroDesktopListTile(
-              title: 'Documents',
+              title: Text('Documents'),
               leading: const Icon(RetroDesktopGlyphs.inbox),
               onPressed: close,
             ),
             RetroDesktopListTile(
-              title: 'Archive',
+              title: Text('Archive'),
               leading: const Icon(RetroDesktopGlyphs.inbox),
               onPressed: close,
             ),
@@ -122,7 +126,7 @@ Widget kitSpecimenBottomSheet() => kitDismissible(
   ),
 );
 const _menu = [
-  RetroDesktopMenuItem('open', 'Open', icon: RetroDesktopGlyphs.fileText),
+  RetroDesktopMenuItem('open', 'Open', icon: Icon(RetroDesktopGlyphs.fileText)),
   RetroDesktopMenuItem('rename', 'Rename'),
   RetroDesktopMenuItem('locked', 'Locked', enabled: false),
 ];
@@ -148,7 +152,7 @@ Widget kitSpecimenTooltip() => kitAction(
   (press) => RetroDesktopTooltip(
     message: 'Search every document',
     child: RetroDesktopIconButton(
-      RetroDesktopGlyphs.search,
+      const Icon(RetroDesktopGlyphs.search),
       semanticLabel: 'Search',
       onPressed: press,
     ),
@@ -159,8 +163,8 @@ Widget kitTooltipFace() =>
 Widget kitSpecimenSnackBar() => kitDismissible(
   'snack bar',
   (close) => RetroDesktopSnackBar(
-    'Moved to Archive',
-    actionLabel: 'Undo',
+    Text('Moved to Archive'),
+    actionLabel: Text('Undo'),
     onAction: close,
     onDismissed: close,
   ),
@@ -170,7 +174,7 @@ Widget kitSpecimenMenuAnchor() => kitAction(
   (press) => RetroDesktopMenuAnchor<String>(
     items: _menu,
     builder: (context, open) =>
-        RetroDesktopButton('Document commands', onPressed: open),
+        RetroDesktopButton(Text('Document commands'), onPressed: open),
     onSelected: (_) => press(),
   ),
 );
@@ -182,34 +186,37 @@ Widget kitRaiseLaunchers() => Builder(
       // The dialog the page shows in place, raised: one dialog, one look,
       // its actions at the trailing end, the confirming one last and filled.
       RetroDesktopButton(
-        'Dialog',
+        Text('Dialog'),
         onPressed: () => showRetroDesktopDialog<void>(
           context,
-          builder: (context) => RetroDesktopDialog(
-            title: 'Keep your changes?',
-            message: 'Save this document before closing its window.',
+          builder: (context) => const RetroDesktopDialog(
+            title: Text('Keep your changes?'),
+            message: Text('Save this document before closing its window.'),
             tone: RetroDesktopTone.warning,
             actions: [
-              RetroDesktopDialogAction<void>('Discard'),
-              RetroDesktopDialogAction<void>('Save', isDefaultAction: true),
+              RetroDesktopDialogAction<void>(Text('Discard')),
+              RetroDesktopDialogAction<void>(
+                Text('Save'),
+                isDefaultAction: true,
+              ),
             ],
           ),
         ),
       ),
       RetroDesktopButton(
-        'Sheet',
+        Text('Sheet'),
         onPressed: () => showRetroDesktopBottomSheet<void>(
           context,
           builder: (context) => RetroDesktopBottomSheet(
-            title: 'Folders',
+            title: Text('Folders'),
             onClose: () => Navigator.pop(context),
-            child: const RetroDesktopListTile(title: 'Documents'),
+            child: const RetroDesktopListTile(title: Text('Documents')),
           ),
         ),
       ),
       kitSpecimenMenuAnchor(),
       RetroDesktopButton(
-        'Snack bar',
+        Text('Snack bar'),
         onPressed: () => showRetroDesktopSnackBar(context, 'Document saved'),
       ),
       kitSpecimenTooltip(),

@@ -6,13 +6,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 
 import 'support.dart';
 
 Widget _window(String title, {int lines = 1, List<String> status = const []}) =>
     RetroDesktopWindow(
-      title: title,
-      status: status,
+      title: Text(title),
+      status: [for (final s in status) Text(s)],
       child: RetroDesktopColumn(
         gap: 6,
         children: [for (var i = 0; i < lines; i++) Text('$title line $i')],
@@ -40,7 +41,7 @@ Future<void> _pump(WidgetTester tester, double width, Widget page) async {
 /// The titles of the windows drawn active, by what each one's own title bar was told.
 List<String> _activeTitles(WidgetTester tester) => [
   for (final e in find.byType(RetroDesktopWindow).evaluate())
-    if (_barOf(e)) (e.widget as RetroDesktopWindow).title,
+    if (_barOf(e)) ((e.widget as RetroDesktopWindow).title as Text).data!,
 ];
 
 bool _barOf(Element window) {
@@ -134,7 +135,7 @@ void main() {
               RetroDesktopWindowColumn(
                 span: 12,
                 windows: [
-                  const RetroDesktopAlert(title: 'Careful'),
+                  const RetroDesktopAlert(title: Text('Careful')),
                   _window('A'),
                 ],
               ),
@@ -156,7 +157,10 @@ void main() {
               RetroDesktopWindowColumn(
                 span: 12,
                 windows: [
-                  RetroDesktopWindow(title: 'Outer', child: _window('Inner')),
+                  RetroDesktopWindow(
+                    title: const Text('Outer'),
+                    child: _window('Inner'),
+                  ),
                 ],
               ),
             ],
@@ -172,7 +176,7 @@ void main() {
           tester,
           width,
           const RetroDesktopScaffold(
-            appBar: RetroDesktopAppBar(title: 'A page'),
+            appBar: RetroDesktopAppBar(title: Text('A page')),
             body: Text('Words'),
           ),
         );
@@ -192,7 +196,7 @@ void main() {
                 span: 12,
                 windows: [
                   RetroDesktopWindow(
-                    title: 'Outer',
+                    title: const Text('Outer'),
                     child: RetroDesktopDesktop(
                       active: 'Inner',
                       tiles: [
@@ -221,7 +225,10 @@ void main() {
           RetroDesktopWindowColumn(
             span: 12,
             windows: [
-              RetroDesktopWindow(title: 'A', child: RetroDesktopBigFigure('8')),
+              RetroDesktopWindow(
+                title: Text('A'),
+                child: RetroDesktopBigFigure('8'),
+              ),
             ],
           ),
         ],
@@ -239,7 +246,7 @@ void main() {
   group('tiling', () {
     Rect rect(WidgetTester t, String title) => t.getRect(
       find.byWidgetPredicate(
-        (w) => w is RetroDesktopWindow && w.title == title,
+        (w) => w is RetroDesktopWindow && (w.title as Text).data == title,
       ),
     );
 
@@ -275,7 +282,7 @@ void main() {
         await _pump(
           tester,
           1440,
-          const Center(child: RetroDesktopWindowShade(title: 'Folded')),
+          const Center(child: RetroDesktopWindowShade(title: Text('Folded'))),
         );
         final naturalHeight = tester
             .getSize(find.byType(RetroDesktopWindowShade))
@@ -293,7 +300,7 @@ void main() {
                 span: 6,
                 windows: [
                   _window('B'),
-                  const RetroDesktopWindowShade(title: 'Folded'),
+                  const RetroDesktopWindowShade(title: Text('Folded')),
                 ],
               ),
             ],
@@ -369,9 +376,9 @@ void main() {
     }
 
     const alert = RetroDesktopAlert(
-      title: 'A warning',
-      body: 'Something to read',
-      actions: [RetroDesktopChip('Later')],
+      title: Text('A warning'),
+      body: Text('Something to read'),
+      actions: [RetroDesktopChip(Text('Later'))],
     );
 
     Widget beside(String title, {List<String> status = const []}) =>
@@ -429,7 +436,7 @@ void main() {
               span: 7,
               windows: [
                 RetroDesktopWindow(
-                  title: 'Long',
+                  title: Text('Long'),
                   child: Text('$longLine $longLine $longLine'),
                 ),
               ],

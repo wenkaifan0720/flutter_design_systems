@@ -1,4 +1,6 @@
 // Each name retro_desktop_ui 0.5.0 renamed, used once; dart fix renames it (renames.dart.expect).
+// Names 2.0.0 gave back to a field's Widget slots (label, hint, helper, error) stay as written: dart fix leaves
+// them, and the analyzer asks for a Text where the words were a String.
 import 'package:retro_desktop_ui/retro_desktop_parts.dart';
 
 dynamic any;
@@ -66,7 +68,6 @@ void fields(
   RetroDesktopChoice p21,
   RetroDesktopNumberField p22,
   RetroDesktopScaffold p23,
-  RetroDesktopArrowButtonPainter p24,
   RetroDesktopDeskPainter p25,
   RetroDesktopChip p26,
   RetroDesktopTooltip p27,
@@ -123,7 +124,6 @@ void fields(
   p22.label;
   p23.topBar;
   p23.who;
-  p24.c;
   p25.c;
   p26.enabled;
   p27.wait;

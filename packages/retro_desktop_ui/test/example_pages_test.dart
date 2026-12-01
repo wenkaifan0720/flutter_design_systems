@@ -117,7 +117,7 @@ void main() {
   });
 
   test('the pages carry plain names, in the order a reader looks', () {
-    expect(examplePages.map((p) => p.name).take(16), [
+    expect(examplePages.map((p) => p.name).take(15), [
       'Overview',
       'Buttons',
       'Text fields',
@@ -129,7 +129,6 @@ void main() {
       'Dialogs and sheets',
       'Feedback',
       'Charts',
-      'All components',
       'Type and colour',
       'Form',
       'Settings',

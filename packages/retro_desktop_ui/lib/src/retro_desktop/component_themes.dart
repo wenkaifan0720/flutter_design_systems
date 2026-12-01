@@ -7,8 +7,8 @@ import 'package:ui_core/ui_core.dart';
 /// [WidgetState.focused], [WidgetState.pressed], [WidgetState.selected], [WidgetState.error]).
 ///
 /// A part reads each slot from its own `style:` first, then from its component theme on `RetroDesktopThemeData`, then
-/// from the theme-wide settings (`appearance`'s outlines, `density`, `typeface`), then from the look's own default. A slot
-/// that is null, or resolves to null for the states at hand, falls through to the next.
+/// from the theme-wide settings (`appearance`'s outlines, `density`, `typeface`), then from the look's own default. A
+/// slot that is null, or resolves to null for the states at hand, falls through to the next.
 ///
 /// | slot | what it sets |
 /// |---|---|
@@ -26,10 +26,11 @@ import 'package:ui_core/ui_core.dart';
 /// `merge` keeps a slot whole, as `ButtonStyle.merge` does; [RawStyle.layered] falls through within a slot, state by
 /// state.
 ///
-/// The look's bounds: a `shape` is the period's, a `RetroDesktopBorder` on the pixel grid; any other [OutlinedBorder]
-/// (a stadium, a large radius) is drawn smooth and off the grid and no longer looks like this look. A `side` wider than
-/// 2, a soft shadow or a hover wash leaves it too. Colours are free where the look has one: a face, its words, the
-/// highlight.
+/// The look's bounds: a `shape` is held to the period's outlines on the pixel grid (`RetroDesktopShapes.onGrid`): a
+/// `RetroDesktopBorder`, a circle, or a round of up to 8 on whole pixels where the appearance rounds (square in
+/// Chisel); a stadium, a superellipse or a larger radius keeps the part's own outline, and a shape's rim is at most 2
+/// wide. A soft shadow or a hover wash leaves the look too. Colours are free where the look has one: a face, its words,
+/// the highlight.
 ///
 /// ```dart
 /// RetroDesktopStyle(fill: WidgetStatePropertyAll(Color(0xFFE0E0E0)))
@@ -88,6 +89,24 @@ class RetroDesktopComponentThemes with Diagnosticable {
     this.divider = const RetroDesktopStyle(),
     this.chart = const RetroDesktopStyle(),
     this.toolbar = const RetroDesktopStyle(),
+    this.tag = const RetroDesktopStyle(),
+    this.breadcrumb = const RetroDesktopStyle(),
+    this.table = const RetroDesktopStyle(),
+    this.tree = const RetroDesktopStyle(),
+    this.timeline = const RetroDesktopStyle(),
+    this.calendar = const RetroDesktopStyle(),
+    this.popover = const RetroDesktopStyle(),
+    this.menuBar = const RetroDesktopStyle(),
+    this.scrollTrack = const RetroDesktopStyle(),
+    this.scrollThumb = const RetroDesktopStyle(),
+    this.scrollArrow = const RetroDesktopStyle(),
+    this.status = const RetroDesktopStyle(),
+    this.groupBox = const RetroDesktopStyle(),
+    this.windowShade = const RetroDesktopStyle(),
+    this.rating = const RetroDesktopStyle(),
+    this.pagination = const RetroDesktopStyle(),
+    this.colorPicker = const RetroDesktopStyle(),
+    this.desktop = const RetroDesktopStyle(),
     this.well = const RetroDesktopStyle(),
     this.window = const RetroDesktopStyle(),
   });
@@ -197,10 +216,64 @@ class RetroDesktopComponentThemes with Diagnosticable {
   /// The toolbar appearance.
   final RetroDesktopStyle toolbar;
 
+  /// A tag's and a flag's appearance.
+  final RetroDesktopStyle tag;
+
+  /// A breadcrumb's appearance.
+  final RetroDesktopStyle breadcrumb;
+
+  /// A table's, a data table's and a static one's appearance.
+  final RetroDesktopStyle table;
+
+  /// A tree view's appearance.
+  final RetroDesktopStyle tree;
+
+  /// A timeline's appearance.
+  final RetroDesktopStyle timeline;
+
+  /// A calendar's and a date range picker's appearance.
+  final RetroDesktopStyle calendar;
+
+  /// A popover's appearance.
+  final RetroDesktopStyle popover;
+
+  /// A menu bar's appearance.
+  final RetroDesktopStyle menuBar;
+
+  /// A scroll area's track appearance.
+  final RetroDesktopStyle scrollTrack;
+
+  /// A scroll area's thumb appearance.
+  final RetroDesktopStyle scrollThumb;
+
+  /// A scroll area's arrow buttons appearance.
+  final RetroDesktopStyle scrollArrow;
+
+  /// The states' (empty, loading, success, error, status view) appearance.
+  final RetroDesktopStyle status;
+
+  /// A group box's appearance.
+  final RetroDesktopStyle groupBox;
+
+  /// A window shade's appearance.
+  final RetroDesktopStyle windowShade;
+
+  /// A rating's appearance.
+  final RetroDesktopStyle rating;
+
+  /// A pagination's appearance.
+  final RetroDesktopStyle pagination;
+
+  /// A colour picker's appearance.
+  final RetroDesktopStyle colorPicker;
+
+  /// The desktop's ground appearance.
+  final RetroDesktopStyle desktop;
+
   static const List<String> _names = [
-    'actButton',
-    'lineButton',
-    'quietButton',
+    'defaultButton',
+    'button',
+    'textButton',
     'iconButton',
     'checkbox',
     'radio',
@@ -233,6 +306,24 @@ class RetroDesktopComponentThemes with Diagnosticable {
     'toolbar',
     'well',
     'window',
+    'tag',
+    'breadcrumb',
+    'table',
+    'tree',
+    'timeline',
+    'calendar',
+    'popover',
+    'menuBar',
+    'scrollTrack',
+    'scrollThumb',
+    'scrollArrow',
+    'status',
+    'groupBox',
+    'windowShade',
+    'rating',
+    'pagination',
+    'colorPicker',
+    'desktop',
   ];
 
   List<RetroDesktopStyle> get _all => [
@@ -271,6 +362,24 @@ class RetroDesktopComponentThemes with Diagnosticable {
     toolbar,
     well,
     window,
+    tag,
+    breadcrumb,
+    table,
+    tree,
+    timeline,
+    calendar,
+    popover,
+    menuBar,
+    scrollTrack,
+    scrollThumb,
+    scrollArrow,
+    status,
+    groupBox,
+    windowShade,
+    rating,
+    pagination,
+    colorPicker,
+    desktop,
   ];
 
   static RetroDesktopComponentThemes _of(List<RetroDesktopStyle> s) =>
@@ -310,6 +419,24 @@ class RetroDesktopComponentThemes with Diagnosticable {
         window: s[34],
         well: s[33],
         toolbar: s[32],
+        tag: s[35],
+        breadcrumb: s[36],
+        table: s[37],
+        tree: s[38],
+        timeline: s[39],
+        calendar: s[40],
+        popover: s[41],
+        menuBar: s[42],
+        scrollTrack: s[43],
+        scrollThumb: s[44],
+        scrollArrow: s[45],
+        status: s[46],
+        groupBox: s[47],
+        windowShade: s[48],
+        rating: s[49],
+        pagination: s[50],
+        colorPicker: s[51],
+        desktop: s[52],
       );
 
   /// This with the named themes changed.
@@ -349,6 +476,24 @@ class RetroDesktopComponentThemes with Diagnosticable {
     RetroDesktopStyle? toolbar,
     RetroDesktopStyle? well,
     RetroDesktopStyle? window,
+    RetroDesktopStyle? tag,
+    RetroDesktopStyle? breadcrumb,
+    RetroDesktopStyle? table,
+    RetroDesktopStyle? tree,
+    RetroDesktopStyle? timeline,
+    RetroDesktopStyle? calendar,
+    RetroDesktopStyle? popover,
+    RetroDesktopStyle? menuBar,
+    RetroDesktopStyle? scrollTrack,
+    RetroDesktopStyle? scrollThumb,
+    RetroDesktopStyle? scrollArrow,
+    RetroDesktopStyle? status,
+    RetroDesktopStyle? groupBox,
+    RetroDesktopStyle? windowShade,
+    RetroDesktopStyle? rating,
+    RetroDesktopStyle? pagination,
+    RetroDesktopStyle? colorPicker,
+    RetroDesktopStyle? desktop,
   }) => RetroDesktopComponentThemes(
     defaultButton: defaultButton ?? this.defaultButton,
     button: button ?? this.button,
@@ -385,6 +530,24 @@ class RetroDesktopComponentThemes with Diagnosticable {
     toolbar: toolbar ?? this.toolbar,
     well: well ?? this.well,
     window: window ?? this.window,
+    tag: tag ?? this.tag,
+    breadcrumb: breadcrumb ?? this.breadcrumb,
+    table: table ?? this.table,
+    tree: tree ?? this.tree,
+    timeline: timeline ?? this.timeline,
+    calendar: calendar ?? this.calendar,
+    popover: popover ?? this.popover,
+    menuBar: menuBar ?? this.menuBar,
+    scrollTrack: scrollTrack ?? this.scrollTrack,
+    scrollThumb: scrollThumb ?? this.scrollThumb,
+    scrollArrow: scrollArrow ?? this.scrollArrow,
+    status: status ?? this.status,
+    groupBox: groupBox ?? this.groupBox,
+    windowShade: windowShade ?? this.windowShade,
+    rating: rating ?? this.rating,
+    pagination: pagination ?? this.pagination,
+    colorPicker: colorPicker ?? this.colorPicker,
+    desktop: desktop ?? this.desktop,
   );
 
   /// Between [a] and [b], theme by theme.

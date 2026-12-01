@@ -24,7 +24,7 @@ final _openers = <String, (_Opener, Type)>{
     (context) => showRetroDesktopDialog<void>(
       context,
       builder: (context) => RetroDesktopDialog(
-        title: 'Stay',
+        title: const Text('Stay'),
         content: [
           RetroDesktopDateRangePicker(
             firstDate: DateTime(2026),
@@ -34,7 +34,7 @@ final _openers = <String, (_Opener, Type)>{
           ),
         ],
         actions: const [
-          RetroDesktopDialogAction<void>('Done', isDefaultAction: true),
+          RetroDesktopDialogAction<void>(Text('Done'), isDefaultAction: true),
         ],
       ),
     ),
@@ -57,7 +57,10 @@ Future<Rect> _opened(WidgetTester tester, String kind, double above) async {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: above),
-            RetroDesktopButton('Due', onPressed: () => open(context)),
+            RetroDesktopButton(
+              const Text('Due'),
+              onPressed: () => open(context),
+            ),
           ],
         ),
       ),

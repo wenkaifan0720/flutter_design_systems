@@ -13,6 +13,7 @@ import 'package:retro_desktop_ui/src/retro_desktop/pixels.dart'
     show retroDesktopPinstripes;
 
 import 'support.dart';
+import 'palettes.dart';
 
 const _root = ValueKey('root');
 const _part = ValueKey('part');
@@ -111,7 +112,7 @@ Future<_Shot> _shoot(
   tester.view.physicalSize = view * dpr;
   tester.view.devicePixelRatio = dpr;
   addTearDown(tester.view.reset);
-  final plain = RetroDesktopThemeData.preset(
+  final plain = paletteTheme(
     'classic',
     dark ? Brightness.dark : Brightness.light,
   );
@@ -149,7 +150,7 @@ Future<_Shot> _shoot(
     ),
   );
   await tester.pump();
-  if (motion.state > Duration.zero) await tester.pumpAndSettle();
+  if (motion.timings.state > Duration.zero) await tester.pumpAndSettle();
   final b = tester.renderObject<RenderRepaintBoundary>(find.byKey(_root));
   final rect = tester.getRect(find.byKey(_part));
   return (await tester.runAsync(() async {
@@ -165,7 +166,7 @@ Future<_Shot> _shoot(
 const _window = RetroDesktopWindowScope(
   active: true,
   compact: false,
-  child: RetroDesktopWindow(title: 'x', child: SizedBox(height: 60)),
+  child: RetroDesktopWindow(title: Text('x'), child: SizedBox(height: 60)),
 );
 
 final _list = RetroDesktopListTable(
@@ -321,13 +322,18 @@ void main() {
   testWidgets(
     'a settled window animation releases its cached device position',
     (tester) async {
-      const motion = RetroDesktopMotion(state: Duration(milliseconds: 100));
+      const motion = RetroDesktopMotion(
+        state: RawMotion.timed(
+          duration: Duration(milliseconds: 100),
+          curve: Curves.linear,
+        ),
+      );
       const size = Size(300, 120);
       Widget window(Color fill) => RetroDesktopWindowScope(
         active: true,
         compact: false,
         child: RetroDesktopWindow(
-          title: 'x',
+          title: const Text('x'),
           style: RetroDesktopStyle(fill: WidgetStatePropertyAll(fill)),
           child: const SizedBox(height: 60),
         ),

@@ -1,9 +1,10 @@
-// The frame: a desktop of windows. On a phone they stack; from 1024 wide they tile on 12 columns and every column ends on one
-// line. The desktop holds which window is active, so a page can't draw two heroes: a window has no `active` of its own.
+// The frame: a desktop of windows. On a phone they stack; from 1024 wide they tile on 12 columns and every column ends
+// on one line. The desktop holds which window is active, so a page can't draw two heroes: a window has no `active` of
+// its own.
 import 'package:flutter/foundation.dart';
 
-import 'internal/marks.dart';
-import 'internal/modal.dart';
+import 'parts/marks.dart';
+import 'parts/modal.dart';
 
 import 'dart:math' as math;
 
@@ -15,16 +16,19 @@ import 'package:ui_core/ui_core.dart';
 
 import 'press.dart';
 import 'component_themes.dart';
-import 'internal/caps.dart';
-import 'internal/face.dart';
+import 'parts/caps.dart';
+import 'parts/face.dart';
 
 import 'glyphs.dart';
 
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'pixels.dart';
 import 'theme.dart';
 import 'shapes.dart';
+import 'desk.dart' show RetroDesktopPattern;
 import 'tokens.dart';
+import 'parts/glyph.dart';
+import 'parts/words.dart';
 
 /// What a window's content may ask: is this the active window, and should a star draw small.
 ///
@@ -73,7 +77,7 @@ bool retroDesktopActiveHere(BuildContext context) =>
 /// striped while the window is the front one. A modal sheet is neither zoomed nor shaded, so it carries no zoom or
 /// shade box, on a desk either.
 Widget retroDesktopTitleBar({
-  required String title,
+  required Widget title,
   VoidCallback? onClose,
   String? closeLabel,
 }) => RetroDesktopModalWatch(
@@ -97,8 +101,8 @@ EdgeInsets retroDesktopWindowFrame(RetroDesktopThemeData t) => t.chisel
         RetroDesktopSpacing.s4 + RetroDesktopSpacing.px,
       );
 
-/// Whether a star draws its small form: always in an inactive window, so a page has one hero whatever it writes, and in the
-/// active window on a phone unless the desktop said `whole`. A desktop's active window keeps the whole object.
+/// Whether a star draws its small form: always in an inactive window, so a page has one hero whatever it writes, and in
+/// the active window on a phone unless the desktop said `whole`. A desktop's active window keeps the whole object.
 bool retroDesktopCompactHere(BuildContext context) {
   final s = RetroDesktopWindowScope.maybeOf(context);
   if (s == null) return false;
@@ -220,8 +224,12 @@ class _BarLayout extends MultiChildLayoutDelegate {
     this.boxes = true,
     this.close = true,
     this.reach = 0,
+    this.center = true,
   });
   final bool rtl;
+
+  /// Whether the title stands on the bar's middle, between two runs; false: at its start, one run after it.
+  final bool center;
 
   /// Whether the close box stands at the bar's start; without it the start's stripes run from the bar's edge.
   final bool close;
@@ -293,6 +301,22 @@ class _BarLayout extends MultiChildLayoutDelegate {
     final bar = stripes ? spare : math.max(0.0, (room - t.width) / 2 - margin);
     final tx = stripes ? start + margin + bar + margin : start + margin + bar;
     final ty = snap(middle - t.height / 2 - (oneLine ? caps : 0));
+    if (!center) {
+      // At the start: the title after the close box, one run from it to the end (none shorter than 12).
+      final at = start + margin;
+      positionChild('title', Offset(place(at, t.width).roundToDouble(), ty));
+      final sy = (1 + (size.height - 1 - 12) / 2).roundToDouble();
+      final run = end - margin - (at + t.width + margin);
+      final w = run >= 12 ? run + endRun : 0.0;
+      layoutChild('left', BoxConstraints.tight(Size.zero));
+      positionChild('left', Offset(place(start, 0), sy));
+      layoutChild('right', BoxConstraints.tightFor(width: w, height: 12));
+      positionChild(
+        'right',
+        Offset(place(at + t.width + margin, w).roundToDouble(), sy),
+      );
+      return;
+    }
     positionChild('title', Offset(place(tx, t.width).roundToDouble(), ty));
     final stripe = stripes ? bar : 0.0;
     final st = BoxConstraints.tightFor(width: stripe, height: 12);
@@ -319,11 +343,12 @@ class _BarLayout extends MultiChildLayoutDelegate {
       o.line != line ||
       o.pixel != pixel ||
       o.striped != striped ||
-      o.reach != reach;
+      o.reach != reach ||
+      o.center != center;
 }
 
-/// A title bar. Active: pinstripes, the boxes that act and full ink. Inactive: flat, no boxes, quieter words, in the same
-/// place.
+/// A title bar. Active: pinstripes, the boxes that act and full ink. Inactive: flat, no boxes, quieter words, in the
+/// same place.
 class _TitleBar extends StatelessWidget {
   const _TitleBar({
     required this.title,
@@ -338,11 +363,11 @@ class _TitleBar extends StatelessWidget {
     this.modal = false,
   });
   final RetroDesktopStyle? style;
-  final String title;
+  final Widget title;
 
   /// Whether the bar is a modal sheet's, which is neither zoomed nor shaded: no zoom or shade box at its end.
   final bool modal;
-  final IconData? icon;
+  final Widget? icon;
 
   /// The close box's name for a screen reader, in place of the shared "Close".
   final String? closeLabel;
@@ -356,7 +381,8 @@ class _TitleBar extends StatelessWidget {
   final bool header;
   final VoidCallback? onClose;
 
-  Widget _heading(Widget words) => header && title.isNotEmpty
+  Widget _heading(Widget words) =>
+      header && (retroDesktopPlainText(title)?.isNotEmpty ?? true)
       ? Semantics(container: true, header: true, child: words)
       : ExcludeSemantics(child: words);
 
@@ -376,7 +402,7 @@ class _TitleBar extends StatelessWidget {
           (s) => s.foreground,
           states,
         ) ??
-        (t.chisel && active
+        (t.titleBar.lit && active
             ? c.onHighlight
             : active || strong
             ? c.text
@@ -390,12 +416,12 @@ class _TitleBar extends StatelessWidget {
           ),
         )
         .copyWith(color: ink);
-    if (t.chisel) {
+    if (t.titleBar.controls == RetroDesktopTitleControls.buttons) {
       return _chiselBar(context, t, ink, wordsStyle);
     }
-    // A box is drawn where it acts, as the period drew none on a window that could not close or zoom: the close box when
-    // the window closes, the fold box on a folded window (with its zoom box, active on a desk). Drawn on every window,
-    // they read as controls that did nothing.
+    // A box is drawn where it acts, as the period drew none on a window that could not close or zoom: the close box
+    // when the window closes, the fold box on a folded window (with its zoom box, active on a desk). Drawn on every
+    // window, they read as controls that did nothing.
     Widget box(int kind) => Visibility(
       visible: switch (kind) {
         0 => onClose != null,
@@ -427,11 +453,13 @@ class _TitleBar extends StatelessWidget {
               // The glyph's middle on the capitals' middle.
               Transform.translate(
                 offset: Offset(0, caps),
-                child: Icon(icon, size: 14, color: ink),
+                child: retroDesktopGlyph(icon, size: 14, color: ink),
               ),
               const SizedBox(width: RetroDesktopSpacing.s6),
             ],
-            Flexible(child: _heading(Text(title, style: wordsStyle))),
+            Flexible(
+              child: _heading(RetroDesktopWords(title, style: wordsStyle)),
+            ),
           ],
         ),
       ),
@@ -445,7 +473,10 @@ class _TitleBar extends StatelessWidget {
     // stripes and their margins).
     (double, bool) titleFit(double width) {
       final words = TextPainter(
-        text: TextSpan(text: title, style: wordsStyle),
+        text: TextSpan(
+          text: retroDesktopPlainText(title) ?? '',
+          style: wordsStyle,
+        ),
         textDirection: Directionality.of(context),
         textScaler: MediaQuery.textScalerOf(context),
       );
@@ -466,84 +497,81 @@ class _TitleBar extends StatelessWidget {
       builder: (context, constraints) {
         final (height, striped) = titleFit(constraints.maxWidth);
         return _Chrome(
-          child: SizedBox(
-            height: height,
-            child: CustomMultiChildLayout(
-              delegate: _BarLayout(
-                Directionality.of(context) == TextDirection.rtl,
-                caps: caps,
-                line: line,
-                pixel: pixel,
-                striped: striped,
-                boxes: folded,
-                close: onClose != null,
-                reach: RawTapTargets.of(context).touch.width,
-              ),
-              children: [
-                LayoutId(
-                  id: 'close',
-                  child: onClose == null || reach
-                      ? box(0)
-                      : RetroDesktopPressable(
-                          onPressed: onClose,
-                          child: box(0),
-                        ),
+          child: _titleGround(
+            t,
+            active,
+            _titleFill(t, style, active),
+            child: SizedBox(
+              height: height,
+              child: CustomMultiChildLayout(
+                delegate: _BarLayout(
+                  Directionality.of(context) == TextDirection.rtl,
+                  caps: caps,
+                  line: line,
+                  pixel: pixel,
+                  striped: striped,
+                  boxes: folded,
+                  close: onClose != null,
+                  reach: RawTapTargets.of(context).touch.width,
+                  center: t.titleBar.centerTitle,
                 ),
-                LayoutId(id: 'zoom', child: box(1)),
-                LayoutId(id: 'shade', child: box(2)),
-                LayoutId(
-                  id: 'left',
-                  child: active
-                      ? RetroDesktopPixelPaint(painter: _Stripes(c))
-                      : const SizedBox.shrink(),
-                ),
-                LayoutId(
-                  id: 'right',
-                  child: active
-                      ? RetroDesktopPixelPaint(painter: _Stripes(c))
-                      : const SizedBox.shrink(),
-                ),
-                LayoutId(id: 'title', child: name),
-                if (reach)
+                children: [
                   LayoutId(
-                    id: 'reach',
-                    child: RetroDesktopPressable(
-                      label:
-                          closeLabel ??
-                          RawWidgetsLocalizations.of(context).closeButtonLabel,
-                      onPressed: onClose,
-                      // Focus rings the 13 pixels drawn, not the padded target; held, the box drawn there turns in.
-                      builder: (context, states) => LayoutBuilder(
-                        builder: (context, room) => Stack(
-                          children: [
-                            const SizedBox.expand(),
-                            PositionedDirectional(
-                              start: 2,
-                              top: _captionTop(room.maxHeight, 13, pixel),
-                              width: 13,
-                              height: 13,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  if (states.contains(WidgetState.pressed))
-                                    RetroDesktopPixelPaint(
-                                      painter: _BoxPainter(
-                                        c,
-                                        0,
-                                        t.shapes.small,
-                                        pressed: true,
+                    id: 'close',
+                    child: onClose == null || reach
+                        ? box(0)
+                        : RetroDesktopPressable(
+                            onPressed: onClose,
+                            child: box(0),
+                          ),
+                  ),
+                  LayoutId(id: 'zoom', child: box(1)),
+                  LayoutId(id: 'shade', child: box(2)),
+                  LayoutId(id: 'left', child: _titleRun(t, active)),
+                  LayoutId(id: 'right', child: _titleRun(t, active)),
+                  LayoutId(id: 'title', child: name),
+                  if (reach)
+                    LayoutId(
+                      id: 'reach',
+                      child: RetroDesktopPressable(
+                        label:
+                            closeLabel ??
+                            RawWidgetsLocalizations.of(context)
+                                .closeButtonLabel,
+                        onPressed: onClose,
+                        // Focus rings the 13 pixels drawn, not the padded target; held, the box drawn there turns in.
+                        builder: (context, states) => LayoutBuilder(
+                          builder: (context, room) => Stack(
+                            children: [
+                              const SizedBox.expand(),
+                              PositionedDirectional(
+                                start: 2,
+                                top: _captionTop(room.maxHeight, 13, pixel),
+                                width: 13,
+                                height: 13,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    if (states.contains(WidgetState.pressed))
+                                      RetroDesktopPixelPaint(
+                                        painter: _BoxPainter(
+                                          c,
+                                          0,
+                                          t.shapes.small,
+                                          pressed: true,
+                                        ),
                                       ),
-                                    ),
-                                  _CloseRing(states: states),
-                                ],
+                                    _CloseRing(states: states),
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         );
@@ -569,7 +597,93 @@ class _CloseRing extends StatelessWidget {
   }
 }
 
+/// A title bar's fill where its finish is a band or a gradient: the window theme's selected fill, else the highlight
+/// while active and the machine's dark grey while not.
+Color _titleFill(
+  RetroDesktopThemeData t,
+  RetroDesktopStyle? style,
+  bool active,
+) =>
+    RetroDesktopStyle.first(
+      [style, t.windowTheme],
+      (s) => s.fill,
+      {if (active) WidgetState.selected},
+    ) ??
+    (active ? t.colors.highlight : t.colors.platinumDark);
+
+/// [child] on the title bar's ground: [fill] for a band, [fill] running to the machine's grey toward the end for a
+/// gradient, and the bar's own grey for the other finishes.
+Widget _titleGround(
+  RetroDesktopThemeData t,
+  bool active,
+  Color fill, {
+  required Widget child,
+}) => switch (t.titleBar.finish) {
+  RetroDesktopTitleFinish.band => ColoredBox(color: fill, child: child),
+  RetroDesktopTitleFinish.gradient => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: AlignmentDirectional.centerStart,
+        end: AlignmentDirectional.centerEnd,
+        colors: [fill, Color.lerp(fill, t.colors.platinum, .6)!],
+      ),
+    ),
+    child: child,
+  ),
+  _ => child,
+};
+
+/// A run beside the title of an active bar: pinstripes, or a 50% dither of the bevel's shade; none for the other
+/// finishes, or on an inactive bar.
+Widget _titleRun(RetroDesktopThemeData t, bool active) {
+  if (!active) return const SizedBox.shrink();
+  final c = t.colors;
+  return switch (t.titleBar.finish) {
+    RetroDesktopTitleFinish.pinstripes => RetroDesktopPixelPaint(
+      painter: _Stripes(c),
+    ),
+    RetroDesktopTitleFinish.dither => DecoratedBox(
+      decoration: RetroDesktopPattern.bitmap(
+        const ['10', '01'],
+        ink: c.bevelDark,
+        paper: c.platinum,
+      ),
+    ),
+    _ => const SizedBox.shrink(),
+  };
+}
+
 extension _ChiselTitleBar on _TitleBar {
+  // The title on a bar with buttons at its end, and the runs its finish draws beside it: at the bar's start with one
+  // run after it, or centred between two.
+  List<Widget> _barWords(RetroDesktopThemeData t, Widget words) {
+    final finish = t.titleBar.finish;
+    final runs =
+        active &&
+        (finish == RetroDesktopTitleFinish.pinstripes ||
+            finish == RetroDesktopTitleFinish.dither);
+    final centred = t.titleBar.centerTitle;
+    if (!runs) {
+      return [Expanded(child: centred ? Center(child: words) : words)];
+    }
+    Widget run() => Expanded(
+      child: Center(
+        child: SizedBox(
+          height: 12,
+          width: double.infinity,
+          child: _titleRun(t, active),
+        ),
+      ),
+    );
+    const gap = SizedBox(width: RetroDesktopSpacing.s4);
+    return [
+      if (centred) ...[run(), gap],
+      Flexible(child: words),
+      gap,
+      run(),
+    ];
+  }
+
   // Chisel's bar: one solid band, the accent while the window is active and a
   // quiet grey while not, the title at its start and three square bevelled
   // buttons at its end: shade, zoom, then close a step apart.
@@ -583,13 +697,7 @@ extension _ChiselTitleBar on _TitleBar {
     final reach = onClose != null;
     // Only a finger's reach grows the bar; on a desk the press spans the bar as it stands (as the classic bar's).
     final grows = reach && RetroDesktopReach.padsAcross(context);
-    final fill =
-        RetroDesktopStyle.first(
-          [style, t.windowTheme],
-          (s) => s.fill,
-          {if (active) WidgetState.selected},
-        ) ??
-        (active ? c.highlight : c.platinumDark);
+    final fill = _titleFill(t, style, active);
     Widget box(int kind) => retroDesktopOwnSize(
       width: 16,
       height: 14,
@@ -597,7 +705,10 @@ extension _ChiselTitleBar on _TitleBar {
       child: RetroDesktopPixelPaint(painter: _CaptionPainter(c, kind)),
     );
     final words = TextPainter(
-      text: TextSpan(text: title, style: wordsStyle),
+      text: TextSpan(
+        text: retroDesktopPlainText(title) ?? '',
+        style: wordsStyle,
+      ),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -627,7 +738,14 @@ extension _ChiselTitleBar on _TitleBar {
             height: height,
             child: Stack(
               children: [
-                Positioned.fill(child: ColoredBox(color: fill)),
+                Positioned.fill(
+                  child: _titleGround(
+                    t,
+                    active,
+                    fill,
+                    child: const SizedBox.expand(),
+                  ),
+                ),
                 // The bar's whole height, so a bar grown to a finger's reach
                 // keeps its title and buttons on its middle line.
                 Positioned.fill(
@@ -641,16 +759,17 @@ extension _ChiselTitleBar on _TitleBar {
                     child: Row(
                       children: [
                         if (withIcon) ...[
-                          Icon(icon, size: 14, color: ink),
+                          retroDesktopGlyph(icon, size: 14, color: ink),
                           const SizedBox(width: RetroDesktopSpacing.s4),
                         ],
-                        Expanded(
+                        ..._barWords(
+                          t,
                           // The capitals' middle, not the line's, on the
                           // bar's middle line with the glyph and buttons.
-                          child: Transform.translate(
+                          Transform.translate(
                             offset: Offset(0, -lift),
                             child: _heading(
-                              Text(
+                              RetroDesktopWords(
                                 title,
                                 style: wordsStyle,
                                 maxLines: 1,
@@ -759,10 +878,9 @@ class _CaptionPainter extends RetroDesktopPixelPainter {
   bool shouldRepaint(_CaptionPainter o) => o.c != c || o.kind != kind;
 }
 
-/// A window's shadow: its own outline, hard, offset down and toward the end
-/// (away from the light at the top start), as the period's windows cast it. The front window's is darker; no window casts a
-/// soft one (a blurred slab read as a second, smaller window under it). Chisel
-/// draws none: its windows stand on their bevel.
+/// A window's shadow: its own outline, hard, offset down and toward the end (away from the light at the top start), as
+/// the period's windows cast it. The front window's is darker; no window casts a soft one (a blurred slab read as a
+/// second, smaller window under it). Chisel draws none: its windows stand on their bevel.
 List<BoxShadow> _shadows(RetroDesktopColors c, bool active) => [
   BoxShadow(
     color: c.shade.withValues(
@@ -816,12 +934,13 @@ List<InlineSpan> _starred(String text, TextStyle strong) {
   return out;
 }
 
-/// A window: every section of a page is one. Give it a title; give it `info` for the small strip under the title bar, and
-/// `status` for the foot. Whether it is active is the desktop's to say, not the window's, so its title bar, frame and shadow
-/// follow. Its child stands 12 in from the frame unless it is a part that draws its own inset, like `RetroDesktopWell`.
+/// A window: every section of a page is one. Give it a title; give it `info` for the small strip under the title bar,
+/// and `status` for the foot. Whether it is active is the desktop's to say, not the window's, so its title bar, frame
+/// and shadow follow. Its child stands 12 in from the frame unless it is a part that draws its own inset, like
+/// `RetroDesktopWell`.
 ///
 /// ```dart
-/// RetroDesktopWindow(title: 'Recent', icon: RetroDesktopGlyphs.fileText, info: '6 of 40', status: const ['Synced'], child: RetroDesktopWell(child: list))
+/// RetroDesktopWindow(title: Text('Recent'), icon: Icon(RetroDesktopGlyphs.fileText), info: Text('6 of 40'), status: const [Text('Synced')], child: RetroDesktopWell(child: list))
 /// ```
 class RetroDesktopWindow extends StatelessWidget {
   /// Creates a [RetroDesktopWindow].
@@ -847,31 +966,37 @@ class RetroDesktopWindow extends StatelessWidget {
   final bool fills;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The widget displayed inside this part.
   final Widget child;
 
   /// The count at the start of the strip under the title bar.
-  final String? info;
+  final Widget? info;
 
   /// The words at the end of the strip under the title bar.
-  final String? infoEnd;
+  final Widget? infoEnd;
 
   /// An inverted chip in the strip under the title bar, before [infoEnd].
-  final String? infoFlag;
+  final Widget? infoFlag;
 
   /// A `RetroDesktopToolbar`.
   final Widget? toolbar;
 
   /// The foot's facts, split by a rule; `*words*` go to full ink. On a desktop a grow box stands at its end.
-  final List<String> status;
+  final List<Widget> status;
 
   /// A small `RetroDesktopButton` in the foot.
   final Widget? statusAction;
@@ -879,8 +1004,8 @@ class RetroDesktopWindow extends StatelessWidget {
   /// In place of the 12 a window gives a child that isn't flush.
   final EdgeInsetsGeometry? padding;
 
-  /// Closes the window: its close box is drawn only with it (a window that can't close draws none, as the period's). On a
-  /// phone such a window's title bar stands a finger's reach tall, so the box reaches a finger.
+  /// Closes the window: its close box is drawn only with it (a window that can't close draws none, as the period's). On
+  /// a phone such a window's title bar stands a finger's reach tall, so the box reaches a finger.
   final VoidCallback? onClose;
 
   @override
@@ -921,11 +1046,11 @@ class RetroDesktopWindow extends StatelessWidget {
     final route = ModalRoute.of(context);
     final titleNamedByRoute =
         route is RawSideSheetRoute &&
-        route.semanticLabel == title &&
+        route.semanticLabel == retroDesktopPlainText(title) &&
         context.getInheritedWidgetOfExactType<_InsideWindow>() == null;
     return Semantics(
       container: true,
-      label: titleNamedByRoute ? null : title,
+      label: retroDesktopPlainText(titleNamedByRoute ? null : title),
       child: retroDesktopFace(
         shadows: _shadows(c, active),
         states: states,
@@ -964,7 +1089,10 @@ class RetroDesktopWindow extends StatelessWidget {
                 fills: fills,
                 // A window's content shares its keylines (the check in ui_core's alignment.dart).
                 child: _InsideWindow(
-                  child: RawKeylineRegion(label: title, child: body),
+                  child: RawKeylineRegion(
+                    label: retroDesktopPlainText(title),
+                    child: body,
+                  ),
                 ),
               ),
               if (status.isNotEmpty || statusAction != null)
@@ -988,12 +1116,26 @@ class RetroDesktopWindow extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
-      ..add(StringProperty('info', info, defaultValue: null))
-      ..add(StringProperty('infoEnd', infoEnd, defaultValue: null))
-      ..add(StringProperty('infoFlag', infoFlag, defaultValue: null))
-      ..add(IterableProperty<String>('status', status, defaultValue: const []))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        StringProperty('info', retroDesktopPlainText(info), defaultValue: null),
+      )
+      ..add(
+        StringProperty(
+          'infoEnd',
+          retroDesktopPlainText(infoEnd),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty(
+          'infoFlag',
+          retroDesktopPlainText(infoFlag),
+          defaultValue: null,
+        ),
+      )
+      ..add(IterableProperty<Widget>('status', status, defaultValue: const []))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
           'padding',
@@ -1033,7 +1175,7 @@ class _RulePainter extends RetroDesktopPixelPainter {
 
 class _InfoStrip extends StatelessWidget {
   const _InfoStrip({this.info, this.end, this.flag, required this.inset});
-  final String? info, end, flag;
+  final Widget? info, end, flag;
 
   /// The window content's insets: its words start and end on them.
   final EdgeInsets inset;
@@ -1067,8 +1209,8 @@ class _InfoStrip extends StatelessWidget {
                 children: [
                   ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: box.maxWidth),
-                    child: Text(
-                      info ?? '',
+                    child: RetroDesktopWords(
+                      info ?? const Text(''),
                       style: t.textTheme.caption,
                       maxLines: 1,
                       softWrap: false,
@@ -1095,7 +1237,7 @@ class _InfoStrip extends StatelessWidget {
                                     RetroDesktopSpacing.s4,
                                     0,
                                   ),
-                                  child: Text(
+                                  child: RetroDesktopWords(
                                     flag!,
                                     style: t.textTheme.pixel(
                                       15,
@@ -1113,7 +1255,7 @@ class _InfoStrip extends StatelessWidget {
                           ],
                           if (end != null)
                             Flexible(
-                              child: Text(
+                              child: RetroDesktopWords(
                                 end!,
                                 style: t.textTheme.caption,
                                 maxLines: 1,
@@ -1136,7 +1278,7 @@ class _InfoStrip extends StatelessWidget {
 
 class _Status extends StatelessWidget {
   const _Status({required this.status, this.action, required this.inset});
-  final List<String> status;
+  final List<Widget> status;
   final Widget? action;
 
   /// The window content's insets: the foot's first word or button starts on
@@ -1192,13 +1334,23 @@ class _Status extends StatelessWidget {
                       // Each as wide as its words while they fit. Past that they give way in proportion to their words,
                       // not equally, and wrap at a space (large text): a status cut to "kept as you …" said nothing.
                       Flexible(
-                        flex: 1000 + status[i].length * 40,
-                        child: Text.rich(
-                          TextSpan(
-                            style: t.textTheme.caption,
-                            children: _starred(status[i], strong),
+                        flex:
+                            1000 +
+                            (retroDesktopPlainText(status[i])?.length ?? 0) *
+                                40,
+                        // A Text's `*words*` go to full ink and bold; any other widget is laid out as given.
+                        child: switch (status[i]) {
+                          Text(:final data?) => Text.rich(
+                            TextSpan(
+                              style: t.textTheme.caption,
+                              children: _starred(data, strong),
+                            ),
                           ),
-                        ),
+                          final other => RetroDesktopWords(
+                            other,
+                            style: t.textTheme.caption,
+                          ),
+                        },
                       ),
                     ],
                   ],
@@ -1246,8 +1398,8 @@ class _DownRule extends RetroDesktopPixelPainter {
   bool shouldRepaint(_DownRule o) => o.color != color;
 }
 
-/// The inset white well: your content. Lists, fields, the paper of a document, a chart's plot. A well takes the height a
-/// stretched window gives it, so an empty end reads as an empty list, not a hole.
+/// The inset white well: your content. Lists, fields, the paper of a document, a chart's plot. A well takes the height
+/// a stretched window gives it, so an empty end reads as an empty list, not a hole.
 ///
 /// ```dart
 /// RetroDesktopWell(child: RetroDesktopList(children: rows))
@@ -1268,6 +1420,12 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
   final EdgeInsetsGeometry? padding;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1310,11 +1468,11 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
   }
 }
 
-/// A bar of controls under the title bar: wrap each in nothing, and put `Expanded` round the one that takes the room, or a
-/// `Spacer` where it parts. With no `Expanded`, the controls before the `Spacer` wrap rather than overflow.
+/// A bar of controls under the title bar: wrap each in nothing, and put `Expanded` round the one that takes the room,
+/// or a `Spacer` where it parts. With no `Expanded`, the controls before the `Spacer` wrap rather than overflow.
 ///
 /// ```dart
-/// RetroDesktopToolbar(children: [Expanded(child: RetroDesktopTextField(hintText: 'Search')), RetroDesktopButton('New', isDefaultAction: true, icon: RetroDesktopGlyphs.plus, onPressed: () {})])
+/// RetroDesktopToolbar(children: [Expanded(child: RetroDesktopTextField(hintText: 'Search')), RetroDesktopButton(Text('New'), isDefaultAction: true, icon: Icon(RetroDesktopGlyphs.plus), onPressed: () {})])
 /// ```
 class RetroDesktopToolbar extends StatelessWidget {
   /// Creates a [RetroDesktopToolbar].
@@ -1332,6 +1490,12 @@ class RetroDesktopToolbar extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The child widgets in reading order.
@@ -1462,17 +1626,20 @@ class RetroDesktopToolRule extends StatelessWidget {
 /// A small fact among the tools, from 1024 wide: a phone hasn't the room. Its icon is set in quiet ink.
 ///
 /// ```dart
-/// RetroDesktopToolNote('Synced', icon: RetroDesktopGlyphs.cloudCheck)
+/// RetroDesktopToolNote('Synced', icon: Icon(RetroDesktopGlyphs.cloudCheck))
 /// ```
 class RetroDesktopToolNote extends StatelessWidget {
   /// Creates a [RetroDesktopToolNote].
-  const RetroDesktopToolNote(this.text, {super.key, this.icon});
+  const RetroDesktopToolNote(this.text, {super.key, this.icon, this.content});
 
   /// The text displayed by this part.
   final String text;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
+
+  /// The note as a widget, drawn in [text]'s place; [text] stays what a screen reader reads.
+  final Widget? content;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
@@ -1483,10 +1650,16 @@ class RetroDesktopToolNote extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 14, color: t.colors.textSecondary),
+            retroDesktopGlyph(icon, size: 14, color: t.colors.textSecondary),
             const SizedBox(width: RetroDesktopSpacing.s6),
           ],
-          Text(text, style: t.textTheme.caption, maxLines: 1, softWrap: false),
+          RetroDesktopWords(
+            content ?? Text(text),
+            style: t.textTheme.caption,
+            maxLines: 1,
+            softWrap: false,
+            semanticsLabel: content == null ? null : text,
+          ),
         ],
       ),
     );
@@ -1497,13 +1670,16 @@ class RetroDesktopToolNote extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('text', text))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('content', content, defaultValue: null),
+      );
   }
 }
 
-/// An icon on the desk, for a place of the app's own (a disk, a document, the bin): its drawing over its name on a plate.
-/// A press selects it and its name takes the highlight; a second press soon after, or Return while it has focus, opens it.
-/// On a phone, where nothing is pressed twice, one press opens it. With neither callback it is only a mark.
+/// An icon on the desk, for a place of the app's own (a disk, a document, the bin): its drawing over its name on a
+/// plate. A press selects it and its name takes the highlight; a second press soon after, or Return while it has focus,
+/// opens it. On a phone, where nothing is pressed twice, one press opens it. With neither callback it is only a mark.
 ///
 /// ```dart
 /// RetroDesktopDeskIcon('Documents', art: const RetroDesktopSystemMark(size: 40), selected: true, onPressed: select, onOpen: open)
@@ -1658,8 +1834,8 @@ class _RetroDesktopDeskIconState extends State<RetroDesktopDeskIcon> {
 
 // A desk icon's name, whole, on at most two lines broken only between words ("Docu" over "ments" broke inside one). A
 // name that can't be (a word too long for its line, or three lines of words) stands on one line cut in its middle, as
-// the Finder cut a long name ("Quarterly…report"): never an ellipsis inside a two-line name. Measured again when a
-// font arrives (on the web a script's font loads after the first frame).
+// the period's file browser cut a long name ("Quarterly…report"): never an ellipsis inside a two-line name. Measured
+// again when a font arrives (on the web a script's font loads after the first frame).
 class _IconName extends StatelessWidget {
   const _IconName(this.name, this.style, this.room);
 
@@ -1729,11 +1905,11 @@ class _IconName extends StatelessWidget {
   }
 }
 
-/// A collapsed window: its title bar alone, seated in a column, the route to what it holds. A phone hides it, so its route
-/// must also be a tab.
+/// A collapsed window: its title bar alone, seated in a column, the route to what it holds. A phone hides it, so its
+/// route must also be a tab.
 ///
 /// ```dart
-/// RetroDesktopWindowShade(title: 'Inbox · 18 open', icon: RetroDesktopGlyphs.inbox, onPressed: open)
+/// RetroDesktopWindowShade(title: Text('Inbox · 18 open'), icon: Icon(RetroDesktopGlyphs.inbox), onPressed: open)
 /// ```
 class RetroDesktopWindowShade extends StatelessWidget {
   /// Creates a [RetroDesktopWindowShade].
@@ -1748,13 +1924,19 @@ class RetroDesktopWindowShade extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
@@ -1775,9 +1957,9 @@ class RetroDesktopWindowShade extends StatelessWidget {
       style: style,
       scale: RetroDesktopFaceScale.window,
       padding: EdgeInsets.zero,
-      component: t.windowTheme.over(
-        RetroDesktopStyle(fill: WidgetStatePropertyAll(c.platinum)),
-      ),
+      component: t.windowShadeTheme
+          .over(t.windowTheme)
+          .over(RetroDesktopStyle(fill: WidgetStatePropertyAll(c.platinum))),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
           RetroDesktopSpacing.s4 + RetroDesktopSpacing.px,
@@ -1801,7 +1983,7 @@ class RetroDesktopWindowShade extends StatelessWidget {
             focusNode: focusNode,
             autofocus: autofocus,
             button: true,
-            label: title,
+            label: retroDesktopPlainText(title),
             onPressed: onPressed,
             child: RetroDesktopReach(child: bar),
           );
@@ -1818,8 +2000,8 @@ class RetroDesktopWindowShade extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -1832,12 +2014,13 @@ class RetroDesktopWindowShade extends StatelessWidget {
   }
 }
 
-/// An alert box: a double frame, an icon, a head, a line and its buttons, the last usually a `RetroDesktopButton`. Put it first
-/// in a tile and on a desktop it lays itself over its neighbour for depth, but only over empty paper: if words stand there
-/// it stays in its own column, so it never hides anything, on any data. On a phone it is a card in the stack.
+/// An alert box: a double frame, an icon, a head, a line and its buttons, the last usually a `RetroDesktopButton`. Put
+/// it first in a tile and on a desktop it lays itself over its neighbour for depth, but only over empty paper: if words
+/// stand there it stays in its own column, so it never hides anything, on any data. On a phone it is a card in the
+/// stack.
 ///
 /// ```dart
-/// RetroDesktopAlert(icon: RetroDesktopGlyphs.alarmClock, title: 'Due at 14:00', body: 'The next step wants a warm room.', meta: 'in 4 h', actions: [RetroDesktopButton('Snooze', onPressed: () {}), RetroDesktopButton('Open', isDefaultAction: true, onPressed: () {})])
+/// RetroDesktopAlert(icon: Icon(RetroDesktopGlyphs.alarmClock), title: Text('Due at 14:00'), body: Text('The next step wants a warm room.'), meta: Text('in 4 h'), actions: [RetroDesktopButton(Text('Snooze'), onPressed: () {}), RetroDesktopButton(Text('Open'), isDefaultAction: true, onPressed: () {})])
 /// ```
 class RetroDesktopAlert extends StatelessWidget {
   /// Creates a [RetroDesktopAlert].
@@ -1845,7 +2028,7 @@ class RetroDesktopAlert extends StatelessWidget {
     super.key,
     required this.title,
     this.body,
-    this.icon = RetroDesktopGlyphs.triangleAlert,
+    this.icon = const RetroDesktopGlyph(RawGlyph.warning),
     this.meta,
     this.actions = const [],
     this.liveRegion = true,
@@ -1855,6 +2038,12 @@ class RetroDesktopAlert extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// Whether changes are announced as a live region.
@@ -1868,16 +2057,16 @@ class RetroDesktopAlert extends StatelessWidget {
   final Widget? mark;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The main content shown beneath the heading.
-  final String? body;
+  final Widget? body;
 
   /// Secondary information displayed with the main content.
-  final String? meta;
+  final Widget? meta;
 
   /// The glyph shown with the content.
-  final IconData icon;
+  final Widget icon;
 
   /// The actions displayed after the content.
   final List<Widget> actions;
@@ -1923,8 +2112,8 @@ class RetroDesktopAlert extends StatelessWidget {
                       .merge(words)
                       .copyWith(color: ink);
                   // The picture opens the box beside the title's top; once the title's first line grows taller than the
-                  // picture (at a larger text size), the picture comes down to stand on its capitals' middle (left at the
-                  // top, it stood above the words).
+                  // picture (at a larger text size), the picture comes down to stand on its capitals' middle (left at
+                  // the top, it stood above the words).
                   final down = math.max(
                     0.0,
                     retroDesktopCapsLine(context, titleStyle).middle - 20,
@@ -1940,7 +2129,7 @@ class RetroDesktopAlert extends StatelessWidget {
                         // sign); any other glyph is drawn in the box's ink.
                         child:
                             mark ??
-                            switch (retroDesktopToneOfGlyph(icon)) {
+                            switch (retroDesktopToneOfGlyph(icon, t)) {
                               final tone? => retroDesktopAlertArt(
                                 t,
                                 tone,
@@ -1952,7 +2141,7 @@ class RetroDesktopAlert extends StatelessWidget {
                                     ) ??
                                     32,
                               ),
-                              null => Icon(
+                              null => retroDesktopGlyph(
                                 icon,
                                 size:
                                     RetroDesktopStyle.first(
@@ -1971,10 +2160,10 @@ class RetroDesktopAlert extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(title, style: titleStyle),
+                      RetroDesktopWords(title, style: titleStyle),
                       if (body != null) ...[
                         const SizedBox(height: RetroDesktopSpacing.s4),
-                        Text(
+                        RetroDesktopWords(
                           body!,
                           style: t.textTheme.note
                               .merge(words)
@@ -2009,7 +2198,7 @@ class RetroDesktopAlert extends StatelessWidget {
                   runGap: 8,
                   start: meta == null
                       ? const SizedBox.shrink()
-                      : Text(
+                      : RetroDesktopWords(
                           meta!,
                           style: t.textTheme.caption.copyWith(
                             color: c.textTertiary,
@@ -2052,22 +2241,26 @@ class RetroDesktopAlert extends StatelessWidget {
       ..add(
         FlagProperty('floating', value: floating, ifFalse: 'floating: false'),
       )
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body, defaultValue: null))
-      ..add(StringProperty('meta', meta, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
       ..add(
-        DiagnosticsProperty<IconData>(
+        StringProperty('body', retroDesktopPlainText(body), defaultValue: null),
+      )
+      ..add(
+        StringProperty('meta', retroDesktopPlainText(meta), defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>(
           'icon',
           icon,
-          defaultValue: RetroDesktopGlyphs.triangleAlert,
+          defaultValue: const RetroDesktopGlyph(RawGlyph.warning),
         ),
       );
   }
 }
 
 /// A group of windows standing in one column of the desktop. [span] is its share of the 12 columns. [under] is a row of
-/// tiles standing below its windows and sharing its width. The last window of a column takes up the slack, so all columns end
-/// on one line.
+/// tiles standing below its windows and sharing its width. The last window of a column takes up the slack, so all
+/// columns end on one line.
 class RetroDesktopWindowColumn {
   /// Creates a [RetroDesktopWindowColumn].
   const RetroDesktopWindowColumn({
@@ -2087,25 +2280,26 @@ class RetroDesktopWindowColumn {
 }
 
 String? _titleOf(Widget w) => switch (w) {
-  final RetroDesktopWindow x => x.title,
-  final RetroDesktopAlert x => x.title,
-  final RetroDesktopWindowShade x => x.title,
+  final RetroDesktopWindow x => retroDesktopPlainText(x.title),
+  final RetroDesktopAlert x => retroDesktopPlainText(x.title),
+  final RetroDesktopWindowShade x => retroDesktopPlainText(x.title),
   _ => null,
 };
 
-/// The page's frame. Say which window is [active] by its title: that one is the hero, with pinstripes, boxes, a darker frame
-/// and a deeper shadow, and no other can be: a window has no way to say so. A title that matches nothing, or none at all,
-/// makes the first window active. On a phone the windows stack with the active one first and a star inside it draws compact,
-/// unless the page says [whole], which only the look's home does. From 1024 wide they tile on 12 columns, every column ending
-/// on one line.
+/// The page's frame. Say which window is [active] by its title: that one is the hero, with pinstripes, boxes, a darker
+/// frame and a deeper shadow, and no other can be: a window has no way to say so. A title that matches nothing, or none
+/// at all, makes the first window active. On a phone the windows stack with the active one first and a star inside it
+/// draws compact, unless the page says [whole], which only the look's home does. From 1024 wide they tile on 12
+/// columns, every column ending on one line.
 ///
 /// ```dart
-/// RetroDesktopDesktop(active: 'Today', tiles: [RetroDesktopWindowColumn(span: 8, windows: [RetroDesktopWindow(title: 'Today', child: list)]), RetroDesktopWindowColumn(span: 4, windows: [RetroDesktopWindow(title: 'Recent', child: other)])])
+/// RetroDesktopDesktop(active: 'Today', tiles: [RetroDesktopWindowColumn(span: 8, windows: [RetroDesktopWindow(title: Text('Today'), child: list)]), RetroDesktopWindowColumn(span: 4, windows: [RetroDesktopWindow(title: Text('Recent'), child: other)])])
 /// ```
 class RetroDesktopDesktop extends StatelessWidget {
   /// Creates a [RetroDesktopDesktop].
   const RetroDesktopDesktop({
     super.key,
+    this.style,
     required this.tiles,
     this.active,
     this.whole = false,
@@ -2123,7 +2317,8 @@ class RetroDesktopDesktop extends StatelessWidget {
   /// A star in the active window keeps its whole form on a phone. For the look's home alone.
   final bool whole;
 
-  /// Caller-supplied desktop marks: in the rail at a desktop's right; on a phone only with [whole], as the page's sign-off.
+  /// Caller-supplied desktop marks: in the rail at a desktop's right; on a phone only with [whole], as the page's
+  /// sign-off.
   final Widget? marks;
 
   /// A `RetroDesktopDeskStrip`, flush to the screen's edge under the windows. Desktop only.
@@ -2132,8 +2327,21 @@ class RetroDesktopDesktop extends StatelessWidget {
   /// Titles in the order a phone stacks them; the rest follow. Left out: the active window, then the tiles after it.
   final List<String> phoneOrder;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).desktopTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final entries = <Widget>[];
     final specs = <_Spec>[];
@@ -2153,7 +2361,7 @@ class RetroDesktopDesktop extends StatelessWidget {
     var chosen = -1;
     for (var i = 0; i < entries.length; i++) {
       final w = entries[i];
-      if (w is RetroDesktopWindow && w.title == active) {
+      if (w is RetroDesktopWindow && retroDesktopPlainText(w.title) == active) {
         chosen = i;
         break;
       }
@@ -2245,6 +2453,13 @@ class RetroDesktopDesktop extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RetroDesktopWindowColumn>('tiles', tiles))
       ..add(StringProperty('active', active, defaultValue: null))
@@ -2309,8 +2524,8 @@ class _Hang {
 const _overSide = _Hang(72, 104, 28);
 const _overAbove = _Hang(-44, 20, 12);
 
-/// The tiled desktop. A render object, not a Row of Columns, because the columns share a height, the last window of each
-/// takes the slack, and an overlay's place depends on what the finished layout put beneath it.
+/// The tiled desktop. A render object, not a Row of Columns, because the columns share a height, the last window of
+/// each takes the slack, and an overlay's place depends on what the finished layout put beneath it.
 class _RenderRetroDesktopTiles extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TileData>,

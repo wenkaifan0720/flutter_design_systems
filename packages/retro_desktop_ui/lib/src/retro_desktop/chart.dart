@@ -7,9 +7,9 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 import 'component_themes.dart';
-import 'internal/face.dart';
+import 'parts/face.dart';
 import 'localizations.dart';
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'press.dart';
 import 'tokens.dart';
 import 'raised.dart' show RetroDesktopTooltipFace;
@@ -52,10 +52,9 @@ enum RetroDesktopChartType {
   donut,
 }
 
-/// A data chart in a desktop plot well: its axes' readings, a legend, and one
-/// readable summary. Pointing at the plot (or tapping it, or the arrow keys
-/// once it has focus) shows the reading at that place in a tooltip. With no
-/// values it says so in the well; [loading] holds the well while data comes.
+/// A data chart in a desktop plot well: its axes' readings, a legend, and one readable summary. Pointing at the plot
+/// (or tapping it, or the arrow keys once it has focus) shows the reading at that place in a tooltip. With no values it
+/// says so in the well; [loading] holds the well while data comes.
 ///
 /// ```dart
 /// const RetroDesktopChart(semanticLabel: 'Weekly activity', series: [RetroDesktopChartSeries('Visits', [12, 18, 9])], labels: ['Mon', 'Tue', 'Wed'])
@@ -82,6 +81,12 @@ class RetroDesktopChart extends StatefulWidget {
        assert((bandLow == null) == (bandHigh == null));
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The visible or accessible name of this part.
@@ -659,6 +664,7 @@ class RetroDesktopSparkline extends StatelessWidget {
   /// Creates a [RetroDesktopSparkline].
   const RetroDesktopSparkline({
     super.key,
+    this.style,
     required this.semanticLabel,
     required this.values,
     this.width = 96,
@@ -681,8 +687,21 @@ class RetroDesktopSparkline extends StatelessWidget {
   /// Formats a value for the accessible reading.
   final String Function(double)? format;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).chartTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final words = RetroDesktopLocalizations.of(context);
     final shown = [
@@ -712,6 +731,13 @@ class RetroDesktopSparkline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IterableProperty<double?>('values', values))

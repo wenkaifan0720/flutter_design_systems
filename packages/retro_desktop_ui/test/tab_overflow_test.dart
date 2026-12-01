@@ -9,7 +9,7 @@ import 'support.dart';
 Widget _tabs() => Padding(
   padding: const EdgeInsets.all(16),
   child: RetroDesktopTabBar(
-    tabs: const ['Today', 'Soon', 'Later'],
+    tabs: const [Text('Today'), Text('Soon'), Text('Later')],
     counts: const ['3', '4', '5'],
     onChanged: (_) {},
     child: const Text('One row'),

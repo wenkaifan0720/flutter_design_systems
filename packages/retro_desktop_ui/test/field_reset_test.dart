@@ -27,7 +27,7 @@ void main() {
           builder: (context, setState) {
             rebuild = setState;
             return RetroDesktopScaffold(
-              appBar: const RetroDesktopAppBar(title: 'Add a book'),
+              appBar: const RetroDesktopAppBar(title: Text('Add a book')),
               body: RawForm(
                 key: form,
                 child: RetroDesktopTextField(

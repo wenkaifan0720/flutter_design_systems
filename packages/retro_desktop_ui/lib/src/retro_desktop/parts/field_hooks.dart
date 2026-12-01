@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// The widest a field stands, its label and its note with it: about seventy characters of the reading face, a line
@@ -48,4 +49,20 @@ class RetroDesktopFieldHooks extends InheritedWidget {
       decorate != oldWidget.decorate ||
       failureLine != oldWidget.failureLine ||
       nameOnly != oldWidget.nameOnly;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        ObjectFlagProperty<Widget Function(Widget)>.has('decorate', decorate),
+      )
+      ..add(
+        ObjectFlagProperty<Widget Function(Widget)>.has(
+          'failureLine',
+          failureLine,
+        ),
+      )
+      ..add(FlagProperty('nameOnly', value: nameOnly, ifTrue: 'name only'));
+  }
 }

@@ -22,7 +22,7 @@ var _faces = 0;
 
 Widget _segments(List<String> words, {RetroDesktopStyle? style}) =>
     RetroDesktopSegmentedButton<int>(
-      label: 'Priority',
+      label: const Text('Priority'),
       segments: [
         for (final (i, w) in words.indexed) RetroDesktopButtonSegment(i, w),
       ],
@@ -167,8 +167,9 @@ void main() {
           alignment: AlignmentDirectional.topStart,
           child: Builder(
             builder: (context) => RetroDesktopTheme(
-              data: RetroDesktopTheme.of(context)
-                  .copyWith(typeface: RetroDesktopTypeface(bodyFamily: late)),
+              data: RetroDesktopTheme.of(context).copyWith(
+                typeface: RetroDesktopTypeface(body: RawTypeface(family: late)),
+              ),
               child: SizedBox(width: 640, child: _radios(_long)),
             ),
           ),

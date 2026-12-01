@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 Future<Uint8List> _ink(WidgetTester tester, TextStyle style) async {
   return (await tester.runAsync(() async {
@@ -35,7 +36,7 @@ void main() {
     await loadRetroDesktopFonts();
   });
 
-  final t = RetroDesktopThemeData.preset('classic', Brightness.light);
+  final t = paletteTheme('classic', Brightness.light);
 
   for (final weight in const [
     FontWeight.w100,

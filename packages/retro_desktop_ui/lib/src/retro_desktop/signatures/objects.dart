@@ -1,5 +1,6 @@
-// The stars: what a page's active window holds. Each reads the window around it, and draws small in an inactive window at any
-// width and in the active one on a phone, unless the desktop said `whole`. So two big things on one page can't happen.
+// The stars: what a page's active window holds. Each reads the window around it, and draws small in an inactive window
+// at any width and in the active one on a phone, unless the desktop said `whole`. So two big things on one page can't
+// happen.
 import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
@@ -9,13 +10,15 @@ import 'package:flutter/widgets.dart';
 import '../controls.dart';
 import '../frames.dart';
 import '../heads.dart';
-import '../layout.dart';
+import '../parts/layout.dart';
 import '../pixels.dart';
 import '../rows.dart';
 import '../theme.dart';
 import '../shapes.dart';
 import '../component_themes.dart';
 import '../tokens.dart';
+import '../parts/words.dart';
+import '../parts/face.dart' show retroDesktopPartStyled;
 
 class _TilePainter extends RetroDesktopPixelPainter {
   const _TilePainter(
@@ -121,11 +124,12 @@ class _TilePainter extends RetroDesktopPixelPainter {
       o.side != side;
 }
 
-/// A day off a pad: the month and year on a coloured band, the day big enough to read across a room, the weekday under it,
-/// with two more sheets behind and rings on top. Small in an inactive window, and on a phone unless the page is whole.
+/// A day off a pad: the month and year on a coloured band, the day big enough to read across a room, the weekday under
+/// it, with two more sheets behind and rings on top. Small in an inactive window, and on a phone unless the page is
+/// whole.
 ///
 /// ```dart
-/// RetroDesktopDayTile(month: 'NOV', year: '2026', day: '11', weekday: 'Wednesday')
+/// RetroDesktopDayTile(month: Text('NOV'), year: '2026', day: '11', weekday: Text('Wednesday'))
 /// ```
 class RetroDesktopDayTile extends StatelessWidget {
   /// Creates a [RetroDesktopDayTile].
@@ -139,10 +143,13 @@ class RetroDesktopDayTile extends StatelessWidget {
   });
 
   /// Overrides the calendar pad's card theme; its sheets retain their offset.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
   /// The month value or label displayed by this part.
-  final String month;
+  final Widget month;
 
   /// The calendar day displayed by this part.
   final String day;
@@ -151,7 +158,7 @@ class RetroDesktopDayTile extends StatelessWidget {
   final String? year;
 
   /// The weekday label displayed by this part.
-  final String? weekday;
+  final Widget? weekday;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
@@ -163,7 +170,13 @@ class RetroDesktopDayTile extends StatelessWidget {
       textSecondary: slot((s) => s.foreground),
       outline: slot((s) => s.side)?.color ?? slot((s) => s.edge),
     );
-    final shape = slot((s) => s.shape) ?? t.shapes.medium;
+    final shape = t.shapes.styled(
+      slot((s) => s.shape),
+      t.shapes.medium,
+      radius: slot((s) => s.borderRadius),
+      corners: slot((s) => s.corners),
+      textDirection: Directionality.of(context),
+    );
     final side =
         slot((s) => s.side) ??
         (slot((s) => s.edge) != null
@@ -204,7 +217,10 @@ class RetroDesktopDayTile extends StatelessWidget {
 
     final stacked =
         hasYear &&
-        measureLabel(month, double.infinity).width +
+        measureLabel(
+                  (retroDesktopPlainText(month) ?? ''),
+                  double.infinity,
+                ).width +
                 measureLabel(year!, double.infinity).width +
                 8 >
             fullLabelWidth;
@@ -226,7 +242,7 @@ class RetroDesktopDayTile extends StatelessWidget {
             child: Text(words, style: onBand, maxLines: 1, softWrap: false),
           )
         : Text(words, style: onBand, softWrap: true);
-    final monthHeight = bandHeight(month);
+    final monthHeight = bandHeight((retroDesktopPlainText(month) ?? ''));
     final yearHeight = hasYear ? bandHeight(year!) : 0.0;
     final bandH = math.max(
       small ? 20.0 : 24.0,
@@ -237,7 +253,9 @@ class RetroDesktopDayTile extends StatelessWidget {
     );
     const topRoom = 5.0;
     return Semantics(
-      label: '${weekday ?? ''} $day $month ${year ?? ''}'.trim(),
+      label:
+          '${retroDesktopPlainText(weekday) ?? ''} $day ${retroDesktopPlainText(month) ?? ''} ${year ?? ''}'
+              .trim(),
       child: Padding(
         padding: slot((s) => s.padding) ?? EdgeInsets.zero,
         child: retroDesktopOwnSize(
@@ -278,7 +296,9 @@ class RetroDesktopDayTile extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    bandWords(month),
+                                    bandWords(
+                                      (retroDesktopPlainText(month) ?? ''),
+                                    ),
                                     const SizedBox(
                                       height: RetroDesktopSpacing.s4,
                                     ),
@@ -290,7 +310,11 @@ class RetroDesktopDayTile extends StatelessWidget {
                                       ? MainAxisAlignment.center
                                       : MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Flexible(child: bandWords(month)),
+                                    Flexible(
+                                      child: bandWords(
+                                        (retroDesktopPlainText(month) ?? ''),
+                                      ),
+                                    ),
                                     if (!small && year != null)
                                       Flexible(child: bandWords(year!)),
                                   ],
@@ -317,7 +341,7 @@ class RetroDesktopDayTile extends StatelessWidget {
                             RetroDesktopSpacing.s4,
                             RetroDesktopSpacing.s12,
                           ),
-                          child: Text(
+                          child: RetroDesktopWords(
                             weekday!,
                             style: t.textTheme.chrome
                                 .merge(slot((s) => s.textStyle))
@@ -347,30 +371,50 @@ class RetroDesktopDayTile extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('month', month))
+      ..add(StringProperty('month', retroDesktopPlainText(month)))
       ..add(StringProperty('day', day))
       ..add(StringProperty('year', year, defaultValue: null))
-      ..add(StringProperty('weekday', weekday, defaultValue: null));
+      ..add(
+        StringProperty(
+          'weekday',
+          retroDesktopPlainText(weekday),
+          defaultValue: null,
+        ),
+      );
   }
 }
 
-/// One big reading in the system face, with its small unit raised after it. Small in an inactive window, and on a phone unless
-/// the page is whole. A long reading scales down rather than break.
+/// One big reading in the system face, with its small unit raised after it. Small in an inactive window, and on a phone
+/// unless the page is whole. A long reading scales down rather than break.
 ///
 /// ```dart
-/// RetroDesktopBigFigure('8', unit: '°')
+/// RetroDesktopBigFigure('8', unit: Text('°'))
 /// ```
 class RetroDesktopBigFigure extends StatelessWidget {
   /// Creates a [RetroDesktopBigFigure].
-  const RetroDesktopBigFigure(this.value, {super.key, this.unit});
+  const RetroDesktopBigFigure(this.value, {super.key, this.style, this.unit});
 
   /// The current value to display or edit.
   final String value;
 
   /// The unit shown beside the value.
-  final String? unit;
+  final Widget? unit;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final small = retroDesktopCompactHere(context);
     final size = small ? 64.0 : (t.desk ? 170.0 : 128.0);
@@ -398,7 +442,7 @@ class RetroDesktopBigFigure extends StatelessWidget {
             if (unit != null)
               Transform.translate(
                 offset: const Offset(-2, 0),
-                child: Text(unit!, style: rest, maxLines: 1),
+                child: RetroDesktopWords(unit!, style: rest, maxLines: 1),
               ),
           ],
         ),
@@ -409,23 +453,33 @@ class RetroDesktopBigFigure extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(StringProperty('value', value))
-      ..add(StringProperty('unit', unit, defaultValue: null));
+      ..add(
+        StringProperty('unit', retroDesktopPlainText(unit), defaultValue: null),
+      );
   }
 }
 
-/// The body of an active window: an object beside what it says. The object is usually a `RetroDesktopDayTile`. It stands beside a
-/// small line, the page's sentence, a progress bar and a flag, with the stats under all of them on a phone and under the
-/// words on a desktop. In a window of its own it needs nothing else.
+/// The body of an active window: an object beside what it says. The object is usually a `RetroDesktopDayTile`. It
+/// stands beside a small line, the page's sentence, a progress bar and a flag, with the stats under all of them on a
+/// phone and under the words on a desktop. In a window of its own it needs nothing else.
 ///
 /// ```dart
-/// RetroDesktopHeroHeader(object: const RetroDesktopDayTile(month: 'NOV', day: '11'), eyebrow: 'Good morning', title: '4 left today', progress: .2, progressLabel: '1 of 5 done', stats: const [('Open', '18', null)])
+/// RetroDesktopHeroHeader(object: const RetroDesktopDayTile(month: Text('NOV'), day: '11'), eyebrow: Text('Good morning'), title: Text('4 left today'), progress: .2, progressLabel: '1 of 5 done', stats: const [('Open', '18', null)])
 /// ```
 class RetroDesktopHeroHeader extends StatelessWidget {
   /// Creates a [RetroDesktopHeroHeader].
   const RetroDesktopHeroHeader({
     super.key,
+    this.style,
     required this.object,
     required this.title,
     this.eyebrow,
@@ -440,10 +494,10 @@ class RetroDesktopHeroHeader extends StatelessWidget {
   final Widget object;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The small heading above the main title.
-  final String? eyebrow;
+  final Widget? eyebrow;
 
   /// The label describing the progress value.
   final String? progressLabel;
@@ -460,18 +514,36 @@ class RetroDesktopHeroHeader extends StatelessWidget {
 
   /// The statistics displayed in order.
   final List<(String, String, String?)> stats;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final words = RetroDesktopColumn(
       gap: 10,
       children: [
-        if (eyebrow != null) RetroDesktopEyebrow(eyebrow!),
-        RetroDesktopHeadline(title),
+        if (eyebrow != null)
+          RetroDesktopEyebrow((retroDesktopPlainText(eyebrow!) ?? '')),
+        RetroDesktopHeadline((retroDesktopPlainText(title) ?? '')),
         if (progress != null)
           RetroDesktopLinearProgressIndicator(
             value: progress!.isFinite ? progress!.clamp(0.0, 1.0) : 0,
-            label: progressLabel ?? title,
+            label: switch (progressLabel) {
+              final words? => Text(words),
+              _ => title,
+            },
           ),
         if (flag != null || flagNote != null)
           Wrap(
@@ -479,7 +551,7 @@ class RetroDesktopHeroHeader extends StatelessWidget {
             spacing: RetroDesktopSpacing.s10,
             runSpacing: RetroDesktopSpacing.s6,
             children: [
-              if (flag != null) RetroDesktopFlag(flag!),
+              if (flag != null) RetroDesktopFlag(Text(flag!)),
               if (flagNote != null) RetroDesktopLabel(flagNote!),
             ],
           ),
@@ -525,9 +597,22 @@ class RetroDesktopHeroHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('eyebrow', eyebrow, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'eyebrow',
+          retroDesktopPlainText(eyebrow),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('progressLabel', progressLabel, defaultValue: null))
       ..add(StringProperty('flag', flag, defaultValue: null))
       ..add(StringProperty('flagNote', flagNote, defaultValue: null))
@@ -542,16 +627,17 @@ class RetroDesktopHeroHeader extends StatelessWidget {
   }
 }
 
-/// The body of an active window that opens on a reading: the figure, what it means, then the readings and a sentence. All of
-/// it in a row on a desktop; on a phone the sentence and readings go under.
+/// The body of an active window that opens on a reading: the figure, what it means, then the readings and a sentence.
+/// All of it in a row on a desktop; on a phone the sentence and readings go under.
 ///
 /// ```dart
-/// RetroDesktopFigureHero(value: '8', unit: '°', title: 'Showers', subtitle: 'Clearing by 14:00', reads: const [('High', '11°', null)], summary: 'Dry and bright from 14:00.')
+/// RetroDesktopFigureHero(value: '8', unit: Text('°'), title: Text('Showers'), subtitle: Text('Clearing by 14:00'), reads: const [('High', '11°', null)], summary: 'Dry and bright from 14:00.')
 /// ```
 class RetroDesktopFigureHero extends StatelessWidget {
   /// Creates a [RetroDesktopFigureHero].
   const RetroDesktopFigureHero({
     super.key,
+    this.style,
     required this.value,
     required this.title,
     this.unit,
@@ -564,21 +650,35 @@ class RetroDesktopFigureHero extends StatelessWidget {
   final String value;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The unit shown beside the value.
-  final String? unit;
+  final Widget? unit;
 
   /// Supporting text shown with the main content.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// An optional accessible summary in place of the generated one.
   final String? summary;
 
   /// The readings displayed in order.
   final List<(String, String, String?)> reads;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final small = retroDesktopCompactHere(context);
     final head = small
@@ -591,9 +691,9 @@ class RetroDesktopFigureHero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: RetroDesktopSpacing.s4,
       children: [
-        Text(title, style: head),
+        RetroDesktopWords(title, style: head),
         if (subtitle != null)
-          Text(
+          RetroDesktopWords(
             subtitle!,
             style: t.textTheme.text(
               14,
@@ -655,11 +755,26 @@ class RetroDesktopFigureHero extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(StringProperty('value', value))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('unit', unit, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty('unit', retroDesktopPlainText(unit), defaultValue: null),
+      )
+      ..add(
+        StringProperty(
+          'subtitle',
+          retroDesktopPlainText(subtitle),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('summary', summary, defaultValue: null))
       ..add(
         IterableProperty<(String, String, String?)>(
@@ -674,12 +789,13 @@ class RetroDesktopFigureHero extends StatelessWidget {
 /// A reading in a window that isn't the hero: the figure beside what it means. It stays this size in any window.
 ///
 /// ```dart
-/// RetroDesktopReadingHead(value: '28', title: 'Good', subtitle: 'Main pollutant: ozone.')
+/// RetroDesktopReadingHead(value: '28', title: Text('Good'), subtitle: Text('Main pollutant: ozone.'))
 /// ```
 class RetroDesktopReadingHead extends StatelessWidget {
   /// Creates a [RetroDesktopReadingHead].
   const RetroDesktopReadingHead({
     super.key,
+    this.style,
     required this.value,
     required this.title,
     this.subtitle,
@@ -689,12 +805,26 @@ class RetroDesktopReadingHead extends StatelessWidget {
   final String value;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// Supporting text shown with the main content.
-  final String? subtitle;
+  final Widget? subtitle;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return RetroDesktopBeside(
       object: Text(value, style: t.textTheme.pixel(64, 52), maxLines: 1),
@@ -702,9 +832,9 @@ class RetroDesktopReadingHead extends StatelessWidget {
       child: RetroDesktopColumn(
         gap: 2,
         children: [
-          Text(title, style: t.textTheme.big),
+          RetroDesktopWords(title, style: t.textTheme.big),
           if (subtitle != null)
-            Text(
+            RetroDesktopWords(
               subtitle!,
               style: t.textTheme.text(13, 18, color: t.colors.textSecondary),
             ),
@@ -716,10 +846,23 @@ class RetroDesktopReadingHead extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(StringProperty('value', value))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null));
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'subtitle',
+          retroDesktopPlainText(subtitle),
+          defaultValue: null,
+        ),
+      );
   }
 }
 

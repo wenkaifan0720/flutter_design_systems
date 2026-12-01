@@ -5,13 +5,14 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'controls.dart';
-import 'internal/face.dart';
-import 'layout.dart';
+import 'parts/face.dart';
+import 'parts/layout.dart';
 import 'glyphs.dart';
 import 'theme.dart';
 import 'press.dart';
 import 'rows.dart';
 import 'tokens.dart';
+import 'parts/words.dart';
 
 /// An avatar in the family's mark shape (a circle under rounded corners) with an image and initials fallback.
 ///
@@ -46,6 +47,12 @@ class RetroDesktopAvatar extends StatelessWidget {
   final String? name;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -56,13 +63,21 @@ class RetroDesktopAvatar extends StatelessWidget {
     final minimum = slot((s) => s.minimumSize) ?? Size.zero;
     final width = size < minimum.width ? minimum.width : size;
     final height = size < minimum.height ? minimum.height : size;
-    final shape =
-        RetroDesktopStyle.first(
-          [style, t.avatarTheme],
-          (s) => s.shape,
-          states,
-        ) ??
-        t.shapes.full;
+    final shape = t.shapes.styled(
+      RetroDesktopStyle.first([style, t.avatarTheme], (s) => s.shape, states),
+      t.shapes.full,
+      radius: RetroDesktopStyle.first(
+        [style, t.avatarTheme],
+        (s) => s.borderRadius,
+        states,
+      ),
+      corners: RetroDesktopStyle.first(
+        [style, t.avatarTheme],
+        (s) => s.corners,
+        states,
+      ),
+      textDirection: Directionality.of(context),
+    );
     final fallback = Padding(
       padding: const EdgeInsets.all(RetroDesktopSpacing.s4),
       child: FittedBox(
@@ -138,6 +153,7 @@ class RetroDesktopAvatarGroup extends StatelessWidget {
   /// Creates a [RetroDesktopAvatarGroup].
   const RetroDesktopAvatarGroup({
     super.key,
+    this.style,
     required this.children,
     this.spacing = 4,
   });
@@ -147,13 +163,36 @@ class RetroDesktopAvatarGroup extends StatelessWidget {
 
   /// Space between adjacent items in logical pixels.
   final double spacing;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).avatarTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) =>
       Wrap(spacing: spacing, runSpacing: spacing, children: children);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RetroDesktopAvatar>('children', children))
       ..add(DoubleProperty('spacing', spacing, defaultValue: 4));
@@ -194,17 +233,31 @@ class RetroDesktopPicture extends StatelessWidget {
   final AlignmentGeometry alignment;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    final shape =
-        RetroDesktopStyle.first(
-          [style, t.cardTheme],
-          (s) => s.shape,
-          const {},
-        ) ??
-        t.shapes.medium;
+    final shape = t.shapes.styled(
+      RetroDesktopStyle.first([style, t.cardTheme], (s) => s.shape, const {}),
+      t.shapes.medium,
+      radius: RetroDesktopStyle.first(
+        [style, t.cardTheme],
+        (s) => s.borderRadius,
+        const {},
+      ),
+      corners: RetroDesktopStyle.first(
+        [style, t.cardTheme],
+        (s) => s.corners,
+        const {},
+      ),
+      textDirection: Directionality.of(context),
+    );
     Widget fallback() => Center(
       child: Icon(
         RetroDesktopGlyphs.fileText,
@@ -312,6 +365,12 @@ class RetroDesktopSurface extends StatelessWidget {
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -394,7 +453,7 @@ class RetroDesktopSurface extends StatelessWidget {
 /// A content plate in the family's surface shape with a leading heading, separate from window chrome.
 ///
 /// ```dart
-/// RetroDesktopCard(title: 'Documents', child: const Text('Three documents'))
+/// RetroDesktopCard(title: Text('Documents'), child: const Text('Three documents'))
 /// ```
 class RetroDesktopCard extends StatelessWidget {
   /// Creates a [RetroDesktopCard].
@@ -407,10 +466,16 @@ class RetroDesktopCard extends StatelessWidget {
   }) : assert(child == null || children == null);
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
-  final String? title;
+  final Widget? title;
 
   /// The widget displayed inside this part.
   final Widget? child;
@@ -425,7 +490,7 @@ class RetroDesktopCard extends StatelessWidget {
     return RetroDesktopSurface(
       style: style,
       child: RawKeylineRegion(
-        label: title,
+        label: retroDesktopPlainText(title),
         child: RetroDesktopColumn(
           gap: 12,
           children: [
@@ -433,7 +498,7 @@ class RetroDesktopCard extends StatelessWidget {
               Semantics(
                 container: true,
                 header: true,
-                child: Text(title!, style: t.textTheme.sub),
+                child: RetroDesktopWords(title!, style: t.textTheme.sub),
               ),
             body,
           ],
@@ -453,7 +518,13 @@ class RetroDesktopCard extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(
+        StringProperty(
+          'title',
+          retroDesktopPlainText(title),
+          defaultValue: null,
+        ),
+      )
       ..add(IterableProperty<Widget>('children', children, defaultValue: null));
   }
 }
@@ -461,7 +532,7 @@ class RetroDesktopCard extends StatelessWidget {
 /// A titled list of rows with optional explanatory text below it.
 ///
 /// ```dart
-/// RetroDesktopListSection(title: 'Preferences', children: [RetroDesktopListTile(title: 'Appearance'), RetroDesktopListTile(title: 'Notifications')])
+/// RetroDesktopListSection(title: Text('Preferences'), children: [RetroDesktopListTile(title: Text('Appearance')), RetroDesktopListTile(title: Text('Notifications'))])
 /// ```
 class RetroDesktopListSection extends StatelessWidget {
   /// Creates a [RetroDesktopListSection].
@@ -474,13 +545,19 @@ class RetroDesktopListSection extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
-  final String? title;
+  final Widget? title;
 
   /// Optional content below the main items.
-  final String? footer;
+  final Widget? footer;
 
   /// The child widgets in reading order.
   final List<Widget> children;
@@ -496,14 +573,14 @@ class RetroDesktopListSection extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s8),
             child: Semantics(
               header: true,
-              child: Text(title!, style: t.textTheme.small),
+              child: RetroDesktopWords(title!, style: t.textTheme.small),
             ),
           ),
         RetroDesktopSurface(
           style: style,
           padding: EdgeInsets.zero,
           child: RawKeylineRegion(
-            label: title,
+            label: retroDesktopPlainText(title),
             child: _GroupedRows(
               children: [
                 for (var i = 0; i < children.length; i++) ...[
@@ -524,7 +601,7 @@ class RetroDesktopListSection extends StatelessWidget {
         if (footer != null)
           Padding(
             padding: const EdgeInsets.only(top: RetroDesktopSpacing.s8),
-            child: Text(footer!, style: t.textTheme.note),
+            child: RetroDesktopWords(footer!, style: t.textTheme.note),
           ),
       ],
     );
@@ -541,8 +618,20 @@ class RetroDesktopListSection extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null));
+      ..add(
+        StringProperty(
+          'title',
+          retroDesktopPlainText(title),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty(
+          'footer',
+          retroDesktopPlainText(footer),
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -658,6 +747,8 @@ class RetroDesktopDivider extends StatelessWidget {
   final double endIndent;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `edge`, `side` and `padding`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -748,13 +839,14 @@ enum RetroDesktopAmountScale {
 /// A labelled amount, supplied as formatted text so the owner controls currency and locale.
 ///
 /// ```dart
-/// RetroDesktopAmount('42', label: 'Storage used', unit: 'MB')
+/// RetroDesktopAmount('42', label: Text('Storage used'), unit: Text('MB'))
 /// ```
 class RetroDesktopAmount extends StatelessWidget {
   /// Creates a [RetroDesktopAmount].
   const RetroDesktopAmount(
     this.value, {
     super.key,
+    this.style,
     this.label,
     this.unit,
     this.was,
@@ -765,29 +857,44 @@ class RetroDesktopAmount extends StatelessWidget {
   final String value;
 
   /// The visible or accessible name of this part.
-  final String? label;
+  final Widget? label;
 
   /// The unit shown beside the value.
-  final String? unit;
+  final Widget? unit;
 
   /// The previous amount displayed for comparison.
   final String? was;
 
   /// The scale applied to this visual value.
   final RetroDesktopAmountScale scale;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return Semantics(
-      label: label,
+      label: retroDesktopPlainText(label),
       value:
-          '$value${unit == null ? '' : ' $unit'}${was == null ? '' : ', $was'}',
+          '$value${unit == null ? '' : ' ${retroDesktopPlainText(unit) ?? ''}'}${was == null ? '' : ', $was'}',
       child: ExcludeSemantics(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (label != null) Text(label!, style: t.textTheme.note),
+            if (label != null)
+              RetroDesktopWords(label!, style: t.textTheme.note),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.end,
               spacing: RetroDesktopSpacing.s6,
@@ -800,7 +907,8 @@ class RetroDesktopAmount extends StatelessWidget {
                     RetroDesktopAmountScale.inline => t.textTheme.figure,
                   },
                 ),
-                if (unit != null) Text(unit!, style: t.textTheme.body),
+                if (unit != null)
+                  RetroDesktopWords(unit!, style: t.textTheme.body),
                 if (was != null)
                   Text(
                     was!,
@@ -819,10 +927,25 @@ class RetroDesktopAmount extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(StringProperty('value', value))
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(StringProperty('unit', unit, defaultValue: null))
+      ..add(
+        StringProperty(
+          'label',
+          retroDesktopPlainText(label),
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        StringProperty('unit', retroDesktopPlainText(unit), defaultValue: null),
+      )
       ..add(StringProperty('was', was, defaultValue: null))
       ..add(
         EnumProperty<RetroDesktopAmountScale>(
@@ -837,7 +960,7 @@ class RetroDesktopAmount extends StatelessWidget {
 /// A labelled meter on a known range.
 ///
 /// ```dart
-/// RetroDesktopMeter(label: 'Storage used', value: .65)
+/// RetroDesktopMeter(label: Text('Storage used'), value: .65)
 /// ```
 class RetroDesktopMeter extends StatelessWidget {
   /// Creates a [RetroDesktopMeter].
@@ -852,10 +975,13 @@ class RetroDesktopMeter extends StatelessWidget {
        assert(value >= min && value <= max);
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
 
   /// The current value to display or edit.
   final double value;
@@ -867,7 +993,7 @@ class RetroDesktopMeter extends StatelessWidget {
   final double max;
   @override
   Widget build(BuildContext context) => RetroDesktopLinearProgressIndicator(
-    label: label,
+    label: RetroDesktopWords(label),
     style: style,
     value: (value - min) / (max - min),
   );
@@ -883,7 +1009,7 @@ class RetroDesktopMeter extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1));

@@ -4,7 +4,10 @@
 // ignore_for_file: unused_local_variable — an example names values it shows, not all of which it uses.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:retro_desktop_ui/retro_desktop_parts.dart';
+// The look's own inventory, which no library exports: its example runs here all the same.
+import 'package:retro_desktop_ui/src/retro_desktop/internal/inventory.dart';
 
 import 'doc_examples.dart';
 
@@ -36,19 +39,77 @@ void main() {
       home: child,
     ),
     examples: {
-      'RetroDesktopButton': (context) =>
-          RetroDesktopButton('Save', isDefaultAction: true, onPressed: () {}),
+      'RetroDesktopPattern': (context) {
+        final colors = RetroDesktopThemeData.classic().colors;
+        return RetroDesktopThemeData(
+          colors: colors,
+          desktop: RetroDesktopPattern.bricks,
+        );
+      },
+      'RetroDesktopDesk': (context) =>
+          const RetroDesktopDesk(child: Center(child: Text('Nothing open'))),
+      'RetroDesktopStrokes': (context) =>
+          const RetroDesktopStrokes(regular: 2, heavy: 3),
+      'RetroDesktopBorder': (context) => const RetroDesktopBorder(
+        cuts: BorderRadius.only(
+          topLeft: Radius.circular(4),
+          bottomRight: Radius.circular(4),
+        ),
+      ),
+      'RetroDesktopBevel': (context) =>
+          const RetroDesktopBevel(depth: 2, hard: true, insetOnPress: true),
+      'RetroDesktopTitleBar': (context) => const RetroDesktopTitleBar(
+        finish: RetroDesktopTitleFinish.gradient,
+        centerTitle: false,
+        controls: RetroDesktopTitleControls.buttons,
+      ),
+      'RetroDesktopAppearance': (context) => RetroDesktopAppearance.platinum
+          .copyWith(titleBar: RetroDesktopTitleBar.chisel),
+      'RetroDesktopShapes': (context) =>
+          RetroDesktopShapes.platinum.copyWith(button: const StadiumBorder()),
+      'RetroDesktopShapes.styled': (context) =>
+          RetroDesktopTheme.of(context).shapes.styled(
+            null,
+            RetroDesktopTheme.of(context).shapes.button,
+            corners: const RawCorners(topStart: RawCorner.large),
+          ),
+      'RetroDesktopFocusRing': (context) => const RetroDesktopFocusRing(
+        color: Color(0xFF000000),
+        width: 3,
+        gap: 2,
+      ),
+      'RetroDesktopWords': (context) => const RetroDesktopWords(
+        Text('Save'),
+        style: TextStyle(fontSize: 12),
+        maxLines: 1,
+      ),
+      'retroDesktopPlainText': (context) =>
+          retroDesktopPlainText(const Text('Save')) == 'Save',
+      'retroDesktopWordsOr': (context) => retroDesktopWordsOr(null, 'Name'),
+      'retroDesktopPartStyled': (context) => retroDesktopPartStyled(
+        context,
+        component: RetroDesktopTheme.of(context).ratingTheme,
+        child: const Text('5'),
+      ),
+      'RetroDesktopTextStyles': (context) => const RetroDesktopTextStyles(
+        body: TextStyle(fontSize: 15, height: 1.4),
+      ),
+      'RetroDesktopButton': (context) => RetroDesktopButton(
+        const Text('Save'),
+        isDefaultAction: true,
+        onPressed: () {},
+      ),
       'RetroDesktopLink': (context) =>
-          RetroDesktopLink('Read more', onPressed: () {}),
+          RetroDesktopLink(const Text('Read more'), onPressed: () {}),
       'RetroDesktopButtonGroup': (context) => RetroDesktopButtonGroup(
         items: [
           RetroDesktopButtonGroupItem(
-            icon: RetroDesktopGlyphs.chevronLeft,
+            icon: const Icon(RetroDesktopGlyphs.chevronLeft),
             tooltip: 'Back',
             onPressed: () {},
           ),
           RetroDesktopButtonGroupItem(
-            icon: RetroDesktopGlyphs.chevronRight,
+            icon: const Icon(RetroDesktopGlyphs.chevronRight),
             tooltip: 'Forward',
             onPressed: () {},
           ),
@@ -62,12 +123,23 @@ void main() {
         onChanged: (_) {},
       ),
       'RetroDesktopSplitButton': (context) => RetroDesktopSplitButton(
-        label: 'Save',
+        label: const Text('Save'),
         onPressed: () {},
         actions: [RawSplitAction(label: 'Save as…', onPressed: () {})],
       ),
-      'RetroDesktopMotion': (context) =>
-          const RetroDesktopMotion(state: Duration(milliseconds: 100)),
+      'RetroDesktopMotion': (context) => const RetroDesktopMotion(
+        state: RawMotion.timed(
+          duration: Duration(milliseconds: 100),
+          curve: Curves.easeOut,
+        ),
+      ),
+      'RetroDesktopGlyph': (context) => const RetroDesktopGlyph(RawGlyph.close),
+      'RetroDesktopGlyphs.roles': (context) =>
+          RetroDesktopThemeData.classic().copyWith(
+            glyphs: const RawGlyphs.icons({
+              RawGlyph.close: LucideIcons.circleX,
+            }),
+          ),
       'RetroDesktopPageRoute': (context) => RetroDesktopPageRoute<void>(
         builder: (context) => const Text('Project notes'),
       ),
@@ -117,7 +189,7 @@ void main() {
           RetroDesktopNavItem(
             label: 'Files',
             short: 'Files',
-            icon: RetroDesktopGlyphs.folder,
+            icon: Icon(RetroDesktopGlyphs.folder),
           ),
         ],
         onDestinationSelected: (_) {},
@@ -126,14 +198,17 @@ void main() {
         items: [
           RetroDesktopStripItem(
             'Sunrise 07:22',
-            icon: RetroDesktopGlyphs.sunrise,
+            icon: Icon(RetroDesktopGlyphs.sunrise),
             highlighted: true,
           ),
-          RetroDesktopStripItem('SW 24 km/h', icon: RetroDesktopGlyphs.wind),
+          RetroDesktopStripItem(
+            'SW 24 km/h',
+            icon: Icon(RetroDesktopGlyphs.wind),
+          ),
         ],
       ),
       'RetroDesktopTab': (context) => const RetroDesktopTab(
-        RetroDesktopGlyphs.calendarDays,
+        Icon(RetroDesktopGlyphs.calendarDays),
         'Today',
         ValueKey('open-today'),
       ),
@@ -141,17 +216,21 @@ void main() {
         const Widget hero = SizedBox();
         const Widget list = SizedBox();
         return const RetroDesktopScaffold(
-          appBar: RetroDesktopAppBar(title: 'Today'),
+          appBar: RetroDesktopAppBar(title: Text('Today')),
           body: RetroDesktopDesktop(
             active: 'Today',
             tiles: [
               RetroDesktopWindowColumn(
                 span: 8,
-                windows: [RetroDesktopWindow(title: 'Today', child: hero)],
+                windows: [
+                  RetroDesktopWindow(title: Text('Today'), child: hero),
+                ],
               ),
               RetroDesktopWindowColumn(
                 span: 4,
-                windows: [RetroDesktopWindow(title: 'Recent', child: list)],
+                windows: [
+                  RetroDesktopWindow(title: Text('Recent'), child: list),
+                ],
               ),
             ],
           ),
@@ -160,16 +239,11 @@ void main() {
       'RetroDesktopBackButton': (context) =>
           RetroDesktopBackButton(onPressed: () => Navigator.maybePop(context)),
       'RetroDesktopAppBar': (context) => RetroDesktopAppBar(
-        title: 'Build plan',
+        title: const Text('Build plan'),
         leading: RetroDesktopAppBar.autoLeading(
           context,
           key: const ValueKey('back'),
         ),
-      ),
-      'RetroDesktopInput': (context) => RetroDesktopInput(
-        key: const ValueKey('name'),
-        hintText: 'Your name',
-        onChanged: (text) {},
       ),
       'RetroDesktopMedia': (context) => const RetroDesktopMedia(
         slotId: 'workshop-bench',
@@ -180,19 +254,19 @@ void main() {
         void open() {}
         return RetroDesktopPictureCard(
           slotId: 'item-1',
-          title: 'First piece',
-          subtitle: 'Oak',
-          trailing: const RetroDesktopFlag('new'),
+          title: const Text('First piece'),
+          subtitle: const Text('Oak'),
+          trailing: const RetroDesktopFlag(Text('new')),
           onPressed: open,
         );
       },
       'RetroDesktopLoadingState': (context) =>
-          const RetroDesktopLoadingState(title: 'Opening documents'),
+          const RetroDesktopLoadingState(title: Text('Opening documents')),
       'RetroDesktopErrorState': (context) {
         void retry() {}
         return RetroDesktopErrorState(
-          title: 'Could not load',
-          message: 'Check your connection.',
+          title: const Text('Could not load'),
+          message: const Text('Check your connection.'),
           onRetry: retry,
         );
       },
@@ -208,15 +282,15 @@ void main() {
         return RetroDesktopStyleOf([style, theme.buttonTheme], states).fill;
       },
       'RetroDesktopIconButton': (context) => RetroDesktopIconButton(
-        RetroDesktopGlyphs.tag,
+        const Icon(RetroDesktopGlyphs.tag),
         semanticLabel: 'Tag',
         onPressed: () {},
       ),
       'RetroDesktopTriangleMark': (context) =>
           const RetroDesktopTriangleMark(AxisDirection.right),
       'RetroDesktopPopupButton': (context) => RetroDesktopPopupButton(
-        'Workshop',
-        icon: RetroDesktopGlyphs.notebook,
+        const Text('Workshop'),
+        icon: const Icon(RetroDesktopGlyphs.notebook),
         onPressed: () {},
       ),
       'RetroDesktopTextField': (context) => const RetroDesktopTextField(
@@ -238,29 +312,40 @@ void main() {
         var on = false;
         void setState(VoidCallback change) => change();
         return RetroDesktopCheckRow(
-          label: 'Sync on start',
+          label: const Text('Sync on start'),
           subtitle: 'Over any network',
           value: on,
           onChanged: (v) => setState(() => on = v),
         );
       },
       'RetroDesktopChip': (context) => RetroDesktopChip(
-        'walnut',
+        const Text('walnut'),
         leading: const Text('#'),
         onPressed: () {},
       ),
-      'RetroDesktopFlag': (context) => const RetroDesktopFlag('2 days late'),
+      'RetroDesktopFlag': (context) =>
+          const RetroDesktopFlag(Text('2 days late')),
+      'RetroDesktopFlag with a glyph': (context) => const RetroDesktopFlag(
+        Text('Overdue'),
+        icon: Icon(RetroDesktopGlyphs.clock),
+      ),
+      'RetroDesktopShapes.onGrid': (context) => RetroDesktopTheme.of(context)
+          .shapes
+          .onGrid(
+            const StadiumBorder(),
+            RetroDesktopTheme.of(context).shapes.small,
+          ),
       'RetroDesktopPriority': (context) => const RetroDesktopPriority(1),
       'RetroDesktopLinearProgressIndicator': (context) =>
           const RetroDesktopLinearProgressIndicator(
             value: .6,
-            label: 'Uploading files',
+            label: Text('Uploading files'),
           ),
       'RetroDesktopDisclosure': (context) {
         const Widget table = SizedBox();
         return const RetroDesktopDisclosure(
-          subtitle: '18 parts',
-          title: 'Cut list',
+          subtitle: Text('18 parts'),
+          title: Text('Cut list'),
           child: table,
         );
       },
@@ -291,16 +376,16 @@ void main() {
       'RetroDesktopGroupBox': (context) {
         const Widget list = SizedBox();
         return const RetroDesktopGroupBox(
-          title: 'Checklist',
-          icon: RetroDesktopGlyphs.listChecks,
-          count: '6 of 10',
+          title: Text('Checklist'),
+          icon: Icon(RetroDesktopGlyphs.listChecks),
+          count: Text('6 of 10'),
           child: list,
         );
       },
       'RetroDesktopTabBar': (context) {
         const Widget list = SizedBox();
         return RetroDesktopTabBar(
-          tabs: const ['Today', 'Later'],
+          tabs: const [Text('Today'), Text('Later')],
           onChanged: (i) {},
           selectedIndex: 0,
           counts: const ['6', '5'],
@@ -344,7 +429,7 @@ void main() {
         onChanged: (_) {},
       ),
       'RetroDesktopSwitchRow': (context) => RetroDesktopSwitchRow(
-        label: 'Notifications',
+        label: const Text('Notifications'),
         value: true,
         subtitle: 'Show desktop alerts',
         onChanged: (_) {},
@@ -359,7 +444,7 @@ void main() {
         onChanged: (_) {},
       ),
       'RetroDesktopSegmentedButton': (context) => RetroDesktopSegmentedButton(
-        label: 'View',
+        label: const Text('View'),
         value: 'list',
         segments: const [
           RetroDesktopButtonSegment('list', 'List'),
@@ -367,8 +452,11 @@ void main() {
         ],
         onChanged: (_) {},
       ),
-      'RetroDesktopSlider': (context) =>
-          RetroDesktopSlider(label: 'Volume', value: .5, onChanged: (_) {}),
+      'RetroDesktopSlider': (context) => RetroDesktopSlider(
+        label: const Text('Volume'),
+        value: .5,
+        onChanged: (_) {},
+      ),
       'RetroDesktopTextArea': (context) => const RetroDesktopTextArea(
         labelText: 'Notes',
         hintText: 'Anything the courier should know',
@@ -393,7 +481,7 @@ void main() {
         required: true,
         child: RetroDesktopTextField(hintText: 'name@example.com'),
       ),
-      'Text': (context) => Text(RetroDesktopFormat.number(1200)),
+      'Text': (context) => Text(RetroDesktopFormat.number(context, 1200)),
       'RetroDesktopFormat.mediumDate': (context) =>
           Text(RetroDesktopFormat.mediumDate(context, DateTime(2026, 10, 2))),
       'RetroDesktopDateField': (context) => StatefulBuilder(
@@ -415,10 +503,10 @@ void main() {
       'RetroDesktopWindow': (context) {
         const Widget list = SizedBox();
         return const RetroDesktopWindow(
-          title: 'Recent',
-          icon: RetroDesktopGlyphs.fileText,
-          info: '6 of 40',
-          status: ['Synced'],
+          title: Text('Recent'),
+          icon: Icon(RetroDesktopGlyphs.fileText),
+          info: Text('6 of 40'),
+          status: [Text('Synced')],
           child: RetroDesktopWell(child: list),
         );
       },
@@ -430,9 +518,9 @@ void main() {
         children: [
           const Expanded(child: RetroDesktopTextField(hintText: 'Search')),
           RetroDesktopButton(
-            'New',
+            const Text('New'),
             isDefaultAction: true,
-            icon: RetroDesktopGlyphs.plus,
+            icon: const Icon(RetroDesktopGlyphs.plus),
             onPressed: () {},
           ),
         ],
@@ -440,7 +528,7 @@ void main() {
       'RetroDesktopToolRule': (context) => const RetroDesktopToolRule(),
       'RetroDesktopToolNote': (context) => const RetroDesktopToolNote(
         'Synced',
-        icon: RetroDesktopGlyphs.cloudCheck,
+        icon: Icon(RetroDesktopGlyphs.cloudCheck),
       ),
       'RetroDesktopDeskIcon': (context) {
         void open() {}
@@ -456,19 +544,23 @@ void main() {
       'RetroDesktopWindowShade': (context) {
         void open() {}
         return RetroDesktopWindowShade(
-          title: 'Inbox · 18 open',
-          icon: RetroDesktopGlyphs.inbox,
+          title: const Text('Inbox · 18 open'),
+          icon: const Icon(RetroDesktopGlyphs.inbox),
           onPressed: open,
         );
       },
       'RetroDesktopAlert': (context) => RetroDesktopAlert(
-        icon: RetroDesktopGlyphs.alarmClock,
-        title: 'Due at 14:00',
-        body: 'The next step wants a warm room.',
-        meta: 'in 4 h',
+        icon: const Icon(RetroDesktopGlyphs.alarmClock),
+        title: const Text('Due at 14:00'),
+        body: const Text('The next step wants a warm room.'),
+        meta: const Text('in 4 h'),
         actions: [
-          RetroDesktopButton('Snooze', onPressed: () {}),
-          RetroDesktopButton('Open', isDefaultAction: true, onPressed: () {}),
+          RetroDesktopButton(const Text('Snooze'), onPressed: () {}),
+          RetroDesktopButton(
+            const Text('Open'),
+            isDefaultAction: true,
+            onPressed: () {},
+          ),
         ],
       ),
       'RetroDesktopDesktop': (context) {
@@ -479,11 +571,13 @@ void main() {
           tiles: [
             RetroDesktopWindowColumn(
               span: 8,
-              windows: [RetroDesktopWindow(title: 'Today', child: list)],
+              windows: [RetroDesktopWindow(title: Text('Today'), child: list)],
             ),
             RetroDesktopWindowColumn(
               span: 4,
-              windows: [RetroDesktopWindow(title: 'Recent', child: other)],
+              windows: [
+                RetroDesktopWindow(title: Text('Recent'), child: other),
+              ],
             ),
           ],
         );
@@ -500,16 +594,16 @@ void main() {
       'RetroDesktopHeadline': (context) =>
           const RetroDesktopHeadline('4 left today'),
       'RetroDesktopSectionHeader': (context) => const RetroDesktopSectionHeader(
-        'Storage and sync',
-        subtitle: 'All changes saved',
+        Text('Storage and sync'),
+        subtitle: Text('All changes saved'),
         trailing: RetroDesktopButton(
-          'Manage',
+          Text('Manage'),
           size: RetroDesktopButtonSize.small,
         ),
       ),
       'RetroDesktopPartHead': (context) => const RetroDesktopPartHead(
-        'Next 12 hours',
-        subtitle: 'sky, °C, rain %',
+        Text('Next 12 hours'),
+        subtitle: Text('sky, °C, rain %'),
         isExpanded: true,
       ),
       'RetroDesktopLabel': (context) => const RetroDesktopLabel('Notebook'),
@@ -573,16 +667,18 @@ void main() {
           RetroDesktopTimelineEntry('Delivered'),
         ],
       ),
-      'RetroDesktopTag': (context) =>
-          const RetroDesktopTag('Draft', icon: RetroDesktopGlyphs.tag),
+      'RetroDesktopTag': (context) => const RetroDesktopTag(
+        Text('Draft'),
+        icon: Icon(RetroDesktopGlyphs.tag),
+      ),
       'RetroDesktopStatusView': (context) => RetroDesktopStatusView(
         status: RetroDesktopStatus.error,
-        title: 'Could not load',
+        title: const Text('Could not load'),
         onRetry: () {},
       ),
       'RetroDesktopUtility': (context) => const RetroDesktopUtility(
         'Synced 09:18',
-        icon: RetroDesktopGlyphs.cloudCheck,
+        icon: Icon(RetroDesktopGlyphs.cloudCheck),
         highlighted: true,
       ),
       'RetroDesktopChromeScope': (context) => const RetroDesktopChromeScope(
@@ -591,7 +687,7 @@ void main() {
           RetroDesktopNavItem(
             label: 'Files',
             short: 'Files',
-            icon: RetroDesktopGlyphs.folder,
+            icon: Icon(RetroDesktopGlyphs.folder),
           ),
         ],
         active: 0,
@@ -599,17 +695,37 @@ void main() {
       ),
       'RetroDesktopHost': (context) =>
           const RetroDesktopHost(child: Text('Workspace')),
-      'RetroDesktopHost 2': (context) => MaterialApp(
-        builder: (context, child) => RetroDesktopHost(
-          palette: RetroDesktopThemeData.palettes[1],
-          child: child!,
-        ),
+      'RetroDesktopHost 2': (context) => WidgetsApp(
+        color: RetroDesktopThemeData.classic().colors.highlight,
+        pageRouteBuilder: <T>(settings, builder) =>
+            RetroDesktopPageRoute<T>(settings: settings, builder: builder),
+        builder: (context, child) => RetroDesktopHost(child: child!),
         home: const Text('Shelf'),
       ),
-      'RetroDesktopThemeData.preset': (context) => RetroDesktopThemeData.preset(
-        RetroDesktopThemeData.palettes[2].id,
-        Brightness.dark,
+      'RetroDesktopScrollBehavior': (context) => ScrollConfiguration(
+        behavior: const RetroDesktopScrollBehavior(),
+        child: ListView(children: const [Text('Stoner')]),
       ),
+      'RetroDesktopApp': (context) => const RetroDesktopApp(
+        title: 'Shelf',
+        home: Center(child: Text('Stoner')),
+      ),
+      'RetroDesktopApp 2': (context) => const RetroDesktopApp(
+        palette: RetroDesktopThemeData.defaultPalette,
+        home: Text('Shelf'),
+      ),
+      'RetroDesktopPaletteSwatch': (context) =>
+          const RetroDesktopPaletteSwatch(RetroDesktopThemeData.defaultPalette),
+      'RetroDesktopThemeData': (context) => RetroDesktopThemeData(
+        colors: RetroDesktopThemeData.classic().colors.copyWith(
+          desktop: const Color(0xFF2F7F86),
+        ),
+      ),
+      'RetroDesktopThemeData.fromPalette': (context) =>
+          RetroDesktopThemeData.fromPalette(
+            RetroDesktopThemeData.defaultPalette,
+            Brightness.dark,
+          ),
       'RetroDesktopAppAction': (context) {
         void add() {}
         return RetroDesktopNavigationBar(
@@ -617,12 +733,12 @@ void main() {
             RetroDesktopNavItem(
               label: 'Files',
               short: 'Files',
-              icon: RetroDesktopGlyphs.folder,
+              icon: Icon(RetroDesktopGlyphs.folder),
             ),
           ],
           onDestinationSelected: (_) {},
           action: RetroDesktopAppAction(
-            icon: RetroDesktopGlyphs.plus,
+            icon: const Icon(RetroDesktopGlyphs.plus),
             label: 'Add',
             onPressed: add,
           ),
@@ -637,12 +753,12 @@ void main() {
             RetroDesktopNavItem(
               label: 'Books',
               short: 'Books',
-              icon: RetroDesktopGlyphs.folder,
+              icon: Icon(RetroDesktopGlyphs.folder),
             ),
             RetroDesktopNavItem(
               label: 'Settings',
               short: 'Settings',
-              icon: RetroDesktopGlyphs.settings,
+              icon: Icon(RetroDesktopGlyphs.settings),
             ),
           ],
           selectedIndex: place,
@@ -657,7 +773,7 @@ void main() {
           const RetroDesktopPreview(child: Text('A page preview')),
       'RetroDesktopScaffold 2': (context) => const RetroDesktopScaffold(
         scroll: false,
-        appBar: RetroDesktopAppBar(title: 'Components'),
+        appBar: RetroDesktopAppBar(title: Text('Components')),
         body: RetroDesktopInventoryGallery(),
       ),
       'RetroDesktopReach': (context) =>
@@ -715,7 +831,7 @@ void main() {
           RetroDesktopNavItem(
             label: 'Files',
             short: 'Files',
-            icon: RetroDesktopGlyphs.folder,
+            icon: Icon(RetroDesktopGlyphs.folder),
           ),
         ],
         onDestinationSelected: (_) {},
@@ -725,7 +841,7 @@ void main() {
           RetroDesktopNavItem(
             label: 'Files',
             short: 'Files',
-            icon: RetroDesktopGlyphs.folder,
+            icon: Icon(RetroDesktopGlyphs.folder),
           ),
         ],
         onDestinationSelected: (_) {},
@@ -750,7 +866,7 @@ void main() {
         onChanged: (_) {},
       ),
       'RetroDesktopRangeSlider': (context) => RetroDesktopRangeSlider(
-        label: 'Price',
+        label: const Text('Price'),
         values: const RawRangeValues(20, 80),
         max: 100,
         onChanged: (_) {},
@@ -796,14 +912,18 @@ void main() {
         );
       },
       'RetroDesktopDialog': (context) => const RetroDesktopDialog(
-        title: 'Save changes?',
-        message: 'Your document has changed.',
+        title: Text('Save changes?'),
+        message: Text('Your document has changed.'),
         actions: [
-          RetroDesktopDialogAction('Save', value: true, isDefaultAction: true),
+          RetroDesktopDialogAction(
+            Text('Save'),
+            value: true,
+            isDefaultAction: true,
+          ),
         ],
       ),
       'RetroDesktopBottomSheet': (context) => const RetroDesktopBottomSheet(
-        title: 'Details',
+        title: Text('Details'),
         child: Text('Document details'),
       ),
       'RetroDesktopMenu': (context) => RetroDesktopMenu(
@@ -819,24 +939,24 @@ void main() {
       'RetroDesktopTooltip': (context) => RetroDesktopTooltip(
         message: 'Save this document',
         child: RetroDesktopButton(
-          'Save',
+          const Text('Save'),
           isDefaultAction: true,
           onPressed: () {},
         ),
       ),
       'RetroDesktopSnackBar': (context) => RetroDesktopSnackBar(
-        'Document saved',
-        actionLabel: 'Undo',
+        const Text('Document saved'),
+        actionLabel: const Text('Undo'),
         onAction: () {},
       ),
       'RetroDesktopMenuAnchor': (context) => RetroDesktopMenuAnchor(
         items: const [RetroDesktopMenuItem('open', 'Open')],
         builder: (context, open) =>
-            RetroDesktopButton('Actions', onPressed: open),
+            RetroDesktopButton(const Text('Actions'), onPressed: open),
         onSelected: (_) {},
       ),
       'RetroDesktopDialogAction': (context) => const RetroDesktopDialogAction(
-        'Save',
+        Text('Save'),
         value: true,
         isDefaultAction: true,
       ),
@@ -852,10 +972,10 @@ void main() {
       ),
       'RetroDesktopSheet': (context) {
         const Widget filters = SizedBox();
-        return const RetroDesktopSheet(title: 'Filters', child: filters);
+        return const RetroDesktopSheet(title: Text('Filters'), child: filters);
       },
       'RetroDesktopActionSheet': (context) => RetroDesktopActionSheet(
-        title: 'Project notes',
+        title: const Text('Project notes'),
         actions: [
           RetroDesktopActionSheetAction('Duplicate', onPressed: () {}),
           RetroDesktopActionSheetAction(
@@ -864,11 +984,11 @@ void main() {
             onPressed: () {},
           ),
         ],
-        cancelLabel: 'Cancel',
+        cancelLabel: const Text('Cancel'),
         onCancel: () {},
       ),
       'RetroDesktopPopover': (context) => RetroDesktopPopover(
-        label: 'Share',
+        label: const Text('Share'),
         content: (context) => const Text('Anyone with the link can view'),
       ),
       'RetroDesktopWell 2': (context) {
@@ -876,15 +996,15 @@ void main() {
         return const RetroDesktopWell(child: RetroDesktopList(children: rows));
       },
       'RetroDesktopListTile': (context) => RetroDesktopListTile(
-        title: 'Port Linden',
-        subtitle: 'Cloudy',
-        figure: '10°',
+        title: const Text('Port Linden'),
+        subtitle: const Text('Cloudy'),
+        figure: const Text('10°'),
         leading: const Icon(RetroDesktopGlyphs.cloud),
         onPressed: () {},
       ),
       'RetroDesktopTaskRow': (context) => RetroDesktopTaskRow(
-        title: 'Renew the card',
-        subtitle: 'Home · due Tue',
+        title: const Text('Renew the card'),
+        subtitle: const Text('Home · due Tue'),
         overdue: '1 day late',
         priority: 3,
         onChanged: (v) {},
@@ -894,7 +1014,7 @@ void main() {
             RetroDesktopFact(
               'Wind',
               'SW 24 km/h',
-              icon: RetroDesktopGlyphs.wind,
+              icon: Icon(RetroDesktopGlyphs.wind),
             ),
           ], leaders: true),
       'RetroDesktopStats': (context) => const RetroDesktopStats([
@@ -914,7 +1034,7 @@ void main() {
         const Widget tree = SizedBox();
         return const RetroDesktopSections(
           children: [
-            RetroDesktopSectionHeader('Storage'),
+            RetroDesktopSectionHeader(Text('Storage')),
             gauge,
             RetroDesktopDivider.etched(),
             tree,
@@ -936,34 +1056,37 @@ void main() {
       'RetroDesktopSurface': (context) =>
           const RetroDesktopSurface(child: Text('A desktop plate')),
       'RetroDesktopCard': (context) => const RetroDesktopCard(
-        title: 'Documents',
+        title: Text('Documents'),
         child: Text('Three documents'),
       ),
       'RetroDesktopListSection': (context) => const RetroDesktopListSection(
-        title: 'Preferences',
+        title: Text('Preferences'),
         children: [
-          RetroDesktopListTile(title: 'Appearance'),
-          RetroDesktopListTile(title: 'Notifications'),
+          RetroDesktopListTile(title: Text('Appearance')),
+          RetroDesktopListTile(title: Text('Notifications')),
         ],
       ),
       'RetroDesktopDivider': (context) =>
           const RetroDesktopDivider(indent: 12, endIndent: 12),
-      'RetroDesktopAmount': (context) =>
-          const RetroDesktopAmount('42', label: 'Storage used', unit: 'MB'),
+      'RetroDesktopAmount': (context) => const RetroDesktopAmount(
+        '42',
+        label: Text('Storage used'),
+        unit: Text('MB'),
+      ),
       'RetroDesktopMeter': (context) =>
-          const RetroDesktopMeter(label: 'Storage used', value: .65),
+          const RetroDesktopMeter(label: Text('Storage used'), value: .65),
       'RetroDesktopThumbGauge': (context) =>
           const RetroDesktopThumbGauge(share: .28),
       'RetroDesktopGaugeBlock': (context) => const RetroDesktopGaugeBlock(
         value: '1.38 GB',
         of: 'of 5 GB',
         share: .28,
-        endLabel: '28%',
-        footStart: 'Used',
-        footEnd: '3.62 GB free',
+        endLabel: Text('28%'),
+        footStart: Text('Used'),
+        footEnd: Text('3.62 GB free'),
       ),
       'RetroDesktopMonthHead': (context) => RetroDesktopMonthHead(
-        'November 2026',
+        const Text('November 2026'),
         onPrevious: () {},
         onToday: () {},
         onNext: () {},
@@ -993,7 +1116,7 @@ void main() {
         hours: [
           RetroDesktopHour(
             label: 'Now',
-            icon: RetroDesktopGlyphs.cloudRain,
+            icon: Icon(RetroDesktopGlyphs.cloudRain),
             value: 8,
             reading: '8°',
             kind: RetroDesktopSkyCondition.rain,
@@ -1007,16 +1130,16 @@ void main() {
           RetroDesktopDayRange(
             weekday: 'Mon',
             date: '16',
-            icon: RetroDesktopGlyphs.cloudRain,
+            icon: Icon(RetroDesktopGlyphs.cloudRain),
             low: 7,
             high: 12,
             share: .95,
             warn: true,
           ),
         ],
-        keyLabel: 'Rain chance, rain mm',
-        dry: 'dry',
-        wet: 'wet',
+        keyLabel: Text('Rain chance, rain mm'),
+        dry: Text('dry'),
+        wet: Text('wet'),
       ),
       'RetroDesktopHatchBars': (context) => const RetroDesktopHatchBars(
         values: [.8, 1.4, 0, 0],
@@ -1040,14 +1163,14 @@ void main() {
         from: .31,
         to: .68,
         at: .39,
-        fromLabel: '07:22',
-        toLabel: '16:21',
-        startLabel: '00',
-        endLabel: '24',
+        fromLabel: Text('07:22'),
+        toLabel: Text('16:21'),
+        startLabel: Text('00'),
+        endLabel: Text('24'),
       ),
       'RetroDesktopEmpty': (context) => const RetroDesktopEmpty(
-        title: 'Nothing here yet',
-        body: 'Notes you file here show up in this window.',
+        title: Text('Nothing here yet'),
+        body: Text('Notes you file here show up in this window.'),
       ),
       'RetroDesktopListTable': (context) => const RetroDesktopListTable(
         columns: [
@@ -1078,7 +1201,7 @@ void main() {
         items: [
           RetroDesktopFolder(
             'Workshop',
-            icon: RetroDesktopGlyphs.hammer,
+            icon: Icon(RetroDesktopGlyphs.hammer),
             subtitle: '9 notes',
             selected: true,
           ),
@@ -1097,11 +1220,11 @@ void main() {
           ),
           RetroDesktopTreeRow('Scans', '412 MB', share: .3, level: 1),
         ],
-        totalName: 'Total',
+        totalName: Text('Total'),
         total: '950 MB',
       ),
       'RetroDesktopChecklist': (context) => const RetroDesktopChecklist(
-        title: 'Checklist',
+        title: Text('Checklist'),
         items: [
           RetroDesktopCheckItem('Cut the legs', value: true),
           RetroDesktopCheckItem(
@@ -1114,43 +1237,43 @@ void main() {
       ),
       'RetroDesktopDocument': (context) => const RetroDesktopDocument(
         path: ['Notes', 'Workshop'],
-        title: 'Build plan',
+        title: Text('Build plan'),
         meta: [('Edited', 'today 09:14')],
         tags: ['walnut'],
         paragraphs: ['Seat first, then the legs.'],
       ),
       'RetroDesktopDayTile': (context) => const RetroDesktopDayTile(
-        month: 'NOV',
+        month: Text('NOV'),
         year: '2026',
         day: '11',
-        weekday: 'Wednesday',
+        weekday: Text('Wednesday'),
       ),
       'RetroDesktopBigFigure': (context) =>
-          const RetroDesktopBigFigure('8', unit: '°'),
+          const RetroDesktopBigFigure('8', unit: Text('°')),
       'RetroDesktopHeroHeader': (context) => const RetroDesktopHeroHeader(
-        object: RetroDesktopDayTile(month: 'NOV', day: '11'),
-        eyebrow: 'Good morning',
-        title: '4 left today',
+        object: RetroDesktopDayTile(month: Text('NOV'), day: '11'),
+        eyebrow: Text('Good morning'),
+        title: Text('4 left today'),
         progress: .2,
         progressLabel: '1 of 5 done',
         stats: [('Open', '18', null)],
       ),
       'RetroDesktopFigureHero': (context) => const RetroDesktopFigureHero(
         value: '8',
-        unit: '°',
-        title: 'Showers',
-        subtitle: 'Clearing by 14:00',
+        unit: Text('°'),
+        title: Text('Showers'),
+        subtitle: Text('Clearing by 14:00'),
         reads: [('High', '11°', null)],
         summary: 'Dry and bright from 14:00.',
       ),
       'RetroDesktopReadingHead': (context) => const RetroDesktopReadingHead(
         value: '28',
-        title: 'Good',
-        subtitle: 'Main pollutant: ozone.',
+        title: Text('Good'),
+        subtitle: Text('Main pollutant: ozone.'),
       ),
       'RetroDesktopBanner': (context) => const RetroDesktopBanner(
-        title: 'Saved',
-        message: 'Your changes are ready.',
+        title: Text('Saved'),
+        message: Text('Your changes are ready.'),
         tone: RetroDesktopTone.success,
       ),
       'RetroDesktopBadge': (context) =>
@@ -1167,20 +1290,20 @@ void main() {
       'RetroDesktopSuccessState': (context) {
         const Widget files = SizedBox();
         return const RetroDesktopSuccessState(
-          title: 'All done',
-          message: 'Your files are saved.',
+          title: Text('All done'),
+          message: Text('Your files are saved.'),
         );
       },
       'RetroDesktopEmptyState': (context) => const RetroDesktopEmptyState(
-        title: 'No documents',
-        message: 'Create a document to get started.',
+        title: Text('No documents'),
+        message: Text('Create a document to get started.'),
       ),
       'PageTransitionsTheme': (context) =>
           const PageTransitionsTheme(builders: retroDesktopPageTransitions),
       'RetroDesktopTheme': (context) =>
           RetroDesktopTheme(data: RetroDesktopThemeData.classic(), child: page),
       'AnimatedRetroDesktopTheme': (context) => AnimatedRetroDesktopTheme(
-        data: RetroDesktopThemeData.berry(),
+        data: RetroDesktopThemeData.classic(Brightness.dark),
         child: page,
       ),
       'RetroDesktopOnHighlight': (context) =>

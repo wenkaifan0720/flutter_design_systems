@@ -58,7 +58,7 @@ void main() {
                     child: KeyedSubtree(
                       key: const ValueKey('act'),
                       child: RetroDesktopButton(
-                        'Start a timer',
+                        const Text('Start a timer'),
                         isDefaultAction: true,
                         onPressed: onPressed,
                       ),

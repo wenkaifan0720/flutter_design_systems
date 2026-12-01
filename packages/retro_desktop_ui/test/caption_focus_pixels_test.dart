@@ -351,7 +351,7 @@ void main() {
             (tester) async {
               final target = switch (kind) {
                 'segmented' => RetroDesktopSegmentedButton<String>(
-                  label: 'View',
+                  label: const Text('View'),
                   showLabel: false,
                   segments: const [
                     RetroDesktopButtonSegment('First', 'First'),
@@ -375,7 +375,7 @@ void main() {
                   labelOf: (s) => s,
                 ),
                 _ => RetroDesktopSplitButton(
-                  label: 'First',
+                  label: const Text('First'),
                   onPressed: () {},
                   actions: [RawSplitAction(label: 'Last', onPressed: () {})],
                 ),
@@ -395,7 +395,7 @@ void main() {
                 Focus.of(tester.element(finder)).requestFocus();
                 await tester.pumpAndSettle();
                 final frame = await _read(tester, key);
-                final ink = platinum.focus.color.toARGB32();
+                final ink = platinum.focus.color!.toARGB32();
                 final band = frame.bounds(
                   frame.device(Rect.fromLTWH(0, 0, width, 100)),
                   ink,
@@ -456,7 +456,7 @@ void main() {
                       active: true,
                       compact: false,
                       child: RetroDesktopWindow(
-                        title: 'Notes',
+                        title: const Text('Notes'),
                         onClose: () {},
                         child: const SizedBox(height: 20),
                       ),
@@ -558,7 +558,7 @@ void main() {
                     reason: '$name glyph $glyph across its box $box',
                   );
                   if (name == 'minimize') {
-                    // Windows 95's minimize bar stands low in its button, centred across it.
+                    // Chisel's minimize bar stands low in its button, centred across it.
                     expect(glyph.top, greaterThan(box.center.dy));
                     continue;
                   }
@@ -622,7 +622,11 @@ void main() {
                   'folder tab' => Padding(
                     padding: const EdgeInsets.all(12),
                     child: RetroDesktopTabBar(
-                      tabs: const ['First', 'Second', 'Third'],
+                      tabs: const [
+                        Text('First'),
+                        Text('Second'),
+                        Text('Third'),
+                      ],
                       onChanged: (_) {},
                       child: const SizedBox(height: 40),
                     ),
@@ -638,7 +642,7 @@ void main() {
                           RetroDesktopNavItem(
                             label: word,
                             short: word,
-                            icon: RetroDesktopGlyphs.clock,
+                            icon: const Icon(RetroDesktopGlyphs.clock),
                             onPressed: () {},
                           ),
                       ],
@@ -717,7 +721,7 @@ void main() {
                         frame.height.toDouble(),
                       ),
                     ),
-                theme.focus.color.toARGB32(),
+                theme.focus.color!.toARGB32(),
               );
               expect(ring, isNotNull, reason: 'the focused $part rings');
               // Inside the rim (outline and bevel, where the part draws one) and the ring's gap.

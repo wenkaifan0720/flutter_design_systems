@@ -29,16 +29,16 @@ Future<void> _show(
       Builder(
         builder: (context) => Center(
           child: RetroDesktopButton(
-            'Open',
+            const Text('Open'),
             onPressed: () => sheet
                 ? showRetroDesktopBottomSheet<void>(
                     context,
                     builder: (context) => RetroDesktopBottomSheet(
-                      title: 'Save the changes to your details?',
+                      title: const Text('Save the changes to your details?'),
                       actions: [
                         for (final (i, label) in labels.indexed)
                           RetroDesktopButton(
-                            label,
+                            Text(label),
                             isDefaultAction: i == labels.length - 1,
                             onPressed: () {},
                           ),
@@ -49,13 +49,13 @@ Future<void> _show(
                 : showRetroDesktopDialog<void>(
                     context,
                     builder: (context) => RetroDesktopDialog(
-                      title: 'Save the changes to your details?',
-                      message: _message,
+                      title: const Text('Save the changes to your details?'),
+                      message: const Text(_message),
                       tone: RetroDesktopTone.warning,
                       actions: [
                         for (final (i, label) in labels.indexed)
                           RetroDesktopDialogAction<void>(
-                            label,
+                            Text(label),
                             isDefaultAction: i == labels.length - 1,
                           ),
                       ],

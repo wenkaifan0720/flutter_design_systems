@@ -79,13 +79,13 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 RetroDesktopIconButton(
-                  RetroDesktopGlyphs.add,
+                  const Icon(RetroDesktopGlyphs.add),
                   semanticLabel: 'Pin',
                   selected: true,
                   onPressed: () {},
                 ),
                 RetroDesktopIconButton(
-                  RetroDesktopGlyphs.add,
+                  const Icon(RetroDesktopGlyphs.add),
                   semanticLabel: 'Mute',
                   selected: false,
                   onPressed: () {},

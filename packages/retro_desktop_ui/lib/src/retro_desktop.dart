@@ -2,6 +2,7 @@
 library;
 
 export 'retro_desktop/app.dart';
+export 'retro_desktop/palette_swatch.dart';
 export 'retro_desktop/chrome.dart';
 export 'retro_desktop/places.dart';
 export 'retro_desktop/controls.dart'
@@ -13,19 +14,6 @@ export 'retro_desktop/frames.dart'
         retroDesktopTitleBar,
         retroDesktopWindowFrame;
 export 'retro_desktop/heads.dart';
-export 'retro_desktop/layout.dart'
-    hide
-        retroDesktopWidestWord,
-        retroDesktopWholeWords,
-        retroDesktopButtonFill,
-        retroDesktopHugFrom,
-        retroDesktopHugMost,
-        retroDesktopHugs,
-        RenderRetroDesktopBeside,
-        retroDesktopOwnSize,
-        RetroDesktopFill,
-        RetroDesktopReach,
-        RenderRetroDesktopReach;
 export 'retro_desktop/pixels.dart'
     show
         RetroDesktopPixelPaint,
@@ -37,14 +25,17 @@ export 'retro_desktop/signatures/empty.dart';
 export 'retro_desktop/signatures/lists.dart';
 export 'retro_desktop/signatures/objects.dart';
 export 'retro_desktop/theme.dart'
-    hide RetroDesktopOffHighlight, retroDesktopThemeWith;
+    hide
+        RetroDesktopOffHighlight,
+        RetroDesktopOnHighlight,
+        retroDesktopDeskWidth,
+        retroDesktopThemeWith;
 
 export 'retro_desktop/behavior.dart';
-export 'retro_desktop/press.dart' hide retroDesktopPressChrome;
 export 'retro_desktop/component_themes.dart'
-    hide RetroDesktopComponentThemes, RetroDesktopStyleLayers;
+    hide RetroDesktopStyleLayers, retroDesktopStates;
 
-export 'retro_desktop/editing.dart';
+export 'retro_desktop/editing.dart' hide retroDesktopTouchEditing;
 export 'retro_desktop/localizations.dart';
 
 export 'retro_desktop/show.dart';
@@ -58,6 +49,7 @@ export 'retro_desktop/raised.dart';
 export 'retro_desktop/acts.dart';
 export 'retro_desktop/tokens.dart';
 export 'retro_desktop/shapes.dart';
+export 'retro_desktop/desk.dart';
 
 export 'retro_desktop/chart.dart';
 export 'retro_desktop/wayfinding.dart';
@@ -79,8 +71,6 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;
-export 'package:ui_core/inventory.dart'
-    show RawInventory, RawInventoryEntry, RawInventoryRow;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
@@ -88,3 +78,10 @@ export 'package:ui_core/ui_core.dart' show RawSplitAction;
 export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawToastController;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
+// ui_core's types the theme takes: glyphs by role, faces, an app's own tokens.
+export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
+export 'package:ui_core/ui_core.dart'
+    show RawMotion, RawMotionMode, RawMotionScope;
+export 'package:ui_core/ui_core.dart'
+    show RawThemeExtension, RawThemeExtensions;
+export 'package:ui_core/ui_core.dart' show RawTypeface;

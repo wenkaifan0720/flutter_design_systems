@@ -28,19 +28,19 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: RetroDesktopButton(
-                'Open',
+                const Text('Open'),
                 onPressed: () => showRetroDesktopDialog<void>(
                   context,
                   barrierDismissible: false,
                   escapeDismissible: escapes,
                   builder: (context) => RetroDesktopDialog(
-                    title: 'Save changes?',
+                    title: const Text('Save changes?'),
                     actions: [
                       RetroDesktopButton(
-                        'Cancel',
+                        const Text('Cancel'),
                         onPressed: () => Navigator.pop(context),
                       ),
-                      RetroDesktopButton('Save', onPressed: () {}),
+                      RetroDesktopButton(const Text('Save'), onPressed: () {}),
                     ],
                   ),
                 ),

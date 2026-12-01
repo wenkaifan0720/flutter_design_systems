@@ -5,6 +5,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/press.dart';
 
 import 'support.dart';
 
@@ -128,7 +129,7 @@ void main() {
         _host(
           StatefulBuilder(
             builder: (context, change) => RetroDesktopSwitchRow(
-              label: 'Synchronize',
+              label: const Text('Synchronize'),
               value: value,
               onChanged: (next) => change(() => value = next),
             ),
@@ -197,7 +198,7 @@ void main() {
       _host(
         StatefulBuilder(
           builder: (context, change) => RetroDesktopSegmentedButton<String>(
-            label: 'View',
+            label: const Text('View'),
             value: value,
             segments: const [
               RetroDesktopButtonSegment('a', 'List'),
@@ -222,7 +223,7 @@ void main() {
         _host(
           StatefulBuilder(
             builder: (context, change) => RetroDesktopSlider(
-              label: 'Volume',
+              label: const Text('Volume'),
               value: value,
               divisions: 4,
               onChanged: (next) => change(() => value = next),
@@ -285,9 +286,27 @@ void main() {
       semantics.dispose();
     }
   });
-  test('time values are neutral, immutable and format noon/midnight', () {
-    expect(const RetroDesktopTime(0, 5).format(use24Hour: false), '12:05 AM');
-    expect(const RetroDesktopTime(12, 15).format(use24Hour: false), '12:15 PM');
+  testWidgets('time values are neutral, immutable and format noon/midnight', (
+    tester,
+  ) async {
+    late BuildContext at;
+    await tester.pumpWidget(
+      Builder(
+        builder: (context) {
+          at = context;
+          return const SizedBox();
+        },
+      ),
+    );
+    expect(
+      const RetroDesktopTime(0, 5).format(at, use24Hour: false),
+      matches(RegExp(r'^12:05\sAM$')),
+    );
+    expect(
+      const RetroDesktopTime(12, 15).format(at, use24Hour: false),
+      matches(RegExp(r'^12:15\sPM$')),
+    );
+    expect(const RetroDesktopTime(0, 5).format(at), '00:05');
     expect(
       const RetroDesktopTime(23, 59).copyWith(minute: 0),
       const RetroDesktopTime(23, 0),
@@ -301,7 +320,7 @@ void main() {
       _host(
         Builder(
           builder: (context) => RetroDesktopButton(
-            'Open',
+            const Text('Open'),
             onPressed: () async => result = await showRetroDesktopDatePicker(
               context,
               value: DateTime(2026, 11, 6),
@@ -359,7 +378,7 @@ void main() {
                   onChanged: (_) {},
                 ),
                 RetroDesktopSwitchRow(
-                  label: 'Automatically synchronize all folders',
+                  label: const Text('Automatically synchronize all folders'),
                   value: true,
                   onChanged: (_) {},
                 ),
@@ -371,7 +390,7 @@ void main() {
                   onChanged: (_) {},
                 ),
                 RetroDesktopSegmentedButton<int>(
-                  label: 'View',
+                  label: const Text('View'),
                   segments: const [
                     RetroDesktopButtonSegment(1, 'List'),
                     RetroDesktopButtonSegment(2, 'Grid'),
@@ -379,7 +398,7 @@ void main() {
                   onChanged: (_) {},
                 ),
                 RetroDesktopSlider(
-                  label: 'Maximum volume',
+                  label: const Text('Maximum volume'),
                   value: .5,
                   onChanged: (_) {},
                 ),
@@ -391,14 +410,20 @@ void main() {
                   value: const RetroDesktopTime(15, 45),
                   onChanged: (_) {},
                 ),
-                RetroDesktopButton.text('More information', onPressed: () {}),
+                RetroDesktopButton.text(
+                  const Text('More information'),
+                  onPressed: () {},
+                ),
                 RetroDesktopButton(
-                  'Delete this folder',
+                  const Text('Delete this folder'),
                   isDefaultAction: true,
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
-                RetroDesktopLink('Read the documentation', onPressed: () {}),
+                RetroDesktopLink(
+                  const Text('Read the documentation'),
+                  onPressed: () {},
+                ),
                 RetroDesktopPageDots(
                   count: 3,
                   selectedIndex: 0,

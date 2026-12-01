@@ -13,17 +13,17 @@ const _places = [
   RetroDesktopNavItem(
     label: 'Books',
     short: 'Books',
-    icon: RetroDesktopGlyphs.folder,
+    icon: Icon(RetroDesktopGlyphs.folder),
   ),
   RetroDesktopNavItem(
     label: 'Add a book',
     short: 'Add',
-    icon: RetroDesktopGlyphs.plus,
+    icon: Icon(RetroDesktopGlyphs.plus),
   ),
   RetroDesktopNavItem(
     label: 'Settings',
     short: 'Settings',
-    icon: RetroDesktopGlyphs.settings,
+    icon: Icon(RetroDesktopGlyphs.settings),
   ),
 ];
 
@@ -49,14 +49,14 @@ Future<List<int>> _pump(
   addTearDown(tester.view.reset);
   final chosen = <int>[];
   Widget page(String title) => RetroDesktopScaffold(
-    appBar: RetroDesktopAppBar(title: title),
+    appBar: RetroDesktopAppBar(title: Text(title)),
     body: Builder(
       builder: (context) => RetroDesktopButton(
-        'Sort',
+        const Text('Sort'),
         onPressed: () => showRetroDesktopBottomSheet<void>(
           context,
           builder: (context) => const RetroDesktopBottomSheet(
-            title: 'Sort books',
+            title: Text('Sort books'),
             child: Text('By title'),
           ),
         ),

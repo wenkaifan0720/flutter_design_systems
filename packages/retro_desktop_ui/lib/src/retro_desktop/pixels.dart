@@ -1,8 +1,8 @@
-// What every bevel stands on: the device's pixel grid. A browser snaps a box's edges when it paints and Flutter doesn't, so
-// a 1 px bevel at a fractional position blurs into two faint lines. `RetroDesktopPixelPaint` is `CustomPaint` for this look: it reads
-// where its box really stands on the device (through scroll offsets, layers and transforms, which the canvas's own transform
-// doesn't show), and `RetroDesktopPixelGrid` draws its rectangles on whole device pixels, at any position, at any scale, on any engine.
-// Don't rely on `isAntiAlias: false`: Impeller ignores it.
+// What every bevel stands on: the device's pixel grid. A browser snaps a box's edges when it paints and Flutter
+// doesn't, so a 1 px bevel at a fractional position blurs into two faint lines. `RetroDesktopPixelPaint` is
+// `CustomPaint` for this look: it reads where its box really stands on the device (through scroll offsets, layers and
+// transforms, which the canvas's own transform doesn't show), and `RetroDesktopPixelGrid` draws its rectangles on whole
+// device pixels, at any position, at any scale, on any engine. Don't rely on `isAntiAlias: false`: Impeller ignores it.
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -169,7 +169,8 @@ RetroDesktopPixelGrid retroDesktopGridUnder(
   );
 }
 
-/// The grid under a box. A `RetroDesktopPixelPainter` is handed one, and draws through it, in the box's own coordinates.
+/// The grid under a box. A `RetroDesktopPixelPainter` is handed one, and draws through it, in the box's own
+/// coordinates.
 ///
 /// The light stands at the top start of the reading [direction]: the top left, or the top right right to left. [bevel],
 /// [grooveDown], [fall] and [lit] take their light and shade from it, so a part drawn through them right to left is the
@@ -195,7 +196,8 @@ class RetroDesktopPixelGrid {
     _halfDown = direction == TextDirection.rtl;
   }
 
-  /// Draws off the grid's own transform: for a painter given a plain canvas and nothing else, like a picture's slow path.
+  /// Draws off the grid's own transform: for a painter given a plain canvas and nothing else, like a picture's slow
+  /// path.
   factory RetroDesktopPixelGrid.plain(
     Canvas canvas, {
     TextDirection direction = TextDirection.ltr,
@@ -211,8 +213,8 @@ class RetroDesktopPixelGrid {
   final TextDirection direction;
 
   /// Whether the light stands at the top right on screen: right to left, unless the box is drawn flipped across, which
-  /// turns a light drawn at the top left round already. A painter drawing its own sides reads it; [bevel], [grooveDown],
-  /// [fall] and [lit] read it themselves.
+  /// turns a light drawn at the top left round already. A painter drawing its own sides reads it; [bevel],
+  /// [grooveDown], [fall] and [lit] read it themselves.
   bool get litFromRight => _fromRight;
   late bool _fromRight;
 
@@ -337,8 +339,9 @@ class RetroDesktopPixelGrid {
     ruleDown(t, b, at + hairX, _fromRight ? shade : light);
   }
 
-  /// Bands up to the right inside [r], CSS `repeating-linear-gradient(-45deg, color 0 width, between width period)`, read a
-  /// device pixel at a time as a browser reads a hard stop: full colour, no blur, at any scale. For a mark's small area.
+  /// Bands up to the right inside [r], CSS `repeating-linear-gradient(-45deg, color 0 width, between width period)`,
+  /// read a device pixel at a time as a browser reads a hard stop: full colour, no blur, at any scale. For a mark's
+  /// small area.
   void diagonal(
     Rect r,
     double period,

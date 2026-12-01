@@ -15,23 +15,25 @@ import 'editing.dart';
 import 'behavior.dart';
 import 'localizations.dart';
 import 'component_themes.dart';
-import 'internal/face.dart';
-import 'internal/modal.dart' show retroDesktopRouteStiffness;
+import 'parts/face.dart';
+import 'parts/modal.dart' show retroDesktopRouteStiffness;
 import 'shapes.dart';
 
 import 'glyphs.dart';
 
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'pixels.dart';
 import 'theme.dart';
-import 'internal/caps.dart';
-import 'internal/field_hooks.dart';
+import 'parts/caps.dart';
+import 'parts/field_hooks.dart';
 import 'tokens.dart';
+import 'parts/glyph.dart';
+import 'parts/words.dart';
 
 /// A button with one icon, or a [triangle], in the family's control shape, and a [semanticLabel] for a screen reader.
 ///
 /// ```dart
-/// RetroDesktopIconButton(RetroDesktopGlyphs.tag, semanticLabel: 'Tag', onPressed: () {})
+/// RetroDesktopIconButton(Icon(RetroDesktopGlyphs.tag), semanticLabel: 'Tag', onPressed: () {})
 /// ```
 class RetroDesktopIconButton extends StatelessWidget {
   /// Creates a [RetroDesktopIconButton].
@@ -63,7 +65,7 @@ class RetroDesktopIconButton extends StatelessWidget {
   }) : icon = null;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// The direction of the triangular glyph.
   final AxisDirection? triangle;
@@ -90,12 +92,19 @@ class RetroDesktopIconButton extends StatelessWidget {
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return retroDesktopOwnSize(
       child: RetroDesktopPressable(
+        tapTargetSize: style?.tapTargetSize ?? t.iconButtonTheme.tapTargetSize,
         onPressed: onPressed,
         label: semanticLabel,
         value: badgeLabel,
@@ -122,7 +131,7 @@ class RetroDesktopIconButton extends StatelessWidget {
                 : RetroDesktopSpacing.s6,
           ),
           child: triangle == null
-              ? Icon(icon)
+              ? retroDesktopGlyph(icon)
               : RetroDesktopTriangleMark(triangle!, size: 10),
         ),
       ),
@@ -133,7 +142,7 @@ class RetroDesktopIconButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<AxisDirection>('triangle', triangle, defaultValue: null),
       )
@@ -226,7 +235,7 @@ class _TrianglePainter extends RetroDesktopPixelPainter {
 /// there are others. Press it to open your own list.
 ///
 /// ```dart
-/// RetroDesktopPopupButton('Workshop', icon: RetroDesktopGlyphs.notebook, onPressed: () {})
+/// RetroDesktopPopupButton(Text('Workshop'), icon: Icon(RetroDesktopGlyphs.notebook), onPressed: () {})
 /// ```
 class RetroDesktopPopupButton extends StatelessWidget {
   /// Creates a [RetroDesktopPopupButton].
@@ -241,15 +250,21 @@ class RetroDesktopPopupButton extends StatelessWidget {
   });
 
   /// The current value to display or edit.
-  final String value;
+  final Widget value;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -266,7 +281,7 @@ class RetroDesktopPopupButton extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         onPressed: onPressed,
-        label: value,
+        label: retroDesktopPlainText(value),
         builder: (context, states) => retroDesktopFace(
           states: states,
           style: style,
@@ -300,12 +315,12 @@ class RetroDesktopPopupButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon),
+                retroDesktopGlyph(icon),
                 const SizedBox(width: RetroDesktopSpacing.s6),
               ],
-              Flexible(child: RetroDesktopCaps(Text(value))),
+              Flexible(child: RetroDesktopCaps(RetroDesktopWords(value))),
               const SizedBox(width: RetroDesktopSpacing.s8),
-              // The PC's menu button drops down; the Mac's popup opens both
+              // Chisel's menu button drops down; Platinum's popup opens both
               // ways, so it points both ways.
               if (t.chisel)
                 const RetroDesktopTriangleMark(AxisDirection.down, size: 8)
@@ -328,8 +343,8 @@ class RetroDesktopPopupButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('value', value))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(StringProperty('value', retroDesktopPlainText(value)))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<RetroDesktopStyle>(
@@ -349,11 +364,11 @@ class RetroDesktopPopupButton extends StatelessWidget {
   }
 }
 
-/// A text box: white, sunk into the machine, a 1 lp dark line along its top and its start. [leading] stands at its start (an
-/// `Icon` takes the field's icon size and ink),
-/// [trailing] a `RetroDesktopKbd` or a small button, [lines] above 1 a box for a note. In a `RawForm` a [validator]
-/// checks it as `TextFormField` does in a `Form`: the form's submit shows its error under it and puts the focus on the
-/// first wrong field. An error, given or found, draws a heavier edge round the box and the warning sign before its words.
+/// A text box: white, sunk into the machine, a 1 lp dark line along its top and its start. [leading] stands at its
+/// start (an `Icon` takes the field's icon size and ink), [trailing] a `RetroDesktopKbd` or a small button, [lines]
+/// above 1 a box for a note. In a `RawForm` a [validator] checks it as `TextFormField` does in a `Form`: the form's
+/// submit shows its error under it and puts the focus on the first wrong field. An error, given or found, draws a
+/// heavier edge round the box and the warning sign before its words.
 ///
 /// A `RawForm`'s reset() (`RawFormState.reset`) clears the field's error and takes its text back to what it first
 /// showed: with a controller, the controller's text when the field was first built (later text, typed or set in code,
@@ -368,9 +383,9 @@ class RetroDesktopTextField extends StatefulWidget {
   const RetroDesktopTextField({
     super.key,
     this.controller,
-    String? initialValue,
-    @Deprecated('Use initialValue.') String? initial,
+    this.initialValue,
     this.hintText,
+    this.hint,
     this.onChanged,
     this.onSubmitted,
     this.leading,
@@ -378,8 +393,11 @@ class RetroDesktopTextField extends StatefulWidget {
     this.lines = 1,
     this.keyboardType,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.enabled = true,
     this.focusNode,
     this.autofocus = false,
@@ -392,26 +410,34 @@ class RetroDesktopTextField extends StatefulWidget {
     this.onSaved,
     this.autovalidateMode,
     this.style,
-  }) : initialValue = initialValue ?? initial,
-       assert(lines >= 1);
+  }) : assert(lines >= 1);
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
-  /// {@macro retro_desktop.controller}
+  /// {@template retro_desktop.controller}
+  /// An optional externally owned controller; the caller disposes it.
+  /// {@endtemplate}
   final TextEditingController? controller;
 
   /// The first words when no controller supplies them (Flutter's `TextFormField.initialValue`).
   final String? initialValue;
 
-  /// The first words when no controller supplies them.
-  @Deprecated('Use initialValue.')
-  String? get initial => initialValue;
-
   /// Placeholder text shown while the input has no value.
   final String? hintText;
 
-  /// {@macro retro_desktop.onChanged}
+  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  final Widget? hint;
+
+  /// {@template retro_desktop.onChanged}
+  /// Reports the value selected by the user; null prevents changes.
+  /// {@endtemplate}
   final ValueChanged<String>? onChanged;
 
   /// Called when the user submits the entered text.
@@ -433,11 +459,22 @@ class RetroDesktopTextField extends StatefulWidget {
   /// The words above the editor; a label never floats.
   final String? labelText;
 
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
   /// The words under the editor.
   final String? helperText;
 
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
   /// An error to show under the editor, with the box's heavier edge; while it is given it wins over the [validator]'s.
   final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
 
   /// Whether the editor accepts input.
   final bool enabled;
@@ -502,6 +539,7 @@ class RetroDesktopTextField extends StatefulWidget {
       )
       ..add(StringProperty('initialValue', initialValue, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
@@ -520,8 +558,11 @@ class RetroDesktopTextField extends StatefulWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -642,17 +683,24 @@ class _TextFieldState extends State<RetroDesktopTextField> {
   Widget _field(
     BuildContext context,
     TextEditingController? controller,
-    String? error,
+    String? errorText,
     ValueChanged<String>? onChanged,
   ) {
+    // The words heard (the Strings, else the widgets' words) and the words drawn (the widgets, else the Strings).
+    final error = errorText ?? retroDesktopPlainText(widget.error);
+    final errorWords = retroDesktopWordsOr(widget.error, errorText);
+    final failing = errorWords != null;
     final initial = widget.initialValue;
     final hint = widget.hintText;
     final onSubmitted = widget.onSubmitted;
     final leading = widget.leading;
     final lines = widget.lines;
     final keyboardType = widget.keyboardType;
-    final label = widget.labelText;
-    final helper = widget.helperText;
+    final label = widget.labelText ?? retroDesktopPlainText(widget.label);
+    final labelWords = retroDesktopWordsOr(widget.label, widget.labelText);
+    final helper = widget.helperText ?? retroDesktopPlainText(widget.helper);
+    final helperWords = retroDesktopWordsOr(widget.helper, widget.helperText);
+    final hintWords = widget.hint;
     final enabled = widget.enabled;
     final focusNode = _focus;
     final autofocus = widget.autofocus;
@@ -674,7 +722,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
       if (!enabled) WidgetState.disabled,
       if (focusNode.hasFocus) WidgetState.focused,
       if (_hovered) WidgetState.hovered,
-      if (error != null) WidgetState.error,
+      if (failing) WidgetState.error,
     };
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([widget.style, t.textFieldTheme], get, states);
@@ -738,11 +786,25 @@ class _TextFieldState extends State<RetroDesktopTextField> {
             constraints: BoxConstraints(minHeight: tall),
             isCollapsed: true,
             border: InputBorder.none,
-            hintText: label == null && !nameOnly && decorate == null
+            hintText:
+                hintWords == null &&
+                    label == null &&
+                    !nameOnly &&
+                    decorate == null
                 ? hint
                 : null,
-            hint:
-                hint != null && (label != null || nameOnly || decorate != null)
+            hint: hintWords != null
+                ? ExcludeSemantics(
+                    excluding: label != null || nameOnly || decorate != null,
+                    child: RetroDesktopWords(
+                      hintWords,
+                      style: style.copyWith(color: c.textTertiary),
+                      maxLines: lines,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  )
+                : hint != null &&
+                      (label != null || nameOnly || decorate != null)
                 ? ExcludeSemantics(
                     child: Text(
                       hint,
@@ -761,7 +823,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     );
     // One line: its capitals on the box's middle, typed or hinted, the caret
     // and taps with them (ui_core's cap centring), as a button's beside it.
-    if (lines == 1) input = RetroDesktopCaps(style: style, input);
+    if (lines == 1) input = RetroDesktopCaps(input);
     // A focused field keeps its paper: focus is the caret and the appearance's
     // own mark (Platinum's ring outside, Chisel's dotted rectangle inside).
     if (decorate != null) {
@@ -777,13 +839,13 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     // a node moved a fraction of a pixel would lose that fraction of its reach.
     if (lines == 1) input = MergeSemantics(child: input);
     Widget? message;
-    if (error != null || helper != null) {
+    if (errorWords != null || helperWords != null) {
       final drawn = retroDesktopFieldNote(
         t,
-        error ?? helper!,
-        error: error != null,
+        errorWords ?? helperWords!,
+        error: failing,
       );
-      message = error != null
+      message = failing
           ? failureLine?.call(drawn) ??
                 Semantics(liveRegion: true, child: drawn)
           : ExcludeSemantics(child: drawn);
@@ -855,19 +917,26 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     );
     final field = retroDesktopErrorEdge(
       t,
-      slot((s) => s.shape) ?? t.shapes.small,
-      on: error != null,
+      t.shapes.styled(
+        slot((s) => s.shape),
+        t.shapes.small,
+        radius: slot((s) => s.borderRadius),
+        corners: slot((s) => s.corners),
+        textDirection: Directionality.of(context),
+      ),
+      on: failing,
       child: face,
     );
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (label != null)
+        if (labelWords != null)
           Padding(
             padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
             child: ExcludeSemantics(
-              child: Text(label, style: t.textTheme.body),
+              excluding: label != null,
+              child: RetroDesktopWords(labelWords, style: t.textTheme.body),
             ),
           ),
         MouseRegion(
@@ -886,7 +955,13 @@ class _TextFieldState extends State<RetroDesktopTextField> {
                 final focused = Focus.of(context).hasFocus;
                 // The ring stands outside the field's own outline, concentric.
                 final ringed = RetroDesktopHighlight(
-                  shape: slot((s) => s.shape) ?? t.shapes.small,
+                  shape: t.shapes.styled(
+                    slot((s) => s.shape),
+                    t.shapes.small,
+                    radius: slot((s) => s.borderRadius),
+                    corners: slot((s) => s.corners),
+                    textDirection: Directionality.of(context),
+                  ),
                   focused: focused,
                   child: Opacity(opacity: enabled ? 1 : .5, child: field),
                 );
@@ -920,6 +995,12 @@ class RetroDesktopKbd extends StatelessWidget {
   final String keys;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1070,6 +1151,12 @@ class RetroDesktopCheckbox extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// False is unchecked, true is checked and null draws the mixed mark.
@@ -1145,7 +1232,7 @@ class RetroDesktopCheckbox extends StatelessWidget {
 /// A setting: a checkbox and its words. The whole row presses, and the words never crush.
 ///
 /// ```dart
-/// RetroDesktopCheckRow(label: 'Sync on start', subtitle: 'Over any network', value: on, onChanged: (v) => setState(() => on = v))
+/// RetroDesktopCheckRow(label: Text('Sync on start'), subtitle: 'Over any network', value: on, onChanged: (v) => setState(() => on = v))
 /// ```
 class RetroDesktopCheckRow extends StatelessWidget {
   /// Creates a [RetroDesktopCheckRow].
@@ -1163,10 +1250,16 @@ class RetroDesktopCheckRow extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
 
   /// Supporting text shown with the main content.
   final String? subtitle;
@@ -1194,7 +1287,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     return RetroDesktopPressable(
       onPressed: onChanged == null ? null : () => onChanged!(!value),
-      label: label,
+      label: retroDesktopPlainText(label),
       checked: value,
       button: false,
       isError: isError || errorText != null,
@@ -1239,7 +1332,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(label, style: words),
+                    RetroDesktopWords(label, style: words),
                     if (subtitle != null)
                       Text(subtitle!, style: t.textTheme.meta),
                     if (errorText != null)
@@ -1250,7 +1343,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
                         child: ExcludeSemantics(
                           child: retroDesktopFieldNote(
                             t,
-                            errorText!,
+                            Text(errorText!),
                             error: true,
                           ),
                         ),
@@ -1276,7 +1369,7 @@ class RetroDesktopCheckRow extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(StringProperty('subtitle', subtitle, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('value', value))
       ..add(FlagProperty('isError', value: isError, ifTrue: 'isError'))
@@ -1293,11 +1386,11 @@ class RetroDesktopCheckRow extends StatelessWidget {
   }
 }
 
-/// A short chip: a tag, a filter, a due date. As wide as its word. [leading] stands right before the words on their line
-/// (a tag's `#`), [RetroDesktopChip.outlined] is the outlined one that adds, [selected] takes the highlight.
+/// A short chip: a tag, a filter, a due date. As wide as its word. [leading] stands right before the words on their
+/// line (a tag's `#`), [RetroDesktopChip.outlined] is the outlined one that adds, [selected] takes the highlight.
 ///
 /// ```dart
-/// RetroDesktopChip('walnut', leading: const Text('#'), onPressed: () {})
+/// RetroDesktopChip(Text('walnut'), leading: const Text('#'), onPressed: () {})
 /// ```
 class RetroDesktopChip extends StatelessWidget {
   /// Creates a chip with a raised face.
@@ -1355,10 +1448,16 @@ class RetroDesktopChip extends StatelessWidget {
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
@@ -1375,7 +1474,7 @@ class RetroDesktopChip extends StatelessWidget {
   final bool _outlined;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
   // As wide as its words, in any column: a stretched button is a bar.
   @override
   Widget build(BuildContext context) => retroDesktopOwnSize(
@@ -1385,7 +1484,7 @@ class RetroDesktopChip extends StatelessWidget {
         Flexible(child: _draw(context)),
         if (onDeleted != null)
           RetroDesktopIconButton(
-            RetroDesktopGlyphs.x,
+            const RetroDesktopGlyph(RawGlyph.close),
             semanticLabel:
                 deleteLabel ??
                 RawWidgetsLocalizations.of(context).deleteButtonTooltip,
@@ -1431,7 +1530,7 @@ class RetroDesktopChip extends StatelessWidget {
             // The glyph grows with the words beside it.
             IconTheme.merge(
               data: const IconThemeData(applyTextScaling: true),
-              child: Icon(icon),
+              child: retroDesktopGlyph(icon),
             ),
             const SizedBox(width: RetroDesktopSpacing.s4),
           ],
@@ -1445,7 +1544,7 @@ class RetroDesktopChip extends StatelessWidget {
             ?leading,
           Flexible(
             child: RetroDesktopCaps(
-              Text(
+              RetroDesktopWords(
                 label,
                 maxLines: 1,
                 softWrap: false,
@@ -1458,7 +1557,7 @@ class RetroDesktopChip extends StatelessWidget {
     );
     if (onPressed == null && !filter) {
       return Semantics(
-        label: label,
+        label: retroDesktopPlainText(label),
         selected: selected,
         excludeSemantics: true,
         child: face({
@@ -1469,7 +1568,7 @@ class RetroDesktopChip extends StatelessWidget {
     }
     return RetroDesktopPressable(
       onPressed: isEnabled ? onPressed : null,
-      label: label,
+      label: retroDesktopPlainText(label),
       selected: selected,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -1500,7 +1599,7 @@ class RetroDesktopChip extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(
@@ -1510,24 +1609,37 @@ class RetroDesktopChip extends StatelessWidget {
           defaultValue: RetroDesktopButtonSize.medium,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null));
   }
 }
 
-/// An inverted chip for what can't wait: late, overdue, warned. Black on white by day, white on black by night, and never a
-/// colour: this look keeps colour for now and the act.
+/// An inverted chip for what can't wait: late, overdue, warned. Black on white by day, white on black by night, and
+/// never a colour: this look keeps colour for now and the act.
 ///
 /// ```dart
-/// RetroDesktopFlag('2 days late')
+/// RetroDesktopFlag(Text('2 days late'))
+/// ```
+///
+/// ```dart
+/// RetroDesktopFlag(Text('Overdue'), icon: Icon(RetroDesktopGlyphs.clock))
 /// ```
 class RetroDesktopFlag extends StatelessWidget {
   /// Creates a [RetroDesktopFlag].
-  const RetroDesktopFlag(this.label, {super.key, this.style});
+  const RetroDesktopFlag(this.label, {super.key, this.icon, this.style});
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
+
+  /// A glyph before the words, usually an `Icon`, in their ink and growing with them.
+  final Widget? icon;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1538,25 +1650,41 @@ class RetroDesktopFlag extends StatelessWidget {
         scale: RetroDesktopFaceScale.mark,
         // Paper, ringed in the words' ink: a flag is a label, and an inverted slab reads as chosen (the state law),
         // by night as the brightest thing on the page.
-        component: t.badgeTheme.over(
-          RetroDesktopStyle(
-            fill: WidgetStatePropertyAll(t.colors.paper),
-            foreground: WidgetStatePropertyAll(t.colors.text),
-            edge: WidgetStatePropertyAll(t.colors.text),
-            textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
-          ),
-        ),
+        component: t.tagTheme
+            .over(t.badgeTheme)
+            .over(
+              RetroDesktopStyle(
+                fill: WidgetStatePropertyAll(t.colors.paper),
+                foreground: WidgetStatePropertyAll(t.colors.text),
+                edge: WidgetStatePropertyAll(t.colors.text),
+                textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
+              ),
+            ),
         style: style,
         padding: const EdgeInsets.symmetric(
           horizontal: RetroDesktopSpacing.s6,
           vertical: RetroDesktopSpacing.px,
         ),
         // One line: a capsule's round ends never meet a wrapped line.
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          overflow: TextOverflow.ellipsis,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon != null) ...[
+              retroDesktopGlyph(
+                icon,
+                size: MediaQuery.textScalerOf(context).scale(12),
+              ),
+              const SizedBox(width: RetroDesktopSpacing.s4),
+            ],
+            Flexible(
+              child: RetroDesktopWords(
+                label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -1566,7 +1694,8 @@ class RetroDesktopFlag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         DiagnosticsProperty<RetroDesktopStyle>(
           'style',
@@ -1706,16 +1835,24 @@ class _ProgressPainter extends CustomPainter {
       }
       return;
     }
-    // The Mac's: a continuous bar in an outlined, bevelled trough; a striped
+    // Platinum's: a continuous bar in an outlined, bevelled trough; a striped
     // barber pole when there is no measure.
-    final outline = (slot((s) => s.shape) ?? theme.shapes.full).copyWith(
-      side:
-          slot((s) => s.side) ??
-          BorderSide(
-            color: slot((s) => s.edge) ?? c.control,
-            width: theme.strokes.regular,
-          ),
-    );
+    final outline = theme.shapes
+        .styled(
+          slot((s) => s.shape),
+          theme.shapes.full,
+          radius: slot((s) => s.borderRadius),
+          corners: slot((s) => s.corners),
+          textDirection: direction,
+        )
+        .copyWith(
+          side:
+              slot((s) => s.side) ??
+              BorderSide(
+                color: slot((s) => s.edge) ?? c.control,
+                width: theme.strokes.regular,
+              ),
+        );
     canvas.drawPath(
       outline.getOuterPath(rect, textDirection: direction),
       Paint()..color = slot((s) => s.fill) ?? c.paper,
@@ -1752,7 +1889,7 @@ class _ProgressPainter extends CustomPainter {
         );
       }
     } else {
-      // The fill's own light along its top, as the Mac lit a bar.
+      // The fill's own light along its top, as Platinum lit a bar.
       canvas.drawRect(
         Rect.fromLTWH(fill.left, fill.top, fill.width, theme.strokes.hairline),
         Paint()..color = c.bevelLight.withValues(alpha: .35),
@@ -1778,7 +1915,7 @@ class _ProgressPainter extends CustomPainter {
 /// overlay, padding, minimumSize and textStyle from its style and progress theme.
 ///
 /// ```dart
-/// RetroDesktopLinearProgressIndicator(value: .6, label: 'Uploading files')
+/// RetroDesktopLinearProgressIndicator(value: .6, label: Text('Uploading files'))
 /// ```
 class RetroDesktopLinearProgressIndicator extends StatelessWidget {
   /// Creates a [RetroDesktopLinearProgressIndicator].
@@ -1794,12 +1931,15 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
   final double? value;
 
   /// The visible or accessible name of this part.
-  final String label;
+  final Widget label;
 
   /// Whether the part uses its quieter presentation.
   final bool quiet;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1825,7 +1965,7 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: label,
+      label: retroDesktopPlainText(label),
       value: value == null
           ? null
           : RetroDesktopLocalizations.of(context).formatPercent(value!),
@@ -1840,7 +1980,7 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
                   fillMin: 60,
                   children: [
                     bar,
-                    Text(
+                    RetroDesktopWords(
                       label,
                       style: t.textTheme.caption
                           .merge(slot((s) => s.textStyle))
@@ -1858,7 +1998,7 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('label', label))
+      ..add(StringProperty('label', retroDesktopPlainText(label)))
       ..add(FlagProperty('quiet', value: quiet, ifTrue: 'quiet'))
       ..add(
         DiagnosticsProperty<RetroDesktopStyle>(
@@ -1870,11 +2010,11 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
   }
 }
 
-/// A disclosure: a triangle, a name, a small line; it opens what it holds in place. With no [child] it's a closed row that
-/// presses, to go somewhere else.
+/// A disclosure: a triangle, a name, a small line; it opens what it holds in place. With no [child] it's a closed row
+/// that presses, to go somewhere else.
 ///
 /// ```dart
-/// RetroDesktopDisclosure(subtitle: '18 parts', title: 'Cut list', child: table)
+/// RetroDesktopDisclosure(subtitle: Text('18 parts'), title: Text('Cut list'), child: table)
 /// ```
 class RetroDesktopDisclosure extends StatefulWidget {
   /// Creates a [RetroDesktopDisclosure].
@@ -1891,10 +2031,10 @@ class RetroDesktopDisclosure extends StatefulWidget {
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// Supporting text shown with the main content.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The widget displayed inside this part.
   final Widget child;
@@ -1906,6 +2046,12 @@ class RetroDesktopDisclosure extends StatefulWidget {
   final bool? expanded;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// Reports a request to expand or collapse the disclosure.
@@ -1920,8 +2066,14 @@ class RetroDesktopDisclosure extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'subtitle',
+          retroDesktopPlainText(subtitle),
+          defaultValue: null,
+        ),
+      )
       ..add(
         FlagProperty(
           'initiallyExpanded',
@@ -1961,7 +2113,7 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
               setState(() => _open = !open);
               widget.onExpansionChanged?.call(!open);
             },
-      label: widget.title,
+      label: retroDesktopPlainText(widget.title),
       expanded: open,
       builder: (context, states) => retroDesktopFace(
         states: states,
@@ -2015,9 +2167,9 @@ class _DisclosureState extends State<RetroDesktopDisclosure> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: RetroDesktopSpacing.s12,
                 children: [
-                  Text(widget.title),
+                  RetroDesktopWords(widget.title),
                   if (widget.subtitle != null)
-                    Text(
+                    RetroDesktopWords(
                       widget.subtitle!,
                       style: t.textTheme.caption.copyWith(
                         color: t.colors.textTertiary,
@@ -2062,6 +2214,12 @@ class RetroDesktopChoiceBox extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The widget displayed inside this part.
@@ -2099,8 +2257,10 @@ class RetroDesktopChoiceBox extends StatelessWidget {
     return RetroDesktopPressable(
       onPressed: onPressed,
       label: semanticLabel,
-      selected: many ? null : selected,
-      checked: many ? selected : null,
+      // One of a group reads as a radio (checked, one of a group), as ui_core's RawSegmentedButton says a single
+      // choice; one of many as a box that is checked or not; one alone as a button that is selected or not.
+      selected: many || inGroup ? null : selected,
+      checked: many || inGroup ? selected : null,
       inGroup: inGroup,
       button: !many,
       hint: hint,
@@ -2196,7 +2356,8 @@ class _RenderFillHeight extends RenderProxyBox {
   }
 }
 
-/// One choice in a [RetroDesktopChoices]: its words, an optional small line, and the value it stands for (its words if left out).
+/// One choice in a [RetroDesktopChoices]: its words, an optional small line, and the value it stands for (its words if
+/// left out).
 class RetroDesktopChoice {
   /// Creates a [RetroDesktopChoice].
   const RetroDesktopChoice(this.label, {this.subtitle, String? value})
@@ -2213,8 +2374,8 @@ class RetroDesktopChoice {
 }
 
 /// One choice from a few, as tiles: a filter, a grade, a size, a kind. Give it the words: it puts as many on a row as
-/// hold their longest word, and the rest on the next rows, so no tile crushes. Never write this as a `Row` of `Expanded`
-/// boxes. The chosen tile is pressed in and lit.
+/// hold their longest word, and the rest on the next rows, so no tile crushes. Never write this as a `Row` of
+/// `Expanded` boxes. The chosen tile is pressed in and lit.
 ///
 /// ```dart
 /// RetroDesktopChoices(options: const [RetroDesktopChoice('All'), RetroDesktopChoice('Near mint', subtitle: 'Sharp corners')], onChanged: (v) {}, value: 'All')
@@ -2224,12 +2385,18 @@ class RetroDesktopChoices extends StatelessWidget {
   const RetroDesktopChoices({
     super.key,
     required this.options,
+    this.optionBuilder,
     this.value,
     this.onChanged,
   });
 
   /// The selectable options in reading order.
   final List<RetroDesktopChoice> options;
+
+  /// A tile's words as a widget, drawn in the tile in its label and subtitle's place, in the tile's type; the
+  /// option's label stays what the tiles' widths and a screen reader read.
+  final Widget Function(BuildContext context, RetroDesktopChoice option)?
+  optionBuilder;
 
   /// The value of the value option; none, if null.
   final String? value;
@@ -2283,6 +2450,15 @@ class RetroDesktopChoices extends StatelessWidget {
                   child: Builder(
                     builder: (context) {
                       final tt = RetroDesktopTheme.of(context);
+                      if (optionBuilder case final build?) {
+                        return SizedBox(
+                          width: double.infinity,
+                          child: DefaultTextStyle.merge(
+                            style: tt.textTheme.chrome,
+                            child: build(context, o),
+                          ),
+                        );
+                      }
                       return SizedBox(
                         width: double.infinity,
                         child: Column(
@@ -2359,12 +2535,19 @@ class RetroDesktopNumberField extends StatefulWidget {
     this.unit = '',
     this.labelText,
     this.helperText,
+    this.helper,
     this.style,
   }) : assert(min <= max),
        assert(value >= min && value <= max),
        assert(step > 0);
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The current value to display or edit.
@@ -2391,6 +2574,9 @@ class RetroDesktopNumberField extends StatefulWidget {
   /// Supporting text shown with the main content.
   final String? helperText;
 
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
   @override
   State<RetroDesktopNumberField> createState() => _NumberFieldState();
 
@@ -2412,7 +2598,8 @@ class RetroDesktopNumberField extends StatefulWidget {
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(StringProperty('unit', unit, defaultValue: ''))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
-      ..add(StringProperty('helperText', helperText, defaultValue: null));
+      ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null));
   }
 }
 
@@ -2464,7 +2651,7 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
             cursor: off ? SystemMouseCursors.basic : SystemMouseCursors.click,
             child: AnimatedOpacity(
               duration: RetroDesktopMotion.of(context).state,
-              curve: RetroDesktopMotion.of(context).standard,
+              curve: RetroDesktopMotion.of(context).stateCurve,
               opacity: off ? .5 : 1,
               child: retroDesktopFace(
                 states: button.states,
@@ -2477,10 +2664,8 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
                 ),
                 style: w.style,
                 padding: const EdgeInsets.all(RetroDesktopSpacing.s6),
-                child: Icon(
-                  button.isIncrement
-                      ? RetroDesktopGlyphs.plus
-                      : RetroDesktopGlyphs.minus,
+                child: RetroDesktopGlyph(
+                  button.isIncrement ? RawGlyph.add : RawGlyph.remove,
                 ),
               ),
             ),
@@ -2511,10 +2696,10 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         field,
-        if (w.helperText != null)
+        if (retroDesktopWordsOr(w.helper, w.helperText) case final helper?)
           Padding(
             padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-            child: Text(w.helperText!, style: t.textTheme.note),
+            child: RetroDesktopWords(helper, style: t.textTheme.note),
           ),
       ],
     );
@@ -2547,7 +2732,7 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
         // Disabled, the value and its box dim with the buttons.
         child: AnimatedOpacity(
           duration: RetroDesktopMotion.of(context).state,
-          curve: RetroDesktopMotion.of(context).standard,
+          curve: RetroDesktopMotion.of(context).stateCurve,
           opacity: enabled ? 1 : .5,
           child: retroDesktopFace(
             states: {if (!enabled) WidgetState.disabled},
@@ -2658,8 +2843,8 @@ class _NumberInputState extends State<_NumberInput>
         cursor: widget.enabled
             ? SystemMouseCursors.text
             : SystemMouseCursors.basic,
-        // A screen reader's tap puts the keys in it, to type. Its node is the entry's reach, as a text field's: the box a
-        // press reaches and a screen reader outlines.
+        // A screen reader's tap puts the keys in it, to type. Its node is the entry's reach, as a text field's: the box
+        // a press reaches and a screen reader outlines.
         child: Semantics(
           container: true,
           onTap: widget.enabled ? input.focusNode.requestFocus : null,
@@ -2675,7 +2860,8 @@ class _NumberInputState extends State<_NumberInput>
                 readOnly: !widget.enabled,
                 keyboardType: input.keyboardType,
                 inputFormatters: input.inputFormatters,
-                // Enter takes the number and keeps the focus (not onSubmitted, which restarts the text input in a browser).
+                // Enter takes the number and keeps the focus (not onSubmitted, which restarts the text input in a
+                // browser).
                 onEditingComplete: input.onEditingComplete,
                 style: widget.style,
                 textAlign: TextAlign.center,
@@ -2885,11 +3071,11 @@ class _RenderGroup extends RenderBox
   double get gapTo => _gapTo;
 }
 
-/// A named group inside a window: an etched frame, its name standing in the line. It takes no ground colour, so it stands on
-/// the machine and on paper alike.
+/// A named group inside a window: an etched frame, its name standing in the line. It takes no ground colour, so it
+/// stands on the machine and on paper alike.
 ///
 /// ```dart
-/// RetroDesktopGroupBox(title: 'Checklist', icon: RetroDesktopGlyphs.listChecks, count: '6 of 10', child: list)
+/// RetroDesktopGroupBox(title: Text('Checklist'), icon: Icon(RetroDesktopGlyphs.listChecks), count: Text('6 of 10'), child: list)
 /// ```
 class RetroDesktopGroupBox extends StatelessWidget {
   /// Creates a [RetroDesktopGroupBox].
@@ -2903,16 +3089,19 @@ class RetroDesktopGroupBox extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// After the name, in the highlight.
-  final String? count;
+  final Widget? count;
 
   /// The widget displayed inside this part.
   final Widget child;
@@ -2921,7 +3110,11 @@ class RetroDesktopGroupBox extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
-        RetroDesktopStyle.first([style, t.cardTheme], get, const {});
+        RetroDesktopStyle.first(
+          [style, t.groupBoxTheme, t.cardTheme],
+          get,
+          const {},
+        );
     final text = t.textTheme
         .pixel(16, 18)
         .merge(slot((s) => s.textStyle))
@@ -2932,9 +3125,15 @@ class RetroDesktopGroupBox extends StatelessWidget {
           color: slot((s) => s.edge) ?? c.bevelDark,
           width: t.strokes.regular,
         );
-    final outline = (slot((s) => s.shape) ?? t.shapes.medium).copyWith(
-      side: side,
-    );
+    final outline = t.shapes
+        .styled(
+          slot((s) => s.shape),
+          t.shapes.medium,
+          radius: slot((s) => s.borderRadius),
+          corners: slot((s) => s.corners),
+          textDirection: Directionality.of(context),
+        )
+        .copyWith(side: side);
     final padding = t.density.apply(
       slot((s) => s.padding) ??
           const EdgeInsets.fromLTRB(
@@ -2948,7 +3147,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
     final minimum = slot((s) => s.minimumSize) ?? Size.zero;
     // To the window the group is its frame; inside, its name and its rows share keylines (ui_core's alignment.dart).
     return RawKeylineRegion(
-      label: title,
+      label: retroDesktopPlainText(title),
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: minimum.width,
@@ -2966,7 +3165,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (icon != null) ...[
-                    Icon(
+                    retroDesktopGlyph(
                       icon,
                       size: slot((s) => s.iconSize) ?? 16,
                       color: slot((s) => s.foreground) ?? c.text,
@@ -2974,7 +3173,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
                     const SizedBox(width: RetroDesktopSpacing.s8),
                   ],
                   Flexible(
-                    child: Text(
+                    child: RetroDesktopWords(
                       title,
                       style: text,
                       maxLines: 1,
@@ -2984,7 +3183,7 @@ class RetroDesktopGroupBox extends StatelessWidget {
                   ),
                   if (count != null) ...[
                     const SizedBox(width: RetroDesktopSpacing.s8),
-                    Text(
+                    RetroDesktopWords(
                       count!,
                       // A count is a fact about the group, not a selection:
                       // quiet ink, the accent kept for what is chosen or now.
@@ -3015,9 +3214,15 @@ class RetroDesktopGroupBox extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
-      ..add(StringProperty('count', count, defaultValue: null));
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
+      ..add(
+        StringProperty(
+          'count',
+          retroDesktopPlainText(count),
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -3084,7 +3289,7 @@ class RetroDesktopFolderTab {
 /// narrow for them all they scroll sideways, rather than crush.
 ///
 /// ```dart
-/// RetroDesktopTabBar(tabs: const ['Today', 'Later'], onChanged: (i) {}, selectedIndex: 0, counts: ['6', '5'], child: list)
+/// RetroDesktopTabBar(tabs: const [Text('Today'), Text('Later')], onChanged: (i) {}, selectedIndex: 0, counts: ['6', '5'], child: list)
 /// ```
 class RetroDesktopTabBar extends StatefulWidget implements RetroDesktopFlush {
   /// Creates a [RetroDesktopTabBar].
@@ -3100,10 +3305,16 @@ class RetroDesktopTabBar extends StatefulWidget implements RetroDesktopFlush {
   }) : assert(selectedIndex >= 0);
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
-  /// The tabs in reading order.
-  final List<String> tabs;
+  /// The tabs in reading order: each a [Text], drawn in the tab's capitals, or any widget, laid out as given.
+  final List<Widget> tabs;
 
   /// The index of the currently selected item.
   final int selectedIndex;
@@ -3133,7 +3344,7 @@ class RetroDesktopTabBar extends StatefulWidget implements RetroDesktopFlush {
           defaultValue: null,
         ),
       )
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -3163,6 +3374,8 @@ class _TabBarState extends State<RetroDesktopTabBar>
     with TickerProviderStateMixin {
   RawTabController? _controller;
   final _metrics = ValueNotifier(0);
+  // The strip's room, from its scroll view: no tab stands wider (a longer label ends in an ellipsis).
+  final _room = ValueNotifier<double?>(null);
   // The scroller keeps its place when the arrows come and go around it.
   final _scroller = GlobalKey();
   final List<GlobalKey> _tabKeys = [];
@@ -3209,6 +3422,7 @@ class _TabBarState extends State<RetroDesktopTabBar>
       ?..removeListener(_chosen)
       ..dispose();
     _metrics.dispose();
+    _room.dispose();
     super.dispose();
   }
 
@@ -3355,8 +3569,8 @@ class _TabBarState extends State<RetroDesktopTabBar>
           RawTab(
             // A screen reader hears the count after the name, as it reads.
             label: countOf(i) == null
-                ? widget.tabs[i]
-                : '${widget.tabs[i]} ${countOf(i)}',
+                ? retroDesktopPlainText(widget.tabs[i]) ?? ''
+                : '${retroDesktopPlainText(widget.tabs[i]) ?? ''} ${countOf(i)}',
             enabled: widget.onChanged != null,
           ),
       ],
@@ -3413,15 +3627,38 @@ class _TabBarState extends State<RetroDesktopTabBar>
                         12,
                         selected && widget.child != null ? 6 + join : 6,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          RetroDesktopCaps(Text(widget.tabs[i])),
-                          if (count != null) ...[
-                            const SizedBox(width: RetroDesktopSpacing.s6),
-                            RetroDesktopCaps(Text(count)),
+                      // A tab stands no wider than the strip: a label longer than its room ends in an
+                      // ellipsis (a screen reader hears it whole, the tab's label), never cut mid-word at the
+                      // strip's edge.
+                      child: ValueListenableBuilder<double?>(
+                        valueListenable: _room,
+                        builder: (context, room, row) => ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: math.max(
+                              0,
+                              (room ?? MediaQuery.sizeOf(context).width) - 32,
+                            ),
+                          ),
+                          child: row,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: RetroDesktopCaps(
+                                RetroDesktopWords(
+                                  widget.tabs[i],
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ),
+                            if (count != null) ...[
+                              const SizedBox(width: RetroDesktopSpacing.s6),
+                              RetroDesktopCaps(Text(count)),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),
@@ -3435,7 +3672,6 @@ class _TabBarState extends State<RetroDesktopTabBar>
     // Tabs too wide for their room scroll sideways, and then show it: a pair of
     // arrows at the row's end, as a tab control did when its tabs overflowed
     // (a tab cut at the edge, alone, read as broken).
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final tabs = ListenableBuilder(
       listenable: _metrics,
       builder: (context, child) {
@@ -3462,17 +3698,13 @@ class _TabBarState extends State<RetroDesktopTabBar>
                 spacing: RetroDesktopSpacing.s2,
                 children: [
                   RetroDesktopIconButton(
-                    rtl
-                        ? RetroDesktopGlyphs.chevronRight
-                        : RetroDesktopGlyphs.chevronLeft,
+                    const RetroDesktopGlyph(RawGlyph.chevronStart),
                     semanticLabel: words.earlierTabs,
                     size: RetroDesktopButtonSize.small,
                     onPressed: p.pixels > 0 ? () => _step(-1) : null,
                   ),
                   RetroDesktopIconButton(
-                    rtl
-                        ? RetroDesktopGlyphs.chevronLeft
-                        : RetroDesktopGlyphs.chevronRight,
+                    const RetroDesktopGlyph(RawGlyph.chevronEnd),
                     semanticLabel: words.laterTabs,
                     size: RetroDesktopButtonSize.small,
                     onPressed: p.pixels < p.maxScrollExtent
@@ -3497,6 +3729,10 @@ class _TabBarState extends State<RetroDesktopTabBar>
           if (from != null && from.mounted) {
             _strip = Scrollable.maybeOf(from)?.position;
             _metrics.value++;
+            final strip = _strip;
+            if (strip != null && strip.hasViewportDimension) {
+              _room.value = strip.viewportDimension;
+            }
           }
           return false;
         },
@@ -3520,10 +3756,12 @@ class _TabBarState extends State<RetroDesktopTabBar>
       panel: RawKeylineRegion(
         label: widget.tabs.isEmpty
             ? null
-            : widget.tabs[widget.selectedIndex.clamp(
-                0,
-                widget.tabs.length - 1,
-              )],
+            : retroDesktopPlainText(
+                widget.tabs[widget.selectedIndex.clamp(
+                  0,
+                  widget.tabs.length - 1,
+                )],
+              ),
         child: retroDesktopFace(
           states: const {},
           component: t.cardTheme,

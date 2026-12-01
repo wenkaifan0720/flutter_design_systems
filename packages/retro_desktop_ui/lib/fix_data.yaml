@@ -56,49 +56,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'isError'
-  - title: "Use RetroDesktopSearchField's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopSearchField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopSearchField'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'RetroDesktopSearchField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopSearchField'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
   - title: "Use RetroDesktopInputOtp's new parameter names"
     date: 2026-11-23
     element:
@@ -107,26 +64,8 @@ transforms:
       inClass: 'RetroDesktopInputOtp'
     changes:
       - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
         oldName: 'obscure'
         newName: 'obscureText'
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopInputOtp'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
   - title: "Rename to 'obscureText'"
     date: 2026-11-23
     element:
@@ -136,263 +75,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'obscureText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopInputOtp'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopInputOtp'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Use RetroDesktopSelect's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopSelect'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopSelect'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopSelect'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopSelect'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Use RetroDesktopRadioGroup's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopRadioGroup'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopRadioGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopRadioGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Use RetroDesktopPasswordField's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopPasswordField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopPasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopPasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'RetroDesktopPasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopPasswordField'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Use RetroDesktopInputGroup's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopInputGroup'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopInputGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopInputGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'RetroDesktopInputGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopInputGroup'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Use RetroDesktopCombobox's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopCombobox'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopCombobox'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopCombobox'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'RetroDesktopCombobox'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopCombobox'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
   - title: "Use RetroDesktopDatePicker's new parameter names"
     date: 2026-11-23
     element:
@@ -731,15 +413,6 @@ transforms:
     element:
       uris: *uris
       field: 'c'
-      inClass: 'RetroDesktopArrowButtonPainter'
-    changes:
-      - kind: 'rename'
-        newName: 'colors'
-  - title: "Rename to 'colors'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'c'
       inClass: 'RetroDesktopDeskPainter'
     changes:
       - kind: 'rename'
@@ -792,116 +465,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'waitDuration'
-  - title: "Use RetroDesktopTextField's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopTextField'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'RetroDesktopTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
-  - title: "Use RetroDesktopTextArea's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopTextArea'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'RetroDesktopTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'RetroDesktopTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopTextArea'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
   - title: "Use RetroDesktopFormField's new parameter names"
     date: 2026-11-23
     element:
@@ -909,12 +472,6 @@ transforms:
       constructor: ''
       inClass: 'RetroDesktopFormField'
     changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
       - kind: 'renameParameter'
         oldName: 'help'
         newName: 'helperText'
@@ -927,24 +484,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'helperText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopFormField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'RetroDesktopFormField'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
   - title: "Use RetroDesktopInput's new parameter names"
     date: 2026-11-23
     element:
@@ -976,25 +515,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'hintText'
-  - title: "Use RetroDesktopDateRangePicker's new parameter names"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'RetroDesktopDateRangePicker'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-23
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'RetroDesktopDateRangePicker'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
   - title: "Rename to 'textTheme'"
     date: 2026-11-23
     element:
@@ -1034,17 +554,6 @@ transforms:
     changes:
       - kind: 'removeParameter'
         name: 'bottom'
-  # 0.2.0: the look's motion is its own (instant, as the period was), not a setting.
-  - title: "Remove 'motion'"
-    date: 2026-11-14
-    element:
-      uris: ['package:retro_desktop_ui/retro_desktop_ui.dart']
-      method: 'copyWith'
-      inClass: 'RetroDesktopThemeData'
-    changes:
-      - kind: 'removeParameter'
-        name: 'motion'
-  # 0.8.0: a control's label is the words it draws; a name only a screen reader hears is semanticLabel.
   - title: "Rename to 'semanticLabel'"
     date: 2026-11-26
     element:
@@ -1721,3 +1230,177 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'initialValue'
+  - title: "Use RetroDesktopTextField"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      class: 'RetroDesktopInput'
+    changes:
+      - kind: 'rename'
+        newName: 'RetroDesktopTextField'
+  - title: "Use RetroDesktopRangeSlider's new parameter name"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'RetroDesktopRangeSlider'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'semanticFormatterCallback'
+        newName: 'valueLabel'
+  - title: "Rename to 'valueLabel'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      field: 'semanticFormatterCallback'
+      inClass: 'RetroDesktopRangeSlider'
+    changes:
+      - kind: 'rename'
+        newName: 'valueLabel'
+  # 1.0.0: the host and the preview take the theme by day and by night as RetroDesktopApp does (theme, darkTheme).
+  - title: "Use RetroDesktopHost's new parameter names"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'RetroDesktopHost'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'light'
+        newName: 'theme'
+      - kind: 'renameParameter'
+        oldName: 'dark'
+        newName: 'darkTheme'
+  - title: "Rename to 'theme'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      field: 'light'
+      inClass: 'RetroDesktopHost'
+    changes:
+      - kind: 'rename'
+        newName: 'theme'
+  - title: "Rename to 'darkTheme'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      field: 'dark'
+      inClass: 'RetroDesktopHost'
+    changes:
+      - kind: 'rename'
+        newName: 'darkTheme'
+  - title: "Use RetroDesktopPreview's new parameter names"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'RetroDesktopPreview'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'light'
+        newName: 'theme'
+      - kind: 'renameParameter'
+        oldName: 'dark'
+        newName: 'darkTheme'
+  - title: "Rename to 'theme'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      field: 'light'
+      inClass: 'RetroDesktopPreview'
+    changes:
+      - kind: 'rename'
+        newName: 'theme'
+  - title: "Rename to 'darkTheme'"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      field: 'dark'
+      inClass: 'RetroDesktopPreview'
+    changes:
+      - kind: 'rename'
+        newName: 'darkTheme'
+  # 2.0.0: the faces are ui_core's RawTypeface (a family with its package, fallback and cap height), and the timings a
+  # theme's motion gives are read by role: the curve a state change, a raised surface and a leaving one follow.
+  - title: "Use RetroDesktopTypeface's RawTypeface faces"
+    date: 2026-11-30
+    element:
+      uris: *uris
+      constructor: ''
+      inClass: 'RetroDesktopTypeface'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'chrome'
+        style: optional_named
+        argumentValue:
+          expression: 'RawTypeface(family: {% family %})'
+          requiredIf: "chromeFamily != ''"
+          variables:
+            family:
+              kind: 'fragment'
+              value: 'arguments[chromeFamily]'
+            chromeFamily:
+              kind: 'fragment'
+              value: 'arguments[chromeFamily]'
+      - kind: 'removeParameter'
+        name: 'chromeFamily'
+      - kind: 'addParameter'
+        index: 1
+        name: 'body'
+        style: optional_named
+        argumentValue:
+          expression: 'RawTypeface(family: {% family %})'
+          requiredIf: "bodyFamily != ''"
+          variables:
+            family:
+              kind: 'fragment'
+              value: 'arguments[bodyFamily]'
+            bodyFamily:
+              kind: 'fragment'
+              value: 'arguments[bodyFamily]'
+      - kind: 'removeParameter'
+        name: 'bodyFamily'
+      - kind: 'addParameter'
+        index: 2
+        name: 'mono'
+        style: optional_named
+        argumentValue:
+          expression: 'RawTypeface(family: {% family %})'
+          requiredIf: "monoFamily != ''"
+          variables:
+            family:
+              kind: 'fragment'
+              value: 'arguments[monoFamily]'
+            monoFamily:
+              kind: 'fragment'
+              value: 'arguments[monoFamily]'
+      - kind: 'removeParameter'
+        name: 'monoFamily'
+  - title: "Rename to 'stateCurve'"
+    date: 2026-11-30
+    element:
+      uris: *uris
+      getter: 'standard'
+      inClass: 'RetroDesktopTimings'
+    changes:
+      - kind: 'rename'
+        newName: 'stateCurve'
+  - title: "Rename to 'raiseCurve'"
+    date: 2026-11-30
+    element:
+      uris: *uris
+      getter: 'enter'
+      inClass: 'RetroDesktopTimings'
+    changes:
+      - kind: 'rename'
+        newName: 'raiseCurve'
+  - title: "Rename to 'leaveCurve'"
+    date: 2026-11-30
+    element:
+      uris: *uris
+      getter: 'exit'
+      inClass: 'RetroDesktopTimings'
+    changes:
+      - kind: 'rename'
+        newName: 'leaveCurve'

@@ -14,7 +14,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   sections: [
     kitSection('Type', children: [const _Type()]),
     kitSection('Colour', children: [const _Swatches()]),
-    kitSection('Palettes', children: [const _Palettes()]),
+    kitSection('Your own colour', children: [const _Palettes()]),
     kitSection(
       'Keyboard and pointer states',
       children: [const _InteractionStates()],
@@ -52,14 +52,17 @@ class _InteractionStatesState extends State<_InteractionStates> {
     spacing: 12,
     runSpacing: 12,
     children: [
-      RetroDesktopButton('Activate', onPressed: () => setState(() => count++)),
-      const RetroDesktopButton('Disabled', onPressed: null),
+      RetroDesktopButton(
+        Text('Activate'),
+        onPressed: () => setState(() => count++),
+      ),
+      const RetroDesktopButton(Text('Disabled'), onPressed: null),
       Text('Tab to it, then Enter or Space. Activations: $count'),
     ],
   );
 }
 
-Widget kitSpecimenBeside() => RetroDesktopBeside(
+Widget kitSpecimenBeside() => KitBeside(
   object: RetroDesktopDeskArt(RetroDesktopDeskMark.disk),
   child: RetroDesktopDescriptionList([
     RetroDesktopFact('Holds', '1.4 GB'),
@@ -72,7 +75,7 @@ class _Type extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context).textTheme;
-    return RetroDesktopColumn(
+    return KitColumn(
       gap: 8,
       children: [
         Text('14:40', style: t.big),
@@ -118,7 +121,7 @@ class _Swatches extends StatelessWidget {
       return width > w ? width : w;
     });
     return LayoutBuilder(
-      builder: (context, box) => RetroDesktopGridOf(
+      builder: (context, box) => KitGrid(
         columns: box.hasBoundedWidth
             ? ((box.maxWidth + 8) / (widest.ceilToDouble() + 8)).floor().clamp(
                 1,
@@ -129,7 +132,7 @@ class _Swatches extends StatelessWidget {
         runGap: 8,
         children: [
           for (final (name, colour) in colours)
-            RetroDesktopColumn(
+            KitColumn(
               gap: 4,
               children: [
                 SizedBox(
@@ -150,8 +153,30 @@ class _Swatches extends StatelessWidget {
   }
 }
 
-// Each of the six palettes (RetroDesktopThemeData.presets, the default first) in the page's brightness: its name over
-// its desk, window, paper, highlight, tint and ink.
+// Each palette in the page's brightness, its name over its desk, window, paper, highlight, tint and ink: Classic beside
+// two of an app's own, each from one colour (RetroDesktopThemeData.from).
+List<(String, RetroDesktopThemeData)> _palettesAt(Brightness b) => [
+  ('Classic', RetroDesktopThemeData.classic(b)),
+  (
+    'from(primary: teal)',
+    RetroDesktopThemeData.from(
+      primary: b == Brightness.dark
+          ? const Color(0xFF5FD3E0)
+          : const Color(0xFF00626F),
+      brightness: b,
+    ),
+  ),
+  (
+    'from(primary: plum)',
+    RetroDesktopThemeData.from(
+      primary: b == Brightness.dark
+          ? const Color(0xFFFF8FBC)
+          : const Color(0xFFA81C57),
+      brightness: b,
+    ),
+  ),
+];
+
 class _Palettes extends StatelessWidget {
   const _Palettes();
   @override
@@ -159,14 +184,14 @@ class _Palettes extends StatelessWidget {
     final theme = RetroDesktopTheme.of(context);
     final c = theme.colors;
     final caption = theme.textTheme.caption.copyWith(color: c.text);
-    return RetroDesktopColumn(
+    return KitColumn(
       gap: 8,
       children: [
-        for (final id in RetroDesktopThemeData.presets)
-          RetroDesktopColumn(
+        for (final (name, palette) in _palettesAt(c.brightness))
+          KitColumn(
             gap: 4,
             children: [
-              Text(id[0].toUpperCase() + id.substring(1), style: caption),
+              Text(name, style: caption),
               ExcludeSemantics(
                 child: SizedBox(
                   height: 24,
@@ -180,7 +205,7 @@ class _Palettes extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final (i, colour) in _strip(
-                          RetroDesktopThemeData.preset(id, c.brightness).colors,
+                          palette.colors,
                         ).indexed) ...[
                           if (i > 0)
                             SizedBox(

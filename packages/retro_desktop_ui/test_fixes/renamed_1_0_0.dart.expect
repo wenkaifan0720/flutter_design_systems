@@ -1,0 +1,23 @@
+// Each name retro_desktop_ui 1.0.0 renamed or folded, used once; dart fix moves it (renamed_1_0_0.dart.expect).
+import 'package:retro_desktop_ui/retro_desktop_parts.dart';
+
+dynamic any;
+
+void constructors() {
+  RetroDesktopRangeSlider(values: any, valueLabel: any);
+  RetroDesktopTextField(hintText: any, onChanged: any);
+}
+
+void hosts(RetroDesktopHost host, RetroDesktopPreview preview) {
+  RetroDesktopHost(theme: any, darkTheme: any, child: any);
+  RetroDesktopPreview(theme: any, darkTheme: any, child: any);
+  any = host.theme;
+  any = host.darkTheme;
+  any = preview.theme;
+  any = preview.darkTheme;
+}
+
+void getters(RetroDesktopRangeSlider range, RetroDesktopTextField input) {
+  any = range.valueLabel;
+  any = input.hintText;
+}

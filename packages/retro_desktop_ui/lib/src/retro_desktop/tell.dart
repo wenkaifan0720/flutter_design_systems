@@ -8,22 +8,24 @@ import 'package:ui_core/ui_core.dart';
 import 'behavior.dart';
 import 'component_themes.dart';
 import 'acts.dart';
-import 'internal/face.dart';
+import 'parts/face.dart';
 import 'frames.dart';
 import 'glyphs.dart';
 import 'localizations.dart';
-import 'layout.dart';
+import 'parts/layout.dart';
 import 'theme.dart';
 import 'tone.dart';
-import 'internal/caps.dart';
-import 'internal/marks.dart';
+import 'parts/caps.dart';
+import 'parts/marks.dart';
 import 'pixels.dart';
 import 'tokens.dart';
+import 'shapes.dart' show RetroDesktopBusyMark;
+import 'parts/words.dart';
 
 /// A semantic notice using the desktop alert window and a tone-specific glyph.
 ///
 /// ```dart
-/// RetroDesktopBanner(title: 'Saved', message: 'Your changes are ready.', tone: RetroDesktopTone.success)
+/// RetroDesktopBanner(title: Text('Saved'), message: Text('Your changes are ready.'), tone: RetroDesktopTone.success)
 /// ```
 class RetroDesktopBanner extends StatelessWidget {
   /// Creates a [RetroDesktopBanner].
@@ -41,6 +43,12 @@ class RetroDesktopBanner extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// Whether changes are announced as a live region.
@@ -50,10 +58,10 @@ class RetroDesktopBanner extends StatelessWidget {
   final Widget? mark;
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The message displayed to the user.
-  final String? message;
+  final Widget? message;
 
   /// Overrides the accessible name of the dismiss action.
   final String? dismissLabel;
@@ -75,18 +83,20 @@ class RetroDesktopBanner extends StatelessWidget {
     liveRegion: live,
     mark: mark,
     body: message,
-    icon: switch (tone) {
-      RetroDesktopTone.info => RetroDesktopGlyphs.info,
-      RetroDesktopTone.success => RetroDesktopGlyphs.circleCheck,
-      RetroDesktopTone.warning => RetroDesktopGlyphs.triangleAlert,
-      RetroDesktopTone.danger => RetroDesktopGlyphs.circleAlert,
-    },
+    icon: RetroDesktopGlyph(switch (tone) {
+      RetroDesktopTone.info => RawGlyph.info,
+      RetroDesktopTone.success => RawGlyph.success,
+      RetroDesktopTone.warning => RawGlyph.warning,
+      RetroDesktopTone.danger => RawGlyph.error,
+    }),
     actions: [
       ...actions,
       if (onDismissed != null)
         RetroDesktopButton(
-          dismissLabel ??
-              RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+          Text(
+            dismissLabel ??
+                RawWidgetsLocalizations.of(context).modalBarrierDismissLabel,
+          ),
           onPressed: onDismissed,
         ),
     ],
@@ -104,8 +114,14 @@ class RetroDesktopBanner extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('live', value: live, ifFalse: 'live: false'))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'message',
+          retroDesktopPlainText(message),
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('dismissLabel', dismissLabel, defaultValue: null))
       ..add(
         EnumProperty<RetroDesktopTone>(
@@ -143,6 +159,12 @@ class RetroDesktopBadge extends StatelessWidget {
   final Widget? child;
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -210,10 +232,11 @@ class RetroDesktopCircularProgressIndicator extends StatefulWidget {
     this.semanticLabel,
     this.size = 32,
     this.style,
-  }) : assert(value == null || (value >= 0 && value <= 1)),
-       assert(size >= 12);
+  }) : assert(value == null || (value >= 0 && value <= 1));
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground` and `minimumSize`.
   final RetroDesktopStyle? style;
 
   /// The current value to display or edit.
@@ -306,12 +329,15 @@ class _ProgressState extends State<RetroDesktopCircularProgressIndicator>
               // and the hourglass runs its sand through and turns again.
               final turn =
                   widget.value ??
-                  (t.chisel
+                  (t.busy == RetroDesktopBusyMark.hourglass
                       ? _animation.value
                       : (_animation.value * 12).floor() / 12);
               return RetroDesktopPixelPaint(
                 painter: RetroDesktopArtPainter(
-                  retroDesktopBusyRows(chisel: t.chisel, progress: turn),
+                  retroDesktopBusyRows(
+                    chisel: t.busy == RetroDesktopBusyMark.hourglass,
+                    progress: turn,
+                  ),
                   {
                     'k': const Color(0xff000000),
                     'w': slot((s) => s.fill) ?? const Color(0xffffffff),
@@ -346,6 +372,8 @@ class RetroDesktopSkeleton extends StatelessWidget {
   }) : assert(lines > 0);
 
   /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill` and `minimumSize`.
   final RetroDesktopStyle? style;
 
   /// The number of visible text or placeholder lines.
@@ -440,12 +468,13 @@ class _Dither extends RetroDesktopPixelPainter {
 /// A completed operation, with an arbitrary art or content slot.
 ///
 /// ```dart
-/// RetroDesktopSuccessState(title: 'All done', message: 'Your files are saved.')
+/// RetroDesktopSuccessState(title: Text('All done'), message: Text('Your files are saved.'))
 /// ```
 class RetroDesktopSuccessState extends StatelessWidget {
   /// Creates a [RetroDesktopSuccessState].
   const RetroDesktopSuccessState({
     super.key,
+    this.style,
     required this.title,
     this.message,
     this.child,
@@ -453,18 +482,32 @@ class RetroDesktopSuccessState extends StatelessWidget {
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The message displayed to the user.
-  final String? message;
+  final Widget? message;
 
   /// The widget displayed inside this part.
   final Widget? child;
 
   /// An optional action shown beside the content.
   final Widget? action;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).statusTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return Semantics(
       liveRegion: true,
@@ -474,13 +517,21 @@ class RetroDesktopSuccessState extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             child ??
-                Icon(RetroDesktopGlyphs.check, size: 40, color: t.colors.text),
+                RetroDesktopGlyph(
+                  RawGlyph.check,
+                  size: 40,
+                  color: t.colors.text,
+                ),
             const SizedBox(height: RetroDesktopSpacing.s12),
-            Text(title, textAlign: TextAlign.center, style: t.textTheme.head),
+            RetroDesktopWords(
+              title,
+              textAlign: TextAlign.center,
+              style: t.textTheme.head,
+            ),
             if (message != null)
               Padding(
                 padding: const EdgeInsets.only(top: RetroDesktopSpacing.s8),
-                child: Text(
+                child: RetroDesktopWords(
                   message!,
                   textAlign: TextAlign.center,
                   style: t.textTheme.body,
@@ -500,21 +551,35 @@ class RetroDesktopSuccessState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null));
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'message',
+          retroDesktopPlainText(message),
+          defaultValue: null,
+        ),
+      );
   }
 }
 
 /// An empty area with caller-owned words, optional artwork and a next action.
 ///
 /// ```dart
-/// RetroDesktopEmptyState(title: 'No documents', message: 'Create a document to get started.')
+/// RetroDesktopEmptyState(title: Text('No documents'), message: Text('Create a document to get started.'))
 /// ```
 class RetroDesktopEmptyState extends StatelessWidget {
   /// Creates a [RetroDesktopEmptyState].
   const RetroDesktopEmptyState({
     super.key,
+    this.style,
     required this.title,
     this.message,
     this.art,
@@ -522,18 +587,32 @@ class RetroDesktopEmptyState extends StatelessWidget {
   });
 
   /// The heading displayed above the content.
-  final String title;
+  final Widget title;
 
   /// The message displayed to the user.
-  final String? message;
+  final Widget? message;
 
   /// Optional caller-supplied illustration or decoration.
   final Widget? art;
 
   /// An optional action shown beside the content.
   final Widget? action;
+
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).statusTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     return Padding(
       padding: const EdgeInsets.all(RetroDesktopSpacing.s24),
@@ -549,11 +628,15 @@ class RetroDesktopEmptyState extends StatelessWidget {
               color: t.colors.textSecondary,
             ),
           const SizedBox(height: RetroDesktopSpacing.s12),
-          Text(title, textAlign: TextAlign.center, style: t.textTheme.head),
+          RetroDesktopWords(
+            title,
+            textAlign: TextAlign.center,
+            style: t.textTheme.head,
+          ),
           if (message != null)
             Padding(
               padding: const EdgeInsets.only(top: RetroDesktopSpacing.s8),
-              child: Text(
+              child: RetroDesktopWords(
                 message!,
                 textAlign: TextAlign.center,
                 style: t.textTheme.body,
@@ -572,8 +655,21 @@ class RetroDesktopEmptyState extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null));
+      ..add(StringProperty('title', retroDesktopPlainText(title)))
+      ..add(
+        StringProperty(
+          'message',
+          retroDesktopPlainText(message),
+          defaultValue: null,
+        ),
+      );
   }
 }

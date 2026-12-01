@@ -304,6 +304,8 @@ class RetroDesktopModalWatch extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('open', retroDesktopModals.value.length));
+    properties
+      ..add(IntProperty('open', retroDesktopModals.value.length))
+      ..add(ObjectFlagProperty<WidgetBuilder>.has('builder', builder));
   }
 }

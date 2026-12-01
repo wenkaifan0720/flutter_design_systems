@@ -144,9 +144,9 @@ class RetroDesktopDeskArt extends StatelessWidget {
   }
 }
 
-/// Marks on the desktop itself: a disk, a floppy and a bin, each with its name, in the rail at a desktop's end with the last
-/// at the rail's foot. They carry no data: use them for the app's own places or leave them out. On a phone they show only
-/// on a page that says `whole`.
+/// Marks on the desktop itself: a disk, a floppy and a bin, each with its name, in the rail at a desktop's end with the
+/// last at the rail's foot. They carry no data: use them for the app's own places or leave them out. On a phone they
+/// show only on a page that says `whole`.
 ///
 /// ```dart
 /// RetroDesktopDeskMarks(marks: const [(RetroDesktopDeskMark.disk, 'Studio'), (RetroDesktopDeskMark.bin, 'Bin')])
@@ -369,7 +369,8 @@ class _FilePainter extends RetroDesktopPixelPainter {
       o.c != c || o.art != art || o.selected != selected;
 }
 
-/// What `RetroDesktopObjectArt` draws: a folder, a file's page of each `RetroDesktopFileArt`, a disk, a floppy or a bin.
+/// What `RetroDesktopObjectArt` draws: a folder, a file's page of each `RetroDesktopFileArt`, a disk, a floppy or a
+/// bin.
 enum RetroDesktopObject {
   /// The folder illustration used only as example content.
   folder,
@@ -400,8 +401,9 @@ enum RetroDesktopObject {
 }
 
 /// One of the look's own objects drawn large, in the middle of the room it is given: for a piece with no picture of its
-/// own, so a shelf of them reads as things and not as missing pictures. Its pixels grow by whole device pixels, as far as
-/// [fill] of the room allows, so they stay square and sharp. `RetroDesktopPictureCard(art:)` stands one in its picture.
+/// own, so a shelf of them reads as things and not as missing pictures. Its pixels grow by whole device pixels, as far
+/// as [fill] of the room allows, so they stay square and sharp. `RetroDesktopPictureCard(art:)` stands one in its
+/// picture.
 ///
 /// ```dart
 /// RetroDesktopObjectArt(RetroDesktopObject.folder)
@@ -497,7 +499,7 @@ class RetroDesktopFolderArt extends StatelessWidget {
   final bool selected;
 
   /// The glyph shown with the content.
-  final IconData? icon;
+  final Widget? icon;
   @override
   Widget build(BuildContext context) {
     final c = RetroDesktopTheme.of(context).colors;
@@ -512,7 +514,7 @@ class RetroDesktopFolderArt extends StatelessWidget {
                 padding: const EdgeInsets.only(left: 20, top: 19),
                 child: Align(
                   alignment: Alignment.topLeft,
-                  child: Icon(
+                  child: retroDesktopGlyph(
                     icon,
                     size: 16,
                     color: selected
@@ -532,7 +534,7 @@ class RetroDesktopFolderArt extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null));
   }
 }
 

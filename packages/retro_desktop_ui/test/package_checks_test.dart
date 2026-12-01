@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
+import 'palettes.dart';
+
 void main() {
   test('the README works as an adopter follows it', () async {
     const check = DesignReadmeCheck(look: 'Retro Desktop');
@@ -48,12 +50,9 @@ void main() {
   // the mark inside it, as the period's one balloon said anything.
   test("the alert pictures' inks stay apart in each palette", () {
     const DesignToneCheck(look: 'Retro Desktop').check([
-      for (final palette in RetroDesktopThemeData.palettes)
+      for (final palette in namedPalettes)
         for (final brightness in Brightness.values)
-          if (RetroDesktopThemeData.preset(
-                palette.id,
-                brightness,
-              ).colors.illustration
+          if (paletteTheme(palette.id, brightness).colors.illustration
               case final inks)
             DesignToneSet(
               palette: palette.label,

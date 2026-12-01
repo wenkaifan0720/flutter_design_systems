@@ -11,10 +11,11 @@ import 'acts.dart';
 import 'behavior.dart' show RetroDesktopMotion;
 import 'component_themes.dart';
 import 'controls.dart';
+
 import 'glyphs.dart';
-import 'internal/caps.dart';
-import 'internal/face.dart';
-import 'layout.dart';
+import 'parts/caps.dart';
+import 'parts/face.dart';
+import 'parts/layout.dart';
 import 'localizations.dart';
 import 'pixels.dart';
 import 'press.dart';
@@ -34,9 +35,8 @@ class RetroDesktopBreadcrumbItem {
   final VoidCallback? onPressed;
 }
 
-/// The trail of folders above the current page, as the Finder's path bar
-/// reads: quiet names joined by small triangles, the last one the page you
-/// are on. A place with [RetroDesktopBreadcrumbItem.onPressed] is a link.
+/// The trail of folders above the current page, as a file browser's path bar reads: quiet names joined by small
+/// triangles, the last one the page you are on. A place with [RetroDesktopBreadcrumbItem.onPressed] is a link.
 ///
 /// ```dart
 /// RetroDesktopBreadcrumb(items: [RetroDesktopBreadcrumbItem('Everything', onPressed: () {}), RetroDesktopBreadcrumbItem('Letters')])
@@ -45,6 +45,7 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
   /// Creates a [RetroDesktopBreadcrumb].
   const RetroDesktopBreadcrumb({
     super.key,
+    this.style,
     required this.items,
     this.semanticLabel,
   });
@@ -55,8 +56,21 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
   /// The trail's accessible name; defaults to the localized "Breadcrumbs".
   final String? semanticLabel;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).breadcrumbTheme,
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -130,6 +144,13 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<RetroDesktopBreadcrumbItem>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -168,6 +189,12 @@ class RetroDesktopPagination extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides the page buttons' component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The pages shown, with null where a run of pages folds. [most] is how
@@ -201,7 +228,6 @@ class RetroDesktopPagination extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final words = RetroDesktopLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final live = onChanged != null;
     // Every place is a full touch target; the pager stays one line, folding
     // more pages away as the width shrinks.
@@ -240,9 +266,7 @@ class RetroDesktopPagination extends StatelessWidget {
             spacing: gap,
             children: [
               RetroDesktopIconButton(
-                rtl
-                    ? RetroDesktopGlyphs.chevronRight
-                    : RetroDesktopGlyphs.chevronLeft,
+                const RetroDesktopGlyph(RawGlyph.chevronStart),
                 semanticLabel: RawWidgetsLocalizations.of(context)
                     .previousPageTooltip,
                 size: RetroDesktopButtonSize.small,
@@ -299,14 +323,15 @@ class RetroDesktopPagination extends StatelessWidget {
                           scale: t.chisel
                               ? RetroDesktopFaceScale.button
                               : RetroDesktopFaceScale.control,
-                          component: t.segmentedButtonTheme,
+                          component: t.paginationTheme.over(
+                            t.segmentedButtonTheme,
+                          ),
                           style: style,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 8,
                             vertical: 4,
                           ),
                           child: RetroDesktopCaps(
-                            style: t.textTheme.figure,
                             Text(
                               words.formatInteger(i + 1),
                               textAlign: TextAlign.center,
@@ -321,9 +346,7 @@ class RetroDesktopPagination extends StatelessWidget {
                       ),
                     ),
               RetroDesktopIconButton(
-                rtl
-                    ? RetroDesktopGlyphs.chevronLeft
-                    : RetroDesktopGlyphs.chevronRight,
+                const RetroDesktopGlyph(RawGlyph.chevronEnd),
                 semanticLabel: RawWidgetsLocalizations.of(context)
                     .nextPageTooltip,
                 size: RetroDesktopButtonSize.small,
@@ -371,6 +394,7 @@ class RetroDesktopRating extends StatefulWidget {
   /// Creates a [RetroDesktopRating].
   const RetroDesktopRating({
     super.key,
+    this.style,
     required this.semanticLabel,
     required this.value,
     this.max = 5,
@@ -395,12 +419,25 @@ class RetroDesktopRating extends StatefulWidget {
   /// Reports the stars chosen; null shows a still reading.
   final ValueChanged<int>? onChanged;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
   State<RetroDesktopRating> createState() => _RatingState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(StringProperty('semanticLabel', semanticLabel))
@@ -412,6 +449,22 @@ class RetroDesktopRating extends StatefulWidget {
 
 class _RatingState extends State<RetroDesktopRating> {
   final _focus = FocusNode(debugLabel: 'rating');
+  // The ring shows while the keyboard brought the focus, as ui_core's parts decide it: a press that takes the focus
+  // draws none.
+  bool _ringShown = false;
+  late final RawFocusShown _shown = RawFocusShown((on) {
+    if (mounted && on != _ringShown) setState(() => _ringShown = on);
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    // Heard from the start, so the press that brings the focus counts.
+    _shown.value;
+    _focus.addListener(_focusMoved);
+  }
+
+  void _focusMoved() => _shown.onFocusChange(_focus.hasFocus);
   List<GlobalKey> _stars = const [];
   // The star a pointer went down on, from 1, while it is down; and where.
   int? _held;
@@ -419,7 +472,10 @@ class _RatingState extends State<RetroDesktopRating> {
 
   @override
   void dispose() {
-    _focus.dispose();
+    _focus
+      ..removeListener(_focusMoved)
+      ..dispose();
+    _shown.dispose();
     super.dispose();
   }
 
@@ -439,7 +495,14 @@ class _RatingState extends State<RetroDesktopRating> {
   bool get _takes => widget.onChanged != null && widget.enabled;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: RetroDesktopTheme.of(context).ratingTheme,
+    style: widget.style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final w = widget;
@@ -495,7 +558,7 @@ class _RatingState extends State<RetroDesktopRating> {
         child: RetroDesktopReach(
           child: AnimatedOpacity(
             duration: RetroDesktopMotion.of(context).state,
-            curve: RetroDesktopMotion.of(context).standard,
+            curve: RetroDesktopMotion.of(context).stateCurve,
             opacity: item.states.contains(WidgetState.disabled) ? .5 : 1,
             child: Padding(
               padding: const EdgeInsets.all(RetroDesktopSpacing.px),
@@ -574,13 +637,10 @@ class _RatingState extends State<RetroDesktopRating> {
             horizontal: math.max(0, across),
             vertical: math.max(0, down),
           ),
-          child: ListenableBuilder(
-            listenable: _focus,
-            builder: (context, _) => RetroDesktopHighlight(
-              shape: t.shapes.small,
-              focused: _focus.hasFocus,
-              child: const SizedBox.expand(),
-            ),
+          child: RetroDesktopHighlight(
+            shape: t.shapes.small,
+            focused: _ringShown,
+            child: const SizedBox.expand(),
           ),
         );
       },
@@ -704,6 +764,12 @@ class RetroDesktopFileUpload extends StatelessWidget {
   final ValueChanged<int>? onRemove;
 
   /// Overrides the well's component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -744,8 +810,8 @@ class RetroDesktopFileUpload extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  RetroDesktopGlyphs.upload,
+                RetroDesktopGlyph(
+                  RawGlyph.upload,
                   size: 28,
                   color: active ? c.highlight : c.textSecondary,
                 ),
@@ -766,7 +832,7 @@ class RetroDesktopFileUpload extends StatelessWidget {
                 if (onChoose != null) ...[
                   const SizedBox(height: RetroDesktopSpacing.s12),
                   RetroDesktopButton(
-                    words.chooseFiles,
+                    Text(words.chooseFiles),
                     size: RetroDesktopButtonSize.small,
                     onPressed: onChoose,
                   ),
@@ -795,7 +861,7 @@ class RetroDesktopFileUpload extends StatelessWidget {
                   ),
                   if (onRemove != null)
                     RetroDesktopIconButton(
-                      RetroDesktopGlyphs.x,
+                      const RetroDesktopGlyph(RawGlyph.close),
                       semanticLabel: '${words.removeFile} ${files[i]}',
                       size: RetroDesktopButtonSize.small,
                       onPressed: () => onRemove!(i),

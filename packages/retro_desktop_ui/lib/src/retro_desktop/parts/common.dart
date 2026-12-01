@@ -1,7 +1,8 @@
-// Pieces several parts share: a raised panel, a lit row, a held segment, a bare editor and a sunken box. Not part
-// of the public API (the barrel does not export internal/).
+// Pieces several parts share: a raised panel, a lit row, a held segment, a bare editor and a sunken box. The parts
+// library (retro_desktop_parts.dart) exports them, for an app's own parts and for a copied one.
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
     show GestureBinding, PointerDownEvent, PointerEvent, PointerHoverEvent;
 import 'package:material_ui/material_ui.dart';
@@ -11,13 +12,14 @@ import 'package:flutter/services.dart'
 
 import '../component_themes.dart';
 import '../editing.dart';
-import '../layout.dart' show RetroDesktopReach;
+import 'layout.dart' show RetroDesktopReach;
 import '../pixels.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import 'caps.dart';
 import 'face.dart';
 import '../tokens.dart';
+import 'words.dart';
 
 /// Whether the last input was a key (else the pointer's press or move): a menu lights its focused row only for the
 /// keyboard, as the period's menus lit the row the keys moved to; opened by the pointer, the focus a menu puts on its
@@ -68,6 +70,12 @@ bool retroDesktopMenuRowLit(Set<WidgetState> states, {required bool enabled}) =>
 
 /// A raised panel: a popup's, a menu's, a sheet's. The machine's grey, the
 /// family's outline and the hard shadow every raised thing casts.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+/// `foregroundBuilder`.
 Widget retroDesktopPanel(
   BuildContext context, {
   required Widget child,
@@ -217,8 +225,8 @@ Widget retroDesktopHeldGround(
 }
 
 /// A menu's row that takes the keyboard's focus as the pointer moves over it, so the keys go on from the row the
-/// pointer lit (beside [retroDesktopMenuRowLit]). Only a move does: a row that comes to stand under a resting pointer (a
-/// menu opened from the keys) leaves the keys where they are. Built inside the row's own [Focus]; it draws nothing.
+/// pointer lit (beside [retroDesktopMenuRowLit]). Only a move does: a row that comes to stand under a resting pointer
+/// (a menu opened from the keys) leaves the keys where they are. Built inside the row's own [Focus]; it draws nothing.
 class RetroDesktopPointerFocus extends StatelessWidget {
   /// [child], a row that takes the focus under a moving pointer while [enabled].
   const RetroDesktopPointerFocus({
@@ -246,6 +254,14 @@ class RetroDesktopPointerFocus extends StatelessWidget {
         : null,
     child: child,
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      FlagProperty('enabled', value: enabled, ifFalse: 'disabled'),
+    );
+  }
 }
 
 class _GroundPainter extends RetroDesktopPixelPainter {
@@ -390,6 +406,12 @@ class RetroDesktopSunkenPainter extends CustomPainter {
 
 /// The white box a field sinks into, its states drawn the way a text field
 /// draws them; [child] is what stands in it.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+/// `foregroundBuilder`.
 Widget retroDesktopSunkenBox(
   BuildContext context, {
   required Set<WidgetState> states,
@@ -401,13 +423,15 @@ Widget retroDesktopSunkenBox(
     0,
   ),
   RetroDesktopStyle? style,
+  RetroDesktopStyle? component,
 }) {
   final t = RetroDesktopTheme.of(context);
+  final box = t.textFieldTheme.over(
+    RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.paper)),
+  );
   return retroDesktopFace(
     states: states,
-    component: t.textFieldTheme.over(
-      RetroDesktopStyle(fill: WidgetStatePropertyAll(t.colors.paper)),
-    ),
+    component: component?.over(box) ?? box,
     style: style,
     sunken: true,
     padding: padding,
@@ -428,6 +452,7 @@ Widget retroDesktopBareEditor(
   required TextEditingController controller,
   required FocusNode focusNode,
   String? hint,
+  Widget? hintWords,
   bool enabled = true,
   bool autofocus = false,
   bool obscure = false,
@@ -467,7 +492,6 @@ Widget retroDesktopBareEditor(
         expanded: expanded,
         // Its capitals on the box's middle, typed or hinted.
         child: RetroDesktopCaps(
-          style: style,
           TextField(
             controller: controller,
             focusNode: focusNode,
@@ -493,7 +517,15 @@ Widget retroDesktopBareEditor(
               border: InputBorder.none,
               constraints: BoxConstraints(minHeight: least),
               contentPadding: EdgeInsets.symmetric(vertical: pad),
-              hintText: hint,
+              hintText: hintWords == null ? hint : null,
+              hint: hintWords == null
+                  ? null
+                  : RetroDesktopWords(
+                      hintWords,
+                      style: style.copyWith(color: c.textTertiary),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
               hintStyle: style.copyWith(color: c.textTertiary),
               hintMaxLines: 1,
             ),

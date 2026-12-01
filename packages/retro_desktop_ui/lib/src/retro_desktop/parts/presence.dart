@@ -2,13 +2,15 @@
 // as it opens, 1 to 0 as it closes, critically damped, about a quarter second) and keeps the panel until that spring
 // settles. Faded on it, a menu came in over a quarter second and lingered as long after its item was chosen, where the
 // look raises and lowers at once (RetroDesktopMotion's raise and leave, zero by default), as the period's menus did.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../behavior.dart' show RetroDesktopMotion;
 
 /// [child], a panel ui_core raises on [animation], whole from its first frame while it opens or stands, and gone (no
-/// paint, no hit, no semantics; its size kept) from the first frame its spring falls. A motion with a [RetroDesktopMotion.raise]
-/// fades it in on the spring; one with a [RetroDesktopMotion.leave] fades it out; Reduce Motion makes both instant.
+/// paint, no hit, no semantics; its size kept) from the first frame its spring falls. A motion with a
+/// [RetroDesktopMotion.raise] fades it in on the spring; one with a [RetroDesktopMotion.leave] fades it out; Reduce
+/// Motion makes both instant.
 class RetroDesktopPresence extends StatefulWidget {
   /// Shows [child] on [animation].
   const RetroDesktopPresence({
@@ -25,6 +27,14 @@ class RetroDesktopPresence extends StatefulWidget {
 
   @override
   State<RetroDesktopPresence> createState() => _RetroDesktopPresenceState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Animation<double>>('animation', animation),
+    );
+  }
 }
 
 class _RetroDesktopPresenceState extends State<RetroDesktopPresence> {

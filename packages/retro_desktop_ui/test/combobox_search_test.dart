@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(() async {
@@ -30,7 +31,7 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         builder: (context, page) => RetroDesktopTheme(
-          data: RetroDesktopThemeData.preset('classic', Brightness.light),
+          data: paletteTheme('classic', Brightness.light),
           child: page!,
         ),
         home: Builder(

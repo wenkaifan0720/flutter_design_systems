@@ -26,13 +26,13 @@ final _bar = RetroDesktopNavigationBar(
     RetroDesktopNavItem(
       label: 'Files',
       short: 'Files',
-      icon: RetroDesktopGlyphs.folder,
+      icon: const Icon(RetroDesktopGlyphs.folder),
       onPressed: () {},
     ),
     RetroDesktopNavItem(
       label: 'Inbox',
       short: 'Inbox',
-      icon: RetroDesktopGlyphs.inbox,
+      icon: const Icon(RetroDesktopGlyphs.inbox),
       onPressed: () {},
     ),
   ],
@@ -91,7 +91,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         RetroDesktopScaffold(
-          footer: RetroDesktopButton('Save', onPressed: () {}),
+          footer: RetroDesktopButton(const Text('Save'), onPressed: () {}),
           body: const Text('Form'),
         ),
       ),

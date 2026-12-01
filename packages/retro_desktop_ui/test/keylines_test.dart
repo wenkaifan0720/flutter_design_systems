@@ -14,6 +14,7 @@ import '../example/lib/kit_gallery/demos/papers.dart';
 import '../example/lib/kit_gallery/kit.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 Future<List<String>> _problems(WidgetTester tester, String screen) async {
   final report = await const DesignKeylineCheck(look: 'Retro Desktop')
@@ -33,7 +34,7 @@ void main() {
         tester.view.physicalSize = Size(width, width > 600 ? 900 : 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        final base = RetroDesktopThemeData.preset(
+        final base = paletteTheme(
           'classic',
           Brightness.light,
         ).copyWith(appearance: appearance);
@@ -61,10 +62,8 @@ void main() {
         }
         // The gallery's ordinary screens bring their own app, wearing the
         // gallery's shown theme.
-        kitShownTheme = (b) => RetroDesktopThemeData.preset(
-          'classic',
-          b,
-        ).copyWith(appearance: appearance);
+        kitShownTheme = (b) =>
+            paletteTheme('classic', b).copyWith(appearance: appearance);
         for (final screen in kitOrdinaryScreens) {
           await tester.pumpWidget(
             KeyedSubtree(

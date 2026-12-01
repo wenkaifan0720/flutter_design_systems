@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_host.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 void main() {
   setUpAll(() async {
@@ -126,8 +128,8 @@ void main() {
           RetroDesktopPreview(
             presentation: presentation,
             brightness: dark ? Brightness.dark : Brightness.light,
-            light: RetroDesktopThemeData.lagoon(),
-            dark: RetroDesktopThemeData.lagoon(Brightness.dark),
+            theme: lagoon.theme(),
+            darkTheme: lagoon.theme(Brightness.dark),
             child: Builder(
               builder: (context) {
                 observed = RetroDesktopTheme.of(context);
@@ -138,7 +140,10 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(find.text('Preview body'), findsOneWidget);
-        expect(observed!.id, 'lagoon');
+        expect(
+          observed!.colors,
+          lagoon.theme(dark ? Brightness.dark : Brightness.light).colors,
+        );
         expect(
           observed!.brightness,
           dark ? Brightness.dark : Brightness.light,

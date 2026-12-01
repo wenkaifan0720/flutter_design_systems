@@ -1,32 +1,179 @@
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Retro Desktop changes state instantly by default, as its desktop grammar did.
-/// Apps can choose timing without replacing any component.
+/// Retro Desktop's motion: each kind of change a token ([RawMotion]: a duration on a curve, a spring, or none). None
+/// by default: the look changes state at once, as its desktops did. An app gives its own timing without replacing any
+/// part; the reader's Reduce Motion, or an app's [RawMotionScope] that reduces motion or turns it off, makes every
+/// change instant again.
 ///
 /// ```dart
-/// RetroDesktopMotion(state: Duration(milliseconds: 100))
+/// RetroDesktopMotion(state: RawMotion.timed(duration: Duration(milliseconds: 100), curve: Curves.easeOut))
 /// ```
 @immutable
-class RetroDesktopMotion {
-  /// Sets independent state and route timings.
+class RetroDesktopMotion with Diagnosticable {
+  /// Sets each kind of change's token.
   const RetroDesktopMotion({
+    this.press = RawMotion.none,
+    this.state = RawMotion.none,
+    this.move = RawMotion.none,
+    this.raise = RawMotion.none,
+    this.travel = RawMotion.none,
+    this.leave = RawMotion.none,
+  });
+
+  /// Pointer and keyboard press feedback.
+  final RawMotion press;
+
+  /// Selection, check and toggle changes.
+  final RawMotion state;
+
+  /// Movement within a page.
+  final RawMotion move;
+
+  /// A raised surface entering.
+  final RawMotion raise;
+
+  /// A page or sheet entering.
+  final RawMotion travel;
+
+  /// A surface leaving.
+  final RawMotion leave;
+
+  /// No motion anywhere: the look's own.
+  static const still = RetroDesktopMotion();
+
+  /// The times and curves in force at [context]: the theme's tokens ([timings]), or none where motion is reduced or
+  /// off (`rawReduceMotionOf`: the platform's Remove animations, prefers-reduced-motion or Reduce Motion, or an app's
+  /// [RawMotionScope]).
+  static RetroDesktopTimings of(BuildContext context) {
+    if (rawReduceMotionOf(context)) return RetroDesktopTimings.still;
+    // Read token by token, so a copy of this file that owns these classes still reads the theme's.
+    final m = RetroDesktopTheme.of(context).motion;
+    return RetroDesktopMotion(
+      press: m.press,
+      state: m.state,
+      move: m.move,
+      raise: m.raise,
+      travel: m.travel,
+      leave: m.leave,
+    ).timings;
+  }
+
+  /// Cuts an explicitly supplied duration when motion is reduced or off.
+  static Duration durationOf(BuildContext context, Duration duration) =>
+      rawReduceMotionOf(context) ? Duration.zero : duration;
+
+  /// These tokens as the times and curves a part animates by ([RawMotion.durationOf], [RawMotion.curveOf]); a
+  /// spring's are its settling time and its own path.
+  RetroDesktopTimings get timings => RetroDesktopTimings(
+    press: RawMotion.durationOf(press),
+    state: RawMotion.durationOf(state, effects: true),
+    move: RawMotion.durationOf(move),
+    raise: RawMotion.durationOf(raise),
+    travel: RawMotion.durationOf(travel),
+    leave: RawMotion.durationOf(leave),
+    pressCurve: RawMotion.curveOf(press),
+    stateCurve: RawMotion.curveOf(state, effects: true),
+    moveCurve: RawMotion.curveOf(move),
+    raiseCurve: RawMotion.curveOf(raise),
+    travelCurve: RawMotion.curveOf(travel),
+    leaveCurve: RawMotion.curveOf(leave),
+  );
+
+  /// Replaces the tokens given.
+  RetroDesktopMotion copyWith({
+    RawMotion? press,
+    RawMotion? state,
+    RawMotion? move,
+    RawMotion? raise,
+    RawMotion? travel,
+    RawMotion? leave,
+  }) => RetroDesktopMotion(
+    press: press ?? this.press,
+    state: state ?? this.state,
+    move: move ?? this.move,
+    raise: raise ?? this.raise,
+    travel: travel ?? this.travel,
+    leave: leave ?? this.leave,
+  );
+
+  /// Between [a] and [b], token by token ([RawMotion.lerp]).
+  static RetroDesktopMotion lerp(
+    RetroDesktopMotion a,
+    RetroDesktopMotion b,
+    double t,
+  ) => RetroDesktopMotion(
+    press: RawMotion.lerp(a.press, b.press, t)!,
+    state: RawMotion.lerp(a.state, b.state, t)!,
+    move: RawMotion.lerp(a.move, b.move, t)!,
+    raise: RawMotion.lerp(a.raise, b.raise, t)!,
+    travel: RawMotion.lerp(a.travel, b.travel, t)!,
+    leave: RawMotion.lerp(a.leave, b.leave, t)!,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is RetroDesktopMotion &&
+      press == other.press &&
+      state == other.state &&
+      move == other.move &&
+      raise == other.raise &&
+      travel == other.travel &&
+      leave == other.leave;
+
+  @override
+  int get hashCode => Object.hash(press, state, move, raise, travel, leave);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    for (final (name, token) in [
+      ('press', press),
+      ('state', state),
+      ('move', move),
+      ('raise', raise),
+      ('travel', travel),
+      ('leave', leave),
+    ]) {
+      properties.add(
+        DiagnosticsProperty<RawMotion>(
+          name,
+          token,
+          defaultValue: RawMotion.none,
+        ),
+      );
+    }
+  }
+}
+
+/// The times and curves Retro Desktop's parts animate by: [RetroDesktopMotion]'s tokens where they stand
+/// ([RetroDesktopMotion.of]). Zero times, so every change lands at once, unless an app gave the look motion.
+@immutable
+class RetroDesktopTimings {
+  /// Each kind of change's time and curve.
+  const RetroDesktopTimings({
     this.press = Duration.zero,
     this.state = Duration.zero,
     this.move = Duration.zero,
     this.raise = Duration.zero,
     this.travel = Duration.zero,
     this.leave = Duration.zero,
-    this.enter = Curves.linear,
-    this.exit = Curves.linear,
-    this.standard = Curves.linear,
+    this.pressCurve = Curves.linear,
+    this.stateCurve = Curves.linear,
+    this.moveCurve = Curves.linear,
+    this.raiseCurve = Curves.linear,
+    this.travelCurve = Curves.linear,
+    this.leaveCurve = Curves.linear,
   });
+
+  /// No motion: every change at once.
+  static const still = RetroDesktopTimings();
 
   /// Pointer and keyboard press feedback.
   final Duration press;
@@ -46,115 +193,23 @@ class RetroDesktopMotion {
   /// A surface leaving.
   final Duration leave;
 
-  /// The curve a part arrives on.
-  final Curve enter;
+  /// The curve of [press].
+  final Curve pressCurve;
 
-  /// The curve a part leaves on.
-  final Curve exit;
+  /// The curve of [state].
+  final Curve stateCurve;
 
-  /// The curve a change of state follows.
-  final Curve standard;
+  /// The curve of [move].
+  final Curve moveCurve;
 
-  /// A policy with no animation.
-  static const still = RetroDesktopMotion();
+  /// The curve of [raise].
+  final Curve raiseCurve;
 
-  /// Reads the theme policy, respecting the platform's Reduce Motion setting
-  /// (Android's Remove animations, the web's prefers-reduced-motion, iOS's
-  /// Reduce Motion: ui_core's `rawReduceMotionOf`).
-  static RetroDesktopMotion of(BuildContext context) {
-    if (rawReduceMotionOf(context)) return still;
-    final motion = RetroDesktopTheme.of(context).motion;
-    // Read neutral timing values so a copied policy file does not depend on the
-    // package's concrete policy class retaining the same name.
-    return RetroDesktopMotion(
-      press: motion.press,
-      state: motion.state,
-      move: motion.move,
-      raise: motion.raise,
-      travel: motion.travel,
-      leave: motion.leave,
-      enter: motion.enter,
-      exit: motion.exit,
-      standard: motion.standard,
-    );
-  }
+  /// The curve of [travel].
+  final Curve travelCurve;
 
-  /// Cuts an explicitly supplied duration when motion is disabled.
-  static Duration durationOf(BuildContext context, Duration duration) =>
-      rawReduceMotionOf(context) ? Duration.zero : duration;
-
-  /// Replaces selected policy values.
-  RetroDesktopMotion copyWith({
-    Duration? press,
-    Duration? state,
-    Duration? move,
-    Duration? raise,
-    Duration? travel,
-    Duration? leave,
-    Curve? enter,
-    Curve? exit,
-    Curve? standard,
-  }) => RetroDesktopMotion(
-    press: press ?? this.press,
-    state: state ?? this.state,
-    move: move ?? this.move,
-    raise: raise ?? this.raise,
-    travel: travel ?? this.travel,
-    leave: leave ?? this.leave,
-    enter: enter ?? this.enter,
-    exit: exit ?? this.exit,
-    standard: standard ?? this.standard,
-  );
-
-  /// Interpolates durations; curves change at the midpoint.
-  static RetroDesktopMotion lerp(
-    RetroDesktopMotion a,
-    RetroDesktopMotion b,
-    double t,
-  ) {
-    Duration mix(Duration x, Duration y) => Duration(
-      microseconds: math.max(
-        0,
-        lerpDouble(x.inMicroseconds, y.inMicroseconds, t)!.round(),
-      ),
-    );
-    return RetroDesktopMotion(
-      press: mix(a.press, b.press),
-      state: mix(a.state, b.state),
-      move: mix(a.move, b.move),
-      raise: mix(a.raise, b.raise),
-      travel: mix(a.travel, b.travel),
-      leave: mix(a.leave, b.leave),
-      enter: t < .5 ? a.enter : b.enter,
-      exit: t < .5 ? a.exit : b.exit,
-      standard: t < .5 ? a.standard : b.standard,
-    );
-  }
-
-  @override
-  bool operator ==(Object other) =>
-      other is RetroDesktopMotion &&
-      press == other.press &&
-      state == other.state &&
-      move == other.move &&
-      raise == other.raise &&
-      travel == other.travel &&
-      leave == other.leave &&
-      enter == other.enter &&
-      exit == other.exit &&
-      standard == other.standard;
-  @override
-  int get hashCode => Object.hash(
-    press,
-    state,
-    move,
-    raise,
-    travel,
-    leave,
-    enter,
-    exit,
-    standard,
-  );
+  /// The curve of [leave].
+  final Curve leaveCurve;
 }
 
 /// A page pushed the look's way: it stands in its place at once, as the period's screens changed, and goes the same
@@ -181,10 +236,10 @@ class RetroDesktopPageRoute<T> extends PageRoute<T> {
   final bool maintainState;
 
   // The look's motion where the navigator stands (its theme above the app's pages), read as the route needs it.
-  RetroDesktopMotion get _motion {
+  RetroDesktopTimings get _motion {
     final context = navigator?.context;
     return context == null
-        ? RetroDesktopMotion.still
+        ? RetroDesktopTimings.still
         : RetroDesktopMotion.of(context);
   }
 
@@ -226,8 +281,8 @@ class RetroDesktopPageRoute<T> extends PageRoute<T> {
         : FadeTransition(
             opacity: _fade ??= CurvedAnimation(
               parent: animation,
-              curve: motion.enter,
-              reverseCurve: motion.exit,
+              curve: motion.travelCurve,
+              reverseCurve: motion.leaveCurve,
             ),
             child: child,
           );
@@ -261,20 +316,37 @@ class _AsBuilt extends PageTransitionsBuilder {
 }
 
 /// The keyboard focus outline: [width] of [color], [gap] outside the focused part's own outline and concentric with it.
+/// An app sets its own on the theme (`RetroDesktopThemeData(focus: ...)`); any width, gap and colour draw as given.
+///
+/// ```dart
+/// const RetroDesktopFocusRing(color: Color(0xFF000000), width: 3, gap: 2)
+/// ```
 @immutable
 class RetroDesktopFocusRing {
   /// Draws [width] logical pixels of [color], [gap] outside the part, or
   /// [gap] inside it when [inside]; [dotted] draws it one pixel on, one off.
   const RetroDesktopFocusRing({
-    required this.color,
+    this.color,
     this.width = 2,
     this.gap = 2,
     this.inside = false,
     this.dotted = false,
   });
 
-  /// Outline ink.
-  final Color color;
+  /// Platinum's: two pixels of the highlight, a pixel outside the part.
+  static const RetroDesktopFocusRing platinum = RetroDesktopFocusRing(gap: 1);
+
+  /// Chisel's: a dotted rectangle of the text's ink, three pixels inside the face.
+  static const RetroDesktopFocusRing chisel = RetroDesktopFocusRing(
+    width: 1,
+    gap: 3,
+    inside: true,
+    dotted: true,
+  );
+
+  /// Outline ink; when null, the theme's: the highlight outside a part, the text's ink inside one. The theme's
+  /// `focus` always gives one.
+  final Color? color;
 
   /// Outline thickness.
   final double width;
@@ -311,7 +383,7 @@ class RetroDesktopFocusRing {
     RetroDesktopFocusRing b,
     double t,
   ) => RetroDesktopFocusRing(
-    color: Color.lerp(a.color, b.color, t)!,
+    color: Color.lerp(a.color, b.color, t),
     width: math.max(0, lerpDouble(a.width, b.width, t)!),
     gap: math.max(0, lerpDouble(a.gap, b.gap, t)!),
     inside: t < .5 ? a.inside : b.inside,

@@ -30,7 +30,7 @@ void main() {
                 retroDesktopApp(
                   RetroDesktopScaffold(
                     appBar: const RetroDesktopAppBar(
-                      title: 'Everyday application',
+                      title: Text('Everyday application'),
                     ),
                     body: RetroDesktopSections(
                       children: [kitOrdinaryContent(screen)],

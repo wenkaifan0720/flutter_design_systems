@@ -11,15 +11,17 @@ import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
 import 'glyphs.dart';
-import 'internal/face.dart';
-import 'internal/field_hooks.dart' show retroDesktopMeasured;
-import 'internal/parts.dart';
-import 'layout.dart' show RetroDesktopReach;
+import 'parts/face.dart';
+import 'parts/field_hooks.dart' show retroDesktopMeasured;
+import 'parts/common.dart';
+import 'parts/layout.dart' show RetroDesktopReach;
 import 'pixels.dart';
 import 'press.dart';
 import 'theme.dart';
-import 'internal/caps.dart';
+import 'parts/caps.dart';
 import 'tokens.dart';
+import 'parts/words.dart';
+import 'component_themes.dart' show RetroDesktopStyle;
 
 /// A box for a few lines of words: a note, a message, an address. The text
 /// field's box, taller, its words from the top.
@@ -31,20 +33,23 @@ class RetroDesktopTextArea extends StatelessWidget {
   /// Creates a [RetroDesktopTextArea].
   const RetroDesktopTextArea({
     super.key,
+    this.style,
     this.controller,
-    String? initialValue,
-    @Deprecated('Use initialValue.') String? initial,
+    this.initialValue,
     this.hintText,
+    this.hint,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.lines = 4,
     this.enabled = true,
     this.focusNode,
     this.autofocus = false,
     this.onChanged,
-  }) : initialValue = initialValue ?? initial,
-       assert(lines > 1);
+  }) : assert(lines > 1);
 
   /// {@macro retro_desktop.controller}
   final TextEditingController? controller;
@@ -52,21 +57,31 @@ class RetroDesktopTextArea extends StatelessWidget {
   /// The first words when no controller supplies them (Flutter's `TextFormField.initialValue`).
   final String? initialValue;
 
-  /// The first words when no controller supplies them.
-  @Deprecated('Use initialValue.')
-  String? get initial => initialValue;
-
   /// The words shown while the box is empty.
   final String? hintText;
+
+  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  final Widget? hint;
 
   /// The words above the box.
   final String? labelText;
 
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
   /// The words under the box.
   final String? helperText;
 
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
   /// The error under the box, in place of [helperText].
   final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
 
   /// How many lines the box shows.
   final int lines;
@@ -83,6 +98,14 @@ class RetroDesktopTextArea extends StatelessWidget {
   /// Reports each edit.
   final ValueChanged<String>? onChanged;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => RetroDesktopTextField(
     controller: controller,
@@ -91,6 +114,11 @@ class RetroDesktopTextArea extends StatelessWidget {
     labelText: labelText,
     helperText: helperText,
     errorText: errorText,
+    label: label,
+    hint: hint,
+    helper: helper,
+    error: error,
+    style: style,
     lines: lines,
     enabled: enabled,
     focusNode: focusNode,
@@ -103,6 +131,13 @@ class RetroDesktopTextArea extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<TextEditingController>(
@@ -113,9 +148,13 @@ class RetroDesktopTextArea extends StatelessWidget {
       )
       ..add(StringProperty('initialValue', initialValue, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(IntProperty('lines', lines, defaultValue: 4))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
@@ -142,13 +181,18 @@ class RetroDesktopPasswordField extends StatelessWidget {
   /// Creates a [RetroDesktopPasswordField].
   const RetroDesktopPasswordField({
     super.key,
+    this.style,
     this.controller,
     this.focusNode,
     this.autofocus = false,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.enabled = true,
     this.onChanged,
     this.onSubmitted,
@@ -167,14 +211,28 @@ class RetroDesktopPasswordField extends StatelessWidget {
   /// The words above the box.
   final String? labelText;
 
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
   /// The words in the box while it is empty.
   final String? hintText;
+
+  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  final Widget? hint;
 
   /// The words under the box.
   final String? helperText;
 
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
   /// The error that replaces the helper.
   final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
 
   /// Whether the box takes input.
   final bool enabled;
@@ -188,6 +246,14 @@ class RetroDesktopPasswordField extends StatelessWidget {
   /// Whether the platform should offer a new password rather than a saved one.
   final bool newPassword;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     return RawPasswordReveal(
@@ -202,6 +268,11 @@ class RetroDesktopPasswordField extends StatelessWidget {
         hintText: hintText,
         helperText: helperText,
         errorText: errorText,
+        label: label,
+        hint: hint,
+        helper: helper,
+        error: error,
+        style: style,
         enabled: enabled,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
@@ -212,7 +283,9 @@ class RetroDesktopPasswordField extends StatelessWidget {
         ],
         trailing: retroDesktopFieldButton(
           context,
-          icon: s.obscured ? RetroDesktopGlyphs.eye : RetroDesktopGlyphs.eyeOff,
+          icon: RetroDesktopGlyph(
+            s.obscured ? RawGlyph.reveal : RawGlyph.conceal,
+          ),
           label: s.toggleLabel,
           onPressed: enabled ? s.toggle : null,
         ),
@@ -223,6 +296,13 @@ class RetroDesktopPasswordField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<TextEditingController>(
@@ -240,9 +320,13 @@ class RetroDesktopPasswordField extends StatelessWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
@@ -271,13 +355,18 @@ class RetroDesktopInputGroup extends StatefulWidget {
   /// Creates a [RetroDesktopInputGroup].
   const RetroDesktopInputGroup({
     super.key,
+    this.style,
     this.controller,
     this.focusNode,
     this.autofocus = false,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.prefix,
     this.suffix,
     this.leading,
@@ -300,14 +389,28 @@ class RetroDesktopInputGroup extends StatefulWidget {
   /// The words above the box.
   final String? labelText;
 
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
   /// The words in the box while it is empty.
   final String? hintText;
+
+  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  final Widget? hint;
 
   /// The words under the box.
   final String? helperText;
 
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
   /// The error that replaces the helper.
   final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
 
   /// The fixed words before the typed ones.
   final String? prefix;
@@ -334,12 +437,27 @@ class RetroDesktopInputGroup extends StatefulWidget {
   /// Called with the text when the submit key is pressed.
   final ValueChanged<String>? onSubmitted;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
+  final RetroDesktopStyle? style;
   @override
   State<RetroDesktopInputGroup> createState() => _InputGroupState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(
         DiagnosticsProperty<TextEditingController>(
@@ -357,9 +475,13 @@ class RetroDesktopInputGroup extends StatefulWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('prefix', prefix, defaultValue: null))
       ..add(StringProperty('suffix', suffix, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
@@ -446,19 +568,22 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
   Widget _build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
-    final error = widget.errorText;
+    final error = widget.errorText ?? retroDesktopPlainText(widget.error);
+    final errorWords = retroDesktopWordsOr(widget.error, widget.errorText);
     final editor = retroDesktopBareEditor(
       context,
       controller: _text,
       focusNode: _focus,
       autofocus: widget.autofocus,
       hint: widget.hintText,
+      hintWords: widget.hint,
       enabled: widget.enabled,
       keyboardType: widget.keyboardType,
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
-      semanticLabel: widget.labelText,
-      semanticHint: error ?? widget.helperText,
+      semanticLabel: widget.labelText ?? retroDesktopPlainText(widget.label),
+      semanticHint:
+          error ?? widget.helperText ?? retroDesktopPlainText(widget.helper),
     );
     // Keep the complete address readable when its fixed parts outgrow one line.
     final group = LayoutBuilder(
@@ -528,13 +653,14 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
         return RawInputGroup(
           focusNode: _focus,
           enabled: widget.enabled,
-          isError: error != null,
+          isError: errorWords != null,
           builder: (context, states, child) => RetroDesktopHighlight(
             shape: t.shapes.small,
             focused: states.contains(WidgetState.focused),
             child: Opacity(
               opacity: widget.enabled ? 1 : .5,
               child: retroDesktopSunkenBox(
+                style: widget.style,
                 context,
                 states: states,
                 padding: EdgeInsets.zero,
@@ -553,9 +679,9 @@ class _InputGroupState extends State<RetroDesktopInputGroup> {
       },
     );
     return _Labelled(
-      label: widget.labelText,
-      note: error ?? widget.helperText,
-      error: error != null,
+      label: retroDesktopWordsOr(widget.label, widget.labelText),
+      note: errorWords ?? retroDesktopWordsOr(widget.helper, widget.helperText),
+      error: errorWords != null,
       child: group,
     );
   }
@@ -570,7 +696,7 @@ class _Labelled extends StatelessWidget {
     this.error = false,
   });
   final Widget child;
-  final String? label, note;
+  final Widget? label, note;
   final bool error;
 
   @override
@@ -589,7 +715,7 @@ class _Labelled extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
             child: ExcludeSemantics(
-              child: Text(label!, style: t.textTheme.body),
+              child: RetroDesktopWords(label!, style: t.textTheme.body),
             ),
           ),
         child,
@@ -625,7 +751,7 @@ const Widget _listMark = Column(
 /// (8 px in at the density), on one x down the list; the chosen one stands in
 /// the look's held well while unlit, its tick at the end, in a column every
 /// row keeps.
-Widget _optionRow(BuildContext context, String words, Set<WidgetState> states) {
+Widget _optionRow(BuildContext context, Widget words, Set<WidgetState> states) {
   final t = RetroDesktopTheme.of(context);
   final chosen = states.contains(WidgetState.selected);
   final lit = states.contains(WidgetState.focused);
@@ -641,13 +767,13 @@ Widget _optionRow(BuildContext context, String words, Set<WidgetState> states) {
       padding: _optionPadding(t),
       child: Row(
         children: [
-          Expanded(child: RetroDesktopCaps(Text(words))),
+          Expanded(child: RetroDesktopCaps(RetroDesktopWords(words))),
           SizedBox(
             width: 20,
             child: chosen
                 ? const Align(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: Icon(RetroDesktopGlyphs.check, size: 14),
+                    child: RetroDesktopGlyph(RawGlyph.check, size: 14),
                   )
                 : null,
           ),
@@ -683,11 +809,10 @@ Widget _listPanel(BuildContext context, Widget list) {
   );
 }
 
-/// A box that suggests as you type: the options that match open under it, the
-/// arrows move along them, Enter takes one. ui_core's combobox carries the
-/// list, its keys and its announcements. With a [search] (options that take
-/// time to find, from a server), the list says it is looking while the search
-/// runs and, should it fail, says so with a row that tries again.
+/// A box that suggests as you type: the options that match open under it, the arrows move along them, Enter takes one.
+/// ui_core's combobox carries the list, its keys and its announcements. With a [search] (options that take time to
+/// find, from a server), the list says it is looking while the search runs and, should it fail, says so with a row that
+/// tries again.
 ///
 /// ```dart
 /// RetroDesktopCombobox<String>(labelText: 'Country', options: const ['Austria', 'Belgium', 'Chile'], onSelected: (_) {})
@@ -696,16 +821,22 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// Creates a [RetroDesktopCombobox].
   const RetroDesktopCombobox({
     super.key,
+    this.style,
     this.options = const [],
     this.search,
     this.debounceDuration,
     this.displayString,
+    this.optionBuilder,
     this.value,
     this.onSelected,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.requireSelection = false,
     this.enabled = true,
     this.controller,
@@ -729,6 +860,15 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// Each option's words; null uses its `toString`.
   final String Function(T option)? displayString;
 
+  /// An option as a widget, drawn in its row of the list in [displayString]'s place (a [Text] in the row's
+  /// capitals); [displayString] stays what the box shows and a screen reader reads.
+  final Widget Function(
+    BuildContext context,
+    T option,
+    Set<WidgetState> states,
+  )?
+  optionBuilder;
+
   /// The chosen option.
   final T? value;
 
@@ -738,14 +878,28 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// The words above the box.
   final String? labelText;
 
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
   /// The words in the box while it is empty.
   final String? hintText;
+
+  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  final Widget? hint;
 
   /// The words under the box.
   final String? helperText;
 
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
   /// The error that replaces the helper.
   final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
 
   /// Whether the box keeps only an option (it clears free words on leaving).
   final bool requireSelection;
@@ -762,9 +916,22 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
   // At most a field's measure, at the start of a wider room.
-  Widget build(BuildContext context) => retroDesktopMeasured(_build(context));
+  Widget _bare(BuildContext context) => retroDesktopMeasured(_build(context));
 
   Widget _build(BuildContext context) {
     final words = displayString ?? (T option) => '$option';
@@ -781,10 +948,10 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
       highlightFollowsPointer: true,
       controller: controller,
       focusNode: focusNode,
-      semanticLabel: labelText,
+      semanticLabel: labelText ?? retroDesktopPlainText(label),
       fieldBuilder: (context, f) => _ListField(
         focusNode: f.focusNode,
-        error: errorText != null,
+        error: errorText != null || error != null,
         enabled: enabled,
         child: retroDesktopBareEditor(
           context,
@@ -792,30 +959,40 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
           focusNode: f.focusNode,
           autofocus: autofocus,
           hint: hintText,
+          hintWords: hint,
           enabled: enabled,
           // Enter takes the lit option and the field keeps the focus, so it
           // comes through onEditingComplete with no onSubmitted: a submit
           // with the focus kept restarts the text input, and in a browser
           // typing then goes nowhere.
           onEditingComplete: f.submit,
-          semanticLabel: labelText,
-          semanticHint: errorText ?? helperText,
+          semanticLabel: labelText ?? retroDesktopPlainText(label),
+          semanticHint:
+              errorText ??
+              retroDesktopPlainText(error) ??
+              helperText ??
+              retroDesktopPlainText(helper),
           // The text input says whether the list shows under it, where a
           // screen reader hears it, as the select's button does.
           expanded: f.isOpen,
         ),
       ),
-      optionBuilder: (context, option, states) =>
-          _optionRow(context, words(option), states),
+      optionBuilder: (context, option, states) => _optionRow(
+        context,
+        optionBuilder?.call(context, option, states) ?? Text(words(option)),
+        states,
+      ),
       surfaceBuilder: _listPanel,
       emptyBuilder: _noMatchesRow,
       loadingBuilder: _searchingRow,
       errorBuilder: _failedRows,
     );
     return _Labelled(
-      label: labelText,
-      note: errorText ?? helperText,
-      error: errorText != null,
+      label: retroDesktopWordsOr(label, labelText),
+      note:
+          retroDesktopWordsOr(error, errorText) ??
+          retroDesktopWordsOr(helper, helperText),
+      error: errorText != null || error != null,
       child: box,
     );
   }
@@ -823,6 +1000,13 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(IterableProperty<T>('options', options))
       ..add(ObjectFlagProperty<RawOptionSearch<T>>.has('search', search))
@@ -842,9 +1026,13 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(
         FlagProperty(
           'requireSelection',
@@ -1033,14 +1221,11 @@ class _ListField extends StatelessWidget {
   }
 }
 
-/// A control with its words: the name above it, its help under it, and the
-/// error that replaces the help, the way every Retro Desktop field reads.
-/// ui_core's field gives one control its name, help and error for a screen
-/// reader, and marks it required; a group of controls (radios, a segmented
-/// button, chips, a number field's value and its steps, a password and its
-/// Show button) is named by them, each control keeping its own node, so every
-/// one takes a tap from a screen reader or a browser with semantics on
-/// ([mergeSemantics]). A control that already says the name is not named
+/// A control with its words: the name above it, its help under it, and the error that replaces the help, the way every
+/// Retro Desktop field reads. ui_core's field gives one control its name, help and error for a screen reader, and marks
+/// it required; a group of controls (radios, a segmented button, chips, a number field's value and its steps, a
+/// password and its Show button) is named by them, each control keeping its own node, so every one takes a tap from a
+/// screen reader or a browser with semantics on ([mergeSemantics]). A control that already says the name is not named
 /// again.
 ///
 /// ```dart
@@ -1050,10 +1235,14 @@ class RetroDesktopFormField extends StatelessWidget {
   /// Creates a [RetroDesktopFormField].
   const RetroDesktopFormField({
     super.key,
+    this.style,
     required this.child,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.required = false,
     this.enabled = true,
     this.focusNode,
@@ -1070,11 +1259,22 @@ class RetroDesktopFormField extends StatelessWidget {
   /// The name above the control.
   final String? labelText;
 
+  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
+  /// given.
+  final Widget? label;
+
   /// The help under the control.
   final String? helperText;
 
+  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  final Widget? helper;
+
   /// The error under the control, in place of [helperText].
   final String? errorText;
+
+  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
+  /// [errorText].
+  final Widget? error;
 
   /// Whether the field must be filled.
   final bool required;
@@ -1095,21 +1295,39 @@ class RetroDesktopFormField extends StatelessWidget {
   /// makes one node of them all; false a group named by the label.
   final bool? mergeSemantics;
 
+  /// {@macro retro_desktop.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
+  final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => retroDesktopPartStyled(
+    context,
+    component: const RetroDesktopStyle(),
+    style: style,
+    child: _bare(context),
+  );
+
+  Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final decide = mergeSemantics == null;
     final requiredWords =
         requiredHint ?? RawWidgetsLocalizations.of(context).requiredHint;
-    final hint = [?errorText, ?helperText].join('. ');
+    final heard = labelText ?? retroDesktopPlainText(label);
+    final hint = [
+      ?(errorText ?? retroDesktopPlainText(error)),
+      ?(helperText ?? retroDesktopPlainText(helper)),
+    ].join('. ');
     return RawInputDecorator(
       // Left to Retro (null), the field is told to merge, which adds no node round the field, and the builder places
       // the look's own node in place of the merged control: ui_core's field told to merge merges whatever it holds.
       mergeSemantics: mergeSemantics ?? true,
-      labelText: labelText,
-      helperText: helperText,
-      errorText: errorText,
+      labelText: heard,
+      helperText: helperText ?? retroDesktopPlainText(helper),
+      errorText: errorText ?? retroDesktopPlainText(error),
+      isError: error != null,
       required: required,
       enabled: enabled,
       focusNode: focusNode,
@@ -1118,7 +1336,7 @@ class RetroDesktopFormField extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (parts.label != null)
+          if (label != null || parts.label != null)
             Padding(
               padding: const EdgeInsets.only(bottom: RetroDesktopSpacing.s6),
               child: DefaultTextStyle.merge(
@@ -1127,7 +1345,7 @@ class RetroDesktopFormField extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Flexible(child: parts.label!),
+                    Flexible(child: label ?? parts.label!),
                     if (parts.required)
                       ExcludeSemantics(
                         child: Text(' *', style: t.textTheme.body),
@@ -1138,33 +1356,37 @@ class RetroDesktopFormField extends StatelessWidget {
             ),
           if (decide)
             _FieldNode(
-              label: labelText == null
+              label: heard == null
                   ? null
                   : required
-                  ? '$labelText, $requiredWords'
-                  : labelText,
-              words: labelText,
+                  ? '$heard, $requiredWords'
+                  : heard,
+              words: heard,
               hint: hint.isEmpty ? null : hint,
-              invalid: parts.invalid,
+              invalid: parts.isError,
               textDirection: Directionality.maybeOf(context),
               child: child,
             )
           else
             parts.control,
-          if (parts.errorText != null)
-            Padding(
-              padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
-              child: ExcludeSemantics(
-                child: retroDesktopFieldNote(t, parts.errorText!, error: true),
-              ),
-            )
-          else if (parts.helperText != null)
+          if (error != null || parts.errorText != null)
             Padding(
               padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
               child: ExcludeSemantics(
                 child: retroDesktopFieldNote(
                   t,
-                  parts.helperText!,
+                  error ?? Text(parts.errorText!),
+                  error: true,
+                ),
+              ),
+            )
+          else if (helper != null || parts.helperText != null)
+            Padding(
+              padding: const EdgeInsets.only(top: RetroDesktopSpacing.s6),
+              child: ExcludeSemantics(
+                child: retroDesktopFieldNote(
+                  t,
+                  helper ?? Text(parts.helperText!),
                   error: false,
                 ),
               ),
@@ -1178,6 +1400,13 @@ class RetroDesktopFormField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<RetroDesktopStyle>(
+        'style',
+        style,
+        defaultValue: null,
+      ),
+    );
     properties
       ..add(StringProperty('requiredHint', requiredHint, defaultValue: null))
       ..add(
@@ -1188,8 +1417,11 @@ class RetroDesktopFormField extends StatelessWidget {
         ),
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(

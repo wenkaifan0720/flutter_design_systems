@@ -9,6 +9,8 @@
 // ignore_for_file: avoid_relative_lib_imports — the example app's pages are what this test checks; example/ is not a dependency of the package.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:retro_desktop_ui/retro_desktop_parts.dart'
+    show RetroDesktopPressable;
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core_review/ui_core_review.dart';
 
@@ -17,6 +19,7 @@ import '../example/lib/gallery.dart';
 import 'gallery_support.dart';
 import 'misreads.dart';
 import 'support.dart';
+import 'palettes.dart';
 
 const _look = 'Retro Desktop';
 
@@ -62,9 +65,13 @@ void main() {
   }, tags: const ['goldens']);
 
   for (final appearance in RetroDesktopAppearance.values) {
-    for (final density in RetroDesktopDensity.values) {
+    for (final density in const [
+      RetroDesktopDensity.standard,
+      RetroDesktopDensity.comfortable,
+      RetroDesktopDensity.compact,
+    ]) {
       testWidgets('a segmented control beside a button shows the button\'s '
-          'face height: ${appearance.name}, ${density.name}', (tester) async {
+          'face height: ${appearance.name}, ${density.share}', (tester) async {
         addTearDown(tester.view.reset);
         tester.view.devicePixelRatio = _ratio;
         tester.view.physicalSize = const Size(1440, 400) * _ratio;
@@ -72,7 +79,7 @@ void main() {
           MaterialApp(
             debugShowCheckedModeBanner: false,
             builder: (context, child) => RetroDesktopTheme(
-              data: RetroDesktopThemeData.preset(
+              data: paletteTheme(
                 kitShownPreset,
                 Brightness.light,
               ).copyWith(appearance: appearance, density: density),
@@ -87,7 +94,7 @@ void main() {
                       constraints: const BoxConstraints(maxWidth: 240),
                       child: RetroDesktopSegmentedButton<int>(
                         showLabel: false,
-                        label: 'Day and night',
+                        label: const Text('Day and night'),
                         value: 0,
                         segments: const [
                           RetroDesktopButtonSegment(0, 'Day'),
@@ -97,7 +104,10 @@ void main() {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    RetroDesktopButton('Customize', onPressed: () {}),
+                    RetroDesktopButton(
+                      const Text('Customize'),
+                      onPressed: () {},
+                    ),
                   ],
                 ),
               ),
@@ -125,7 +135,7 @@ void main() {
           MaterialApp(
             debugShowCheckedModeBanner: false,
             builder: (context, child) => RetroDesktopTheme(
-              data: RetroDesktopThemeData.preset(
+              data: paletteTheme(
                 kitShownPreset,
                 Brightness.light,
               ).copyWith(appearance: appearance).atWidth(width),

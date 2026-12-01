@@ -1,9 +1,8 @@
-// Shelf: a reading list in Retro Desktop, one file to copy as the start of an app. RetroDesktopHost stands above the
-// navigator (light, dark or the platform's, in one of the six palettes); RetroDesktopAppShell.branches holds three
+// Shelf: a reading list in Retro Desktop, one file to copy as the start of an app. RetroDesktopApp is the app (light,
+// dark or the platform's, in Retro Desktop's palette or one of Shelf's own); RetroDesktopAppShell.branches holds three
 // places, a strip at a phone's foot and the menu bar on a desk; the list pushes a book's page, which asks before it
 // removes it; the form checks its fields and takes a date; settings choose the appearance and the palette. Run the
 // gallery of every part with `flutter run -t lib/gallery.dart`.
-import 'package:material_ui/material_ui.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 Future<void> main() async {
@@ -12,6 +11,68 @@ Future<void> main() async {
   await retroDesktopLoadFonts();
   runApp(const ShelfApp());
 }
+
+/// Day or night: the device's, or one the reader picks.
+enum Appearance {
+  /// As the device is.
+  system('System', null),
+
+  /// Always by day.
+  light('Light', Brightness.light),
+
+  /// Always by night.
+  dark('Dark', Brightness.dark);
+
+  const Appearance(this.label, this.brightness);
+
+  /// Its name in settings.
+  final String label;
+
+  /// The brightness it pins; null follows the device.
+  final Brightness? brightness;
+}
+
+/// A palette of Shelf's own beside Retro Desktop's: one highlight by day and one by night, the rest derived
+/// (`RetroDesktopThemeData.from`). Its swatches are that theme's desk, highlight and platinum, so
+/// `RetroDesktopThemeData.fromPalette` builds the same theme back and `RetroDesktopPaletteSwatch` draws it as it is.
+RawNamedPalette shelfPalette(
+  String id,
+  String label, {
+  required Color day,
+  required Color night,
+}) {
+  List<Color> swatches(Color highlight, Brightness brightness) {
+    final c = RetroDesktopThemeData.from(
+      primary: highlight,
+      brightness: brightness,
+    ).colors;
+    return [c.desktop, c.highlight, c.platinum];
+  }
+
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: swatches(day, Brightness.light),
+    darkSwatches: swatches(night, Brightness.dark),
+  );
+}
+
+/// The palettes a reader picks from: Retro Desktop's own, then two of Shelf's.
+final List<RawNamedPalette> shelfPalettes = [
+  RetroDesktopThemeData.defaultPalette,
+  shelfPalette(
+    'harbour',
+    'Harbour',
+    day: const Color(0xFF00626F),
+    night: const Color(0xFF5FD3E0),
+  ),
+  shelfPalette(
+    'heather',
+    'Heather',
+    day: const Color(0xFFA81C57),
+    night: const Color(0xFFFF8FBC),
+  ),
+];
 
 /// Where a book stands: waiting, being read, or read to the end.
 enum Status {
@@ -72,8 +133,8 @@ class ShelfApp extends StatefulWidget {
 }
 
 class _ShelfAppState extends State<ShelfApp> {
-  ThemeMode mode = ThemeMode.system;
-  RawNamedPalette palette = RetroDesktopThemeData.palettes.first;
+  Appearance appearance = Appearance.system;
+  RawNamedPalette palette = RetroDesktopThemeData.defaultPalette;
   int place = 0;
   final books = <Book>[
     Book(
@@ -133,45 +194,33 @@ class _ShelfAppState extends State<ShelfApp> {
   Book? selected;
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => RetroDesktopApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
     // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
-    // in Arabic or Hebrew the app reads right to left. Retro Desktop's delegate sets its dates and numbers in the
-    // app's locale; material_ui gives Material's own words. No flutter_localizations needed.
+    // in Arabic or Hebrew the app reads right to left. The app loads those words, Retro Desktop's dates and numbers
+    // in the app's locale, and a text field's copy and paste words. No flutter_localizations needed.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    localizationsDelegates: const [
-      RawWidgetsLocalizations.delegate,
-      RetroDesktopLocalizations.delegate,
-      ...GlobalMaterialLocalizations.delegates,
-    ],
-    // One mount for the whole app: the theme by day and by night in the palette, and the notices.
-    builder: (context, child) => RetroDesktopHost(
-      palette: palette,
-      brightness: switch (mode) {
-        ThemeMode.light => Brightness.light,
-        ThemeMode.dark => Brightness.dark,
-        ThemeMode.system => null,
-      },
-      child: child!,
-    ),
+    // The theme by day and by night in the palette.
+    palette: palette,
+    brightness: appearance.brightness,
     home: RetroDesktopAppShell.branches(
       brand: 'Shelf',
       destinations: const [
         RetroDesktopNavItem(
           label: 'Books',
           short: 'Books',
-          icon: RetroDesktopGlyphs.book,
+          icon: Icon(RetroDesktopGlyphs.book),
         ),
         RetroDesktopNavItem(
           label: 'Add a book',
           short: 'Add',
-          icon: RetroDesktopGlyphs.add,
+          icon: Icon(RetroDesktopGlyphs.add),
         ),
         RetroDesktopNavItem(
           label: 'Settings',
           short: 'Settings',
-          icon: RetroDesktopGlyphs.settings,
+          icon: Icon(RetroDesktopGlyphs.settings),
         ),
       ],
       selectedIndex: place,
@@ -190,9 +239,9 @@ class _ShelfAppState extends State<ShelfApp> {
         (context) =>
             AddBookPage(onAdd: (book) => setState(() => books.add(book))),
         (context) => SettingsPage(
-          mode: mode,
+          appearance: appearance,
           palette: palette,
-          onMode: (next) => setState(() => mode = next),
+          onAppearance: (next) => setState(() => appearance = next),
           onPalette: (next) => setState(() => palette = next),
         ),
       ],
@@ -265,7 +314,7 @@ class BooksPage extends StatelessWidget {
   );
 
   Widget _list(BuildContext context, Book? open) => RetroDesktopScaffold(
-    appBar: const RetroDesktopAppBar(title: 'Books'),
+    appBar: const RetroDesktopAppBar(title: Text('Books')),
     body: besideWindow(
       context,
       'Books',
@@ -275,15 +324,15 @@ class BooksPage extends StatelessWidget {
           for (final (index, book) in books.indexed)
             RetroDesktopListTile(
               isFirst: index == 0,
-              title: book.title,
-              subtitle: book.author,
+              title: Text(book.title),
+              subtitle: Text(book.author),
               // A row's name reads its tag: "Piranesi, Susanna Clarke, Read".
               trailing: statusTag(book),
               selected: book == open,
               onPressed: open != null
                   ? () => onSelect(book)
                   : () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
+                      RetroDesktopPageRoute<void>(
                         builder: (context) =>
                             BookPage(book: book, onRemove: onRemove),
                       ),
@@ -307,7 +356,7 @@ Widget besideWindow(
         tiles: [
           RetroDesktopWindowColumn(
             span: 12,
-            windows: [RetroDesktopWindow(title: title, child: child)],
+            windows: [RetroDesktopWindow(title: Text(title), child: child)],
           ),
         ],
       )
@@ -383,12 +432,12 @@ class _BookFormState extends State<BookForm> {
   @override
   Widget build(BuildContext context) => RetroDesktopScaffold(
     appBar: RetroDesktopAppBar(
-      title: widget.book.title,
+      title: Text(widget.book.title),
       // The open book's Remove stands in its bar; on a phone the book's own
       // page has it.
       actions: [
         RetroDesktopIconButton(
-          RetroDesktopGlyphs.delete,
+          const Icon(RetroDesktopGlyphs.delete),
           semanticLabel: 'Remove',
           onPressed: () => removeBook(context, widget.book, widget.onRemove),
         ),
@@ -398,9 +447,9 @@ class _BookFormState extends State<BookForm> {
       mainAxisAlignment: MainAxisAlignment.end,
       spacing: RetroDesktopSpacing.s8,
       children: [
-        RetroDesktopButton('Cancel', onPressed: _revert),
+        RetroDesktopButton(Text('Cancel'), onPressed: _revert),
         RetroDesktopButton(
-          'Save',
+          Text('Save'),
           isDefaultAction: true,
           onPressed: () => form.currentState!.submit(),
         ),
@@ -447,7 +496,7 @@ class _BookFormState extends State<BookForm> {
               onChanged: (day) => setState(() => started = day),
             ),
             RetroDesktopCheckRow(
-              label: 'Favourite',
+              label: Text('Favourite'),
               value: favourite,
               onChanged: (value) => setState(() => favourite = value),
             ),
@@ -471,12 +520,12 @@ Future<void> removeBook(
   final remove = await showRetroDesktopDialog<bool>(
     context,
     builder: (context) => RetroDesktopDialog(
-      title: 'Remove ${book.title}?',
-      message: 'It leaves your shelf. You can add it again.',
+      title: Text('Remove ${book.title}?'),
+      message: Text('It leaves your shelf. You can add it again.'),
       actions: const [
-        RetroDesktopDialogAction('Keep', value: false),
+        RetroDesktopDialogAction(Text('Keep'), value: false),
         RetroDesktopDialogAction(
-          'Remove',
+          Text('Remove'),
           value: true,
           isDestructiveAction: true,
         ),
@@ -504,13 +553,13 @@ class BookPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final started = book.started;
     return RetroDesktopScaffold(
-      appBar: RetroDesktopAppBar(title: book.title),
+      appBar: RetroDesktopAppBar(title: Text(book.title)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: RetroDesktopSpacing.s16,
         children: [
           RetroDesktopCard(
-            title: book.author,
+            title: Text(book.author),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: RetroDesktopSpacing.s8,
@@ -527,8 +576,8 @@ class BookPage extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: RetroDesktopButton(
-              'Remove book',
-              icon: RetroDesktopGlyphs.delete,
+              Text('Remove book'),
+              icon: const Icon(RetroDesktopGlyphs.delete),
               isDestructiveAction: true,
               onPressed: () => removeBook(context, book, onRemove, leave: true),
             ),
@@ -585,10 +634,10 @@ class _AddBookPageState extends State<AddBookPage> {
 
   @override
   Widget build(BuildContext context) => RetroDesktopScaffold(
-    appBar: const RetroDesktopAppBar(title: 'Add a book'),
+    appBar: const RetroDesktopAppBar(title: Text('Add a book')),
     // The foot's default button ends where the page's column ends.
     footer: RetroDesktopButton(
-      'Save',
+      Text('Save'),
       isDefaultAction: true,
       onPressed: () => form.currentState!.submit(),
     ),
@@ -627,60 +676,54 @@ class _AddBookPageState extends State<AddBookPage> {
   );
 }
 
-/// Settings: the appearance (the platform's, light or dark) and the palette, one of Retro Desktop's six.
+/// Settings: the appearance (the platform's, light or dark) and the palette, Retro Desktop's own or one of Shelf's.
 class SettingsPage extends StatelessWidget {
   /// The settings as they stand, and what changes them.
   const SettingsPage({
     super.key,
-    required this.mode,
+    required this.appearance,
     required this.palette,
-    required this.onMode,
+    required this.onAppearance,
     required this.onPalette,
   });
 
   /// The appearance chosen.
-  final ThemeMode mode;
+  final Appearance appearance;
 
   /// The palette chosen.
   final RawNamedPalette palette;
 
   /// Chooses an appearance.
-  final ValueChanged<ThemeMode> onMode;
+  final ValueChanged<Appearance> onAppearance;
 
   /// Chooses a palette.
   final ValueChanged<RawNamedPalette> onPalette;
 
   @override
   Widget build(BuildContext context) => RetroDesktopScaffold(
-    appBar: const RetroDesktopAppBar(title: 'Settings'),
+    appBar: const RetroDesktopAppBar(title: Text('Settings')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: RetroDesktopSpacing.s24,
       children: [
-        RetroDesktopSegmentedButton<ThemeMode>(
-          label: 'Appearance',
-          segments: const [
-            RetroDesktopButtonSegment(ThemeMode.system, 'System'),
-            RetroDesktopButtonSegment(ThemeMode.light, 'Light'),
-            RetroDesktopButtonSegment(ThemeMode.dark, 'Dark'),
+        RetroDesktopSegmentedButton<Appearance>(
+          label: Text('Appearance'),
+          segments: [
+            for (final option in Appearance.values)
+              RetroDesktopButtonSegment(option, option.label),
           ],
-          value: mode,
-          onChanged: onMode,
+          value: appearance,
+          onChanged: onAppearance,
         ),
-        // A row a palette: its colours, by day or by night, beside its name; the chosen one selected.
+        // A row a palette: a little desk in its colours, by day or by night, beside its name; the chosen one selected.
         RetroDesktopListSection(
-          title: 'Palette',
+          title: Text('Palette'),
           children: [
-            for (final (index, option)
-                in RetroDesktopThemeData.palettes.indexed)
+            for (final (index, option) in shelfPalettes.indexed)
               RetroDesktopListTile(
                 isFirst: index == 0,
-                leading: Swatches(
-                  option.swatchesFor(
-                    RetroDesktopTheme.of(context).colors.brightness,
-                  ),
-                ),
-                title: option.label,
+                leading: RetroDesktopPaletteSwatch(option),
+                title: Text(option.label),
                 selected: option.id == palette.id,
                 onPressed: () => onPalette(option),
               ),
@@ -694,42 +737,13 @@ class SettingsPage extends StatelessWidget {
 /// Where a book stands: read, being read, or waiting, its glyph saying it as well as its words. A `RetroDesktopTag`
 /// itself, not a widget around one, so a row takes it for a tag and reads its words in the row's name.
 RetroDesktopTag statusTag(Book book) => book.status == Status.read
-    ? const RetroDesktopTag('Read', icon: RetroDesktopGlyphs.check)
+    ? const RetroDesktopTag(Text('Read'), icon: Icon(RetroDesktopGlyphs.check))
     : book.status == Status.reading
-    ? const RetroDesktopTag('Reading', icon: RetroDesktopGlyphs.book)
-    : const RetroDesktopTag('To read', icon: RetroDesktopGlyphs.clock);
-
-/// A palette's colours side by side in one square, ruled in the row's ink.
-class Swatches extends StatelessWidget {
-  /// A square of [colors].
-  const Swatches(this.colors, {super.key});
-
-  /// The palette's swatches, the most telling first.
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) {
-    final glyph = IconTheme.of(context);
-    final side = glyph.size ?? 16;
-    return SizedBox.square(
-      dimension: side,
-      child: DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: BoxDecoration(
-          border: Border.all(
-            color: glyph.color ?? RetroDesktopTheme.of(context).colors.text,
-          ),
-        ),
-        // Colours have no reading direction: the stripes stand in one order in every language.
-        child: Row(
-          textDirection: TextDirection.ltr,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final color in colors)
-              Expanded(child: ColoredBox(color: color)),
-          ],
-        ),
-      ),
-    );
-  }
-}
+    ? const RetroDesktopTag(
+        Text('Reading'),
+        icon: Icon(RetroDesktopGlyphs.book),
+      )
+    : const RetroDesktopTag(
+        Text('To read'),
+        icon: Icon(RetroDesktopGlyphs.clock),
+      );

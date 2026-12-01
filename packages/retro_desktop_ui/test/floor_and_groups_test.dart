@@ -56,7 +56,7 @@ Rect _face(WidgetTester tester, Finder of) {
 }
 
 Widget _button() => RetroDesktopIconButton(
-  RetroDesktopGlyphs.chevronLeft,
+  const Icon(RetroDesktopGlyphs.chevronLeft),
   semanticLabel: 'Back',
   onPressed: () {},
 );
@@ -257,7 +257,7 @@ void main() {
   ]) {
     testWidgets(
       "a toolbar's tools stand the toolbar's gap apart under a finger, "
-      'or as far as their reaches need (${density.name})',
+      'or as far as their reaches need (${density.share})',
       (tester) async {
         await _pump(
           tester,
@@ -267,23 +267,23 @@ void main() {
               child: RetroDesktopToolbar(
                 children: [
                   RetroDesktopIconButton(
-                    RetroDesktopGlyphs.chevronLeft,
+                    const Icon(RetroDesktopGlyphs.chevronLeft),
                     semanticLabel: 'Back',
                     onPressed: () {},
                   ),
                   RetroDesktopIconButton(
-                    RetroDesktopGlyphs.chevronRight,
+                    const Icon(RetroDesktopGlyphs.chevronRight),
                     semanticLabel: 'Next',
                     onPressed: () {},
                   ),
                   const Spacer(),
                   RetroDesktopIconButton(
-                    RetroDesktopGlyphs.menu,
+                    const Icon(RetroDesktopGlyphs.menu),
                     semanticLabel: 'More',
                     onPressed: () {},
                   ),
                   RetroDesktopIconButton(
-                    RetroDesktopGlyphs.close,
+                    const Icon(RetroDesktopGlyphs.close),
                     semanticLabel: 'Close',
                     onPressed: () {},
                   ),
@@ -334,7 +334,7 @@ void main() {
               data: RetroDesktopTheme.of(context)
                   .copyWith(appearance: appearance),
               child: RetroDesktopWindow(
-                title: 'A window',
+                title: const Text('A window'),
                 onClose: () => closed++,
                 child: const Text('Inside'),
               ),

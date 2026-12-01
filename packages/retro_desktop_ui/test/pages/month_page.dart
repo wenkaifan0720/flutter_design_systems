@@ -2,6 +2,7 @@
 // star is RetroDesktopMonthGrid in the active window. Copy it for bookings, shifts, a habit, anything on dates. A phone keeps the
 // grid whole and sets the day's list under it. Days with more than the cell can hold say so in their marks, not in words.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:retro_desktop_ui/src/retro_desktop/parts/layout.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class MonthPage extends StatelessWidget {
@@ -11,7 +12,7 @@ class MonthPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RetroDesktopScaffold(
-      appBar: const RetroDesktopAppBar(title: 'March 2026'),
+      appBar: const RetroDesktopAppBar(title: Text('March 2026')),
       body: RetroDesktopDesktop(
         active: 'March 2026',
         tiles: [
@@ -19,14 +20,14 @@ class MonthPage extends StatelessWidget {
             span: 8,
             windows: [
               RetroDesktopWindow(
-                title: 'March 2026',
-                icon: LucideIcons.calendarDays,
-                status: const ['*14* dated · 9 open · 5 done'],
+                title: const Text('March 2026'),
+                icon: const Icon(LucideIcons.calendarDays),
+                status: const [Text('*14* dated · 9 open · 5 done')],
                 padding: EdgeInsets.zero,
                 child: RetroDesktopColumn(
                   children: [
                     RetroDesktopMonthHead(
-                      'March 2026',
+                      const Text('March 2026'),
                       onPrevious: onOpen,
                       onToday: onOpen,
                       onNext: onOpen,
@@ -45,7 +46,7 @@ class MonthPage extends StatelessWidget {
                         16: RetroDesktopDayMarks(remaining: 1),
                         20: RetroDesktopDayMarks(
                           remaining: 1,
-                          icon: LucideIcons.send,
+                          icon: Icon(LucideIcons.send),
                         ),
                         24: RetroDesktopDayMarks(remaining: 2),
                       },
@@ -64,51 +65,51 @@ class MonthPage extends StatelessWidget {
             span: 4,
             windows: [
               RetroDesktopWindow(
-                title: 'Sat 14 March',
-                icon: LucideIcons.calendarCheck,
-                info: '3 open',
-                infoEnd: '2 done',
+                title: const Text('Sat 14 March'),
+                icon: const Icon(LucideIcons.calendarCheck),
+                info: const Text('3 open'),
+                infoEnd: const Text('2 done'),
                 child: RetroDesktopWell(
                   child: RetroDesktopList(
                     share: true,
                     children: [
                       RetroDesktopTaskRow(
-                        title: 'In the morning',
-                        time: '09:00',
-                        subtitle: 'First folder',
+                        title: const Text('In the morning'),
+                        time: const Text('09:00'),
+                        subtitle: const Text('First folder'),
                         priority: 2,
                         onChanged: (_) {},
                         onPressed: onOpen,
                       ),
                       RetroDesktopTaskRow(
-                        title: 'After lunch',
+                        title: const Text('After lunch'),
                         bell: true,
-                        time: '14:00',
-                        subtitle: 'Second folder',
+                        time: const Text('14:00'),
+                        subtitle: const Text('Second folder'),
                         priority: 1,
                         selected: true,
                         onChanged: (_) {},
                         onPressed: onOpen,
                       ),
                       RetroDesktopTaskRow(
-                        title: 'Any time today',
+                        title: const Text('Any time today'),
                         flexibleTime: 'any time',
-                        subtitle: 'Third folder',
+                        subtitle: const Text('Third folder'),
                         priority: 3,
                         onChanged: (_) {},
                         onPressed: onOpen,
                       ),
                       RetroDesktopTaskRow(
-                        title: 'Done before nine',
-                        subtitle: 'Done 08:40',
+                        title: const Text('Done before nine'),
+                        subtitle: const Text('Done 08:40'),
                         priority: 2,
                         value: true,
                         onChanged: (_) {},
                         onPressed: onOpen,
                       ),
                       RetroDesktopTaskRow(
-                        title: 'Done on the way',
-                        subtitle: 'Done 09:05',
+                        title: const Text('Done on the way'),
+                        subtitle: const Text('Done 09:05'),
                         priority: 3,
                         value: true,
                         onChanged: (_) {},
@@ -119,7 +120,7 @@ class MonthPage extends StatelessWidget {
                 ),
               ),
               const RetroDesktopWindow(
-                title: 'This month',
+                title: Text('This month'),
                 child: RetroDesktopDescriptionList([
                   RetroDesktopFact('Dated', '14'),
                   RetroDesktopFact('Open', '9'),

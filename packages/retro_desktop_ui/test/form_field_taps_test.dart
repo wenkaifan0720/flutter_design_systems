@@ -37,7 +37,7 @@ class _FormState extends State<_Form> {
       RetroDesktopFormField(
         labelText: 'Priority',
         child: RetroDesktopSegmentedButton<String>(
-          label: 'Priority',
+          label: const Text('Priority'),
           showLabel: false,
           segments: const [
             RetroDesktopButtonSegment('low', 'Low'),
@@ -58,7 +58,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               RetroDesktopChip(
-                l,
+                Text(l),
                 selected: _labels.contains(l),
                 onPressed: () {
                   _say('label $l');

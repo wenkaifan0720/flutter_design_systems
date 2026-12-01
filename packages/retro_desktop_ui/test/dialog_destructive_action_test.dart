@@ -66,31 +66,36 @@ void main() {
               child: RepaintBoundary(
                 key: key,
                 child: RetroDesktopDialog(
-                  title: 'Unsaved changes',
-                  message: 'Save your changes before leaving this task?',
+                  title: const Text('Unsaved changes'),
+                  message: const Text(
+                    'Save your changes before leaving this task?',
+                  ),
                   actions: buttons
                       ? [
-                          RetroDesktopButton('Cancel', onPressed: () {}),
                           RetroDesktopButton(
-                            'Discard',
+                            const Text('Cancel'),
+                            onPressed: () {},
+                          ),
+                          RetroDesktopButton(
+                            const Text('Discard'),
                             isDestructiveAction: true,
                             onPressed: () {},
                           ),
                           RetroDesktopButton(
-                            'Save changes',
+                            const Text('Save changes'),
                             isDefaultAction: true,
                             onPressed: () {},
                           ),
                         ]
                       : const [
-                          RetroDesktopDialogAction<String>('Cancel'),
+                          RetroDesktopDialogAction<String>(Text('Cancel')),
                           RetroDesktopDialogAction<String>(
-                            'Discard',
+                            Text('Discard'),
                             value: 'discard',
                             isDestructiveAction: true,
                           ),
                           RetroDesktopDialogAction<String>(
-                            'Save changes',
+                            Text('Save changes'),
                             value: 'save',
                             isDefaultAction: true,
                           ),

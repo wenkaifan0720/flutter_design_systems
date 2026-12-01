@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 import 'support.dart';
+import 'palettes.dart';
 
 const appearances = <String, RetroDesktopAppearance>{
   'chisel': RetroDesktopAppearance.chisel,
@@ -126,7 +127,7 @@ Future<RetroDesktopThemeData> _host(
       debugShowCheckedModeBanner: false,
       theme: ThemeData(platform: platform),
       builder: (context, page) {
-        used = RetroDesktopThemeData.preset('classic', brightness)
+        used = paletteTheme('classic', brightness)
             .copyWith(appearance: appearance)
             .atWidth(MediaQuery.sizeOf(context).width)
             .copyWith(density: density);
@@ -171,7 +172,11 @@ void main() {
         'middle line',
         (tester) async {
           final faults = <String>[];
-          for (final density in RetroDesktopDensity.values) {
+          for (final density in const [
+            RetroDesktopDensity.standard,
+            RetroDesktopDensity.comfortable,
+            RetroDesktopDensity.compact,
+          ]) {
             for (final platform in const [
               TargetPlatform.macOS,
               TargetPlatform.android,
@@ -189,8 +194,8 @@ void main() {
                     child: SizedBox(
                       width: 420,
                       child: RetroDesktopWindow(
-                        title: 'HEN',
-                        icon: RetroDesktopGlyphs.fileText,
+                        title: const Text('HEN'),
+                        icon: const Icon(RetroDesktopGlyphs.fileText),
                         onClose: close ? () {} : null,
                         child: const SizedBox(height: 40),
                       ),
@@ -236,7 +241,7 @@ void main() {
                     shot.ground(glyph.inflate(2)),
                   );
                   final at =
-                      '${density.name} ${platform.name}'
+                      '${density.share} ${platform.name}'
                       '${close ? ' with close' : ''} @${ratio}x';
                   if ((caps - line).abs() > .5) {
                     faults.add(
@@ -263,7 +268,11 @@ void main() {
         tester,
       ) async {
         final faults = <String>[];
-        for (final density in RetroDesktopDensity.values) {
+        for (final density in const [
+          RetroDesktopDensity.standard,
+          RetroDesktopDensity.comfortable,
+          RetroDesktopDensity.compact,
+        ]) {
           for (final platform in const [
             TargetPlatform.macOS,
             TargetPlatform.android,
@@ -311,7 +320,7 @@ void main() {
                 bottom--;
               }
               final frame = (bottom - top + 1) / ratio;
-              final at = '${density.name} ${platform.name} @${ratio}x';
+              final at = '${density.share} ${platform.name} @${ratio}x';
               // A chosen cell is sunk: Chisel's two-step bevel, 2 px a side
               // inside the rims, and Platinum's turned-in hairline, 1 px a
               // side, are the press, not a gap.

@@ -59,7 +59,7 @@ void main() {
               width: width,
               direction: direction,
               RetroDesktopAppBar(
-                title: 'Piranesi',
+                title: const Text('Piranesi'),
                 leading: RetroDesktopBackButton(onPressed: () {}),
               ),
             ),
@@ -85,9 +85,12 @@ void main() {
               width: width,
               direction: direction,
               RetroDesktopScaffold(
-                appBar: const RetroDesktopAppBar(title: 'Add a book'),
+                appBar: const RetroDesktopAppBar(title: Text('Add a book')),
                 body: const Text('A form'),
-                footer: RetroDesktopButton('Save', onPressed: () {}),
+                footer: RetroDesktopButton(
+                  const Text('Save'),
+                  onPressed: () {},
+                ),
               ),
             ),
           );
