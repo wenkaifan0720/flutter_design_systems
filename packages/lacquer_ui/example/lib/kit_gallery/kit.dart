@@ -90,7 +90,7 @@ class _KitPage extends StatelessWidget {
     return LacquerScreen(
       maxWidth: 720,
       topBar: LacquerAppBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -145,7 +145,7 @@ class KitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LacquerSectionHeader(title),
+          LacquerSectionHeader(Text(title)),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(bottom: LacquerSpacing.regular),

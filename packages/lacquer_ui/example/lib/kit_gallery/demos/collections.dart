@@ -59,22 +59,22 @@ Widget kitCollectionsDemo(Brightness brightness) => kitScreen(
         LacquerSwipeRow(
           startActions: [
             LacquerSwipeAction(
-              label: 'Finished',
+              label: Text('Finished'),
               icon: const Icon(LucideIcons.check),
               onPressed: () {},
             ),
           ],
           endActions: [
             LacquerSwipeAction(
-              label: 'Remove',
+              label: Text('Remove'),
               icon: const Icon(LucideIcons.trash2),
               isDestructiveAction: true,
               onPressed: () {},
             ),
           ],
           child: const LacquerListTile(
-            title: 'Orlando',
-            subtitle: 'Swipe either way',
+            title: Text('Orlando'),
+            subtitle: Text('Swipe either way'),
           ),
         ),
       ],
@@ -88,9 +88,9 @@ Widget kitCollectionsDemo(Brightness brightness) => kitScreen(
             onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
             child: ListView(
               children: const [
-                LacquerListTile(title: 'Orlando', value: '62%'),
-                LacquerListTile(title: 'Beloved', value: '18%'),
-                LacquerListTile(title: 'Persuasion', value: 'Done'),
+                LacquerListTile(title: Text('Orlando'), value: Text('62%')),
+                LacquerListTile(title: Text('Beloved'), value: Text('18%')),
+                LacquerListTile(title: Text('Persuasion'), value: Text('Done')),
               ],
             ),
           ),
@@ -156,11 +156,11 @@ class _BooksState extends State<_Books> {
   @override
   Widget build(BuildContext context) => LacquerDataTable<_Book>(
     controller: _table,
-    cell: (b, column) => switch (column) {
+    cellBuilder: (context, b, column) => Text(switch (column) {
       'title' => b.title,
       'author' => b.author,
       _ => '${b.pages}',
-    },
+    }),
   );
 }
 
@@ -189,7 +189,8 @@ class _ChaptersState extends State<_Chapters> {
       child: ListView(
         controller: _scroll,
         children: [
-          for (var i = 1; i <= 12; i++) LacquerListTile(title: 'Chapter $i'),
+          for (var i = 1; i <= 12; i++)
+            LacquerListTile(title: Text('Chapter $i')),
         ],
       ),
     ),

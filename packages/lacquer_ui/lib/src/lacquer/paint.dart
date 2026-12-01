@@ -21,7 +21,7 @@ Shader lacquerBrassShader(LacquerColors c, Rect rect) => ui.Gradient.linear(
 
 /// Where the brass fill's lit top, its metal and its shaded foot fall, top
 /// to foot. By day the light words sit on the metal or darker, never on the
-/// lit top, so they keep 4.5:1 across the middle where words stand.
+/// lit top, so they read across the middle where words stand.
 List<double> lacquerBrassStops(LacquerColors c) =>
     c.brightness == ui.Brightness.dark ? const [0, 0.5, 1] : const [0, 0.3, 1];
 
@@ -49,7 +49,7 @@ void lacquerPaintInlay(
   Canvas canvas,
   Rect outer,
   Color color, {
-  double inset = LacquerMetrics.inlayInset,
+  double inset = 3,
   double radius = 0,
   double stroke = 1,
 }) {
@@ -109,7 +109,8 @@ enum LacquerWashShape {
 }
 
 /// A polished brass wash in [shape] round (or inside, for a band) [rect],
-/// [t] how far it has come up. A quiet state layer: under 3:1 by design.
+/// [t] how far it has come up. A quiet state layer, fainter than a line by
+/// design.
 void lacquerPaintWash(
   Canvas canvas,
   Rect rect,
@@ -449,37 +450,97 @@ Path lacquerDecoPath(
   bool open = false,
 }) {
   final c = math.max(0.0, math.min(cut, rect.shortestSide / 2));
-  final s = c / 2;
+  return lacquerCutPath(rect, BorderRadius.circular(c), foot: foot, open: open);
+}
+
+/// The outline round [rect] with each corner cut as [step] says, [cuts]
+/// each corner's depth (a corner's `x` along the top or the bottom edge,
+/// its `y` along the side). Cuts that overrun a side scale down together,
+/// as a rounded rectangle's radii do. With [foot] false the bottom corners
+/// stay square; with [open] too the path leaves the bottom edge undrawn.
+Path lacquerCutPath(
+  Rect rect,
+  BorderRadius cuts, {
+  LacquerStep step = LacquerStep.setback,
+  bool foot = true,
+  bool open = false,
+}) {
   final l = rect.left, t = rect.top, r = rect.right, b = rect.bottom;
+  var tl = cuts.topLeft, tr = cuts.topRight;
+  var br = foot ? cuts.bottomRight : Radius.zero;
+  var bl = foot ? cuts.bottomLeft : Radius.zero;
+  double d(double v) => math.max(0.0, v);
+  tl = Radius.elliptical(d(tl.x), d(tl.y));
+  tr = Radius.elliptical(d(tr.x), d(tr.y));
+  br = Radius.elliptical(d(br.x), d(br.y));
+  bl = Radius.elliptical(d(bl.x), d(bl.y));
+  var k = 1.0;
+  void fit(double length, double a, double b) {
+    if (a + b > length && a + b > 0) k = math.min(k, length / (a + b));
+  }
+
+  fit(rect.width, tl.x, tr.x);
+  fit(rect.width, bl.x, br.x);
+  fit(rect.height, tl.y, bl.y);
+  fit(rect.height, tr.y, br.y);
+  if (k < 1) {
+    tl = tl * k;
+    tr = tr * k;
+    br = br * k;
+    bl = bl * k;
+  }
   final p = Path();
   if (!foot && open) {
     p.moveTo(l, b);
   } else {
-    p.moveTo(l, foot ? b - c : b);
+    p.moveTo(l, b - bl.y);
   }
-  p
-    ..lineTo(l, t + c)
-    ..lineTo(l + s, t + c)
-    ..lineTo(l + s, t + s)
-    ..lineTo(l + c, t + s)
-    ..lineTo(l + c, t)
-    ..lineTo(r - c, t)
-    ..lineTo(r - c, t + s)
-    ..lineTo(r - s, t + s)
-    ..lineTo(r - s, t + c)
-    ..lineTo(r, t + c);
+  // Each corner from the edge the path comes along to the one it leaves
+  // by: [vertical] first when it comes along a side.
+  void corner(
+    double kx,
+    double ky,
+    double sx,
+    double sy,
+    Radius depth, {
+    required bool vertical,
+    bool last = false,
+  }) {
+    final dx = depth.x, dy = depth.y;
+    if (dx == 0 || dy == 0) {
+      if (!last) p.lineTo(kx, ky);
+      return;
+    }
+    final a = vertical ? Offset(kx, ky + sy * dy) : Offset(kx + sx * dx, ky);
+    final z = vertical ? Offset(kx + sx * dx, ky) : Offset(kx, ky + sy * dy);
+    p.lineTo(a.dx, a.dy);
+    switch (step) {
+      case LacquerStep.setback:
+        if (vertical) {
+          p
+            ..lineTo(kx + sx * (dx / 2), ky + sy * dy)
+            ..lineTo(kx + sx * (dx / 2), ky + sy * (dy / 2))
+            ..lineTo(kx + sx * dx, ky + sy * (dy / 2));
+        } else {
+          p
+            ..lineTo(kx + sx * dx, ky + sy * (dy / 2))
+            ..lineTo(kx + sx * (dx / 2), ky + sy * (dy / 2))
+            ..lineTo(kx + sx * (dx / 2), ky + sy * dy);
+        }
+      case LacquerStep.notch:
+        p.lineTo(kx + sx * dx, ky + sy * dy);
+      case LacquerStep.clip:
+        break;
+    }
+    if (!last) p.lineTo(z.dx, z.dy);
+  }
+
+  corner(l, t, 1, 1, tl, vertical: true);
+  corner(r, t, -1, 1, tr, vertical: false);
   if (foot) {
-    p
-      ..lineTo(r, b - c)
-      ..lineTo(r - s, b - c)
-      ..lineTo(r - s, b - s)
-      ..lineTo(r - c, b - s)
-      ..lineTo(r - c, b)
-      ..lineTo(l + c, b)
-      ..lineTo(l + c, b - s)
-      ..lineTo(l + s, b - s)
-      ..lineTo(l + s, b - c)
-      ..close();
+    corner(r, b, -1, -1, br, vertical: true);
+    corner(l, b, 1, -1, bl, vertical: false, last: true);
+    p.close();
   } else if (open) {
     p.lineTo(r, b);
   } else {
@@ -633,6 +694,79 @@ final Path _shellJoints = () {
   return all;
 }();
 
+// Crushed eggshell set in the ebony: small angular chips in the shell's
+// three ivories, scattered on a fixed pattern so a part draws the same
+// every time.
+void _paintEggshellChips(Canvas canvas, Rect r, LacquerColors c, double t) {
+  final (mid, deep, _) = c.eggshellMosaic;
+  final tones = [
+    for (final tone in [c.eggshell, mid, deep])
+      Paint()..color = tone.withValues(alpha: tone.a * t),
+  ];
+  var seed = 7;
+  double next() {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return seed / 0x7fffffff;
+  }
+
+  for (var y = r.top + 1.5; y < r.bottom; y += 5) {
+    for (
+      var x = r.left + 1.5 + (y ~/ 5).isOdd.hashCode % 2 * 2.5;
+      x < r.right;
+      x += 5
+    ) {
+      final cx = x + next() * 2, cy = y + next() * 2;
+      final s = 1.2 + next() * 1.3;
+      final a = next() * math.pi;
+      final path = Path();
+      for (var k = 0; k < 4; k++) {
+        final ang = a + k * math.pi / 2 + (next() - 0.5) * 0.6;
+        final d = s * (0.7 + next() * 0.4);
+        final p = Offset(cx + d * math.cos(ang), cy + d * math.sin(ang));
+        k == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
+      }
+      canvas.drawPath(path..close(), tones[(next() * 3).floor().clamp(0, 2)]);
+    }
+  }
+}
+
+// Amboyna's burl in the ebony: small curled knots, each a few rings round a
+// dark eye, in the ebony's lighter figure, on a fixed pattern.
+void _paintBurl(Canvas canvas, Rect r, LacquerColors c, double t) {
+  final figure = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 0.8
+    ..color = c.ebonyGrain.withValues(alpha: c.ebonyGrain.a * t);
+  final eye = Paint()
+    ..color = Color.lerp(c.ebony, c.ebonyGrain, 0.7)!.withValues(alpha: t);
+  var seed = 11;
+  double next() {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return seed / 0x7fffffff;
+  }
+
+  for (var y = r.top + 3; y < r.bottom + 3; y += 7) {
+    for (
+      var x = r.left + 3 + next() * 3;
+      x < r.right + 3;
+      x += 8 + next() * 3
+    ) {
+      final o = Offset(x, y + (next() - 0.5) * 3);
+      canvas.drawCircle(o, 0.8, eye);
+      for (final k in [1.8, 3.0]) {
+        final start = next() * 2 * math.pi;
+        canvas.drawArc(
+          Rect.fromCenter(center: o, width: 2 * k * 1.3, height: 2 * k),
+          start,
+          math.pi * (1.1 + next() * 0.6),
+          false,
+          figure,
+        );
+      }
+    }
+  }
+}
+
 /// The eggshell mosaic band across [band], under a brass line: pieces of
 /// crushed eggshell in three ivories with dark joints, laid out from the
 /// band's centre and mirrored, so both halves match. A band only: never
@@ -752,16 +886,16 @@ void lacquerPaintSpeedLines(
 }
 
 /// Shagreen (galuchat) filling [shape]: its green with a fine grain of
-/// paler dots ([grain] false: the green alone).
+/// paler dots ([LacquerGrain.none]: the green alone).
 void lacquerPaintShagreen(
   Canvas canvas,
   RRect shape,
   LacquerColors c, {
   double t = 1,
-  bool grain = true,
+  LacquerGrain grain = LacquerGrain.ebonyGaluchat,
 }) {
   if (t <= 0.01) return;
-  if (!grain) {
+  if (grain == LacquerGrain.none) {
     canvas.drawRRect(shape, Paint()..color = c.shagreen.withValues(alpha: t));
     return;
   }
@@ -790,17 +924,17 @@ void lacquerPaintShagreen(
   canvas.restore();
 }
 
-/// Macassar ebony filling [shape]: near black with a slanting grain
-/// ([grain] false: the ebony alone).
+/// Ebony filling [shape] in [grain]'s figure: Macassar's slanting grain,
+/// crushed eggshell set in it, amboyna's curled knots, or the ebony alone.
 void lacquerPaintEbony(
   Canvas canvas,
   RRect shape,
   LacquerColors c, {
   double t = 1,
-  bool grain = true,
+  LacquerGrain grain = LacquerGrain.ebonyGaluchat,
 }) {
   if (t <= 0.01) return;
-  if (!grain) {
+  if (grain == LacquerGrain.none) {
     canvas.drawRRect(shape, Paint()..color = c.ebony.withValues(alpha: t));
     return;
   }
@@ -808,6 +942,16 @@ void lacquerPaintEbony(
   canvas.clipRRect(shape);
   canvas.drawRRect(shape, Paint()..color = c.ebony.withValues(alpha: t));
   final r = shape.outerRect;
+  if (grain == LacquerGrain.coquilleDOeuf) {
+    _paintEggshellChips(canvas, r, c, t);
+    canvas.restore();
+    return;
+  }
+  if (grain == LacquerGrain.amboyna) {
+    _paintBurl(canvas, r, c, t);
+    canvas.restore();
+    return;
+  }
   final lines = Paint()..strokeWidth = 1;
   final lean = r.height * 0.18;
   var i = 0;

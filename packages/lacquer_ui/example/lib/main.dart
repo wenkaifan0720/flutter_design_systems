@@ -105,9 +105,15 @@ class _ShelfAppState extends State<ShelfApp> {
       // The side column's name (from 1024 wide): a plain Text stands in the title's face, on the app bar's line.
       header: const Text('Shelf'),
       destinations: const [
-        LacquerDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
-        LacquerDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
-        LacquerDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+        LacquerDestination(
+          icon: Icon(LucideIcons.bookOpen),
+          label: Text('Books'),
+        ),
+        LacquerDestination(icon: Icon(LucideIcons.plus), label: Text('Add')),
+        LacquerDestination(
+          icon: Icon(LucideIcons.settings),
+          label: Text('Settings'),
+        ),
       ],
       selectedIndex: place,
       onDestinationSelected: (index) => setState(() => place = index),
@@ -142,19 +148,19 @@ class BooksPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LacquerScreen(
-    topBar: const LacquerAppBar(title: 'Books'),
+    topBar: const LacquerAppBar(title: Text('Books')),
     body: books.isEmpty
         ? const LacquerStatusView(
             status: LacquerStatus.empty,
-            title: 'No books yet',
-            message: 'The books you add stand here.',
+            title: Text('No books yet'),
+            message: Text('The books you add stand here.'),
           )
         : LacquerListGroup(
             children: [
               for (final book in books)
                 LacquerListTile(
-                  title: book.title,
-                  subtitle: book.author,
+                  title: Text(book.title),
+                  subtitle: Text(book.author),
                   below: StatusTag(book),
                   onTap: () => Navigator.of(context).push(
                     LacquerPageRoute<void>(
@@ -184,7 +190,7 @@ class BookPage extends StatelessWidget {
     final remove = await showLacquerDialog<bool>(
       context: context,
       builder: (context) => LacquerDialog(
-        title: 'Remove ${book.title}?',
+        title: Text('Remove ${book.title}?'),
         content: const Text('It leaves your shelf. You can add it again.'),
         actions: [
           LacquerButton(
@@ -212,7 +218,7 @@ class BookPage extends StatelessWidget {
       // A page of words reads in a column, not across a desk.
       maxWidth: 640,
       topBar: LacquerAppBar(
-        title: book.title,
+        title: Text(book.title),
         onBack: () => Navigator.of(context).maybePop(),
       ),
       body: Column(
@@ -225,14 +231,16 @@ class BookPage extends StatelessWidget {
           ),
           LacquerDescriptionList(
             entries: [
-              LacquerDescription('Author', book.author),
+              LacquerDescription(Text('Author'), Text(book.author)),
               LacquerDescription(
-                'Started',
+                Text('Started'),
                 // The day as the date field writes it, in the app's language.
-                started == null
-                    ? 'Not yet'
-                    : RawWidgetsLocalizations.of(context)
-                          .formatMediumDate(started),
+                Text(
+                  started == null
+                      ? 'Not yet'
+                      : RawWidgetsLocalizations.of(context)
+                            .formatMediumDate(started),
+                ),
               ),
             ],
           ),
@@ -278,7 +286,7 @@ class _AddBookPageState extends State<AddBookPage> {
   Widget build(BuildContext context) => LacquerScreen(
     // A form on a desk reads about a line of text wide.
     maxWidth: 640,
-    topBar: const LacquerAppBar(title: 'Add a book'),
+    topBar: const LacquerAppBar(title: Text('Add a book')),
     body: RawForm(
       key: form,
       // Called by submit() once every field is valid; otherwise the first wrong one takes the focus.
@@ -374,24 +382,24 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return LacquerScreen(
       maxWidth: 640,
-      topBar: const LacquerAppBar(title: 'Settings'),
+      topBar: const LacquerAppBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const LacquerSectionHeader('Appearance'),
+          const LacquerSectionHeader(Text('Appearance')),
           LacquerSegmentedButton<Appearance>(
             semanticLabel: 'Appearance',
             expand: true,
             segments: const [
-              LacquerSegment(value: Appearance.device, label: 'Device'),
-              LacquerSegment(value: Appearance.night, label: 'Night'),
-              LacquerSegment(value: Appearance.day, label: 'Day'),
+              LacquerSegment(value: Appearance.device, label: Text('Device')),
+              LacquerSegment(value: Appearance.night, label: Text('Night')),
+              LacquerSegment(value: Appearance.day, label: Text('Day')),
             ],
             value: appearance,
             onChanged: onAppearance,
           ),
           const SizedBox(height: LacquerSpacing.extraLarge),
-          const LacquerSectionHeader('Lacquer'),
+          const LacquerSectionHeader(Text('Lacquer')),
           // A row a lacquer: its name, and its swatch by night or by day at the row's end.
           LacquerRadioGroup<RawNamedPalette>(
             semanticLabel: 'Lacquer',
@@ -417,8 +425,8 @@ class StatusTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => book.finished
-      ? const LacquerTag('Read', tone: LacquerTone.success)
+      ? const LacquerTag(Text('Read'), tone: LacquerTone.success)
       : book.started != null
-      ? const LacquerTag('Reading', tone: LacquerTone.info)
-      : const LacquerTag('To read');
+      ? const LacquerTag(Text('Reading'), tone: LacquerTone.info)
+      : const LacquerTag(Text('To read'));
 }

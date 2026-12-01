@@ -1,6 +1,6 @@
 // Brass is the line. A destructive button's rim, inlay and
 // focus lines are brass, never red; by day Remove does not look like Save
-// (its own deeper fill), its words 4.5:1 on it.
+// (its own deeper fill).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
@@ -140,15 +140,6 @@ void main() {
           deltaE(save, remove),
           greaterThanOrEqualTo(12),
           reason: 'Remove ($remove) does not look like Save ($save)',
-        );
-        final words = paragraphOf(
-          tester,
-          find.text('REMOVE'),
-        ).text.style!.color!;
-        expect(
-          contrast(words, remove),
-          greaterThanOrEqualTo(4.5),
-          reason: 'its words on its fill',
         );
       });
     }

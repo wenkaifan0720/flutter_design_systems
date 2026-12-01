@@ -72,15 +72,17 @@ class _FolioNotesState extends State<FolioNotes> {
     );
     return FolioPage(
       title: w.notes,
-      maxWidth: panes ? LacquerScreen.pageWidth : LacquerMetrics.readingWidth,
+      maxWidth: panes
+          ? LacquerScreen.pageWidth
+          : LacquerTheme.of(context).metrics.readingWidth,
       children: [
         LacquerSegmentedButton<String>(
           semanticLabel: w.kindOfNote,
           expand: narrow,
           segments: [
-            LacquerSegment(value: 'all', label: w.all),
-            LacquerSegment(value: 'passages', label: w.passages),
-            LacquerSegment(value: 'thoughts', label: w.thoughts),
+            LacquerSegment(value: 'all', label: Text(w.all)),
+            LacquerSegment(value: 'passages', label: Text(w.passages)),
+            LacquerSegment(value: 'thoughts', label: Text(w.thoughts)),
           ],
           value: _kind,
           onChanged: (v) => setState(() => _kind = v),
@@ -91,7 +93,7 @@ class _FolioNotesState extends State<FolioNotes> {
             for (final b in frame.books)
               if (kept.contains(b.id))
                 LacquerChip(
-                  label: b.title,
+                  label: Text(b.title),
                   selected: _books.contains(b.id),
                   onSelected: (on) => setState(
                     () => on ? _books.add(b.id) : _books.remove(b.id),

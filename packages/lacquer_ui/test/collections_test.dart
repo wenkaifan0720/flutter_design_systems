@@ -36,7 +36,8 @@ void main() {
       tester,
       LacquerDataTable<_Book>(
         controller: table,
-        cell: (b, column) => column == 'title' ? b.title : '${b.pages}',
+        cellBuilder: (context, b, column) =>
+            Text(column == 'title' ? b.title : '${b.pages}'),
       ),
     );
     await tester.tap(find.text('TITLE'));
@@ -137,7 +138,7 @@ void main() {
       LacquerSwipeRow(
         endActions: [
           LacquerSwipeAction(
-            label: 'Remove',
+            label: const Text('Remove'),
             isDestructiveAction: true,
             onPressed: () => removed++,
           ),

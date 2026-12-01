@@ -169,6 +169,7 @@ class FolioApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
 
   /// The place it opens on.
@@ -207,6 +208,10 @@ class FolioApp extends StatefulWidget {
 
   /// A part page to open over the Overview.
   final int? initialPart;
+
+  /// A theme of the app's own by brightness (a preset's), worn over the
+  /// lacquer and ornament the settings choose; null, theirs.
+  final LacquerThemeData Function(Brightness brightness)? theme;
 
   @override
   State<FolioApp> createState() => _FolioAppState();
@@ -252,14 +257,18 @@ class _FolioAppState extends State<FolioApp> {
           debugShowCheckedModeBanner: false,
           title: FolioWords.forLocale(_prefs.locale).folio,
           locale: _prefs.locale,
-          theme: kitLacquer(
-            _prefs.palette,
-            Brightness.light,
-          ).copyWith(ornament: _prefs.ornament),
-          darkTheme: kitLacquer(
-            _prefs.palette,
-            Brightness.dark,
-          ).copyWith(ornament: _prefs.ornament),
+          theme:
+              widget.theme?.call(Brightness.light) ??
+              kitLacquer(
+                _prefs.palette,
+                Brightness.light,
+              ).copyWith(ornament: _prefs.ornament),
+          darkTheme:
+              widget.theme?.call(Brightness.dark) ??
+              kitLacquer(
+                _prefs.palette,
+                Brightness.dark,
+              ).copyWith(ornament: _prefs.ornament),
           brightness: switch (_prefs.appearance) {
             FolioAppearance.light => Brightness.light,
             FolioAppearance.dark => Brightness.dark,
@@ -474,7 +483,7 @@ class FolioFrameState extends State<FolioFrame> {
       context: context,
       isAlert: true,
       builder: (context) => LacquerDialog(
-        title: w.removeTitle(doomed.title),
+        title: Text(w.removeTitle(doomed.title)),
         content: Text(w.removeBody),
         actions: [
           LacquerButton(
@@ -508,7 +517,7 @@ class FolioFrameState extends State<FolioFrame> {
     final w = FolioWords.of(context);
     final to = await showLacquerBottomSheet<FolioShelf>(
       context: context,
-      title: w.moveToShelf,
+      title: Text(w.moveToShelf),
       builder: (context) => FolioShelfChoice(
         initial: moving.shelf,
         onChosen: (s) => Navigator.of(context).pop(s),
@@ -532,17 +541,20 @@ class FolioFrameState extends State<FolioFrame> {
     final places = [
       LacquerDestination(
         icon: const Icon(LucideIcons.libraryBig),
-        label: w.library,
+        label: Text(w.library),
       ),
       LacquerDestination(
         icon: const Icon(LucideIcons.notebookPen),
-        label: w.notes,
+        label: Text(w.notes),
       ),
       LacquerDestination(
         icon: const Icon(LucideIcons.settings),
-        label: w.settings,
+        label: Text(w.settings),
       ),
-      LacquerDestination(icon: const Icon(LucideIcons.gem), label: w.about),
+      LacquerDestination(
+        icon: const Icon(LucideIcons.gem),
+        label: Text(w.about),
+      ),
     ];
     final page = switch (_place) {
       FolioPlace.overview => FolioOverview(parts: widget.parts),
@@ -642,7 +654,7 @@ class FolioPage extends StatelessWidget {
     return LacquerScreen(
       maxWidth: maxWidth,
       topBar: LacquerAppBar(
-        title: title,
+        title: Text(title),
         onBack: canPop ? () => Navigator.of(context).maybePop() : null,
         actions: actions,
       ),

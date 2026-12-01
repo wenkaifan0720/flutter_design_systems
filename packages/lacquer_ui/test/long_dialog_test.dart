@@ -15,7 +15,7 @@ void main() {
             onPressed: () => showLacquerDialog<void>(
               context: context,
               builder: (context) => LacquerDialog(
-                title: 'Notes',
+                title: const Text('Notes'),
                 content: SingleChildScrollView(
                   child: Column(
                     children: [for (var i = 0; i < 80; i++) Text('line $i')],

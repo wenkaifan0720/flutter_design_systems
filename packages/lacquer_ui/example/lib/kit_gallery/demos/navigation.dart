@@ -18,7 +18,7 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
         _Framed(
           height: LacquerAppBar.height + LacquerZigzagBand.height,
           child: LacquerAppBar(
-            title: 'Library',
+            title: Text('Library'),
             actions: [
               LacquerIconButton(
                 icon: const Icon(LucideIcons.plus),
@@ -136,15 +136,15 @@ class _PlacesState extends State<_Places> {
                           destinations: const [
                             LacquerDestination(
                               icon: Icon(LucideIcons.libraryBig),
-                              label: 'Library',
+                              label: Text('Library'),
                             ),
                             LacquerDestination(
                               icon: Icon(LucideIcons.notebookPen),
-                              label: 'Notes',
+                              label: Text('Notes'),
                             ),
                             LacquerDestination(
                               icon: Icon(LucideIcons.settings),
-                              label: 'Settings',
+                              label: Text('Settings'),
                             ),
                           ],
                           selectedIndex: _at,

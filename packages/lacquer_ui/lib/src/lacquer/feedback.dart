@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'corners.dart';
 import 'theme.dart';
 
 /// A spinner: twelve brass ticks round a ring, lighting in turn while
@@ -26,6 +27,7 @@ class LacquerSpinner extends StatefulWidget {
     this.size = 24,
     this.color,
     this.semanticLabel,
+    this.style,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
   /// How far done, 0 to 1; null while it cannot say.
@@ -40,6 +42,14 @@ class LacquerSpinner extends StatefulWidget {
   /// What a screen reader hears; null: "Loading".
   final String? semanticLabel;
 
+  /// Overrides: `edge` the ticks or the arc (under [color]) and `fill` the ring
+  /// a [value] runs round.
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LacquerStyle? style;
+
   @override
   State<LacquerSpinner> createState() => _LacquerSpinnerState();
 
@@ -48,7 +58,10 @@ class LacquerSpinner extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(DoubleProperty('size', size, defaultValue: 24));
+      ..add(DoubleProperty('size', size, defaultValue: 24))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -92,7 +105,10 @@ class _LacquerSpinnerState extends State<LacquerSpinner>
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final color = widget.color ?? c.accent;
+    final look = RawStyleOf([widget.style], const {});
+    // [size] across, or the style's size.
+    final box = lacquerSizeOf(look, Size.square(widget.size));
+    final color = widget.color ?? look.edge ?? c.accent;
     final value = widget.value;
     final label =
         widget.semanticLabel ??
@@ -100,16 +116,16 @@ class _LacquerSpinnerState extends State<LacquerSpinner>
     return Semantics(
       label: label,
       value: value == null ? null : '${(value * 100).round()}%',
-      child: SizedBox.square(
-        dimension: widget.size,
+      child: SizedBox.fromSize(
+        size: box,
         child: RepaintBoundary(
           child: CustomPaint(
             painter: _SpinnerPainter(
               turn: _turn,
               value: value,
               color: color,
-              track: c.line,
-              stroke: math.max(1.5, widget.size / 12),
+              track: look.fill ?? c.line,
+              stroke: math.max(1.5, box.shortestSide / 12),
             ),
           ),
         ),

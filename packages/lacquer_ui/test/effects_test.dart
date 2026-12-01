@@ -31,7 +31,7 @@ Widget _sampler() => Padding(
   child: Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const LacquerSectionHeader('Details', key: ValueKey('head')),
+      const LacquerSectionHeader(Text('Details'), key: ValueKey('head')),
       Row(
         children: [
           LacquerButton.primary(
@@ -48,7 +48,7 @@ Widget _sampler() => Padding(
           const SizedBox(width: 16),
           LacquerChip(
             key: const ValueKey('chip'),
-            label: 'Essays',
+            label: const Text('Essays'),
             selected: true,
             onSelected: (_) {},
           ),
@@ -137,10 +137,10 @@ void main() {
     expect(LacquerOrnament.full, const LacquerOrnament());
     expect(LacquerOrnament.quiet.frame, LacquerFrame.plain);
     expect(LacquerOrnament.quiet.trim, LacquerTrim.restrained);
-    expect(LacquerOrnament.quiet.sectionRules, isTrue);
-    expect(LacquerOrnament.quiet.grain, isFalse);
+    expect(LacquerOrnament.quiet.rule, LacquerRule.speedLines);
+    expect(LacquerOrnament.quiet.grain, LacquerGrain.none);
     expect(LacquerOrnament.plain.trim, LacquerTrim.none);
-    expect(LacquerOrnament.plain.sectionRules, isFalse);
+    expect(LacquerOrnament.plain.rule, LacquerRule.none);
     expect(LacquerOrnament.plain.polish, 0);
     expect(LacquerOrnament.presets.keys, ['full', 'quiet', 'plain']);
   });
@@ -190,7 +190,15 @@ void main() {
     final names = props.properties.map((p) => p.name).toList();
     expect(
       names,
-      containsAll(['frame', 'trim', 'sectionRules', 'polish', 'grain']),
+      containsAll([
+        'frame',
+        'trim',
+        'rule',
+        'polish',
+        'grain',
+        'inlay',
+        'step',
+      ]),
     );
   });
 
@@ -276,7 +284,7 @@ void main() {
           final (a, rects) = await _draw(tester, base());
           final (z, _) = await _draw(
             tester,
-            tuned(LacquerOrnament.full.copyWith(sectionRules: false)),
+            tuned(LacquerOrnament.full.copyWith(rule: LacquerRule.none)),
           );
           final moved = changed(a, z);
           expect(moved, isNotEmpty);
@@ -303,7 +311,7 @@ void main() {
         final (a, rects) = await _draw(tester, base());
         final (z, _) = await _draw(
           tester,
-          tuned(LacquerOrnament.full.copyWith(grain: false)),
+          tuned(LacquerOrnament.full.copyWith(grain: LacquerGrain.none)),
         );
         final moved = changed(a, z);
         expect(moved, isNotEmpty);
@@ -326,8 +334,8 @@ void main() {
             LacquerOrnament.plain.copyWith(
               frame: LacquerFrame.ribbed,
               trim: LacquerTrim.restrained,
-              sectionRules: true,
-              grain: true,
+              rule: LacquerRule.speedLines,
+              grain: LacquerGrain.ebonyGaluchat,
             ),
           ),
         );

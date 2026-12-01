@@ -189,7 +189,7 @@ void main() {
       LacquerFileDrop(
         labelText: 'Cover',
         hintText: 'A JPEG, up to 5 MB',
-        chooseLabel: 'Choose a file',
+        chooseLabel: const Text('Choose a file'),
         files: const ['cover.jpg'],
         onChoose: () => chose++,
         onRemove: (i) => removed = i,

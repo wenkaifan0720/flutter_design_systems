@@ -19,13 +19,13 @@ Widget kitPopoversDemo(Brightness brightness) => kitScreen(
           semanticLabel: 'Sort',
           items: [
             LacquerMenuItem(
-              label: 'By title',
+              label: Text('By title'),
               icon: const Icon(LucideIcons.arrowDownAZ),
               onPressed: () {},
             ),
-            LacquerMenuItem(label: 'By author', onPressed: () {}),
+            LacquerMenuItem(label: Text('By author'), onPressed: () {}),
             LacquerMenuItem(
-              label: 'Remove all',
+              label: Text('Remove all'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
@@ -45,10 +45,10 @@ Widget kitPopoversDemo(Brightness brightness) => kitScreen(
         LacquerContextMenu(
           semanticLabel: 'Orlando',
           items: [
-            LacquerMenuItem(label: 'Open', onPressed: () {}),
-            LacquerMenuItem(label: 'Share', onPressed: () {}),
+            LacquerMenuItem(label: Text('Open'), onPressed: () {}),
+            LacquerMenuItem(label: Text('Share'), onPressed: () {}),
             LacquerMenuItem(
-              label: 'Remove',
+              label: Text('Remove'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
@@ -81,7 +81,7 @@ Widget kitPopoversDemo(Brightness brightness) => kitScreen(
             ),
             LacquerHoverCard(
               content: (_) => const Text('English writer, 1882–1941.'),
-              child: LacquerLink('Virginia Woolf', onPressed: () {}),
+              child: LacquerLink(Text('Virginia Woolf'), onPressed: () {}),
             ),
           ],
         ),

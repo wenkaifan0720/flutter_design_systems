@@ -8,7 +8,9 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
+import 'ornaments.dart';
 import 'theme.dart';
 import 'paint.dart';
 
@@ -116,15 +118,10 @@ void _place(Canvas canvas, Offset at, _Laid laid) {
 abstract final class LacquerFrameMetrics {
   /// How far in from the edge a frame's pattern reaches: words stand
   /// further in than this.
-  static double reach(LacquerFrame frame) => switch (frame) {
-    LacquerFrame.ribbed || LacquerFrame.plain => lacquerStringingInset + 0.5,
-    LacquerFrame.chevron ||
-    LacquerFrame.pearl ||
-    LacquerFrame.meander ||
-    LacquerFrame.rope ||
-    LacquerFrame.stepped ||
-    LacquerFrame.scallop => _chevronInner + 0.5,
-  };
+  static double reach(LacquerFrame frame) =>
+      frame == LacquerFrame.ribbed || frame == LacquerFrame.plain
+      ? lacquerStringingInset + 0.5
+      : _chevronInner + 0.5;
 }
 
 // Where each frame's inner string runs; the outer one is on the edge.
@@ -146,17 +143,24 @@ void lacquerPaintFrame(
   bool foot = true,
   bool quiet = false,
   double stroke = 1,
+  BorderRadius? cuts,
+  LacquerStep step = LacquerStep.setback,
+  ShapeBorder? shape,
+  TextDirection direction = TextDirection.ltr,
 }) {
   final line = edge ?? c.metal;
-  final key = (rect.size, cut, foot, quiet, frame, c, fill, line, stroke);
+  final cutOf = _Cut(cut, cuts, step, shape, direction);
+  final key = (rect.size, cutOf, foot, quiet, frame, c, fill, line, stroke);
   final laid = _frames.of(
     key,
     (canvas) => _drawFrame(
       canvas,
       Offset.zero & rect.size,
-      cut,
+      cutOf,
       c,
-      frame,
+      // Any other outline takes the two plain strings: a fret is laid only
+      // along a cut's straight runs.
+      shape == null ? frame : LacquerFrame.plain,
       fill: fill,
       line: line,
       foot: foot,
@@ -167,10 +171,143 @@ void lacquerPaintFrame(
   _place(canvas, rect.topLeft, laid);
 }
 
+/// [frame] round [outline] in [rect]: along a [LacquerDecoBorder]'s cut its
+/// strings, runs and keystones; along any other outline its two strings.
+/// [side], when it has a width, rims the outline over the frame.
+void lacquerPaintOutlineFrame(
+  Canvas canvas,
+  Rect rect,
+  OutlinedBorder outline,
+  LacquerColors c,
+  LacquerFrame frame, {
+  required Color fill,
+  Color? edge,
+  bool quiet = false,
+  double stroke = 1,
+  BorderSide? side,
+  TextDirection direction = TextDirection.ltr,
+}) {
+  final deco = outline is LacquerDecoBorder ? outline : null;
+  lacquerPaintFrame(
+    canvas,
+    rect,
+    deco?.cut ?? 0,
+    c,
+    frame,
+    fill: fill,
+    edge: edge,
+    foot: deco?.foot ?? true,
+    quiet: quiet,
+    stroke: stroke,
+    cuts: deco?.corners?.resolve(direction),
+    step: deco?.step ?? LacquerStep.setback,
+    shape: deco == null ? outline : null,
+    direction: direction,
+  );
+  if (side != null && side.style != BorderStyle.none && side.width > 0) {
+    outline.copyWith(side: side).paint(canvas, rect, textDirection: direction);
+  }
+}
+
+// A frame's outline: the Deco cut on all four ([cut], as 0.3 drew it), each
+// corner its own ([cuts], by [step]), or any other [shape].
+@immutable
+class _Cut {
+  const _Cut(this.cut, this.cuts, this.step, this.shape, this.direction);
+
+  final double cut;
+  final BorderRadius? cuts;
+  final LacquerStep step;
+  final ShapeBorder? shape;
+  final TextDirection direction;
+
+  bool get _legacy => cuts == null && step == LacquerStep.setback;
+
+  // The deepest cut, for whether a string still fits inside.
+  double get most => cuts == null
+      ? cut
+      : [
+          cuts!.topLeft,
+          cuts!.topRight,
+          cuts!.bottomLeft,
+          cuts!.bottomRight,
+        ].fold(0.0, (m, r) => math.max(m, math.max(r.x, r.y)));
+
+  // How far the cut at a corner reaches along an edge: [top] the top or the
+  // bottom one, [start] the left end, [horizontal] along the top or bottom.
+  double at({required bool top, required bool left, required bool along}) {
+    final c = cuts;
+    if (c == null) return cut;
+    final r = top
+        ? (left ? c.topLeft : c.topRight)
+        : (left ? c.bottomLeft : c.bottomRight);
+    return along ? r.x : r.y;
+  }
+
+  // The outline [inset] in from [r]'s, parallel to it: a line drawn along
+  // it keeps its distance from the edge round the corners as along the
+  // sides. A curve's radius is the outline's less the inset (never below
+  // 0); a step keeps its size; a chamfer moves in by the inset.
+  Path path(Rect r, double inset, {required bool foot, required bool open}) {
+    final at = r.deflate(inset);
+    final box = foot ? at : Rect.fromLTRB(at.left, at.top, at.right, r.bottom);
+    if (shape case final s?) {
+      return s is OutlinedBorder
+          ? s
+                .copyWith(side: BorderSide(width: inset))
+                .getInnerPath(r, textDirection: direction)
+          : s.getOuterPath(box, textDirection: direction);
+    }
+    if (_legacy) return lacquerDecoPath(box, cut, foot: foot, open: open);
+    return lacquerCutPath(
+      box,
+      _inward(cuts ?? BorderRadius.circular(cut), inset),
+      step: step,
+      foot: foot,
+      open: open,
+    );
+  }
+
+  // [cuts] for an outline [inset] in: a chamfer's line moved in by [inset]
+  // (its depth along each side shrinks by a little less than the inset); a
+  // square step the same size.
+  BorderRadius _inward(BorderRadius cuts, double inset) {
+    if (step != LacquerStep.clip || inset == 0) return cuts;
+    Radius chamfer(Radius r) {
+      final dx = r.x, dy = r.y;
+      if (dx <= 0 || dy <= 0) return r;
+      final s = math.sqrt(1 / (dx * dx) + 1 / (dy * dy));
+      return Radius.elliptical(
+        math.max(0.0, dx + inset * (dx * s - dx / dy - 1)),
+        math.max(0.0, dy + inset * (dy * s - dy / dx - 1)),
+      );
+    }
+
+    return BorderRadius.only(
+      topLeft: chamfer(cuts.topLeft),
+      topRight: chamfer(cuts.topRight),
+      bottomLeft: chamfer(cuts.bottomLeft),
+      bottomRight: chamfer(cuts.bottomRight),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Cut &&
+      other.cut == cut &&
+      other.cuts == cuts &&
+      other.step == step &&
+      other.shape == shape &&
+      other.direction == direction;
+
+  @override
+  int get hashCode => Object.hash(cut, cuts, step, shape, direction);
+}
+
 void _strings(
   _Ops canvas,
   Rect r,
-  double cut,
+  _Cut cut,
   Color color,
   bool foot,
   List<(double, double)> insetsAndWidths,
@@ -179,16 +316,12 @@ void _strings(
     ..style = PaintingStyle.stroke
     ..strokeJoin = StrokeJoin.miter
     ..color = color;
+  final most = cut.most;
   for (final (inset, width) in insetsAndWidths) {
     final at = r.deflate(inset);
-    if (at.width <= cut || at.height <= cut) continue;
+    if (at.width <= most || at.height <= most) continue;
     canvas.drawPath(
-      lacquerDecoPath(
-        foot ? at : Rect.fromLTRB(at.left, at.top, at.right, r.bottom),
-        cut,
-        foot: foot,
-        open: !foot,
-      ),
+      cut.path(r, inset, foot: foot, open: !foot),
       paint..strokeWidth = width,
     );
   }
@@ -217,28 +350,69 @@ Float64List _m(double a, double b, double cc, double d, Offset o) =>
 // The eight places a corner's pattern repeats: each corner, along its
 // horizontal and its vertical edge. In each, x runs along the edge away
 // from the corner and y runs in from the edge.
-Iterable<(Float64List, double)> _runs(Rect r, bool foot) sync* {
+// Each comes with how far its corner's cut reaches along it.
+Iterable<(Float64List, double, double)> _runs(
+  Rect r,
+  bool foot,
+  _Cut cut,
+) sync* {
   final w = r.width, h = r.height;
-  yield (_m(1, 0, 0, 1, r.topLeft), w);
-  yield (_m(-1, 0, 0, 1, r.topRight), w);
-  yield (_m(0, 1, 1, 0, r.topLeft), h);
-  yield (_m(0, 1, -1, 0, r.topRight), h);
+  double at(bool top, bool left, bool along) =>
+      cut.at(top: top, left: left, along: along);
+  yield (_m(1, 0, 0, 1, r.topLeft), w, at(true, true, true));
+  yield (_m(-1, 0, 0, 1, r.topRight), w, at(true, false, true));
+  yield (_m(0, 1, 1, 0, r.topLeft), h, at(true, true, false));
+  yield (_m(0, 1, -1, 0, r.topRight), h, at(true, false, false));
   if (foot) {
-    yield (_m(1, 0, 0, -1, r.bottomLeft), w);
-    yield (_m(-1, 0, 0, -1, r.bottomRight), w);
-    yield (_m(0, -1, 1, 0, r.bottomLeft), h);
-    yield (_m(0, -1, -1, 0, r.bottomRight), h);
+    yield (_m(1, 0, 0, -1, r.bottomLeft), w, at(false, true, true));
+    yield (_m(-1, 0, 0, -1, r.bottomRight), w, at(false, false, true));
+    yield (_m(0, -1, 1, 0, r.bottomLeft), h, at(false, true, false));
+    yield (_m(0, -1, -1, 0, r.bottomRight), h, at(false, false, false));
   }
 }
 
 // Each edge whole: x runs along it from one corner to the other and y in
 // from it; flat is a top or a bottom edge. A pattern laid out from x's
 // middle, alike either way, comes out the same on all four.
-Iterable<(Float64List, double, bool)> _edges(Rect r, bool foot) sync* {
-  yield (_m(1, 0, 0, 1, r.topLeft), r.width, true);
-  if (foot) yield (_m(1, 0, 0, -1, r.bottomLeft), r.width, true);
-  yield (_m(0, 1, 1, 0, r.topLeft), r.height, false);
-  yield (_m(0, 1, -1, 0, r.topRight), r.height, false);
+// Each comes with how far the cuts at its far end (x at its length) and at
+// its near end (x at 0) reach along it.
+Iterable<(Float64List, double, bool, double, double)> _edges(
+  Rect r,
+  bool foot,
+  _Cut cut,
+) sync* {
+  double at(bool top, bool left, bool along) =>
+      cut.at(top: top, left: left, along: along);
+  yield (
+    _m(1, 0, 0, 1, r.topLeft),
+    r.width,
+    true,
+    at(true, false, true),
+    at(true, true, true),
+  );
+  if (foot) {
+    yield (
+      _m(1, 0, 0, -1, r.bottomLeft),
+      r.width,
+      true,
+      at(false, false, true),
+      at(false, true, true),
+    );
+  }
+  yield (
+    _m(0, 1, 1, 0, r.topLeft),
+    r.height,
+    false,
+    foot ? at(false, true, false) : 0,
+    at(true, true, false),
+  );
+  yield (
+    _m(0, 1, -1, 0, r.topRight),
+    r.height,
+    false,
+    foot ? at(false, false, false) : 0,
+    at(true, false, false),
+  );
 }
 
 // The chevron's keystone, in an edge's own space: a lozenge flush between
@@ -314,10 +488,10 @@ void _run(
   required double inset,
 }) {
   final t = top + inset, b = bottom - inset;
-  switch (frame) {
-    case LacquerFrame.chevron:
+  switch (frame.name) {
+    case 'chevron':
       canvas.drawPath(_zigzag(cx + 11, to, t, b, 7), fret);
-    case LacquerFrame.pearl:
+    case 'pearl':
       _pearls(
         canvas,
         cx + 15,
@@ -326,16 +500,37 @@ void _run(
         brass,
         r: inset < 1.2 ? 1.4 : 1.6,
       );
-    case LacquerFrame.meander:
+    case 'meander':
       canvas.drawPath(_meander(cx + 12, to, t, b), fret);
-    case LacquerFrame.rope:
+    case 'rope':
       canvas.drawPath(_rope(cx + 13, to, t, b), fret);
-    case LacquerFrame.stepped:
+    case 'stepped':
       canvas.drawPath(_steps(cx + 12, to, t, b), fret);
-    case LacquerFrame.scallop:
+    case 'scallop':
       canvas.drawPath(_scallops(cx + 13, to, t, b), fret);
-    case LacquerFrame.ribbed:
-    case LacquerFrame.plain:
+    case 'beading':
+      _pearls(
+        canvas,
+        cx + 8,
+        to,
+        (top + bottom) / 2,
+        brass,
+        r: inset < 1.2 ? 1.1 : 1.3,
+        period: 4.5,
+        bar: 0,
+      );
+    case 'dentil':
+      // Square teeth hung from the upper string, two wide, two apart.
+      for (var x = cx + 9; x + 2 <= to; x += 4) {
+        canvas.drawRect(
+          Rect.fromLTRB(x, top, x + 2, top + (bottom - top) * 0.62),
+          brass,
+        );
+      }
+    case 'custom':
+      canvas.drawPath(frame.painter!.run(cx + 12, to, t, b), fret);
+    default:
+      // Ribbed, plain and the sunburst: the strings run plain.
       break;
   }
 }
@@ -358,12 +553,12 @@ void _stone(
     ..strokeWidth = stroke
     ..strokeJoin = StrokeJoin.miter
     ..color = line;
-  switch (frame) {
-    case LacquerFrame.chevron:
+  switch (frame.name) {
+    case 'chevron':
       _lozengeStone(canvas, x, top, bottom, line, stroke);
-    case LacquerFrame.pearl:
+    case 'pearl':
       _speedStone(canvas, x, top, bottom, line, fill);
-    case LacquerFrame.meander:
+    case 'meander':
       // A square key: an outlined square with a solid square at its heart.
       final s = h - stroke;
       canvas
@@ -379,7 +574,7 @@ void _stone(
           ),
           solid,
         );
-    case LacquerFrame.rope:
+    case 'rope':
       // The knot: a ring with a brass bead in it.
       canvas
         ..drawCircle(Offset(x, mid), (h - stroke) / 2, outline)
@@ -392,7 +587,7 @@ void _stone(
           Rect.fromLTRB(x + h / 2 + 1, mid - 0.5, x + 9, mid + 0.5),
           solid,
         );
-    case LacquerFrame.stepped:
+    case 'stepped':
       // A ziggurat tablet: three steps up to a flat crown, alike both ways.
       final step = h / 3;
       canvas.drawPath(
@@ -412,7 +607,7 @@ void _stone(
           ..close(),
         solid,
       );
-    case LacquerFrame.scallop:
+    case 'scallop':
       // A fan risen from the lower string, two ribs cut into it.
       final r = h;
       canvas.drawPath(
@@ -435,8 +630,41 @@ void _stone(
           ),
         rib,
       );
-    case LacquerFrame.ribbed:
-    case LacquerFrame.plain:
+    case 'beading':
+      // A larger pearl.
+      canvas.drawCircle(Offset(x, mid), h * 0.4, solid);
+    case 'dentil':
+      // A brass tablet the height of the band.
+      canvas.drawRect(Rect.fromLTRB(x - 4, top, x + 4, bottom), solid);
+    case 'sunburst':
+      // A sun half risen from the lower string, its rays reaching to the
+      // upper one and out along the band.
+      final r = h * 0.42;
+      canvas.drawPath(
+        Path()
+          ..moveTo(x - r, bottom)
+          ..arcToPoint(Offset(x + r, bottom), radius: Radius.circular(r))
+          ..close(),
+        solid,
+      );
+      final reach = h - stroke / 2;
+      for (final deg in const [14.0, 32, 52, 72, 90, 108, 128, 148, 166]) {
+        final a = deg * math.pi / 180;
+        final s = math.sin(a);
+        final length = math.min(reach / s, 2.8 * h);
+        final d = Offset(math.cos(a), -s);
+        canvas.drawLine(
+          Offset(x, bottom) + d * (r + 1.2),
+          Offset(x, bottom) + d * length,
+          outline,
+        );
+      }
+    case 'custom':
+      if (frame.painter!.keystone(x, top, bottom) case final stone?) {
+        canvas.drawPath(stone, solid);
+      }
+    default:
+      // Ribbed and plain: no keystone.
       break;
   }
 }
@@ -521,7 +749,7 @@ void _pearls(
 }) {
   for (var p = from; p <= to; p += period) {
     canvas.drawCircle(Offset(p, y), r, brass);
-    if (p + period <= to) {
+    if (bar > 0 && p + period <= to) {
       canvas.drawRect(
         Rect.fromLTRB(p + 6, y - bar / 2, p + period - 6, y + bar / 2),
         brass,
@@ -533,7 +761,7 @@ void _pearls(
 void _drawFrame(
   _Ops canvas,
   Rect r,
-  double cut,
+  _Cut cut,
   LacquerColors c,
   LacquerFrame frame, {
   required Color fill,
@@ -543,74 +771,66 @@ void _drawFrame(
   required double stroke,
 }) {
   final outer = 1.5 * stroke;
-  switch (frame) {
-    case LacquerFrame.plain:
-      // The two strings alone.
-      _strings(canvas, r, cut, line, foot, [
-        (outer / 2, outer),
-        (lacquerStringingInset, stroke),
-      ]);
-    case LacquerFrame.ribbed:
-      const gap = lacquerStringingInset;
-      _strings(canvas, r, cut, line, foot, [(outer / 2, outer), (gap, stroke)]);
-      // Three crosscuts (two on a quiet card) at 5 centres either side of
-      // each corner, where both strings run straight.
-      final cuts = Paint()..color = line;
-      final n = quiet ? 2 : 3;
-      for (final (m, length) in _runs(r, foot)) {
-        final start = gap + cut + 3;
-        if (start + 5 * n > length / 2) continue;
-        canvas
-          ..save()
-          ..transform(m);
-        for (var k = 0; k < n; k++) {
-          final x = (start + 5 * k).roundToDouble();
-          canvas.drawRect(Rect.fromLTRB(x, outer, x + stroke, gap), cuts);
-        }
-        canvas.restore();
+  if (frame == LacquerFrame.plain) {
+    // The two strings alone.
+    _strings(canvas, r, cut, line, foot, [
+      (outer / 2, outer),
+      (lacquerStringingInset, stroke),
+    ]);
+  } else if (frame == LacquerFrame.ribbed) {
+    const gap = lacquerStringingInset;
+    _strings(canvas, r, cut, line, foot, [(outer / 2, outer), (gap, stroke)]);
+    // Three crosscuts (two on a quiet card) at 5 centres either side of
+    // each corner, where both strings run straight.
+    final cuts = Paint()..color = line;
+    final n = quiet ? 2 : 3;
+    for (final (m, length, depth) in _runs(r, foot, cut)) {
+      final start = gap + depth + 3;
+      if (start + 5 * n > length / 2) continue;
+      canvas
+        ..save()
+        ..transform(m);
+      for (var k = 0; k < n; k++) {
+        final x = (start + 5 * k).roundToDouble();
+        canvas.drawRect(Rect.fromLTRB(x, outer, x + stroke, gap), cuts);
       }
-    case LacquerFrame.chevron:
-    case LacquerFrame.pearl:
-    case LacquerFrame.meander:
-    case LacquerFrame.rope:
-    case LacquerFrame.stepped:
-    case LacquerFrame.scallop:
-      final inner = frame == LacquerFrame.pearl ? _pearlInner : _chevronInner;
-      _strings(canvas, r, cut, line, foot, [
-        (outer / 2, outer),
-        (inner, stroke),
-      ]);
-      final top = outer, bottom = inner - stroke / 2;
-      final brass = Paint()..color = line;
-      final fret = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeJoin = StrokeJoin.miter
-        ..color = line;
-      for (final (m, length, flat) in _edges(r, foot)) {
-        final cx = length / 2;
+      canvas.restore();
+    }
+  } else {
+    final inner = frame == LacquerFrame.pearl ? _pearlInner : _chevronInner;
+    _strings(canvas, r, cut, line, foot, [(outer / 2, outer), (inner, stroke)]);
+    final top = outer, bottom = inner - stroke / 2;
+    final brass = Paint()..color = line;
+    final fret = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeJoin = StrokeJoin.miter
+      ..color = line;
+    for (final (m, length, flat, far, near) in _edges(r, foot, cut)) {
+      final cx = length / 2;
+      canvas
+        ..save()
+        ..transform(m);
+      if (flat && !quiet) {
         // Words run beside the long sides: they keep their strings plain
         // but for the keystone; the run is on the top and the bottom only,
-        // and only on a card that stands alone.
-        final end = length - (inner + cut + 4);
-        canvas
-          ..save()
-          ..transform(m);
-        if (flat && !quiet) {
-          for (final s in [1.0, -1.0]) {
-            canvas.save();
-            if (s < 0) {
-              canvas
-                ..translate(length, 0)
-                ..scale(-1, 1);
-            }
-            _run(canvas, frame, cx, end, top, bottom, brass, fret, inset: 1.2);
-            canvas.restore();
+        // and only on a card that stands alone. Each half runs to the cut
+        // at its own end.
+        for (final s in [1.0, -1.0]) {
+          final end = length - (inner + (s > 0 ? far : near) + 4);
+          canvas.save();
+          if (s < 0) {
+            canvas
+              ..translate(length, 0)
+              ..scale(-1, 1);
           }
+          _run(canvas, frame, cx, end, top, bottom, brass, fret, inset: 1.2);
+          canvas.restore();
         }
-        _stone(canvas, frame, cx, top, bottom, line, fill, stroke);
-        canvas.restore();
       }
+      _stone(canvas, frame, cx, top, bottom, line, fill, stroke);
+      canvas.restore();
+    }
   }
 }
 
@@ -642,54 +862,48 @@ void _drawBand(
 ) {
   final line = Paint()..color = c.metal;
   final cx = b.center.dx.roundToDouble();
-  switch (frame) {
-    case LacquerFrame.plain:
-      // The two strings alone, end to end.
-      canvas
-        ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, b.top + 2.5), line)
-        ..drawRect(
-          Rect.fromLTRB(b.left, b.bottom - 2, b.right, b.bottom - 1),
-          line,
-        );
-    case LacquerFrame.ribbed:
-      canvas
-        ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, b.top + 2.5), line)
-        ..drawRect(
-          Rect.fromLTRB(b.left, b.bottom - 2, b.right, b.bottom - 1),
-          line,
-        );
-      for (final dx in [-5.0, 0.0, 5.0]) {
-        canvas.drawRect(
-          Rect.fromLTRB(cx + dx, b.top + 2.5, cx + dx + 1, b.bottom - 2),
-          line,
-        );
+  if (frame == LacquerFrame.plain) {
+    // The two strings alone, end to end.
+    canvas
+      ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, b.top + 2.5), line)
+      ..drawRect(
+        Rect.fromLTRB(b.left, b.bottom - 2, b.right, b.bottom - 1),
+        line,
+      );
+  } else if (frame == LacquerFrame.ribbed) {
+    canvas
+      ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, b.top + 2.5), line)
+      ..drawRect(
+        Rect.fromLTRB(b.left, b.bottom - 2, b.right, b.bottom - 1),
+        line,
+      );
+    for (final dx in [-5.0, 0.0, 5.0]) {
+      canvas.drawRect(
+        Rect.fromLTRB(cx + dx, b.top + 2.5, cx + dx + 1, b.bottom - 2),
+        line,
+      );
+    }
+  } else {
+    final top = b.top + 2.5, bottom = b.bottom - 2;
+    final fret = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..strokeJoin = StrokeJoin.miter
+      ..color = c.metal;
+    canvas
+      ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, top), line)
+      ..drawRect(Rect.fromLTRB(b.left, bottom, b.right, b.bottom - 1), line);
+    for (final s in [1.0, -1.0]) {
+      canvas.save();
+      if (s < 0) {
+        canvas
+          ..translate(2 * cx, 0)
+          ..scale(-1, 1);
       }
-    case LacquerFrame.chevron:
-    case LacquerFrame.pearl:
-    case LacquerFrame.meander:
-    case LacquerFrame.rope:
-    case LacquerFrame.stepped:
-    case LacquerFrame.scallop:
-      final top = b.top + 2.5, bottom = b.bottom - 2;
-      final fret = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..strokeJoin = StrokeJoin.miter
-        ..color = c.metal;
-      canvas
-        ..drawRect(Rect.fromLTRB(b.left, b.top + 1, b.right, top), line)
-        ..drawRect(Rect.fromLTRB(b.left, bottom, b.right, b.bottom - 1), line);
-      for (final s in [1.0, -1.0]) {
-        canvas.save();
-        if (s < 0) {
-          canvas
-            ..translate(2 * cx, 0)
-            ..scale(-1, 1);
-        }
-        _run(canvas, frame, cx, b.right, top, bottom, line, fret, inset: 1);
-        canvas.restore();
-      }
-      _stone(canvas, frame, cx, top, bottom, c.metal, fill, 1);
+      _run(canvas, frame, cx, b.right, top, bottom, line, fret, inset: 1);
+      canvas.restore();
+    }
+    _stone(canvas, frame, cx, top, bottom, c.metal, fill, 1);
   }
 }
 
@@ -727,9 +941,79 @@ enum LacquerTrimShape {
   arch,
 }
 
+/// Each corner's radius of [outline] round [rect] in [direction], scaled
+/// down together where they overrun a side (as an `RRect`'s are): a rounded
+/// rectangle's, a stadium's ends, a `RawCornerBorder`'s (a full corner half
+/// the shorter side, at most its `maxRadius`). Any other outline, or none:
+/// [radius] at all four.
+///
+/// ```dart
+/// lacquerCornerRadii(const StadiumBorder(), const Rect.fromLTWH(0, 0, 120, 40))
+/// ```
+BorderRadius lacquerCornerRadii(
+  ShapeBorder? outline,
+  Rect rect, {
+  double radius = 0,
+  TextDirection direction = TextDirection.ltr,
+}) {
+  final border = RawCornerBorder.maybeFrom(outline);
+  final BorderRadius given;
+  if (border == null) {
+    given = BorderRadius.circular(radius);
+  } else {
+    final half = rect.shortestSide / 2;
+    final full = Radius.circular(math.min(half, border.maxRadius ?? half));
+    final r = border.borderRadius.resolve(direction);
+    final outer = border.getOuterPath(rect, textDirection: direction);
+    // A corner of no radius is square or full (a stadium's end its style's
+    // corners named): a full one leaves the corner's own point outside.
+    Radius at(Radius radius, Offset corner, Offset inward) => border.full
+        ? full
+        : radius == Radius.zero && !outer.contains(corner + inward)
+        ? full
+        : radius;
+    given = BorderRadius.only(
+      topLeft: at(r.topLeft, rect.topLeft, const Offset(0.5, 0.5)),
+      topRight: at(r.topRight, rect.topRight, const Offset(-0.5, 0.5)),
+      bottomRight: at(
+        r.bottomRight,
+        rect.bottomRight,
+        const Offset(-0.5, -0.5),
+      ),
+      bottomLeft: at(r.bottomLeft, rect.bottomLeft, const Offset(0.5, -0.5)),
+    );
+  }
+  final rr = given.toRRect(rect).scaleRadii();
+  return BorderRadius.only(
+    topLeft: rr.tlRadius,
+    topRight: rr.trRadius,
+    bottomRight: rr.brRadius,
+    bottomLeft: rr.blRadius,
+  );
+}
+
+/// Whether [outline] is a rectangle with round corners (a rounded
+/// rectangle, a stadium, a round `RawCornerBorder`): one an `RRect` draws,
+/// [lacquerCornerRadii] gives its corners.
+///
+/// ```dart
+/// lacquerIsRound(const StadiumBorder())
+/// ```
+bool lacquerIsRound(ShapeBorder? outline) => switch (outline) {
+  RoundedRectangleBorder() || StadiumBorder() => true,
+  final RawCornerBorder b =>
+    b.style == RawCornerStyle.round && b.styles == null,
+  _ => false,
+};
+
 /// Paints [level]'s trim for [shape] inside [rect] in [line] (nothing for
-/// [LacquerTrim.none]). [radius] is the part's own corner; the outline
-/// stays the part's.
+/// [LacquerTrim.none]). The part's corners are [outline]'s
+/// ([lacquerCornerRadii]), else [radius] at all four; the outline stays the
+/// part's. Every line follows them, [LacquerTrim.inset] in all the way
+/// round: a corner no rounder than the filet's bevel keeps the bevel and
+/// square hardware (Lacquer's own); a rounder one bends the filet, the
+/// équerres and the pins' places round the corner's own curve, its radius
+/// the corner's less the inset.
 void lacquerPaintTrim(
   Canvas canvas,
   Rect rect,
@@ -737,29 +1021,28 @@ void lacquerPaintTrim(
   Color line, {
   LacquerTrimShape shape = LacquerTrimShape.filet,
   double radius = 2,
+  ShapeBorder? outline,
+  TextDirection direction = TextDirection.ltr,
   double stroke = 1,
 }) {
-  if (level == LacquerTrim.none ||
-      line.a <= 0.01 ||
-      rect.width < 12 ||
-      rect.height < 12) {
+  if (level.isNone || line.a <= 0.01 || rect.width < 12 || rect.height < 12) {
     return;
   }
-  final key = (rect.size, level, shape, line, radius, stroke);
+  final box = Offset.zero & rect.size;
+  // A capsule's trim with no outline given follows a capsule.
+  final corners = outline == null && shape == LacquerTrimShape.capsule
+      ? BorderRadius.circular(box.height / 2)
+      : lacquerCornerRadii(outline, box, radius: radius, direction: direction);
+  final key = (rect.size, level, shape, line, corners, stroke);
   final laid = _trims.of(
     key,
-    (canvas) => _drawTrim(
-      canvas,
-      Offset.zero & rect.size,
-      level,
-      line,
-      shape,
-      radius,
-      stroke,
-    ),
+    (canvas) => _drawTrim(canvas, box, level, line, shape, corners, stroke),
   );
   _place(canvas, rect.topLeft, laid);
 }
+
+// The filet's bevel at a corner no rounder than it.
+const double _bevel = 2.5;
 
 void _drawTrim(
   _Ops canvas,
@@ -767,10 +1050,10 @@ void _drawTrim(
   LacquerTrim level,
   Color line,
   LacquerTrimShape shape,
-  double radius,
+  BorderRadius corners,
   double stroke,
 ) {
-  final rich = level == LacquerTrim.rich;
+  final rich = level.secondLine;
   final brass = Paint()..color = line;
   final string = Paint()
     ..style = PaintingStyle.stroke
@@ -779,40 +1062,72 @@ void _drawTrim(
     ..color = line;
   void stud(Offset at, [double s = 3.5]) =>
       canvas.drawPath(lacquerLozengePath(at, Size(s, s)), brass);
-  // A rectangle [i] in, its corners bevelled across [bevel]; [open] leaves
-  // its foot off (an arch).
+  // A rectangle [i] in; [open] leaves its foot off (an arch). Each corner
+  // bevelled across [bevel] while the part's corner, [i] in, is no rounder
+  // than that; else that corner's curve, [i] in.
   Path filet(double i, double bevel, {bool open = false}) {
     final f = r.deflate(i);
+    Radius? curve(Radius outer) {
+      final x = math.max(0.0, outer.x - i), y = math.max(0.0, outer.y - i);
+      return x <= bevel && y <= bevel ? null : Radius.elliptical(x, y);
+    }
+
+    final tl = curve(corners.topLeft), tr = curve(corners.topRight);
+    final br = curve(corners.bottomRight), bl = curve(corners.bottomLeft);
     final p = Path();
     if (open) {
       p
         ..moveTo(f.left, r.bottom)
-        ..lineTo(f.left, f.top + bevel);
+        ..lineTo(f.left, f.top + (tl?.y ?? bevel));
     } else {
-      p.moveTo(f.left, f.top + bevel);
+      p.moveTo(f.left, f.top + (tl?.y ?? bevel));
     }
-    p
-      ..lineTo(f.left + bevel, f.top)
-      ..lineTo(f.right - bevel, f.top)
-      ..lineTo(f.right, f.top + bevel);
+    if (tl == null) {
+      p.lineTo(f.left + bevel, f.top);
+    } else {
+      p.arcToPoint(Offset(f.left + tl.x, f.top), radius: tl);
+    }
+    p.lineTo(f.right - (tr?.x ?? bevel), f.top);
+    if (tr == null) {
+      p.lineTo(f.right, f.top + bevel);
+    } else {
+      p.arcToPoint(Offset(f.right, f.top + tr.y), radius: tr);
+    }
     if (open) {
       p.lineTo(f.right, r.bottom);
     } else {
-      p
-        ..lineTo(f.right, f.bottom - bevel)
-        ..lineTo(f.right - bevel, f.bottom)
-        ..lineTo(f.left + bevel, f.bottom)
-        ..lineTo(f.left, f.bottom - bevel)
-        ..close();
+      p.lineTo(f.right, f.bottom - (br?.y ?? bevel));
+      if (br == null) {
+        p.lineTo(f.right - bevel, f.bottom);
+      } else {
+        p.arcToPoint(Offset(f.right - br.x, f.bottom), radius: br);
+      }
+      p.lineTo(f.left + (bl?.x ?? bevel), f.bottom);
+      if (bl == null) {
+        p.lineTo(f.left, f.bottom - bevel);
+      } else {
+        p.arcToPoint(Offset(f.left, f.bottom - bl.y), radius: bl);
+      }
+      p.close();
     }
     return p;
   }
 
+  // The four corners: where each sits, which way is in from it along x and
+  // y, and the part's radius there.
+  final quarters = [
+    (r.topLeft, 1.0, 1.0, corners.topLeft),
+    (r.topRight, -1.0, 1.0, corners.topRight),
+    (r.bottomRight, -1.0, -1.0, corners.bottomRight),
+    (r.bottomLeft, 1.0, -1.0, corners.bottomLeft),
+  ];
+
   final w = r.width, h = r.height;
   switch (shape) {
     case LacquerTrimShape.filet:
-      const i = 3.5;
-      canvas.drawPath(filet(i, 2.5), string);
+      if (!level.filet) break;
+      final i = level.inset;
+      canvas.drawPath(filet(i, _bevel), string);
       if (rich) {
         stud(Offset(r.left + i, r.center.dy));
         stud(Offset(r.right - i, r.center.dy));
@@ -822,11 +1137,29 @@ void _drawTrim(
         }
       }
     case LacquerTrimShape.brackets:
-      const i = 3.0;
+      if (!level.equerres) break;
+      final i = level.inset - 0.5;
       final weight = rich ? 1.5 * stroke : stroke;
       final arm = math.min(rich ? 7.0 : 5.0, r.shortestSide * 0.24);
-      for (final (x, sx) in [(r.left + i, 1.0), (r.right - i, -1.0)]) {
-        for (final (y, sy) in [(r.top + i, 1.0), (r.bottom - i, -1.0)]) {
+      // Where each équerre's centre line runs, in from the edge, and each
+      // corner's curve there (null: a square corner).
+      final c = i + weight / 2;
+      Radius? curve(Radius outer) {
+        final x = outer.x - c, y = outer.y - c;
+        return x > 0 && y > 0 ? Radius.elliptical(x, y) : null;
+      }
+
+      final bend = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = weight
+        ..strokeJoin = StrokeJoin.miter
+        ..color = line;
+      // How far along each side from its corner an équerre reaches.
+      final reachX = <double>[], reachY = <double>[];
+      for (final (corner, sx, sy, outer) in quarters) {
+        final x = corner.dx + sx * i, y = corner.dy + sy * i;
+        final bent = curve(outer);
+        if (bent == null) {
           canvas
             ..drawRect(
               Rect.fromPoints(
@@ -842,67 +1175,127 @@ void _drawTrim(
               ),
               brass,
             );
+          reachX.add(i + arm);
+          reachY.add(i + arm);
+        } else {
+          // Round the corner's own curve, an arm on past either end.
+          final cx = corner.dx + sx * c, cy = corner.dy + sy * c;
+          canvas.drawPath(
+            Path()
+              ..moveTo(cx, cy + sy * (bent.y + arm))
+              ..lineTo(cx, cy + sy * bent.y)
+              ..arcToPoint(
+                Offset(cx + sx * bent.x, cy),
+                radius: bent,
+                clockwise: sx * sy > 0,
+              )
+              ..lineTo(cx + sx * (bent.x + arm), cy),
+            bend,
+          );
+          reachX.add(c + bent.x + arm);
+          reachY.add(c + bent.y + arm);
         }
       }
       if (rich) {
         // The open filet: a hairline along each side between the
         // équerres, clear of them by three.
         final f = r.deflate(i + 0.5);
-        final reach = i + arm + 3;
         final hairline = Paint()
           ..strokeWidth = stroke
           ..color = line;
-        if (w - 2 * reach >= 6) {
-          canvas
-            ..drawLine(
-              Offset(r.left + reach, f.top),
-              Offset(r.right - reach, f.top),
-              hairline,
-            )
-            ..drawLine(
-              Offset(r.left + reach, f.bottom),
-              Offset(r.right - reach, f.bottom),
-              hairline,
-            );
-        }
-        if (h - 2 * reach >= 6) {
-          canvas
-            ..drawLine(
-              Offset(f.left, r.top + reach),
-              Offset(f.left, r.bottom - reach),
-              hairline,
-            )
-            ..drawLine(
-              Offset(f.right, r.top + reach),
-              Offset(f.right, r.bottom - reach),
-              hairline,
-            );
+        // Corners 0 to 3: top left, top right, bottom right, bottom left.
+        final sides = [
+          (
+            Offset(r.left + reachX[0] + 3, f.top),
+            Offset(r.right - reachX[1] - 3, f.top),
+          ),
+          (
+            Offset(r.left + reachX[3] + 3, f.bottom),
+            Offset(r.right - reachX[2] - 3, f.bottom),
+          ),
+          (
+            Offset(f.left, r.top + reachY[0] + 3),
+            Offset(f.left, r.bottom - reachY[3] - 3),
+          ),
+          (
+            Offset(f.right, r.top + reachY[1] + 3),
+            Offset(f.right, r.bottom - reachY[2] - 3),
+          ),
+        ];
+        for (final (a, b) in sides) {
+          if ((b - a).distance >= 6 && (b.dx >= a.dx && b.dy >= a.dy)) {
+            canvas.drawLine(a, b, hairline);
+          }
         }
       }
     case LacquerTrimShape.pins:
+      if (!level.pins) break;
       final s = rich ? 3.0 : 2.0;
-      const i = 3.0;
-      for (final x in [r.left + i, r.right - i - s]) {
-        for (final y in [r.top + i, r.bottom - i - s]) {
-          canvas.drawRect(Rect.fromLTWH(x, y, s, s), brass);
+      final i = level.inset - 0.5;
+      // A pin's centre, in from the edge; at a corner rounder than that,
+      // the pin sits on the corner's own curve, that far in.
+      final c = i + s / 2;
+      final pins = <Rect>[];
+      final along = <double>[];
+      for (final (corner, sx, sy, outer) in quarters) {
+        final x = outer.x - c, y = outer.y - c;
+        if (x > 0 && y > 0) {
+          final pin = Rect.fromCenter(
+            center:
+                corner +
+                Offset(
+                  sx * (outer.x - x * math.sqrt1_2),
+                  sy * (outer.y - y * math.sqrt1_2),
+                ),
+            width: s,
+            height: s,
+          );
+          pins.add(pin);
+          // The hairline starts past the curve, where the side runs
+          // straight.
+          along.add(
+            math.max(
+              (sx > 0 ? pin.right - r.left : r.right - pin.left) + 2,
+              outer.x,
+            ),
+          );
+        } else {
+          pins.add(
+            Rect.fromLTWH(
+              sx > 0 ? r.left + i : r.right - i - s,
+              sy > 0 ? r.top + i : r.bottom - i - s,
+              s,
+              s,
+            ),
+          );
+          along.add(i + s + 2);
         }
       }
-      if (rich && w - 2 * (i + s + 2) >= 6) {
+      for (final pin in pins) {
+        canvas.drawRect(pin, brass);
+      }
+      if (rich) {
         // A hairline strung from pin to pin along the top and the bottom,
         // open at the sides: never a closed ring, which focus might be
         // taken for.
         final hairline = Paint()
           ..strokeWidth = stroke
           ..color = line;
-        for (final y in [r.top + i + s / 2, r.bottom - i - s / 2]) {
-          canvas.drawLine(
-            Offset(r.left + i + s + 2, y),
-            Offset(r.right - i - s - 2, y),
-            hairline,
-          );
+        for (final (y, start, end) in [
+          (r.top + i + s / 2, along[0], along[1]),
+          (r.bottom - i - s / 2, along[3], along[2]),
+        ]) {
+          if (w - start - end >= 6) {
+            canvas.drawLine(
+              Offset(r.left + start, y),
+              Offset(r.right - end, y),
+              hairline,
+            );
+          }
         }
       }
     case LacquerTrimShape.circle:
+      if (!level.ticks) break;
       final o = r.center, rad = r.shortestSide / 2;
       final tick = Paint()
         ..strokeWidth = stroke
@@ -922,6 +1315,7 @@ void _drawTrim(
         );
       }
     case LacquerTrimShape.capsule:
+      if (!level.ticks) break;
       final cx = r.center.dx.roundToDouble();
       for (final dx in [-3.0, 2.0]) {
         canvas
@@ -929,12 +1323,24 @@ void _drawTrim(
           ..drawRect(Rect.fromLTWH(cx + dx, r.bottom - 5, stroke, 3), brass);
       }
       if (rich) {
+        // An inner filet 5.5 in, concentric with the track's corners.
+        Radius inward(Radius c) => Radius.elliptical(
+          math.max(0.0, c.x - 5.5),
+          math.max(0.0, c.y - 5.5),
+        );
         canvas.drawRRect(
-          RRect.fromRectAndRadius(r.deflate(5.5), Radius.circular(h / 2 - 5.5)),
+          RRect.fromRectAndCorners(
+            r.deflate(5.5),
+            topLeft: inward(corners.topLeft),
+            topRight: inward(corners.topRight),
+            bottomRight: inward(corners.bottomRight),
+            bottomLeft: inward(corners.bottomLeft),
+          ),
           string,
         );
       }
     case LacquerTrimShape.rules:
+      if (!level.filet) break;
       final hairline = Paint()
         ..strokeWidth = stroke
         ..color = line;
@@ -961,8 +1367,9 @@ void _drawTrim(
         }
       }
     case LacquerTrimShape.arch:
-      const i = 3.5;
-      canvas.drawPath(filet(i, 2.5, open: true), string);
+      if (!level.filet) break;
+      final i = level.inset;
+      canvas.drawPath(filet(i, _bevel, open: true), string);
       if (rich) {
         stud(Offset(r.center.dx, r.top + i));
         stud(Offset(r.left + i, r.center.dy));
@@ -980,6 +1387,8 @@ class LacquerTrimPainter extends CustomPainter {
     this.color, {
     this.shape = LacquerTrimShape.brackets,
     this.radius = 2,
+    this.outline,
+    this.direction = TextDirection.ltr,
     this.stroke = 1,
   });
 
@@ -992,8 +1401,15 @@ class LacquerTrimPainter extends CustomPainter {
   /// The outline it follows.
   final LacquerTrimShape shape;
 
-  /// The part's corner.
+  /// The part's corner, on all four, when [outline] is null.
   final double radius;
+
+  /// The part's own outline, whose corners the trim follows
+  /// ([lacquerPaintTrim]).
+  final ShapeBorder? outline;
+
+  /// The reading direction [outline]'s corners resolve in.
+  final TextDirection direction;
 
   /// The line's width.
   final double stroke;
@@ -1006,6 +1422,8 @@ class LacquerTrimPainter extends CustomPainter {
     color,
     shape: shape,
     radius: radius,
+    outline: outline,
+    direction: direction,
     stroke: stroke,
   );
 
@@ -1015,6 +1433,8 @@ class LacquerTrimPainter extends CustomPainter {
       old.color != color ||
       old.shape != shape ||
       old.radius != radius ||
+      old.outline != outline ||
+      old.direction != direction ||
       old.stroke != stroke;
 }
 
@@ -1024,15 +1444,25 @@ void lacquerPaintPlaque(
   Canvas canvas,
   Rect rect,
   LacquerThemeData theme,
-  double t,
-) {
+  double t, {
+  ShapeBorder? outline,
+  TextDirection direction = TextDirection.ltr,
+}) {
   if (t <= 0.01) return;
   final c = theme.colors;
   final radius = theme.shapeScheme.corners.extraSmall;
-  canvas.drawRRect(
-    RRect.fromRectAndRadius(rect, Radius.circular(radius)),
-    Paint()..color = c.lacquer.withValues(alpha: t),
-  );
+  final paint = Paint()..color = c.lacquer.withValues(alpha: t);
+  if (outline == null) {
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+      paint,
+    );
+  } else {
+    canvas.drawPath(
+      outline.getOuterPath(rect, textDirection: direction),
+      paint,
+    );
+  }
   lacquerPaintTrim(
     canvas,
     rect,
@@ -1040,6 +1470,8 @@ void lacquerPaintPlaque(
     c.lineOnLacquer.withValues(alpha: t),
     shape: LacquerTrimShape.arch,
     radius: radius,
+    outline: outline,
+    direction: direction,
     stroke: theme.stroke,
   );
 }

@@ -8,6 +8,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'corners.dart';
 import 'paint.dart';
 import 'spring_value.dart';
 import 'states.dart';
@@ -70,6 +71,11 @@ class LacquerSlider extends StatefulWidget {
   /// Overrides, over [LacquerThemeData.sliderStyle]: `fill` the polished
   /// bar up to the knob, `edge` the line still to go and its stops,
   /// `foreground` the turned knob's metal.
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final LacquerStyle? style;
 
   @override
@@ -110,18 +116,22 @@ class _LacquerSliderState extends State<LacquerSlider> {
     final dir = Directionality.of(context);
     final rtl = dir == TextDirection.rtl;
     final enabled = widget.onChanged != null;
-    final paints = _SliderPaints.of(
-      c,
-      RawStyleOf(
-        [widget.style, theme.sliderStyle],
-        {if (!enabled) WidgetState.disabled},
-      ),
+    final layered = RawStyleOf(
+      [widget.style, theme.sliderStyle],
+      {if (!enabled) WidgetState.disabled},
     );
+    final paints = _SliderPaints.of(c, layered);
     final span = widget.max - widget.min;
     final fraction = ((widget.value - widget.min) / span).clamp(0.0, 1.0);
     return LayoutBuilder(
       builder: (context, box) {
-        final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
+        // The track's box: the row's width (240 unbounded) by 44, or the
+        // style's size.
+        final size = lacquerSizeOf(
+          layered,
+          Size(box.maxWidth.isFinite ? box.maxWidth : 240.0, _height),
+        );
+        final width = size.width;
         void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
         return MouseRegion(
           cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
@@ -148,10 +158,12 @@ class _LacquerSliderState extends State<LacquerSlider> {
                 : null,
             child: SizedBox(
               width: width,
-              height: _height,
+              height: size.height,
               child: LacquerSpringValue(
                 value: fraction,
-                spring: _dragging ? LacquerMotion.press : LacquerMotion.toggle,
+                spring: _dragging
+                    ? LacquerMotion.of(context).pressSpring
+                    : LacquerMotion.of(context).toggleSpring,
                 builder: (context, f, _) {
                   final x = _reach / 2 + (rtl ? 1 - f : f) * (width - _reach);
                   return Stack(
@@ -165,14 +177,16 @@ class _LacquerSliderState extends State<LacquerSlider> {
                             f: f,
                             enabled: enabled,
                             rtl: rtl,
-                            inset: _reach / 2 - LacquerMetrics.knob / 2,
+                            inset:
+                                _reach / 2 -
+                                LacquerTheme.of(context).metrics.knob / 2,
                             trim: LacquerTheme.of(context).trim,
                           ),
                         ),
                       ),
                       Positioned(
                         left: x - _reach / 2,
-                        top: 0,
+                        top: (size.height - _height) / 2,
                         width: _reach,
                         height: _height,
                         child: RawValueHandle(
@@ -199,6 +213,7 @@ class _LacquerSliderState extends State<LacquerSlider> {
                                 v: v,
                                 enabled: enabled,
                                 direction: dir,
+                                knob: LacquerTheme.of(context).metrics.knob,
                               ),
                             ),
                           ),
@@ -259,7 +274,7 @@ class _BandPainter extends CustomPainter {
     final cy = size.height / 2;
     final left = inset, right = size.width - inset;
     final brass = enabled ? line : c.inkDisabled;
-    // The way still to go: one brass line, 3:1 or more by day as by night.
+    // The way still to go: one brass line, by day as by night.
     canvas.drawRect(
       Rect.fromLTRB(left, cy - 0.5, right, cy + 0.5),
       Paint()..color = brass,
@@ -267,7 +282,7 @@ class _BandPainter extends CustomPainter {
     // Its trim: a lozenge end-stop at each end; rich, beads strung along
     // the way at even steps from its middle.
     final pin = Paint()..color = brass;
-    if (trim != LacquerTrim.none) {
+    if (trim.pins) {
       for (final x in [left - 4, right + 4]) {
         canvas.drawPath(
           lacquerLozengePath(Offset(x, cy), const Size(5, 7)),
@@ -275,7 +290,7 @@ class _BandPainter extends CustomPainter {
         );
       }
     }
-    if (trim == LacquerTrim.rich) {
+    if (trim.pins && trim.secondLine) {
       final mid = (left + right) / 2;
       for (var d = 0.0; mid + d < right - 4; d += 12) {
         canvas.drawCircle(Offset(mid + d, cy), 1.2, pin);
@@ -312,6 +327,7 @@ class _KnobPainter extends CustomPainter {
     required this.v,
     required this.enabled,
     required this.direction,
+    required this.knob,
   });
 
   final LacquerColors colors;
@@ -319,10 +335,13 @@ class _KnobPainter extends CustomPainter {
   final bool enabled;
   final TextDirection direction;
 
+  /// The theme's [LacquerMetrics.knob].
+  final double knob;
+
   @override
   void paint(Canvas canvas, Size size) {
     final centre = size.center(Offset(0, v.press));
-    const r = LacquerMetrics.knob / 2;
+    final r = knob / 2;
     lacquerPaintTurnedThumb(
       canvas,
       centre,
@@ -351,6 +370,7 @@ class _KnobPainter extends CustomPainter {
       old.v.press != v.press ||
       old.v.focus != v.focus ||
       old.enabled != enabled ||
+      old.knob != knob ||
       old.direction != direction;
 }
 
@@ -419,56 +439,63 @@ class LacquerRangeSlider extends StatelessWidget {
   /// Overrides, over [LacquerThemeData.sliderStyle]: `fill` the polished
   /// bar between the thumbs, `edge` the line beside it and its stops,
   /// `foreground` the turned thumbs' metal.
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    final paints = _SliderPaints.of(
-      theme.colors,
-      RawStyleOf(
-        [style, theme.sliderStyle],
-        {if (onChanged == null) WidgetState.disabled},
-      ),
+    final layered = RawStyleOf(
+      [style, theme.sliderStyle],
+      {if (onChanged == null) WidgetState.disabled},
     );
+    final paints = _SliderPaints.of(theme.colors, layered);
     final dir = Directionality.of(context);
-    return RawRangeSlider(
-      values: values,
-      onChanged: onChanged,
-      min: min,
-      max: max,
-      divisions: divisions,
-      minGap: minGap,
-      onChangeStart: onChangeStart,
-      onChangeEnd: onChangeEnd,
-      semanticFormatterCallback: valueText,
-      startLabel: startLabel,
-      endLabel: endLabel,
-      // A thumb's reach, as the single slider's: the thumbs stop with their
-      // edges on the column's, so a range lines up with the fields above.
-      thumbSize: const Size(40, 44),
-      trackBuilder: (context, track) => SizedBox(
-        height: 44,
-        child: CustomPaint(
-          painter: _RangeBandPainter(
-            colors: paints.bar,
-            line: paints.line,
-            start: track.start,
-            end: track.end,
-            enabled: track.enabled,
-            rtl: dir == TextDirection.rtl,
-            trim: theme.trim,
+    return lacquerSized(
+      layered,
+      RawRangeSlider(
+        values: values,
+        onChanged: onChanged,
+        min: min,
+        max: max,
+        divisions: divisions,
+        minGap: minGap,
+        onChangeStart: onChangeStart,
+        onChangeEnd: onChangeEnd,
+        semanticFormatterCallback: valueText,
+        startLabel: startLabel,
+        endLabel: endLabel,
+        // A thumb's reach, as the single slider's: the thumbs stop with their
+        // edges on the column's, so a range lines up with the fields above.
+        thumbSize: const Size(40, 44),
+        trackBuilder: (context, track) => SizedBox(
+          height: 44,
+          child: CustomPaint(
+            painter: _RangeBandPainter(
+              colors: paints.bar,
+              line: paints.line,
+              start: track.start,
+              end: track.end,
+              enabled: track.enabled,
+              rtl: dir == TextDirection.rtl,
+              trim: theme.trim,
+            ),
           ),
         ),
-      ),
-      thumbBuilder: (context, index, states) => LacquerStateSprings(
-        states: states,
-        builder: (context, v, _) => CustomPaint(
-          painter: _KnobPainter(
-            colors: paints.knob,
-            v: v,
-            enabled: onChanged != null,
-            direction: dir,
+        thumbBuilder: (context, index, states) => LacquerStateSprings(
+          states: states,
+          builder: (context, v, _) => CustomPaint(
+            painter: _KnobPainter(
+              colors: paints.knob,
+              v: v,
+              enabled: onChanged != null,
+              direction: dir,
+              knob: LacquerTheme.of(context).metrics.knob,
+            ),
           ),
         ),
       ),
@@ -514,7 +541,7 @@ class _RangeBandPainter extends CustomPainter {
       Rect.fromLTRB(0, cy - 0.5, size.width, cy + 0.5),
       Paint()..color = brass,
     );
-    if (trim != LacquerTrim.none) {
+    if (trim.pins) {
       final pin = Paint()..color = brass;
       for (final x in [-4.0, size.width + 4]) {
         canvas.drawPath(
@@ -568,6 +595,11 @@ class LacquerProgressBar extends StatefulWidget {
 
   /// Overrides, over [LacquerThemeData.progressStyle]: `fill` the polished
   /// bar, `edge` the strings along the channel and its caps.
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final LacquerStyle? style;
 
   /// Its height.
@@ -608,16 +640,19 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
     final theme = LacquerTheme.of(context);
     final value = widget.value;
     final dir = Directionality.of(context);
-    final paints = _SliderPaints.of(
-      theme.colors,
-      RawStyleOf([widget.style, theme.progressStyle], const {}),
+    final layered = RawStyleOf([widget.style, theme.progressStyle], const {});
+    final paints = _SliderPaints.of(theme.colors, layered);
+    // The channel: the row's width by its height, or the style's size.
+    final box = lacquerSizeOf(
+      layered,
+      const Size(double.infinity, LacquerProgressBar.height),
     );
     return Semantics(
       label: widget.semanticLabel,
       value: value == null ? null : '${(value * 100).round()}%',
       child: SizedBox(
-        height: LacquerProgressBar.height,
-        width: double.infinity,
+        height: box.height,
+        width: box.width,
         child: value == null
             ? AnimatedBuilder(
                 animation: _wait,
@@ -634,7 +669,7 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
               )
             : LacquerSpringValue(
                 value: value.clamp(0.0, 1.0),
-                spring: LacquerMotion.panel,
+                spring: LacquerMotion.of(context).panelSpring,
                 builder: (context, f, _) => CustomPaint(
                   painter: _ChannelBar(
                     paints.bar,
@@ -705,9 +740,9 @@ class _ChannelBar extends CustomPainter {
     // Its trim: brass caps closing the channel at both ends; rich, a second
     // cap three in.
     final caps = [
-      if (trim != LacquerTrim.none) ...[0.0, size.width - 1],
+      if (trim.ticks) ...[0.0, size.width - 1],
     ];
-    if (trim == LacquerTrim.rich) caps.addAll([3, size.width - 4]);
+    if (trim.ticks && trim.secondLine) caps.addAll([3, size.width - 4]);
     for (final x in caps) {
       canvas.drawRect(Rect.fromLTWH(x, 0, 1, size.height), string);
     }

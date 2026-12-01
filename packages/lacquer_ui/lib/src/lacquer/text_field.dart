@@ -10,7 +10,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
 import 'border.dart';
@@ -21,24 +20,27 @@ import 'paint.dart';
 import 'spring_value.dart';
 import 'type_ahead.dart';
 import 'ornaments.dart';
+import 'plate.dart';
 import 'theme.dart';
 
 /// A field's label: tracked capitals over it, vermilion when it is wrong.
 ///
 /// ```dart
-/// const LacquerFieldLabel('Title')
+/// const LacquerFieldLabel(Text('Title'))
 /// ```
 class LacquerFieldLabel extends StatelessWidget {
-  /// A label reading [text].
+  /// A label showing [child].
   const LacquerFieldLabel(
-    this.text, {
+    this.child, {
     super.key,
     this.enabled = true,
     this.error = false,
+    this.style,
   });
 
-  /// Its words (set in capitals).
-  final String text;
+  /// Its words: a [Text] of a string is set in capitals; any other widget
+  /// is laid out as given, in the label's words.
+  final Widget child;
 
   /// Whether the field it names is on.
   final bool enabled;
@@ -46,21 +48,40 @@ class LacquerFieldLabel extends StatelessWidget {
   /// Whether the field is wrong.
   final bool error;
 
+  /// Overrides at its states (disabled, error): `foreground` the words and
+  /// `textStyle` over their face.
+  ///
+  /// Also `padding` the room inside it.
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final look = RawStyleOf(
+      [style],
+      {if (!enabled) WidgetState.disabled, if (error) WidgetState.error},
+    );
     return Padding(
-      padding: const EdgeInsets.only(bottom: LacquerSpacing.small),
-      child: Text(
-        text.toUpperCase(),
-        style: theme.textTheme.label.copyWith(
-          color: !enabled
-              ? c.inkDisabled
-              : error
-              ? c.danger
-              : c.inkMuted,
-        ),
+      padding:
+          look.padding(Directionality.of(context)) ??
+          const EdgeInsets.only(bottom: LacquerSpacing.small),
+      child: lacquerWords(
+        child,
+        caps: true,
+        style: theme.textTheme.label
+            .copyWith(
+              color:
+                  look.foreground ??
+                  (!enabled
+                      ? c.inkDisabled
+                      : error
+                      ? c.danger
+                      : c.inkMuted),
+            )
+            .merge(look.textStyle),
       ),
     );
   }
@@ -68,7 +89,11 @@ class LacquerFieldLabel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties
+      ..add(DiagnosticsProperty<Widget>('child', child))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -87,10 +112,14 @@ class LacquerField extends StatelessWidget {
     this.labelText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.helper,
+    this.error,
     this.required = false,
     this.enabled = true,
     this.focusNode,
     this.mergeSemantics,
+    this.style,
   });
 
   /// The control.
@@ -105,6 +134,16 @@ class LacquerField extends StatelessWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label, any widget, in place of [labelText]; a screen reader hears
+  /// its [Text]'s words.
+  final Widget? label;
+
+  /// Help under it, any widget, in place of [helperText].
+  final Widget? helper;
+
+  /// What is wrong under it, any widget, in place of [errorText].
+  final Widget? error;
+
   /// Whether an answer is required.
   final bool required;
 
@@ -117,78 +156,132 @@ class LacquerField extends StatelessWidget {
   /// Whether the control is one node named by the label.
   final bool? mergeSemantics;
 
+  /// Overrides for the words round the control: `foreground` and `textStyle`
+  /// the label at its states (disabled, error), `iconColor` the error's seal.
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `iconColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  final LacquerStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawInputDecorator(
-    labelText: labelText,
-    helperText: helperText,
-    errorText: errorText == '' ? null : errorText,
-    invalid: errorText == '',
-    required: required,
-    enabled: enabled,
-    focusNode: focusNode,
-    mergeSemantics: mergeSemantics,
-    builder: (context, parts) {
-      final theme = LacquerTheme.of(context);
-      final c = theme.colors;
-      final secondary = theme.textTheme.secondary;
-      final line = (secondary.fontSize ?? 14) * (secondary.height ?? 1);
-      final label = parts.labelText;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (label != null)
-            // A screen reader hears the label with the control. Under the
-            // exclusion the annotation adds nothing it hears; it marks the
-            // words as naming a control that is off, as the control's own
-            // semantics say, for a check that reads them on screen.
-            ExcludeSemantics(
-              child: Semantics(
-                enabled: parts.enabled ? null : false,
-                child: LacquerFieldLabel(
-                  parts.required ? '$label *' : label,
-                  enabled: parts.enabled,
-                  error: parts.error != null || parts.invalid,
+  Widget build(BuildContext context) {
+    // A widget's words, when it is a Text; an error widget with no words
+    // still marks the field wrong.
+    final wrong =
+        errorText ?? (error == null ? null : lacquerWordsOf(error) ?? '');
+    return RawInputDecorator(
+      labelText: labelText ?? lacquerWordsOf(label),
+      helperText: helperText ?? lacquerWordsOf(helper),
+      errorText: wrong == '' ? null : wrong,
+      isError: wrong == '',
+      required: required,
+      enabled: enabled,
+      focusNode: focusNode,
+      mergeSemantics: mergeSemantics,
+      builder: (context, parts) {
+        final theme = LacquerTheme.of(context);
+        final c = theme.colors;
+        final secondary = theme.textTheme.secondary;
+        final line = (secondary.fontSize ?? 14) * (secondary.height ?? 1);
+        final words = parts.labelText;
+        final shown =
+            label ??
+            (words == null ? null : Text(parts.required ? '$words *' : words));
+        final said = error ?? parts.error;
+        final help = helper ?? parts.helper;
+        final look = RawStyleOf([style], const {});
+        // The room between the control and the words under it.
+        final under =
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.only(top: LacquerSpacing.small);
+        return lacquerSized(
+          look,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (shown != null)
+                // A screen reader hears the label with the control. Under the
+                // exclusion the annotation adds nothing it hears; it marks the
+                // words as naming a control that is off, as the control's own
+                // semantics say, for a check that reads them on screen.
+                ExcludeSemantics(
+                  child: Semantics(
+                    enabled: parts.enabled ? null : false,
+                    child: LacquerFieldLabel(
+                      label != null && parts.required
+                          ? Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Flexible(child: lacquerCaps(shown)),
+                                const Text(' *'),
+                              ],
+                            )
+                          : shown,
+                      enabled: parts.enabled,
+                      error: said != null || parts.isError,
+                      style: style,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          parts.control,
-          if (parts.error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: LacquerSpacing.small),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: line,
-                    child: Center(
-                      child: Icon(
-                        LucideIcons.triangleAlert,
-                        size: 15,
-                        color: c.danger,
+              parts.control,
+              if (said != null)
+                Padding(
+                  padding: under,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        height: line,
+                        child: Center(
+                          child: lacquerGlyph(
+                            context,
+                            LacquerGlyph.invalid,
+                            size: look.iconSize ?? 15,
+                            color:
+                                RawStyleOf(
+                                  [style],
+                                  {WidgetState.error},
+                                ).iconColor ??
+                                c.danger,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: LacquerSpacing.small),
+                      Expanded(
+                        child: DefaultTextStyle(
+                          style: secondary.copyWith(color: c.danger),
+                          child: said,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: LacquerSpacing.small),
-                  Expanded(
-                    child: DefaultTextStyle(
-                      style: secondary.copyWith(color: c.danger),
-                      child: parts.error!,
-                    ),
-                  ),
-                ],
-              ),
-            )
-          else if (parts.helper != null && !parts.invalid)
-            Padding(
-              padding: const EdgeInsets.only(top: LacquerSpacing.small),
-              child: DefaultTextStyle(style: secondary, child: parts.helper!),
-            ),
-        ],
+                )
+              else if (help != null && !parts.isError)
+                Padding(
+                  padding: under,
+                  child: DefaultTextStyle(style: secondary, child: help),
+                ),
+            ],
+          ),
+        );
+      },
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
       );
-    },
-    child: child,
-  );
+  }
 }
 
 /// The well a field and a select stand in: sunk lacquer, a hairline rim,
@@ -206,6 +299,9 @@ class LacquerWell extends StatelessWidget {
     this.fill,
     this.minHeight = 48,
     this.corners,
+    this.shape,
+    this.borderRadius,
+    this.side,
   });
 
   /// What stands in it.
@@ -230,27 +326,60 @@ class LacquerWell extends StatelessWidget {
   final double minHeight;
 
   /// The step each corner takes over the well's own (a field's style's
-  /// `corners`), held to Lacquer's limits.
+  /// `corners`).
   final RawCorners? corners;
+
+  /// Its outline as given (a field's style's `shape`), over [borderRadius]
+  /// and [corners]. The bracket pins sit on a rounded rectangle's corners
+  /// only; any other outline goes without them.
+  final OutlinedBorder? shape;
+
+  /// Each corner's radius (a field's style's `borderRadius`), over
+  /// [corners].
+  final BorderRadiusGeometry? borderRadius;
+
+  /// Its rim (a field's style's `side`): colour and width, at every state;
+  /// a side of no width or [BorderStyle.none] leaves none. Null: the look's
+  /// hairline.
+  final BorderSide? side;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
-    final shape = lacquerShape(theme, RawCorner.small, corners: corners);
+    final outline = lacquerShape(
+      theme,
+      RawCorner.small,
+      corners: corners,
+      shape: shape,
+      borderRadius: borderRadius,
+    );
+    final given = side;
+    final bare =
+        given != null && (given.style == BorderStyle.none || given.width <= 0);
+    final rectLike = switch (outline) {
+      RoundedRectangleBorder() || StadiumBorder() => true,
+      final RawCornerBorder b =>
+        b.style == RawCornerStyle.round && b.styles == null,
+      _ => false,
+    };
     return CustomPaint(
       painter: _WellPainter(
-        shape: shape,
+        shape: outline,
         fill: fill ?? (enabled ? c.sunk : c.disabled),
-        rim: enabled ? c.lineStrong : Color.lerp(c.ground, c.ink, 0.14)!,
+        rim: bare
+            ? const Color(0x00000000)
+            : given?.color ??
+                  (enabled ? c.lineStrong : Color.lerp(c.ground, c.ink, 0.14)!),
+        rimWidth: bare ? 0 : given?.width ?? theme.stroke,
         lift: c.ink.withValues(alpha: 0.05 * hover),
         wash: c.wash,
         focus: focus,
         stroke: theme.stroke,
         direction: dir,
-        radius: theme.shapeScheme.corners.small,
-        trim: theme.trim,
+        floor: theme.shapeScheme.corners.small,
+        trim: rectLike ? theme.trim : LacquerTrim.none,
         pins: enabled ? c.metal : Color.lerp(c.ground, c.ink, 0.22)!,
       ),
       child: ConstrainedBox(
@@ -275,12 +404,13 @@ class _WellPainter extends CustomPainter {
     required this.shape,
     required this.fill,
     required this.rim,
+    required this.rimWidth,
     required this.lift,
     required this.wash,
     required this.focus,
     required this.stroke,
     required this.direction,
-    required this.radius,
+    required this.floor,
     required this.trim,
     required this.pins,
   });
@@ -290,36 +420,53 @@ class _WellPainter extends CustomPainter {
   final ShapeBorder shape;
   final Color fill;
   final Color rim;
+  final double rimWidth;
   final Color lift;
   final Color wash;
   final double focus;
   final double stroke;
   final TextDirection direction;
-  final double radius;
+  final double floor;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawPath(
-      shape.getOuterPath(rect, textDirection: direction),
-      Paint()..color = rim,
-    );
-    final inner = shape.getOuterPath(
-      rect.deflate(stroke),
-      textDirection: direction,
-    );
+    if (rim.a > 0) {
+      canvas.drawPath(
+        shape.getOuterPath(rect, textDirection: direction),
+        Paint()..color = rim,
+      );
+    }
+    // The well inside its rim, concentric (the rim as wide round a corner
+    // as along a side), its corner never sharper than the field's own.
+    final s = shape;
+    final round = RawCornerBorder.maybeFrom(s);
+    final inner = round != null
+        ? round
+              .inset(EdgeInsets.all(rimWidth), floor: floor)
+              .getOuterPath(rect.deflate(rimWidth), textDirection: direction)
+        : s is OutlinedBorder
+        ? s
+              .copyWith(side: BorderSide(width: rimWidth))
+              .getInnerPath(rect, textDirection: direction)
+        : s.getOuterPath(rect.deflate(rimWidth), textDirection: direction);
+    final radius = lacquerCornerRadii(
+      shape,
+      rect,
+      direction: direction,
+    ).topLeft.x;
     canvas.drawPath(inner, Paint()..color = fill);
     if (lift.a > 0) canvas.drawPath(inner, Paint()..color = lift);
     canvas.save();
     canvas.clipPath(inner);
     lacquerPaintWash(
       canvas,
-      rect.deflate(stroke),
+      rect.deflate(rimWidth),
       LacquerWashShape.band,
       wash,
       focus,
       direction: direction,
-      radius: math.max(0, radius - stroke),
+      radius: math.max(0, radius - rimWidth),
     );
     canvas.restore();
     lacquerPaintTrim(
@@ -328,7 +475,8 @@ class _WellPainter extends CustomPainter {
       trim,
       pins,
       shape: LacquerTrimShape.brackets,
-      radius: radius,
+      outline: shape,
+      direction: direction,
       stroke: stroke,
     );
   }
@@ -338,12 +486,14 @@ class _WellPainter extends CustomPainter {
       old.shape != shape ||
       old.fill != fill ||
       old.rim != rim ||
+      old.rimWidth != rimWidth ||
       old.lift != lift ||
       old.wash != wash ||
       old.focus != focus ||
       old.stroke != stroke ||
       old.trim != trim ||
       old.pins != pins ||
+      old.floor != floor ||
       old.direction != direction;
 }
 
@@ -365,6 +515,10 @@ class LacquerTextField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.semanticLabel,
     this.enabled = true,
     this.readOnly = false,
@@ -405,6 +559,20 @@ class LacquerTextField extends StatefulWidget {
 
   /// What is wrong, under it; the seal stands at its end.
   final String? errorText;
+
+  /// The label, any widget, in place of [labelText]; a screen reader hears
+  /// its [Text]'s words.
+  final Widget? label;
+
+  /// Shown while it is empty, any widget, in place of [hintText].
+  final Widget? hint;
+
+  /// Help under it, any widget, in place of [helperText].
+  final Widget? helper;
+
+  /// What is wrong under it, any widget, in place of [errorText]; the seal
+  /// stands at its end.
+  final Widget? error;
 
   /// Its name to a screen reader, when there is no [labelText].
   final String? semanticLabel;
@@ -466,10 +634,17 @@ class LacquerTextField extends StatefulWidget {
   /// A glyph or a button at its end.
   final Widget? trailing;
 
-  /// Overrides, over [LacquerThemeData.textFieldStyle].
+  /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` its well, `side`
+  /// its rim, its `shape` (as given), else `borderRadius`, else `corners` (each
+  /// corner's step in the theme's scale) its outline, `minimumSize` its least
+  /// height, `foreground` the words entered and `textStyle` over their face.
   ///
-  /// Its `corners` (one step on all four, square to medium) round the part
-  /// in the theme's scale; `shape` wins over them.
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -526,15 +701,22 @@ class _LacquerTextFieldState extends State<LacquerTextField> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: errorText == null ? widget.error : null,
       enabled: widget.enabled,
       focusNode: _focus,
       child: LacquerEntryWell(
         controller: _controller,
         focusNode: _focus,
         style: widget.style,
-        error: errorText != null,
+        error: errorText != null || widget.error != null,
         hintText: widget.hintText,
-        semanticLabel: widget.semanticLabel ?? widget.labelText,
+        hint: widget.hint,
+        semanticLabel:
+            widget.semanticLabel ??
+            widget.labelText ??
+            lacquerWordsOf(widget.label),
         enabled: widget.enabled,
         readOnly: widget.readOnly,
         obscureText: widget.obscureText,
@@ -559,7 +741,7 @@ class _LacquerTextFieldState extends State<LacquerTextField> {
 /// One choice in a [LacquerSelect].
 ///
 /// ```dart
-/// const LacquerSelectItem(value: 'fiction', label: 'Fiction')
+/// const LacquerSelectItem(value: 'fiction', label: Text('Fiction'))
 /// ```
 @immutable
 class LacquerSelectItem<T> {
@@ -574,7 +756,7 @@ class LacquerSelectItem<T> {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -600,6 +782,10 @@ class LacquerSelect<T> extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.focusNode,
     this.style,
   });
@@ -628,13 +814,32 @@ class LacquerSelect<T> extends StatefulWidget {
   /// What is wrong, under it.
   final String? errorText;
 
+  /// The label, any widget, in place of [labelText]; a screen reader hears
+  /// its [Text]'s words.
+  final Widget? label;
+
+  /// Shown while nothing is chosen, any widget, in place of [hintText].
+  final Widget? hint;
+
+  /// Help under it, any widget, in place of [helperText].
+  final Widget? helper;
+
+  /// What is wrong under it, any widget, in place of [errorText].
+  final Widget? error;
+
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
   /// Overrides, over [LacquerThemeData.selectStyle].
   ///
-  /// Its `corners` (one step on all four, square to medium) round the part
-  /// in the theme's scale; `shape` wins over them.
+  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
+  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  ///
+  /// Also `padding` the room inside it; `textStyle` over its words; `iconSize`
+  /// its glyphs; and `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -673,7 +878,8 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
         .where((i) => i.value == widget.value)
         .firstOrNull;
     final look = RawStyleOf([widget.style, theme.selectStyle], const {});
-    final height = look.minimumSize?.height ?? 48;
+    // The well's height: 48, or the style's size.
+    final height = lacquerConstraints(look, minHeight: 48).minHeight;
 
     Widget well(RawOverlayAnchor? anchor) {
       final open = anchor?.isOpen ?? false;
@@ -706,7 +912,7 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
           focusNode: _focus,
           expanded: anchor?.isOpen,
           semanticLabel: widget.semanticLabel,
-          semanticValue: chosen?.label,
+          semanticValue: lacquerWordsOf(chosen?.label),
           excludeSemantics: true,
           builder: (context, states, _) {
             final focus = states.contains(WidgetState.focused) || open;
@@ -719,46 +925,57 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
             return RawTapTargetPadding(
               child: LacquerSpringValue(
                 value: focus ? 1 : 0,
-                spring: LacquerMotion.focus,
+                spring: LacquerMotion.of(context).focusSpring,
                 spatial: false,
                 builder: (context, f, _) => LacquerSpringValue(
                   value: hover && !focus ? 1 : 0,
-                  spring: LacquerMotion.hover,
+                  spring: LacquerMotion.of(context).hoverSpring,
                   spatial: false,
-                  builder: (context, h, _) => LacquerWell(
-                    focus: f,
-                    hover: h,
-                    error: widget.errorText != null,
-                    enabled: enabled,
-                    minHeight: height,
-                    corners: look.corners,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: 14,
-                        end: 12,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: RawCapCenter(
-                              capHeightFactor: lacquerCapHeightFactor,
-                              child: Text(
-                                chosen?.label ?? widget.hintText ?? '',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.body.copyWith(
-                                  color: words,
+                  builder: (context, h, _) => lacquerSized(
+                    look,
+                    LacquerWell(
+                      focus: f,
+                      hover: h,
+                      error: widget.errorText != null || widget.error != null,
+                      enabled: enabled,
+                      minHeight: height,
+                      corners: look.corners,
+                      shape: look.shape,
+                      borderRadius: look.borderRadius,
+                      side: look.side,
+                      child: Padding(
+                        padding:
+                            look.padding(Directionality.of(context)) ??
+                            const EdgeInsetsDirectional.only(
+                              start: 14,
+                              end: 12,
+                            ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: RawCapCenter(
+                                capHeightFactor: lacquerCapHeightFactor,
+                                child: lacquerWords(
+                                  chosen?.label ??
+                                      widget.hint ??
+                                      Text(widget.hintText ?? ''),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.body
+                                      .copyWith(color: words)
+                                      .merge(look.textStyle),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: LacquerSpacing.small),
-                          Icon(
-                            LucideIcons.chevronDown,
-                            size: 18,
-                            color: enabled ? c.inkMuted : c.inkDisabled,
-                          ),
-                        ],
+                            const SizedBox(width: LacquerSpacing.small),
+                            lacquerGlyph(
+                              context,
+                              RawGlyph.dropdown,
+                              size: look.iconSize ?? 18,
+                              color: enabled ? c.inkMuted : c.inkDisabled,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -774,13 +991,16 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
         ? well(null)
         : RawPopover(
             arrowKeyNavigation: true,
-            semanticLabel: widget.semanticLabel ?? widget.labelText,
+            semanticLabel:
+                widget.semanticLabel ??
+                widget.labelText ??
+                lacquerWordsOf(widget.label),
             placement: const RawPopoverPlacement(
               gap: LacquerSpacing.tight + 2,
               margin: LacquerSpacing.small,
             ),
-            dampingRatio: LacquerMotion.panel.dampingRatio,
-            stiffness: LacquerMotion.panel.stiffness,
+            dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+            stiffness: LacquerMotion.of(context).panelSpring.stiffness,
             anchorBuilder: (context, anchor) => well(anchor),
             overlayBuilder: (context, info) => LacquerMenuReveal(
               animation: info.animation,
@@ -801,6 +1021,9 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       enabled: enabled,
       focusNode: _focus,
       child: box,
@@ -857,7 +1080,13 @@ class LacquerMenuReveal extends StatelessWidget {
 /// ```
 class LacquerMenuPanel extends StatelessWidget {
   /// A panel round [child].
-  const LacquerMenuPanel({super.key, required this.child, this.maxHeight});
+  const LacquerMenuPanel({
+    super.key,
+    required this.child,
+    this.maxHeight,
+    this.style,
+    this.menu = true,
+  });
 
   /// The rows.
   final Widget child;
@@ -865,10 +1094,25 @@ class LacquerMenuPanel extends StatelessWidget {
   /// The tallest it stands before its rows scroll.
   final double? maxHeight;
 
+  /// Its part's style, over [LacquerThemeData.menuStyle] when [menu]: `fill`
+  /// the panel, `side` its rim, `shape` (as given; the corner trim goes with
+  /// it), `borderRadius` or `corners` its outline and `shadows` its depth.
+  ///
+  /// Also `padding` the room inside it; `depth` its shadow (1 the design, 0
+  /// none); and `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
+  /// Whether it is a menu's panel (false: a popover's or a hover card's).
+  final bool menu;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, if (menu) theme.menuStyle], const {});
     final shape = lacquerShape(
       theme,
       RawCorner.small,
@@ -876,37 +1120,47 @@ class LacquerMenuPanel extends StatelessWidget {
         color: Color.lerp(c.line, c.metal, 0.45)!,
         width: theme.stroke,
       ),
+      styleSide: layered.side,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
     return Padding(
       padding: const EdgeInsets.only(bottom: LacquerSpacing.small),
-      child: DecoratedBox(
-        decoration: ShapeDecoration(
-          color: c.raised,
-          shape: shape,
-          shadows: [
-            BoxShadow(
-              color: const Color(0xFF000000).withValues(
-                alpha: c.brightness == Brightness.dark ? 0.55 : 0.16,
+      child: lacquerSized(
+        layered,
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: layered.fill ?? c.raised,
+            shape: shape,
+            shadows: lacquerShadows(layered, [
+              BoxShadow(
+                color: const Color(0xFF000000).withValues(
+                  alpha: c.brightness == Brightness.dark ? 0.55 : 0.16,
+                ),
+                blurRadius: 18,
+                offset: const Offset(0, 8),
               ),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: CustomPaint(
-          foregroundPainter: LacquerTrimPainter(
-            theme.trim,
-            c.metal,
-            radius: theme.shapeScheme.corners.small,
-            stroke: theme.stroke,
+            ]),
           ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: maxHeight ?? double.infinity,
+          child: CustomPaint(
+            foregroundPainter: LacquerTrimPainter(
+              layered.shape == null ? theme.trim : LacquerTrim.none,
+              c.metal,
+              outline: shape,
+              direction: Directionality.of(context),
+              stroke: theme.stroke,
             ),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(LacquerSpacing.tight),
-              child: child,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: maxHeight ?? double.infinity,
+              ),
+              child: SingleChildScrollView(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(LacquerSpacing.tight),
+                child: child,
+              ),
             ),
           ),
         ),
@@ -921,7 +1175,7 @@ class LacquerMenuPanel extends StatelessWidget {
 /// is [hovered]: the polish alone, so one row reads as the lit one.
 ///
 /// ```dart
-/// const LacquerMenuRow(label: 'Fiction', chosen: true)
+/// const LacquerMenuRow(label: Text('Fiction'), chosen: true)
 /// ```
 class LacquerMenuRow extends StatelessWidget {
   /// A row reading [label].
@@ -935,10 +1189,11 @@ class LacquerMenuRow extends StatelessWidget {
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
+    this.style,
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Whether it is the chosen one.
   final bool chosen;
@@ -962,78 +1217,140 @@ class LacquerMenuRow extends StatelessWidget {
   /// Whether choosing it destroys something.
   final bool isDestructiveAction;
 
+  /// Its menu's style, over [LacquerThemeData.menuStyle], at the row's states
+  /// (disabled, focused when lit, hovered, selected when chosen): `foreground`
+  /// the words, `iconColor` the glyph, `textStyle` over the words' face,
+  /// `padding` round them and `minimumSize` the least row.
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `iconSize` its glyphs; and `fixedSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final words = !enabled
-        ? c.inkDisabled
-        : isDestructiveAction
-        ? c.danger
-        : c.ink;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
-      child: LacquerSpringValue(
-        value: lit && enabled ? 1 : 0,
-        spring: LacquerMotion.hover,
-        spatial: false,
-        // The lit row (the keyboard's, or in a menu the pointer's) takes a
-        // faint polish and the brass end lines inside its ends, never red; a
-        // hovered row takes the polish alone.
-        builder: (context, t, child) => CustomPaint(
-          foregroundPainter: _MenuRowLines(c.accent, t),
-          child: LacquerSpringValue(
-            value: (lit || hovered) && enabled ? 1 : 0,
-            spring: LacquerMotion.hover,
-            spatial: false,
-            builder: (context, polish, child) => DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.ink.withValues(alpha: 0.08 * polish),
-                borderRadius: BorderRadius.circular(
-                  math.max(0, theme.shapeScheme.corners.small - 2),
-                ),
+    final layered = RawStyleOf(
+      [style, theme.menuStyle],
+      {
+        if (!enabled) WidgetState.disabled,
+        if (lit) WidgetState.focused,
+        if (hovered) WidgetState.hovered,
+        if (chosen) WidgetState.selected,
+      },
+    );
+    final words =
+        layered.foreground ??
+        (!enabled
+            ? c.inkDisabled
+            : isDestructiveAction
+            ? c.danger
+            : c.ink);
+    // The lit row's polish: Lacquer's, or in the style's outline and side.
+    final outline =
+        layered.shape != null ||
+            layered.borderRadius != null ||
+            layered.corners != null ||
+            layered.side != null
+        ? lacquerShape(
+            theme,
+            RawCorner.small,
+            styleSide: layered.side,
+            corners: layered.corners,
+            shape: layered.shape,
+            borderRadius: layered.borderRadius,
+          )
+        : null;
+    return lacquerTarget(
+      layered,
+      ConstrainedBox(
+        constraints: lacquerConstraints(layered, minHeight: 44),
+        child: LacquerSpringValue(
+          value: lit && enabled ? 1 : 0,
+          spring: LacquerMotion.of(context).hoverSpring,
+          spatial: false,
+          // The lit row (the keyboard's, or in a menu the pointer's) takes a
+          // faint polish and the brass end lines inside its ends, never red; a
+          // hovered row takes the polish alone.
+          builder: (context, t, child) => CustomPaint(
+            foregroundPainter: _MenuRowLines(c.accent, t),
+            child: LacquerSpringValue(
+              value: (lit || hovered) && enabled ? 1 : 0,
+              spring: LacquerMotion.of(context).hoverSpring,
+              spatial: false,
+              builder: (context, polish, child) => DecoratedBox(
+                decoration: outline == null
+                    ? BoxDecoration(
+                        color: c.ink.withValues(alpha: 0.08 * polish),
+                        borderRadius: BorderRadius.circular(
+                          math.max(0, theme.shapeScheme.corners.small - 2),
+                        ),
+                      )
+                    : ShapeDecoration(
+                        color: c.ink.withValues(alpha: 0.08 * polish),
+                        shape: outline,
+                      ),
+                child: child,
               ),
               child: child,
             ),
-            child: child,
           ),
-        ),
-        child: Padding(
-          // The panel's inset (4) and this (10) put a row's words on the
-          // field's words (14 in from its edge).
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                IconTheme.merge(
-                  data: IconThemeData(size: 18, color: words),
-                  child: leading!,
-                ),
-                const SizedBox(width: LacquerSpacing.medium),
-              ],
-              Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.body.copyWith(
-                    color: words,
-                    fontWeight: chosen ? FontWeight.w500 : FontWeight.w400,
+          child: Padding(
+            // The panel's inset (4) and this (10) put a row's words on the
+            // field's words (14 in from its edge).
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: Row(
+              children: [
+                if (leading != null) ...[
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      size: layered.iconSize ?? 18,
+                      color: layered.iconColor ?? words,
+                    ),
+                    child: leading!,
+                  ),
+                  const SizedBox(width: LacquerSpacing.medium),
+                ],
+                Expanded(
+                  child: lacquerWords(
+                    label,
+                    style: theme.textTheme.body
+                        .copyWith(
+                          color: words,
+                          fontWeight: chosen
+                              ? FontWeight.w500
+                              : FontWeight.w400,
+                        )
+                        .merge(layered.textStyle),
                   ),
                 ),
-              ),
-              if (trailing != null) ...[
-                const SizedBox(width: LacquerSpacing.regular),
-                DefaultTextStyle(
-                  style: theme.textTheme.secondary.copyWith(
-                    color: enabled ? c.inkMuted : c.inkDisabled,
+                if (trailing != null) ...[
+                  const SizedBox(width: LacquerSpacing.regular),
+                  DefaultTextStyle(
+                    style: theme.textTheme.secondary.copyWith(
+                      color: enabled ? c.inkMuted : c.inkDisabled,
+                    ),
+                    child: trailing!,
                   ),
-                  child: trailing!,
-                ),
+                ],
+                if (chosen) ...[
+                  const SizedBox(width: LacquerSpacing.medium),
+                  lacquerGlyph(
+                    context,
+                    RawGlyph.check,
+                    size: layered.iconSize ?? 18,
+                    color: c.accent,
+                  ),
+                ],
               ],
-              if (chosen) ...[
-                const SizedBox(width: LacquerSpacing.medium),
-                Icon(LucideIcons.check, size: 18, color: c.accent),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -1076,7 +1393,8 @@ class _SelectList<T> extends StatefulWidget {
 
 class _SelectListState<T> extends State<_SelectList<T>> {
   late final List<FocusNode> _nodes = [
-    for (final item in widget.items) FocusNode(debugLabel: item.label),
+    for (final item in widget.items)
+      FocusNode(debugLabel: lacquerWordsOf(item.label)),
   ];
 
   late final int _first = () {
@@ -1119,7 +1437,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     return LacquerMenuPanel(
       maxHeight: widget.maxHeight,
       child: LacquerTypeAhead(
-        labels: [for (final item in items) item.label],
+        labels: [for (final item in items) lacquerWordsOf(item.label) ?? ''],
         nodes: [
           for (final (i, item) in items.indexed)
             item.enabled ? _nodes[i] : null,
@@ -1144,8 +1462,8 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                   autofocus: i == _first,
                   selected: item.value == widget.value,
                   semanticSelected: item.value == widget.value,
-                  semanticLabel: item.label,
-                  excludeSemantics: true,
+                  semanticLabel: lacquerWordsOf(item.label),
+                  excludeSemantics: lacquerWordsOf(item.label) != null,
                   builder: (context, states, _) => LacquerMenuRow(
                     label: item.label,
                     enabled: item.enabled,

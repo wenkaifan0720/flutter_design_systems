@@ -34,7 +34,7 @@ class LacquerFocusLines extends StatelessWidget {
     final color = LacquerTheme.of(context).colors.accent;
     return LacquerSpringValue(
       value: focused ? 1 : 0,
-      spring: LacquerMotion.focus,
+      spring: LacquerMotion.of(context).focusSpring,
       spatial: false,
       child: child,
       builder: (context, t, child) => CustomPaint(

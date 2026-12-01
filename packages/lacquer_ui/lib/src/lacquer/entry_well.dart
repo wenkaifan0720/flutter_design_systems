@@ -6,8 +6,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'corners.dart';
 import 'fonts.dart';
 import 'text_field.dart';
+import 'plate.dart';
 import 'theme.dart';
 import 'spring_value.dart';
 
@@ -22,6 +24,7 @@ class LacquerEntryText extends StatelessWidget {
     required this.words,
     this.minHeight = 0,
     this.hintText,
+    this.hint,
     this.semanticLabel,
     this.expanded,
     this.enabled = true,
@@ -55,6 +58,9 @@ class LacquerEntryText extends StatelessWidget {
 
   /// Words shown while it is empty.
   final String? hintText;
+
+  /// Shown while it is empty, any widget, in place of [hintText].
+  final Widget? hint;
 
   /// Its name to a screen reader.
   final String? semanticLabel;
@@ -115,10 +121,10 @@ class LacquerEntryText extends StatelessWidget {
       minHeight: minHeight,
       controller: controller,
       maxLines: maxLines,
-      hint: hintText == null
+      hint: hint == null && hintText == null
           ? null
-          : Text(
-              hintText!,
+          : lacquerWords(
+              hint ?? Text(hintText!),
               maxLines: oneLine ? 1 : maxLines,
               overflow: maxLines == null ? null : TextOverflow.ellipsis,
               textAlign: textAlign,
@@ -155,7 +161,7 @@ class LacquerEntryText extends StatelessWidget {
     );
     return Semantics(
       label: semanticLabel,
-      hint: hintText,
+      hint: hintText ?? lacquerWordsOf(hint),
       expanded: expanded,
       child: editable,
     );
@@ -175,6 +181,7 @@ class LacquerEntryWell extends StatefulWidget {
     this.themeStyle,
     this.error = false,
     this.hintText,
+    this.hint,
     this.semanticLabel,
     this.expanded,
     this.enabled = true,
@@ -202,7 +209,17 @@ class LacquerEntryWell extends StatefulWidget {
   /// The entry's focus.
   final FocusNode focusNode;
 
-  /// Overrides, over [themeStyle].
+  /// Overrides, over [themeStyle]: `fill` the well, `side` its rim, its `shape`
+  /// (as given), else `borderRadius`, else `corners` its outline, `minimumSize`
+  /// its least height, `foreground` the words entered and `textStyle` over
+  /// their face.
+  ///
+  /// Also `padding` the room inside it; `iconSize` its glyphs; and `fixedSize`
+  /// or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   /// The theme's style under [style]; null: the text field's.
@@ -213,6 +230,9 @@ class LacquerEntryWell extends StatefulWidget {
 
   /// Words shown while it is empty.
   final String? hintText;
+
+  /// Shown while it is empty, any widget, in place of [hintText].
+  final Widget? hint;
 
   /// Its name to a screen reader.
   final String? semanticLabel;
@@ -322,13 +342,15 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
           color: layered.foreground ?? (enabled ? c.ink : c.inkDisabled),
         );
     final oneLine = widget.maxLines == 1;
-    final height = layered.minimumSize?.height ?? 48;
+    // The well's height: 48, or the style's size.
+    final height = lacquerConstraints(layered, minHeight: 48).minHeight;
     final named = LacquerEntryText(
       controller: widget.controller,
       focusNode: widget.focusNode,
       words: words,
       minHeight: height,
       hintText: widget.hintText,
+      hint: widget.hint,
       semanticLabel: widget.semanticLabel,
       expanded: widget.expanded,
       enabled: enabled,
@@ -358,59 +380,73 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
         onTap: enabled ? widget.focusNode.requestFocus : null,
         child: LacquerSpringValue(
           value: focused && enabled ? 1 : 0,
-          spring: LacquerMotion.focus,
+          spring: LacquerMotion.of(context).focusSpring,
           spatial: false,
           builder: (context, focus, _) => LacquerSpringValue(
             value: _hover && enabled && !focused ? 1 : 0,
-            spring: LacquerMotion.hover,
+            spring: LacquerMotion.of(context).hoverSpring,
             spatial: false,
-            builder: (context, hover, _) => LacquerWell(
-              focus: focus,
-              hover: hover,
-              error: widget.error,
-              enabled: enabled,
-              fill: layered.fill,
-              corners: layered.corners,
-              minHeight: height,
-              child: Row(
-                crossAxisAlignment: oneLine
-                    ? CrossAxisAlignment.center
-                    : CrossAxisAlignment.start,
-                children: [
-                  if (widget.leading != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(
-                        start: pad,
-                        top: oneLine ? 0 : pad,
-                      ),
-                      child: IconTheme.merge(
-                        data: IconThemeData(
-                          size: 18,
-                          color: enabled ? c.inkMuted : c.inkDisabled,
+            builder: (context, hover, _) => lacquerTarget(
+              layered,
+              lacquerSized(
+                layered,
+                LacquerWell(
+                  focus: focus,
+                  hover: hover,
+                  error: widget.error,
+                  enabled: enabled,
+                  fill: layered.fill,
+                  corners: layered.corners,
+                  shape: layered.shape,
+                  borderRadius: layered.borderRadius,
+                  side: layered.side,
+                  minHeight: height,
+                  child: Row(
+                    crossAxisAlignment: oneLine
+                        ? CrossAxisAlignment.center
+                        : CrossAxisAlignment.start,
+                    children: [
+                      if (widget.leading != null)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: pad,
+                            top: oneLine ? 0 : pad,
+                          ),
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 18,
+                              color: enabled ? c.inkMuted : c.inkDisabled,
+                            ),
+                            child: widget.leading!,
+                          ),
                         ),
-                        child: widget.leading!,
+                      Expanded(
+                        child: Padding(
+                          padding:
+                              layered.padding(Directionality.of(context)) ??
+                              EdgeInsets.symmetric(horizontal: pad),
+                          child: oneLine
+                              ? RawCapCenter(
+                                  capHeightFactor: lacquerCapHeightFactor,
+                                  child: named,
+                                )
+                              : named,
+                        ),
                       ),
-                    ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: pad),
-                      child: oneLine
-                          ? RawCapCenter(
-                              capHeightFactor: lacquerCapHeightFactor,
-                              child: named,
-                            )
-                          : named,
-                    ),
+                      if (widget.trailing != null)
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(end: pad - 4),
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 18,
+                              color: c.inkMuted,
+                            ),
+                            child: widget.trailing!,
+                          ),
+                        ),
+                    ],
                   ),
-                  if (widget.trailing != null)
-                    Padding(
-                      padding: EdgeInsetsDirectional.only(end: pad - 4),
-                      child: IconTheme.merge(
-                        data: IconThemeData(size: 18, color: c.inkMuted),
-                        child: widget.trailing!,
-                      ),
-                    ),
-                ],
+                ),
               ),
             ),
           ),

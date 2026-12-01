@@ -17,8 +17,8 @@ void main() {
       tester,
       LacquerBreadcrumb(
         crumbs: [
-          LacquerCrumb(label: 'Shelves', onPressed: () => back++),
-          const LacquerCrumb(label: 'Poetry'),
+          LacquerCrumb(label: const Text('Shelves'), onPressed: () => back++),
+          const LacquerCrumb(label: Text('Poetry')),
         ],
       ),
     );
@@ -73,7 +73,7 @@ void main() {
     await pumpLacquer(
       tester,
       const LacquerStepProgress(
-        steps: ['Book', 'Shelf', 'Reminder'],
+        steps: [Text('Book'), Text('Shelf'), Text('Reminder')],
         currentStep: 1,
       ),
     );
@@ -105,16 +105,16 @@ void main() {
       LacquerMenuBar(
         menus: [
           LacquerMenuBarMenu(
-            label: 'Book',
+            label: const Text('Book'),
             items: [
               LacquerMenuItem(
-                label: 'New book',
+                label: const Text('New book'),
                 shortcut: '⌘N',
                 onPressed: () => made++,
               ),
             ],
           ),
-          const LacquerMenuBarMenu(label: 'View', items: []),
+          const LacquerMenuBarMenu(label: Text('View'), items: []),
         ],
       ),
       width: 1440,
@@ -140,12 +140,12 @@ void main() {
             context,
             commands: [
               LacquerCommand(
-                label: 'New book',
+                label: const Text('New book'),
                 group: 'Books',
                 onPressed: () {},
               ),
               LacquerCommand(
-                label: 'Shelve',
+                label: const Text('Shelve'),
                 group: 'Books',
                 keywords: const ['file'],
                 onPressed: () => shelved++,

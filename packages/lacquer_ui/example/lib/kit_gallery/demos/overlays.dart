@@ -19,7 +19,7 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
       children: [
         Center(
           child: LacquerDialog(
-            title: 'Remove “Orlando”?',
+            title: Text('Remove “Orlando”?'),
             content: const Text(
               'Its progress and its notes leave the library with it.',
             ),
@@ -48,7 +48,7 @@ class _Openers extends StatelessWidget {
         onPressed: () => showLacquerDialog<void>(
           context: context,
           builder: (context) => LacquerDialog(
-            title: 'Finished “Orlando”?',
+            title: Text('Finished “Orlando”?'),
             content: const Text('It moves to the Finished shelf.'),
             actions: [
               LacquerButton(
@@ -67,7 +67,7 @@ class _Openers extends StatelessWidget {
       LacquerButton(
         onPressed: () => showLacquerBottomSheet<void>(
           context: context,
-          title: 'Move to shelf',
+          title: Text('Move to shelf'),
           builder: (context) => LacquerRadioGroup<String>(
             semanticLabel: 'Shelf',
             options: const ['Reading', 'Finished', 'Wishlist'],
@@ -81,7 +81,7 @@ class _Openers extends StatelessWidget {
       LacquerButton(
         onPressed: () => showLacquerSideSheet<void>(
           context: context,
-          title: 'Filters',
+          title: Text('Filters'),
           builder: (context) => LacquerRadioGroup<String>(
             semanticLabel: 'Shelf',
             options: const ['All', 'Reading', 'Finished'],
@@ -101,21 +101,21 @@ class _Openers extends StatelessWidget {
       LacquerButton(
         onPressed: () => showLacquerActionSheet<String>(
           context: context,
-          title: 'Orlando',
-          message: 'Virginia Woolf, 1928',
+          title: Text('Orlando'),
+          message: Text('Virginia Woolf, 1928'),
           actions: const [
             LacquerSheetAction(
-              label: 'Share',
+              label: Text('Share'),
               value: 'share',
               icon: Icon(LucideIcons.share2),
             ),
             LacquerSheetAction(
-              label: 'Move to shelf',
+              label: Text('Move to shelf'),
               value: 'move',
               icon: Icon(LucideIcons.bookMarked),
             ),
             LacquerSheetAction(
-              label: 'Remove',
+              label: Text('Remove'),
               value: 'remove',
               icon: Icon(LucideIcons.trash2),
               isDestructiveAction: true,

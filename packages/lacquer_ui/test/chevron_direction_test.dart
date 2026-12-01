@@ -275,11 +275,11 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             LacquerDisclosure(
-              title: 'Open',
+              title: Text('Open'),
               initiallyExpanded: true,
               child: Text('inside'),
             ),
-            LacquerDisclosure(title: 'Closed', child: Text('inside')),
+            LacquerDisclosure(title: Text('Closed'), child: Text('inside')),
           ],
         ),
       );
@@ -299,7 +299,7 @@ void main() {
           value: 1,
           items: [
             for (var i = 0; i < 3; i++)
-              LacquerSelectItem(value: i, label: 'shelf $i'),
+              LacquerSelectItem(value: i, label: Text('shelf $i')),
           ],
           onChanged: (_) {},
         ),
@@ -321,7 +321,7 @@ void main() {
       (
         'split button',
         LacquerSplitButton(
-          label: 'Export',
+          label: const Text('Export'),
           onPressed: () {},
           actions: [
             LacquerSplitAction(label: 'As a PDF', onPressed: () {}),

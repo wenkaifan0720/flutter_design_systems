@@ -41,8 +41,8 @@ class _Shelf extends StatelessWidget {
 
 void main() {
   for (final (name, spring) in [
-    ('press', LacquerMotion.press),
-    ('release', LacquerMotion.release),
+    ('press', LacquerMotion.standard.pressSpring),
+    ('release', LacquerMotion.standard.releaseSpring),
   ]) {
     test('the $name spring settles within 150 ms', () {
       expect(_settled(spring, 0.15), closeTo(1, 0.025));

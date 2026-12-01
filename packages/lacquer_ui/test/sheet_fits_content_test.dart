@@ -27,7 +27,7 @@ void main() {
               child: LacquerButton(
                 onPressed: () => showLacquerBottomSheet<String>(
                   context: context,
-                  title: 'Move to shelf',
+                  title: const Text('Move to shelf'),
                   builder: (context) => _choices(),
                 ),
                 child: const Text('move'),
@@ -56,34 +56,37 @@ void main() {
     'radio group': _choices,
     'description list': () => const LacquerDescriptionList(
       entries: [
-        LacquerDescription('Author', 'Virginia Woolf'),
-        LacquerDescription('Published', '1928'),
+        LacquerDescription(Text('Author'), Text('Virginia Woolf')),
+        LacquerDescription(Text('Published'), Text('1928')),
       ],
     ),
     'timeline': () => const LacquerTimeline(
       entries: [
-        LacquerTimelineEntry(title: 'Started', time: 'Nov 2'),
-        LacquerTimelineEntry(title: 'Finished', done: false),
+        LacquerTimelineEntry(title: Text('Started'), time: Text('Nov 2')),
+        LacquerTimelineEntry(title: Text('Finished'), done: false),
       ],
     ),
     'step progress': () => const LacquerStepProgress(
-      steps: ['Book', 'Shelf', 'Reminder'],
+      steps: [Text('Book'), Text('Shelf'), Text('Reminder')],
       currentStep: 1,
     ),
     'list group': () => const LacquerListGroup(
       children: [
-        LacquerListTile(title: 'Mrs Dalloway', subtitle: 'Virginia Woolf'),
-        LacquerListTile(title: 'Orlando'),
+        LacquerListTile(
+          title: Text('Mrs Dalloway'),
+          subtitle: Text('Virginia Woolf'),
+        ),
+        LacquerListTile(title: Text('Orlando')),
       ],
     ),
     'disclosure group': () => const LacquerDisclosureGroup(
       children: [
         LacquerDisclosure(
-          title: 'About this edition',
+          title: Text('About this edition'),
           initiallyExpanded: true,
           child: Text('First published in 1928.'),
         ),
-        LacquerDisclosure(title: 'Translations', child: Text('Eleven.')),
+        LacquerDisclosure(title: Text('Translations'), child: Text('Eleven.')),
       ],
     ),
     'field': () => const LacquerField(

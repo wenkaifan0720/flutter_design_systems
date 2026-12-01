@@ -457,6 +457,9 @@ class FolioWords {
 
   /// A frame.
   String get scallop => _pick('Scallop', 'أصداف');
+  String get beading => _pick('Beading', 'خرز');
+  String get dentil => _pick('Dentil', 'أسنان');
+  String get sunburst => _pick('Sunburst', 'شمس مشرقة');
 
   /// The trim's field.
   String get trim => _pick('Trim', 'الحلية');

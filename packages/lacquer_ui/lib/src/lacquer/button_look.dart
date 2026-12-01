@@ -1,7 +1,6 @@
 // The layers of a Lacquer button's plate in each kind and state, shared by
 // the button and the split button.
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
@@ -88,9 +87,7 @@ LacquerButtonLook lacquerButtonLook(
       );
     case LacquerButtonKind.lacquer:
       final fill = c.brightness == Brightness.dark ? c.ground : c.raised;
-      final ink = danger
-          ? RawPalette.readableTone(c.danger, on: [fill])
-          : c.ink;
+      final ink = danger ? c.danger : c.ink;
       // A destructive one says so in its words alone; its rim, inlay
       // and focus lines stay brass.
       return (

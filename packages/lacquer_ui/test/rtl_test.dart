@@ -29,7 +29,7 @@ void main() {
                   padding: EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [LacquerSectionHeader('Details')],
+                    children: [LacquerSectionHeader(Text('Details'))],
                   ),
                 ),
                 direction: direction,

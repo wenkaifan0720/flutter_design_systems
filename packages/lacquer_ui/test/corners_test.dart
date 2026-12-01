@@ -1,5 +1,5 @@
-// A part's own corners: Lacquer takes one step on all four (uniform), from
-// square to the medium step, and keeps the part's own otherwise.
+// A part's own corners: each corner a style names is drawn as given, a
+// style's shape draws as given, and the scheme is never held to a band.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_parts.dart';
@@ -18,11 +18,20 @@ double _radius(ShapeBorder shape, {bool end = false}) {
 void main() {
   final theme = lacquerPreset('noire', Brightness.dark);
 
-  test('Lacquer lets one step through on all four corners', () {
+  test("a scheme outside Lacquer's ranges is taken as given", () {
+    const wide = RawShapeScheme(corners: RawCornerScale(medium: 40));
     expect(
-      LacquerThemeData.shapeLimits.cornerFreedom,
-      RawCornerFreedom.uniform,
+      LacquerThemeData.shapeRanges.contains(
+        LacquerThemeData.defaultShapeScheme,
+      ),
+      isTrue,
     );
+    expect(LacquerThemeData.shapeRanges.contains(wide), isFalse);
+    final drawn = LacquerThemeData(
+      colors: LacquerColors.dark,
+      shapeScheme: wide,
+    );
+    expect(drawn.shapeScheme.corners.radius(RawCorner.medium), 40);
   });
 
   test('a part keeps its own step with no override', () {
@@ -45,23 +54,33 @@ void main() {
     expect(_radius(medium), 12);
   });
 
-  test('a pill is held to the medium step', () {
-    final shape = lacquerShape(
-      theme,
-      RawCorner.small,
-      corners: const RawCorners.all(RawCorner.full),
+  test('a pill is taken', () {
+    expect(
+      lacquerCorners(RawCorner.small, const RawCorners.all(RawCorner.full)),
+      const RawCorners.all(RawCorner.full),
     );
-    expect(_radius(shape), 12);
   });
 
-  test("corners that differ keep the part's own", () {
+  test('corners that differ are drawn as given', () {
     final shape = lacquerShape(
       theme,
       RawCorner.small,
       corners: const RawCorners(topStart: RawCorner.none),
     );
-    expect(_radius(shape), 2);
+    expect(_radius(shape), 0);
     expect(_radius(shape, end: true), 2);
+  });
+
+  test("a style's shape and radii draw as given", () {
+    const pill = StadiumBorder(side: BorderSide(width: 3));
+    expect(lacquerShape(theme, RawCorner.small, shape: pill), pill);
+    final radii = lacquerShape(
+      theme,
+      RawCorner.small,
+      borderRadius: const BorderRadius.only(topLeft: Radius.circular(20)),
+    );
+    expect(_radius(radii), 20);
+    expect(_radius(radii, end: true), 0);
   });
 
   testWidgets("a button draws its style's corners", (tester) async {

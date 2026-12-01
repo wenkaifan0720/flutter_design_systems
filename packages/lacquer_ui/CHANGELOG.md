@@ -1,3 +1,101 @@
+## 2.0.0
+
+- **2.0: make Lacquer yours.** Every value Lacquer draws is open, and a widget goes wherever words did. An app that
+  sets nothing draws as on 0.3.
+- **The signature as values.** `LacquerOrnament` takes a value for each layer, and each lerps, copies and compares:
+  `frame` (`LacquerFrame`, now a class: the eight frames, `beading`, `dentil` and `sunburst`, `LacquerFrame.all`,
+  and `LacquerFrame.custom` with a `LacquerFramePainter` for an app's own fret); `trim` (`LacquerTrim`, now a
+  class: the filet, the équerres, the pins and the ticks each on or off, a second line and the filet's `inset`;
+  `restrained`, `rich` and `none` keep their names, `LacquerTrim.presets` names them); `rule` (`LacquerRule`:
+  speed lines, a single or doubled line, the frame's fret, none); `grain` (`LacquerGrain`: ebony and galuchat,
+  coquille d'oeuf, amboyna, none); `inlay` (`LacquerInlay`: brass, gold, silver, nacre), the metal of every string,
+  frame and trim and of the metal as words; `polish`, any value from 0 (above 1 a brighter press); and `step`
+  (`LacquerStep`: the setback, a notch or a clip) at a card's, a dialog's and a sheet's corners.
+- **A style for every part.** Every part takes `style:`, and `LacquerThemeData` gains a slot for each kind that had
+  none (`checkboxStyle`, `radioStyle`, `switchStyle`, `menuStyle`, `commandPaletteStyle`, `popoverStyle`,
+  `tooltipStyle`, `hoverCardStyle`, `sheetStyle`, `panelStyle`, `bannerStyle`, `statusViewStyle`, `tableStyle`,
+  `dataTableStyle`, `calendarStyle`, `avatarStyle`, `badgeStyle`, `dividerStyle`, `disclosureStyle`,
+  `breadcrumbStyle`, `paginationStyle`, `treeStyle`, `timelineStyle`, `chartStyle`). A part reads its own style,
+  then its kind's slot, then the theme. Each part's `style` doc ends with the fields it reads ("Reads only …").
+- **Nothing is held to a band or moved to meet a ratio.** `LacquerColors.from`, `LacquerThemeData.from` and
+  `fromPalette` use the ground, the brass and the lacquer as given, the words on each being Lacquer's own light or dark
+  ink, whichever reads better. The shape scheme is drawn as given (`LacquerThemeData.shapeRanges` names Lacquer's own
+  ranges and `describe` lists what lies outside them; nothing is applied), and a style's `side` and `shape` draw.
+  A press polishes as far as the theme's polish says.
+- **Words as widgets.** Every label, title, message and list of words takes widgets: a `Text` is set in Lacquer's
+  type as before, any other widget is laid out as given. Fields take `label:`, `hint:`, `helper:` and `error:`
+  widgets beside their strings; `LacquerTooltip` takes a `richMessage` beside `message`, now optional;
+  `LacquerDataTable` takes a `cellBuilder` and an `empty:` widget, as `LacquerCommandPalette` does.
+- **ui_core 2.0's ways in.** `from(text:, display:)` and `LacquerTextTheme.from(text:, display:)` take an app's
+  faces as `RawTypeface`s (`LacquerTextTheme.jost` and `.marcellus` are Lacquer's). `glyphs:` draws every glyph by
+  role (`LacquerThemeData.lucide`, the default; `LacquerGlyph` names the look's own roles, and
+  `lacquerGlyph(context, role)` draws one). `motion:` holds Lacquer's springs as `LacquerMotion` tokens of ui_core's
+  `RawMotion` (`.standard`, `.off`; `LacquerMotion.of(context)` honours Reduce Motion and a `RawMotionScope`).
+  `metrics:` holds the look's measures (`LacquerMetrics.standard`), and `extensions:` an app's own tokens
+  (`theme.extension<T>()`).
+- **Every part honours its style.** As Material's parts read a `ButtonStyle`, each part draws every slot of its
+  style that it can: its size (`fixedSize`, `minimumSize`, `maximumSize`), its outline (`shape`, `borderRadius`,
+  `corners`, the lines inside it concentric), its rim (`side`), `padding`, `textStyle`, `iconSize`, and its
+  shadow (`shadows`, or `depth` scaling the look's own). The checkbox, the radio and the switch take an app's size
+  and shape from their style or the theme's `checkboxStyle`, `radioStyle` and `switchStyle`, and a control's height
+  follows its style. A control drawn under the touch floor keeps a target of the floor round it. A slot a part can't
+  draw is named in its `style` doc. A fill inside another's outline runs concentric with it: a list group draws one
+  outline round rows the theme rounds, and a toggle group keeps its chosen toggle inside its rim; only an outline on
+  the inner part's own `style` stands apart. Left alone, each part draws as before.
+- **A dialog's alignment.** `LacquerDialog(alignment:)` places its title and actions: centred (the default) or at
+  the start.
+- **Five presets as code**: Salon, Lapis study, Brand house, Cinnabar nacre and Deco office, each a theme by day and
+  by night built with the public API alone, in the README and in the example's `lib/presets/lacquer_presets.dart`.
+  Each has its own control height, choices and switch (from 40 to 52 high, choices from 18 to 26), and four give the
+  choices a shape of their own (cut, square or octagonal).
+- Requires ui_core 2.0.0 (ui_core_test 2.0.0 for the checks): on a desktop, a `LacquerScrollArea` shows one scroll
+  bar, the look's, under `LacquerApp` and under a `MaterialApp` with `LacquerHost`.
+
+### Moving from 0.3
+
+`dart fix --apply` moves `LacquerFrame.values` to `LacquerFrame.all`. The rest change a type or remove a value, so
+the analyzer names every line to change.
+
+- **Strings to widgets.** Wrap the words in `Text`: `title: Text('Bills')`.
+  - `label:` on `LacquerChip`, `LacquerTag`, `LacquerSegment`, `LacquerSelectItem`, `LacquerMenuItem`,
+    `LacquerMenuRow`, `LacquerButtonGroupItem`, `LacquerToggle`, `LacquerSplitButton`, `LacquerLink`, `LacquerKbd`,
+    `LacquerSwipeAction`, `LacquerTableColumn`, `LacquerMeter`, `LacquerDestination`, `LacquerSheetAction`,
+    `LacquerCrumb`, `LacquerMenuBarMenu` and `LacquerCommand`; `LacquerFileDrop`'s `chooseLabel:`;
+    `LacquerMonogram`'s `letter:`.
+  - `title:` on `LacquerSectionHeader`, `LacquerListTile`, `LacquerDisclosure`, `LacquerTimelineEntry`,
+    `LacquerBanner`, `LacquerStatusView`, `LacquerAppBar`, `LacquerDialog` and `LacquerSheet`, and on
+    `showLacquerBottomSheet`, `showLacquerSideSheet` and `showLacquerActionSheet`; with them `subtitle:`, `value:`,
+    `message:`, `time:` and `body:`; `LacquerDescription`'s `term:` and `description:`.
+  - `LacquerTable(rows:)` holds widgets and `LacquerStepProgress(steps:)` takes a list of them.
+  - `LacquerFieldLabel('Name')` takes a widget: `LacquerFieldLabel(Text('Name'))`.
+  - `LacquerDataTable(cell:)` is `cellBuilder: (context, row, column) => Text(...)`, and `emptyText:` on it and on
+    `LacquerCommandPalette` is `empty: Text(...)`.
+- **`LacquerFrame`** is a class, not an enum: an exhaustive `switch` on it moves to `==` (or `frame.name`), and
+  `LacquerFrame.values` is `LacquerFrame.all`.
+- **`LacquerTrim`** is a class: `LacquerTrim.restrained`, `.rich` and `.none` compile as before; a `switch` moves to
+  `==`, and `LacquerTrim.values` is `LacquerTrim.presets.values` (its keys are the old names).
+- **`ornament.grain`** is a `LacquerGrain`: `true` is `LacquerGrain.ebonyGaluchat`, `false` is `LacquerGrain.none`.
+- **`ornament.sectionRules`** is `rule`, a `LacquerRule`: `true` is `LacquerRule.speedLines`, `false` is
+  `LacquerRule.none`.
+- **`LacquerMotion`'s springs** are instance tokens of ui_core's `RawMotion`: `LacquerMotion.press` is
+  `LacquerMotion.of(context).press` (or `LacquerMotion.standard.press`), and `LacquerMotion.springOf(token)` gives
+  its damping ratio and stiffness.
+- **`LacquerMetrics`' measures** are the theme's: `LacquerMetrics.controlHeight` is
+  `LacquerTheme.of(context).metrics.controlHeight` (or `LacquerMetrics.standard.controlHeight`).
+  `LacquerMetrics.band` is gone; nothing read it.
+- **`LacquerDialog(crown:)`** is `alignment:`: `crown: false` is `alignment: AlignmentDirectional.centerStart`.
+- **The shape scheme is no longer clamped**, and a style's `side` and `shape` now draw: drop a side or shape set for
+  nothing, and keep a scheme inside `LacquerThemeData.shapeRanges` (`shapeRanges.describe(scheme)` lists what lies
+  outside) for 0.3's drawing. `LacquerThemeData.shapeLimits` is `shapeRanges`, which applies nothing.
+- **Colours are no longer moved.** A ground, brass or lacquer given to `LacquerColors.from`, `LacquerThemeData.from`
+  or a palette is used as it is: tone one yourself with `RawPalette.readableTone` if you relied on 0.3's toning.
+  `lacquerPressPolish` is gone with it.
+- **Faces.** `LacquerThemeData.from(fontFamily:, fontPackage:, displayFontFamily:, displayFontPackage:)` and
+  `LacquerTextTheme.from(family:, package:, displayFamily:, displayPackage:)` take `text:` and `display:`
+  typefaces: `text: RawTypeface(family: 'Inter', capHeight: 0.727)`.
+- `lacquerShape` returns an `OutlinedBorder` (a style's `shape` as given), and `lacquerPaintShagreen` and
+  `lacquerPaintEbony` take a `LacquerGrain`.
+
 ## 0.3.0
 
 - Requires ui_core 1.0.0 (ui_core_test 1.0.0 for the checks), the first stable ui_core, whose API is 0.9.0's. Its

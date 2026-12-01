@@ -12,6 +12,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'corners.dart';
 import 'paint.dart';
 import 'theme.dart';
 
@@ -31,14 +32,10 @@ typedef LacquerChartPointRef = RawChartPointRef;
 typedef LacquerPieSlice = RawPieSlice;
 
 /// The colour of series (or slice) [index]: brass first, then the look's
-/// tones, each made to read 3:1 on the ground and the surface.
+/// tones, each as the theme gives it.
 Color lacquerSeriesColor(LacquerColors c, int index) {
   final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.inkMuted];
-  return RawPalette.readableTone(
-    tones[index % tones.length],
-    on: [c.ground, c.surface],
-    ratio: 3,
-  );
+  return tones[index % tones.length];
 }
 
 // The axes' words: 11.5 at the reader's own text size, grown with it.
@@ -422,34 +419,59 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
 /// The picked point in words, on a small raised lacquer panel with a brass
 /// hairline rim. A screen reader hears the chart's own words instead.
 class _Readout extends StatelessWidget {
-  const _Readout({required this.title, required this.rows});
+  const _Readout({required this.title, required this.rows, required this.look});
 
   final String title;
   final List<(Color, String, String)> rows;
+
+  /// The chart's style: its shape, border radius or corners the panel's
+  /// outline, its side the rim, its shadows or depth the shadow.
+  final RawStyleOf look;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final text = theme.textTheme.secondary.copyWith(color: c.ink);
+    final rim =
+        look.side ??
+        BorderSide(
+          color: Color.lerp(c.line, c.metal, 0.45)!,
+          width: theme.stroke,
+        );
+    final shadows = lacquerShadows(look, [
+      BoxShadow(
+        color: const Color(0xFF000000).withValues(alpha: 0.28),
+        blurRadius: 10,
+        offset: const Offset(0, 3),
+      ),
+    ]);
+    final outlined =
+        look.shape != null || look.borderRadius != null || look.corners != null;
     return ExcludeSemantics(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 220),
         child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: c.raised,
-            border: Border.all(
-              color: Color.lerp(c.line, c.metal, 0.45)!,
-              width: theme.stroke,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF000000).withValues(alpha: 0.28),
-                blurRadius: 10,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
+          decoration: outlined
+              ? ShapeDecoration(
+                  color: c.raised,
+                  shape: lacquerShape(
+                    theme,
+                    RawCorner.none,
+                    styleSide: rim,
+                    corners: look.corners,
+                    shape: look.shape,
+                    borderRadius: look.borderRadius,
+                  ),
+                  shadows: shadows,
+                )
+              : BoxDecoration(
+                  color: c.raised,
+                  border: rim.style == BorderStyle.none
+                      ? null
+                      : Border.all(color: rim.color, width: rim.width),
+                  boxShadow: shadows,
+                ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: LacquerSpacing.medium,
@@ -510,9 +532,10 @@ class _Swatch extends CustomPainter {
 
 /// The series' names under a chart, each after a lozenge of its tone.
 class _Legend extends StatelessWidget {
-  const _Legend({required this.entries});
+  const _Legend({required this.entries, this.ink});
 
   final List<(Color, String)> entries;
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) {
@@ -534,7 +557,7 @@ class _Legend extends StatelessWidget {
                 Text(
                   label,
                   style: theme.textTheme.secondary.copyWith(
-                    color: theme.colors.inkMuted,
+                    color: ink ?? theme.colors.inkMuted,
                   ),
                 ),
               ],
@@ -558,10 +581,13 @@ class _Cartesian extends StatelessWidget {
     required this.height,
     required this.palette,
     required this.paint,
+    required this.look,
     this.yIncludesZero = true,
     this.semanticSummary,
     this.onActivePointChanged,
   });
+
+  final RawStyleOf look;
 
   final List<RawChartSeries> series;
   final String semanticLabel;
@@ -587,12 +613,17 @@ class _Cartesian extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final direction = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    final labels = _labelStyle(theme, scaler);
+    final labels = _labelStyle(
+      theme,
+      scaler,
+    ).copyWith(color: look.foreground).merge(look.textStyle);
     // The room for the axes' words grows with them: the y labels' column at
     // the reading start, the x labels' row under the plot.
     final grown = scaler.scale(_labelSize) / _labelSize;
+    final box = lacquerSizeOf(look, Size(double.infinity, height));
     final chart = SizedBox(
-      height: height,
+      width: box.width.isFinite ? box.width : null,
+      height: box.height,
       child: RawChart(
         series: series,
         semanticLabel: semanticLabel,
@@ -603,14 +634,16 @@ class _Cartesian extends StatelessWidget {
         formatY: formatY,
         yIncludesZero: yIncludesZero,
         onActivePointChanged: onActivePointChanged,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          8 + 36 * grown,
-          12,
-          12,
-          12 + 16 * grown,
-        ),
-        dampingRatio: LacquerMotion.panel.dampingRatio,
-        stiffness: LacquerMotion.panel.stiffness,
+        padding:
+            look.padding(direction) ??
+            EdgeInsetsDirectional.fromSTEB(
+              8 + 36 * grown,
+              12,
+              12,
+              12 + 16 * grown,
+            ),
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -626,6 +659,7 @@ class _Cartesian extends StatelessWidget {
                       d.activeBy == PointerDeviceKind.touch ? 40 : 14,
                     ),
                     child: _Readout(
+                      look: look,
                       title: _xWords(
                         l,
                         xAxis,
@@ -660,6 +694,7 @@ class _Cartesian extends StatelessWidget {
         chart,
         const SizedBox(height: LacquerSpacing.medium),
         _Legend(
+          ink: look.foreground,
           entries: [
             for (final (i, s) in series.indexed)
               (palette[i % palette.length], s.label),
@@ -701,6 +736,7 @@ class LacquerLineChart extends StatelessWidget {
     this.height = 220,
     this.semanticSummary,
     this.onActivePointChanged,
+    this.style,
   });
 
   /// The data.
@@ -733,12 +769,28 @@ class LacquerLineChart extends StatelessWidget {
   /// The picked point changed (null: none).
   final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
 
+  /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the axes' and
+  /// the legend's words, `textStyle` over the axes' face and `edge` the brass
+  /// (the base line and the picked marks).
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `padding` the room inside it; `shadows` (as
+  /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) => _line(context, filled: false);
 
   Widget _line(BuildContext context, {required bool filled}) {
     final theme = LacquerTheme.of(context);
+    final look = RawStyleOf([style, theme.chartStyle], const {});
     final c = theme.colors;
+    final inks = look.edge == null ? c : c.copyWith(metal: look.edge);
     final palette = [
       for (var i = 0; i < series.length; i++) lacquerSeriesColor(c, i),
     ];
@@ -754,9 +806,10 @@ class LacquerLineChart extends StatelessWidget {
       palette: palette,
       yIncludesZero: yIncludesZero,
       onActivePointChanged: onActivePointChanged,
+      look: look,
       paint: (d, labels, direction) => _LinePainter(
         details: d,
-        colors: c,
+        colors: inks,
         labelStyle: labels,
         direction: direction,
         stroke: theme.stroke,
@@ -803,6 +856,7 @@ class LacquerAreaChart extends LacquerLineChart {
     super.height,
     super.semanticSummary,
     super.onActivePointChanged,
+    super.style,
   }) : super(yIncludesZero: true);
 
   @override
@@ -837,6 +891,7 @@ class LacquerBarChart extends StatelessWidget {
     this.height = 220,
     this.semanticSummary,
     this.onActivePointChanged,
+    this.style,
   });
 
   /// The data: each point's x its category's index.
@@ -860,10 +915,26 @@ class LacquerBarChart extends StatelessWidget {
   /// The picked bar changed (null: none).
   final ValueChanged<LacquerChartPointRef?>? onActivePointChanged;
 
+  /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the axes' and
+  /// the legend's words, `textStyle` over the axes' face and `edge` the brass
+  /// (the base line and the picked marks).
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `padding` the room inside it; `shadows` (as
+  /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
+    final look = RawStyleOf([style, theme.chartStyle], const {});
     final c = theme.colors;
+    final inks = look.edge == null ? c : c.copyWith(metal: look.edge);
     final palette = [
       for (var i = 0; i < series.length; i++) lacquerSeriesColor(c, i),
     ];
@@ -878,9 +949,10 @@ class LacquerBarChart extends StatelessWidget {
       height: height,
       palette: palette,
       onActivePointChanged: onActivePointChanged,
+      look: look,
       paint: (d, labels, direction) => _BarPainter(
         details: d,
-        colors: c,
+        colors: inks,
         labelStyle: labels,
         direction: direction,
         stroke: theme.stroke,
@@ -929,6 +1001,7 @@ class LacquerPieChart extends StatelessWidget {
     this.holeRadius = 0.6,
     this.semanticSummary,
     this.onActiveSliceChanged,
+    this.style,
   }) : assert(holeRadius >= 0 && holeRadius < 1);
 
   /// The data.
@@ -958,26 +1031,42 @@ class LacquerPieChart extends StatelessWidget {
   /// The picked slice changed (null: none).
   final ValueChanged<int?>? onActiveSliceChanged;
 
+  /// Overrides, over [LacquerThemeData.chartStyle]: `foreground` the centre's
+  /// words and the legend's, `textStyle` over the centre label's face and
+  /// `edge` the brass between slices.
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `padding` the room inside it; `shadows` (as
+  /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
+    final look = RawStyleOf([style, theme.chartStyle], const {});
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final palette = [
       for (var i = 0; i < slices.length; i++) lacquerSeriesColor(c, i),
     ];
-    final pie = SizedBox.square(
-      dimension: size,
+    final pie = SizedBox.fromSize(
+      size: lacquerSizeOf(look, Size.square(size)),
       child: RawPieChart(
         slices: slices,
         semanticLabel: semanticLabel,
         semanticSummary: semanticSummary,
         formatValue: formatValue,
         holeRadius: holeRadius,
-        padding: const EdgeInsets.all(6),
+        padding:
+            look.padding(Directionality.of(context)) ?? const EdgeInsets.all(6),
         onActiveSliceChanged: onActiveSliceChanged,
-        dampingRatio: LacquerMotion.panel.dampingRatio,
-        stiffness: LacquerMotion.panel.stiffness,
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -990,7 +1079,7 @@ class LacquerPieChart extends StatelessWidget {
                   details: d,
                   palette: palette,
                   ground: c.ground,
-                  metal: c.metal,
+                  metal: look.edge ?? c.metal,
                   stroke: theme.stroke,
                 ),
               ),
@@ -1004,18 +1093,20 @@ class LacquerPieChart extends StatelessWidget {
                           if (centerLabel != null)
                             Text(
                               centerLabel!,
-                              style: theme.textTheme.title.copyWith(
-                                color: c.ink,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
+                              style: theme.textTheme.title
+                                  .copyWith(
+                                    color: look.foreground ?? c.ink,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  )
+                                  .merge(look.textStyle),
                             ),
                           if (centerCaption != null)
                             Text(
                               centerCaption!,
                               style: theme.textTheme.secondary.copyWith(
-                                color: c.inkMuted,
+                                color: look.foreground ?? c.inkMuted,
                               ),
                             ),
                         ],
@@ -1031,6 +1122,7 @@ class LacquerPieChart extends StatelessWidget {
                       d.activeBy == PointerDeviceKind.touch ? 40 : 10,
                     ),
                     child: _Readout(
+                      look: look,
                       title: d.slices[a].label,
                       rows: [
                         (
@@ -1054,6 +1146,7 @@ class LacquerPieChart extends StatelessWidget {
         pie,
         const SizedBox(height: LacquerSpacing.medium),
         _Legend(
+          ink: look.foreground,
           entries: [
             for (final (i, s) in slices.indexed)
               (palette[i % palette.length], s.label),
@@ -1152,6 +1245,7 @@ class LacquerSparkline extends StatelessWidget {
     this.width,
     this.height = 40,
     this.formatValue,
+    this.style,
   });
 
   /// The values, in order.
@@ -1169,10 +1263,19 @@ class LacquerSparkline extends StatelessWidget {
   /// The last value in words; null: the reader's number.
   final String Function(double value)? formatValue;
 
+  /// Overrides, over [LacquerThemeData.chartStyle]: `edge` the line (the look's
+  /// brass).
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final look = RawStyleOf([style, theme.chartStyle], const {});
     final l = RawWidgetsLocalizations.of(context);
     return Semantics(
       label: semanticLabel,
@@ -1180,15 +1283,18 @@ class LacquerSparkline extends StatelessWidget {
           ? null
           : formatValue?.call(values.last) ?? l.formatDecimal(values.last),
       child: ExcludeSemantics(
-        child: SizedBox(
-          width: width ?? double.infinity,
-          height: height,
-          child: CustomPaint(
-            painter: _SparkPainter(
-              values: values,
-              line: lacquerSeriesColor(c, 0),
-              ground: c.ground,
-              direction: Directionality.of(context),
+        child: lacquerSized(
+          look,
+          SizedBox(
+            width: width ?? double.infinity,
+            height: height,
+            child: CustomPaint(
+              painter: _SparkPainter(
+                values: values,
+                line: look.edge ?? lacquerSeriesColor(c, 0),
+                ground: c.ground,
+                direction: Directionality.of(context),
+              ),
             ),
           ),
         ),

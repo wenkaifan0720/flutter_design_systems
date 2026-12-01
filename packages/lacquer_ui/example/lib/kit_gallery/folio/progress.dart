@@ -94,7 +94,7 @@ class FolioProgressPage extends StatelessWidget {
       children: [
         week,
         folioGroupGap,
-        LacquerSectionHeader(w.pagesADay),
+        LacquerSectionHeader(Text(w.pagesADay)),
         LacquerAreaChart(
           semanticLabel: w.pagesThisWeek,
           xAxis: LacquerChartXAxis.band,
@@ -119,7 +119,7 @@ class FolioProgressPage extends StatelessWidget {
                 flex: 3,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [LacquerSectionHeader(w.booksAMonth), months],
+                  children: [LacquerSectionHeader(Text(w.booksAMonth)), months],
                 ),
               ),
               const SizedBox(width: LacquerSpacing.large),
@@ -127,24 +127,24 @@ class FolioProgressPage extends StatelessWidget {
                 flex: 2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [LacquerSectionHeader(w.byKind), shelves],
+                  children: [LacquerSectionHeader(Text(w.byKind)), shelves],
                 ),
               ),
             ],
           )
         else ...[
-          LacquerSectionHeader(w.booksAMonth),
+          LacquerSectionHeader(Text(w.booksAMonth)),
           months,
           folioGroupGap,
-          LacquerSectionHeader(w.byKind),
+          LacquerSectionHeader(Text(w.byKind)),
           shelves,
         ],
         folioGroupGap,
-        LacquerSectionHeader(w.theYear),
+        LacquerSectionHeader(Text(w.theYear)),
         LacquerMeter(
           value: 17,
           max: 24,
-          label: w.booksToward(24),
+          label: Text(w.booksToward(24)),
           valueText: w.ofGoal(17, 24),
         ),
       ],

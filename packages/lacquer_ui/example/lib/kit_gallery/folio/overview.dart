@@ -82,7 +82,7 @@ class FolioOverview extends StatelessWidget {
           ),
         ),
         folioGroupGap,
-        LacquerSectionHeader(w.threeMoves),
+        LacquerSectionHeader(Text(w.threeMoves)),
         if (width >= 768)
           IntrinsicHeight(
             child: Row(
@@ -101,19 +101,19 @@ class FolioOverview extends StatelessWidget {
             m,
           ],
         folioGroupGap,
-        LacquerSectionHeader(w.cornersOpened),
+        LacquerSectionHeader(Text(w.cornersOpened)),
         const _Corners(),
         folioGroupGap,
-        LacquerSectionHeader(w.inPlainFace),
+        LacquerSectionHeader(Text(w.inPlainFace)),
         const _PlainTile(),
         if (parts.isNotEmpty) ...[
           folioGroupGap,
-          LacquerSectionHeader(w.everyPart),
+          LacquerSectionHeader(Text(w.everyPart)),
           LacquerListGroup(
             children: [
               for (final p in parts)
                 LacquerListTile(
-                  title: p.title,
+                  title: Text(p.title),
                   trailing: Icon(
                     Directionality.of(context) == TextDirection.rtl
                         ? LucideIcons.chevronLeft

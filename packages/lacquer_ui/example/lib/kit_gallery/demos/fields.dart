@@ -81,10 +81,14 @@ class _SelectState extends State<_Select> {
         labelText: 'Shelf',
         value: _shelf,
         items: const [
-          LacquerSelectItem(value: 'reading', label: 'Reading'),
-          LacquerSelectItem(value: 'finished', label: 'Finished'),
-          LacquerSelectItem(value: 'wishlist', label: 'Wishlist'),
-          LacquerSelectItem(value: 'lent', label: 'Lent out', enabled: false),
+          LacquerSelectItem(value: 'reading', label: Text('Reading')),
+          LacquerSelectItem(value: 'finished', label: Text('Finished')),
+          LacquerSelectItem(value: 'wishlist', label: Text('Wishlist')),
+          LacquerSelectItem(
+            value: 'lent',
+            label: Text('Lent out'),
+            enabled: false,
+          ),
         ],
         onChanged: (v) => setState(() => _shelf = v),
       ),

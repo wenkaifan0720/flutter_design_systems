@@ -5,6 +5,8 @@
 /// lines beside a section's title, never behind a line of text.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -12,65 +14,125 @@ import 'border.dart';
 import 'paint.dart';
 import 'theme.dart';
 
-/// The Deco cut: each corner stepped twice, [cut] the steps' whole extent
-/// (Lacquer's cards, dialogs and sheets). Symmetric, so it reads the same
-/// in either direction.
+/// The Deco cut: each corner cut by [step] (stepped twice by default),
+/// [cut] the cut's whole extent on all four, or [corners] each its own
+/// (Lacquer's cards, dialogs and sheets). A corner's `x` is how far the cut
+/// reaches along the top or the bottom edge, its `y` along the side, so
+/// every corner is free; cuts that overrun a side scale down together, as a
+/// rounded rectangle's radii do. The frame and the inlay follow it.
 ///
 /// ```dart
 /// ShapeDecoration(color: c.surface, shape: const LacquerDecoBorder(cut: 10))
 /// ```
 class LacquerDecoBorder extends OutlinedBorder {
-  /// Corners stepped across [cut], the edge drawn with [side].
-  const LacquerDecoBorder({super.side, this.cut = 10, this.foot = true})
-    : assert(cut >= 0);
+  /// Corners cut across [cut] (or [corners]) by [step], the edge drawn with
+  /// [side].
+  const LacquerDecoBorder({
+    super.side,
+    this.cut = 10,
+    this.corners,
+    this.step = LacquerStep.setback,
+    this.foot = true,
+  });
 
-  /// How far along each side the corner's steps reach.
+  /// How far along each side the corner's cut reaches, on all four; a
+  /// negative cut is none.
   final double cut;
+
+  /// Each corner's cut, over [cut]; null, [cut] on all four.
+  final BorderRadiusGeometry? corners;
+
+  /// How each corner is cut.
+  final LacquerStep step;
 
   /// Whether the bottom corners are cut too (false: a sheet's foot stays
   /// square at the screen's edge).
   final bool foot;
 
+  /// Each corner's cut in [textDirection]; [cut] on all four (no more than
+  /// half the shorter side of [rect], as 0.3 drew it) when [corners] is null.
+  BorderRadius cutsFor(Rect rect, {TextDirection? textDirection}) =>
+      corners?.resolve(textDirection) ??
+      BorderRadius.circular(
+        math.max(0.0, math.min(cut, rect.shortestSide / 2)),
+      );
+
   @override
   EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.strokeInset);
 
-  /// The path of this cut round [rect].
-  Path pathFor(Rect rect, {double cut = -1}) =>
-      lacquerDecoPath(rect, cut < 0 ? this.cut : cut, foot: foot);
+  /// The path of this cut round [rect]; [cut], when given, on all four in
+  /// place of the border's own.
+  Path pathFor(Rect rect, {double cut = -1, TextDirection? textDirection}) =>
+      cut >= 0
+      ? lacquerCutPath(
+          rect,
+          BorderRadius.circular(
+            math.max(0.0, math.min(cut, rect.shortestSide / 2)),
+          ),
+          step: step,
+          foot: foot,
+        )
+      : lacquerCutPath(
+          rect,
+          cutsFor(rect, textDirection: textDirection),
+          step: step,
+          foot: foot,
+        );
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      pathFor(rect.deflate(side.strokeInset));
+      pathFor(rect.deflate(side.strokeInset), textDirection: textDirection);
 
   @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) => pathFor(rect);
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      pathFor(rect, textDirection: textDirection);
 
   @override
   void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
     if (side.style == BorderStyle.none || side.width == 0) return;
     canvas.drawPath(
-      pathFor(rect.deflate(side.width / 2)),
+      pathFor(rect.deflate(side.width / 2), textDirection: textDirection),
       side.toPaint()..strokeJoin = StrokeJoin.miter,
     );
   }
 
   @override
-  LacquerDecoBorder scale(double t) =>
-      LacquerDecoBorder(side: side.scale(t), cut: cut * t, foot: foot);
+  LacquerDecoBorder scale(double t) => LacquerDecoBorder(
+    side: side.scale(t),
+    cut: cut * t,
+    corners: corners == null ? null : corners! * t,
+    step: step,
+    foot: foot,
+  );
 
   @override
-  LacquerDecoBorder copyWith({BorderSide? side, double? cut, bool? foot}) =>
-      LacquerDecoBorder(
-        side: side ?? this.side,
-        cut: cut ?? this.cut,
-        foot: foot ?? this.foot,
-      );
+  LacquerDecoBorder copyWith({
+    BorderSide? side,
+    double? cut,
+    BorderRadiusGeometry? corners,
+    LacquerStep? step,
+    bool? foot,
+  }) => LacquerDecoBorder(
+    side: side ?? this.side,
+    cut: cut ?? this.cut,
+    corners: corners ?? this.corners,
+    step: step ?? this.step,
+    foot: foot ?? this.foot,
+  );
 
   @override
   ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is LacquerDecoBorder
       ? LacquerDecoBorder(
           side: BorderSide.lerp(a.side, side, t),
           cut: a.cut + (cut - a.cut) * t,
+          corners: a.corners == null && corners == null
+              ? null
+              : BorderRadiusGeometry.lerp(
+                  a.corners ?? BorderRadius.circular(a.cut),
+                  corners ?? BorderRadius.circular(cut),
+                  t,
+                ),
+          step: t < 0.5 ? a.step : step,
           foot: t < 0.5 ? a.foot : foot,
         )
       : super.lerpFrom(a, t);
@@ -80,6 +142,14 @@ class LacquerDecoBorder extends OutlinedBorder {
       ? LacquerDecoBorder(
           side: BorderSide.lerp(side, b.side, t),
           cut: cut + (b.cut - cut) * t,
+          corners: corners == null && b.corners == null
+              ? null
+              : BorderRadiusGeometry.lerp(
+                  corners ?? BorderRadius.circular(cut),
+                  b.corners ?? BorderRadius.circular(b.cut),
+                  t,
+                ),
+          step: t < 0.5 ? step : b.step,
           foot: t < 0.5 ? foot : b.foot,
         )
       : super.lerpTo(b, t);
@@ -89,13 +159,16 @@ class LacquerDecoBorder extends OutlinedBorder {
       other is LacquerDecoBorder &&
       other.side == side &&
       other.cut == cut &&
+      other.corners == corners &&
+      other.step == step &&
       other.foot == foot;
 
   @override
-  int get hashCode => Object.hash(side, cut, foot);
+  int get hashCode => Object.hash(side, cut, corners, step, foot);
 
   @override
-  String toString() => 'LacquerDecoBorder($side, cut: $cut, foot: $foot)';
+  String toString() =>
+      'LacquerDecoBorder($side, cut: $cut, corners: $corners, step: ${step.name}, foot: $foot)';
 }
 
 /// A Deco sunburst fan in brass, [width] wide and half as tall: thirteen
@@ -217,21 +290,27 @@ class _SpeedPainter extends CustomPainter {
 /// ```
 class LacquerZigzagBand extends StatelessWidget {
   /// A band.
-  const LacquerZigzagBand({super.key});
+  const LacquerZigzagBand({super.key, this.color});
+
+  /// Its brass; the theme's when null.
+  final Color? color;
 
   /// Its height.
   static const double height = 9;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: height,
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _ZigzagPainter(LacquerTheme.of(context).colors),
+  Widget build(BuildContext context) {
+    final c = LacquerTheme.of(context).colors;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: CustomPaint(
+          painter: _ZigzagPainter(color == null ? c : c.copyWith(metal: color)),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ZigzagPainter extends CustomPainter {
@@ -257,11 +336,14 @@ class _ZigzagPainter extends CustomPainter {
 /// ```
 class LacquerFrameBand extends StatelessWidget {
   /// A band.
-  const LacquerFrameBand({super.key, this.fill});
+  const LacquerFrameBand({super.key, this.fill, this.color});
 
   /// The lacquer it lies on, for the keystone's bezel; the ground when
   /// null.
   final Color? fill;
+
+  /// Its brass; the theme's when null.
+  final Color? color;
 
   /// Its height.
   static const double height = 9;
@@ -275,7 +357,7 @@ class LacquerFrameBand extends StatelessWidget {
         width: double.infinity,
         child: CustomPaint(
           painter: _FrameBandPainter(
-            theme.colors,
+            color == null ? theme.colors : theme.colors.copyWith(metal: color),
             theme.frame,
             fill ?? theme.colors.ground,
           ),
@@ -315,21 +397,29 @@ class _FrameBandPainter extends CustomPainter {
 /// ```
 class LacquerEggshellBand extends StatelessWidget {
   /// A band.
-  const LacquerEggshellBand({super.key});
+  const LacquerEggshellBand({super.key, this.color});
+
+  /// Its brass line; the theme's when null.
+  final Color? color;
 
   /// Its height.
   static const double height = 12;
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: height,
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _EggshellPainter(LacquerTheme.of(context).colors),
+  Widget build(BuildContext context) {
+    final c = LacquerTheme.of(context).colors;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: height,
+        width: double.infinity,
+        child: CustomPaint(
+          painter: _EggshellPainter(
+            color == null ? c : c.copyWith(metal: color),
+          ),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _EggshellPainter extends CustomPainter {
@@ -392,16 +482,19 @@ class _LozengePainter extends CustomPainter {
 /// ```
 class LacquerSeal extends StatelessWidget {
   /// A seal.
-  const LacquerSeal({super.key, this.size = 20});
+  const LacquerSeal({super.key, this.size = 20, this.color});
 
   /// Its width and height.
   final double size;
+
+  /// Its red; the theme's [LacquerColors.seal] when null.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: CustomPaint(
       size: Size.square(size),
-      painter: _SealPainter(LacquerTheme.of(context).colors.seal),
+      painter: _SealPainter(color ?? LacquerTheme.of(context).colors.seal),
     ),
   );
 }

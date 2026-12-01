@@ -12,7 +12,7 @@ void main() {
             home: Directionality(
               textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
               child: LacquerAppBar(
-                title: 'Shelf',
+                title: const Text('Shelf'),
                 onBack: () {},
                 leading: const SizedBox(key: mark, width: 24, height: 24),
               ),

@@ -13,7 +13,7 @@ void main() {
     await pumpLacquer(
       tester,
       LacquerDisclosure(
-        title: 'Reading notes',
+        title: const Text('Reading notes'),
         onExpansionChanged: heard.add,
         child: const Text('Kept on this phone.'),
       ),
@@ -37,12 +37,12 @@ void main() {
       tester,
       const LacquerTable(
         columns: [
-          LacquerTableColumn('Title'),
-          LacquerTableColumn('Pages', numeric: true),
+          LacquerTableColumn(Text('Title')),
+          LacquerTableColumn(Text('Pages'), numeric: true),
         ],
         rows: [
-          ['Orlando', '329'],
-          ['Beloved', '324'],
+          [Text('Orlando'), Text('329')],
+          [Text('Beloved'), Text('324')],
         ],
       ),
     );
@@ -58,7 +58,7 @@ void main() {
     tester,
   ) async {
     const list = LacquerDescriptionList(
-      entries: [LacquerDescription('Author', 'Virginia Woolf')],
+      entries: [LacquerDescription(Text('Author'), Text('Virginia Woolf'))],
     );
     await pumpLacquer(tester, list, width: 1024);
     final term = tester.getCenter(find.text('AUTHOR'));
@@ -76,8 +76,8 @@ void main() {
       tester,
       const LacquerTimeline(
         entries: [
-          LacquerTimelineEntry(title: 'Ordered', time: 'Nov 20'),
-          LacquerTimelineEntry(title: 'Delivered', done: false),
+          LacquerTimelineEntry(title: Text('Ordered'), time: Text('Nov 20')),
+          LacquerTimelineEntry(title: Text('Delivered'), done: false),
         ],
       ),
     );
@@ -152,7 +152,7 @@ void main() {
   ) async {
     await pumpLacquer(
       tester,
-      const LacquerMeter(value: 0.9, high: 0.8, label: 'Storage'),
+      const LacquerMeter(value: 0.9, high: 0.8, label: Text('Storage')),
     );
     expect(tester.getSemantics(find.bySemanticsLabel('Storage')).value, '90%');
   });
@@ -162,8 +162,8 @@ void main() {
     await pumpLacquer(
       tester,
       LacquerBanner(
-        title: 'Sync failed',
-        message: 'Your notes are safe on this phone.',
+        title: const Text('Sync failed'),
+        message: const Text('Your notes are safe on this phone.'),
         tone: LacquerTone.danger,
         live: true,
         actions: [
@@ -184,14 +184,17 @@ void main() {
       tester,
       const LacquerStatusView(
         status: LacquerStatus.empty,
-        title: 'No books yet',
-        message: 'Books you add appear here.',
+        title: Text('No books yet'),
+        message: Text('Books you add appear here.'),
       ),
     );
     expect(find.byIcon(LucideIcons.inbox), findsOneWidget);
     await pumpLacquer(
       tester,
-      const LacquerStatusView(status: LacquerStatus.loading, title: 'Loading'),
+      const LacquerStatusView(
+        status: LacquerStatus.loading,
+        title: Text('Loading'),
+      ),
       settle: false,
     );
     expect(find.byType(LacquerSpinner), findsOneWidget);

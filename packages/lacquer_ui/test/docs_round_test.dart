@@ -56,9 +56,12 @@ void main() {
           child: surface == 'menu'
               ? LacquerMenu(
                   items: [
-                    LacquerMenuItem(label: 'Rename', onPressed: () {}),
                     LacquerMenuItem(
-                      label: 'Delete',
+                      label: const Text('Rename'),
+                      onPressed: () {},
+                    ),
+                    LacquerMenuItem(
+                      label: const Text('Delete'),
                       onPressed: () {},
                       isDestructiveAction: true,
                     ),
@@ -129,9 +132,9 @@ void main() {
         child: LacquerCommandPalette(
           autofocus: true,
           commands: [
-            LacquerCommand(label: 'New book', onPressed: () {}),
-            LacquerCommand(label: 'Open shelf', onPressed: () {}),
-            LacquerCommand(label: 'Settings', onPressed: () {}),
+            LacquerCommand(label: const Text('New book'), onPressed: () {}),
+            LacquerCommand(label: const Text('Open shelf'), onPressed: () {}),
+            LacquerCommand(label: const Text('Settings'), onPressed: () {}),
           ],
         ),
       ),
@@ -145,7 +148,7 @@ void main() {
       for (final row in tester.widgetList<LacquerMenuRow>(
         find.byType(LacquerMenuRow),
       ))
-        if (row.lit) row.label,
+        if (row.lit) (row.label as Text).data!,
     ];
     // The pointer comes to rest on Settings, which takes the highlight; then
     // the keys move it up while the pointer stays where it is.

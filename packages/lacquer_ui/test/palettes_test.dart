@@ -74,8 +74,8 @@ void main() {
           theme,
           Center(
             child: LacquerListTile(
-              title: 'The Great Gatsby',
-              leading: const LacquerMonogram('Great Gatsby', size: 44),
+              title: const Text('The Great Gatsby'),
+              leading: const LacquerMonogram(Text('Great Gatsby'), size: 44),
               selected: true,
               onTap: () {},
             ),

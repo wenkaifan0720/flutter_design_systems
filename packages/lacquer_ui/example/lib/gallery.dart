@@ -55,12 +55,10 @@ Future<void> main() async {
   // Arabic unless English is asked for: `lang=ar`, or `dir=rtl` alone.
   final lang = query['lang'] ?? (query['dir'] == 'rtl' ? 'ar' : 'en');
   final arabic = lang == 'ar';
-  final frame = LacquerFrame.values
+  final frame = LacquerFrame.all
       .where((f) => f.name == query['frame'])
       .firstOrNull;
-  final trim = LacquerTrim.values
-      .where((t) => t.name == query['trim'])
-      .firstOrNull;
+  final trim = LacquerTrim.presets[query['trim']];
   // `effects=quiet` or `effects=plain` starts from that preset; `frame=`
   // and `trim=` then set those layers.
   final ornament =
@@ -109,7 +107,7 @@ class _InventoryPage extends StatelessWidget {
     return LacquerScreen(
       scroll: false,
       topBar: LacquerAppBar(
-        title: 'Inventory',
+        title: Text('Inventory'),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -120,7 +118,7 @@ class _InventoryPage extends StatelessWidget {
         groupBuilder: (context, group, present, total) => Padding(
           padding: const EdgeInsets.only(top: LacquerSpacing.large),
           child: LacquerSectionHeader(
-            group,
+            Text(group),
             trailing: Text(
               '$present of $total',
               style: theme.textTheme.secondary,

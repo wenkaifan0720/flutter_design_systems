@@ -53,7 +53,7 @@ void main() {
         t,
         LacquerToggleGroup<String>(
           toggles: [
-            for (final o in _options) LacquerToggle(value: o, label: o),
+            for (final o in _options) LacquerToggle(value: o, label: Text(o)),
           ],
           selected: const {'day'},
           onSelectionChanged: (_) {},
@@ -76,7 +76,7 @@ void main() {
       t,
       LacquerSegmentedButton<String>(
         segments: [
-          for (final o in _options) LacquerSegment(value: o, label: o),
+          for (final o in _options) LacquerSegment(value: o, label: Text(o)),
         ],
         value: 'day',
         onChanged: (_) {},
@@ -97,7 +97,11 @@ void main() {
     for (final selected in [true, false]) {
       await pumpLacquer(
         t,
-        LacquerChip(label: 'day', selected: selected, onSelected: (_) {}),
+        LacquerChip(
+          label: const Text('day'),
+          selected: selected,
+          onSelected: (_) {},
+        ),
       );
       expect(_said(t, 'day'), selected ? on : off);
     }

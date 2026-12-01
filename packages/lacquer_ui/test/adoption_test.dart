@@ -63,8 +63,8 @@ Future<void> pumpApp(
 }
 
 LacquerDialog _dialog({required bool crown}) => LacquerDialog(
-  crown: crown,
-  title: 'Move the book?',
+  alignment: crown ? Alignment.center : AlignmentDirectional.centerStart,
+  title: const Text('Move the book?'),
   content: const Text('It moves to Finished, with its notes.'),
   actions: [
     LacquerButton(onPressed: () {}, child: const Text('Keep')),
@@ -75,18 +75,21 @@ LacquerDialog _dialog({required bool crown}) => LacquerDialog(
 Widget _shelf() => LacquerScaffold.branches(
   header: const Text('Shelf'),
   destinations: const [
-    LacquerDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
-    LacquerDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+    LacquerDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')),
+    LacquerDestination(
+      icon: Icon(LucideIcons.settings),
+      label: Text('Settings'),
+    ),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},
   branches: [
     (context) => const LacquerScreen(
-      topBar: LacquerAppBar(title: 'Library'),
+      topBar: LacquerAppBar(title: Text('Library')),
       body: Text('First line'),
     ),
     (context) => const LacquerScreen(
-      topBar: LacquerAppBar(title: 'Settings'),
+      topBar: LacquerAppBar(title: Text('Settings')),
       body: Text('Settings'),
     ),
   ],
@@ -144,8 +147,8 @@ void main() {
       tester,
       const LacquerDescriptionList(
         entries: [
-          LacquerDescription('Author', 'Susanna Clarke'),
-          LacquerDescription('Started', 'Oct 2, 2026'),
+          LacquerDescription(Text('Author'), Text('Susanna Clarke')),
+          LacquerDescription(Text('Started'), Text('Oct 2, 2026')),
         ],
       ),
       width: 1024,
@@ -212,7 +215,7 @@ void main() {
       await pumpApp(
         tester,
         const LacquerScreen(
-          topBar: LacquerAppBar(title: 'Library'),
+          topBar: LacquerAppBar(title: Text('Library')),
           body: Text('First line'),
         ),
         width: width,
@@ -231,7 +234,7 @@ void main() {
     await pumpApp(
       tester,
       LacquerScreen(
-        topBar: const LacquerAppBar(title: 'Add a book'),
+        topBar: const LacquerAppBar(title: Text('Add a book')),
         body: RawForm(
           onSubmitted: () => saved++,
           child: Builder(

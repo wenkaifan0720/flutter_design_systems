@@ -223,21 +223,24 @@ void main() {
           destinations: const [
             LacquerDestination(
               icon: Icon(LucideIcons.libraryBig),
-              label: 'Library',
+              label: Text('Library'),
             ),
             LacquerDestination(
               icon: Icon(LucideIcons.notebookPen),
-              label: 'Notes',
+              label: Text('Notes'),
             ),
             LacquerDestination(
               icon: Icon(LucideIcons.bookmark),
-              label: 'Saved',
+              label: Text('Saved'),
             ),
             LacquerDestination(
               icon: Icon(LucideIcons.settings),
-              label: 'Settings',
+              label: Text('Settings'),
             ),
-            LacquerDestination(icon: Icon(LucideIcons.info), label: 'About'),
+            LacquerDestination(
+              icon: Icon(LucideIcons.info),
+              label: Text('About'),
+            ),
           ],
           selectedIndex: 0,
           onDestinationSelected: (_) {},
@@ -424,7 +427,7 @@ void main() {
                           'Pearl',
                           'Plain',
                         ].indexed)
-                          LacquerSegment(value: i, label: w),
+                          LacquerSegment(value: i, label: Text(w)),
                       ],
                       value: 0,
                       onChanged: (_) {},

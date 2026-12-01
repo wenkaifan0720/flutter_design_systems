@@ -22,7 +22,7 @@ Widget _opener() => Builder(
     onPressed: () => showLacquerDialog<void>(
       context: context,
       builder: (dialog) => LacquerDialog(
-        title: 'Remove this book?',
+        title: const Text('Remove this book?'),
         actions: [
           LacquerButton(
             key: const ValueKey('keep'),
@@ -82,9 +82,12 @@ void main() {
       t,
       LacquerSwipeRow(
         endActions: [
-          LacquerSwipeAction(label: 'Archive', onPressed: () => archived++),
+          LacquerSwipeAction(
+            label: const Text('Archive'),
+            onPressed: () => archived++,
+          ),
         ],
-        child: LacquerListTile(title: 'Orlando', onTap: () {}),
+        child: LacquerListTile(title: const Text('Orlando'), onTap: () {}),
       ),
     );
     await t.drag(find.byType(LacquerListTile), const Offset(-200, 0));

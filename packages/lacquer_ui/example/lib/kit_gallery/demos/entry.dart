@@ -78,7 +78,7 @@ Widget kitEntryDemo(Brightness brightness) => kitScreen(
         LacquerFileDrop(
           labelText: 'Cover',
           hintText: 'A JPEG, up to 5 MB',
-          chooseLabel: 'Choose a file',
+          chooseLabel: Text('Choose a file'),
           files: const ['orlando-cover.jpg'],
           onChoose: () {},
           onRemove: (_) {},

@@ -108,16 +108,31 @@ class _LacquerStateSpringsState extends State<LacquerStateSprings>
   @override
   void didUpdateWidget(LacquerStateSprings old) {
     super.didUpdateWidget(old);
-    _to(_hover, _target(WidgetState.hovered), LacquerMotion.hover);
+    _to(
+      _hover,
+      _target(WidgetState.hovered),
+      LacquerMotion.of(context).hoverSpring,
+    );
     final press = _target(WidgetState.pressed);
     _to(
       _press,
       press,
-      press > 0 ? LacquerMotion.press : LacquerMotion.release,
+      press > 0
+          ? LacquerMotion.of(context).pressSpring
+          : LacquerMotion.of(context).releaseSpring,
       spatial: true,
     );
-    _to(_focus, _target(WidgetState.focused), LacquerMotion.focus);
-    _to(_select, _selected, LacquerMotion.toggle, spatial: true);
+    _to(
+      _focus,
+      _target(WidgetState.focused),
+      LacquerMotion.of(context).focusSpring,
+    );
+    _to(
+      _select,
+      _selected,
+      LacquerMotion.of(context).toggleSpring,
+      spatial: true,
+    );
   }
 
   @override

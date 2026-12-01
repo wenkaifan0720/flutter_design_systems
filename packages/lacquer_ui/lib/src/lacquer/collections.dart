@@ -10,7 +10,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'choices.dart' show LacquerCheckFace;
@@ -53,17 +52,36 @@ LacquerPlate _rowPlate(
 
 /// A lacquer card with no ornament: the quiet frame a table or a list
 /// stands in.
-Widget _quietCard(LacquerThemeData theme, Widget child) => DecoratedBox(
+Widget _quietCard(
+  LacquerThemeData theme,
+  Widget child, {
+  BorderSide? side,
+  RawCorners? corners,
+  OutlinedBorder? shape,
+  BorderRadiusGeometry? borderRadius,
+}) => DecoratedBox(
   decoration: ShapeDecoration(
     color: theme.colors.surface,
     shape: lacquerShape(
       theme,
       RawCorner.medium,
       side: BorderSide(color: theme.colors.line, width: theme.stroke),
+      styleSide: side,
+      corners: corners,
+      shape: shape,
+      borderRadius: borderRadius,
     ),
   ),
   child: ClipPath(
-    clipper: ShapeBorderClipper(shape: lacquerShape(theme, RawCorner.medium)),
+    clipper: ShapeBorderClipper(
+      shape: lacquerShape(
+        theme,
+        RawCorner.medium,
+        corners: corners,
+        shape: shape,
+        borderRadius: borderRadius,
+      ),
+    ),
     child: child,
   ),
 );
@@ -114,8 +132,8 @@ class LacquerTableController<R> extends RawDataTableController<R> {
 /// ```dart
 /// LacquerDataTable<({String title, int pages})>(
 ///   controller: controller,
-///   cell: (book, column) =>
-///       column == 'title' ? book.title : '${book.pages}',
+///   cellBuilder: (context, book, column) =>
+///       Text(column == 'title' ? book.title : '${book.pages}'),
 /// )
 /// ```
 class LacquerDataTable<R> extends StatelessWidget {
@@ -123,17 +141,25 @@ class LacquerDataTable<R> extends StatelessWidget {
   const LacquerDataTable({
     super.key,
     required this.controller,
-    required this.cell,
+    required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
-    this.emptyText,
+    this.empty,
+    this.style,
   });
 
   /// The rows and their state.
   final LacquerTableController<R> controller;
 
-  /// A cell's words: the row and the column's id.
-  final String Function(R row, String columnId) cell;
+  /// A cell: the row and the column's id. A [Text] is set in the table's
+  /// words (and measured for the columns' widths); any other widget is laid
+  /// out as given.
+  ///
+  /// ```dart
+  /// LacquerDataTable<String>(controller: table, cellBuilder: (context, title, column) => Text(column == 'title' ? title : '${title.length}'))
+  /// ```
+  final Widget Function(BuildContext context, R row, String columnId)
+  cellBuilder;
 
   /// Whether rows can be chosen.
   final bool selectable;
@@ -141,8 +167,22 @@ class LacquerDataTable<R> extends StatelessWidget {
   /// A row opened (Enter, or a double tap).
   final ValueChanged<R>? onActivate;
 
-  /// What it says when no row matches; null: "No results".
-  final String? emptyText;
+  /// What it shows when no row matches; null: "No results".
+  final Widget? empty;
+
+  /// Overrides, over [LacquerThemeData.dataTableStyle] and then
+  /// [LacquerThemeData.tableStyle]: `foreground` the cells' words, `textStyle`
+  /// over their face, `padding` round each cell and `iconColor` the sorted
+  /// column's arrow.
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
+  final LacquerStyle? style;
 
   static const double _box = 48;
 
@@ -151,20 +191,29 @@ class LacquerDataTable<R> extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
+    final layered = RawStyleOf([
+      style,
+      theme.dataTableStyle,
+      theme.tableStyle,
+    ], const {});
     final words = RawWidgetsLocalizations.of(context);
     int flex(RawDataColumn<R> col) => (col as LacquerDataColumn<R>).flex;
-    const pad = EdgeInsets.symmetric(
-      horizontal: LacquerSpacing.medium,
-      vertical: LacquerSpacing.medium,
-    );
+    final pad =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(
+          horizontal: LacquerSpacing.medium,
+          vertical: LacquerSpacing.medium,
+        );
     TextStyle headStyle(bool sorted) =>
         t.label.copyWith(color: sorted ? c.ink : c.inkMuted);
-    TextStyle cellStyle(RawDataColumn<R> column) => t.body.copyWith(
-      color: c.ink,
-      fontFeatures: column.numeric
-          ? const [FontFeature.tabularFigures()]
-          : null,
-    );
+    TextStyle cellStyle(RawDataColumn<R> column) => t.body
+        .copyWith(
+          color: layered.foreground ?? c.ink,
+          fontFeatures: column.numeric
+              ? const [FontFeature.tabularFigures()]
+              : null,
+        )
+        .merge(layered.textStyle);
     Widget mark(bool? value) => IgnorePointer(
       child: LacquerCheckFace(value: value, states: const {}),
     );
@@ -207,13 +256,14 @@ class LacquerDataTable<R> extends StatelessWidget {
                   // Only the column the rows are sorted by carries an arrow.
                   if (column.sortable && sort != null) ...[
                     const SizedBox(width: LacquerSpacing.tight),
-                    Icon(
+                    lacquerGlyph(
+                      context,
                       switch (sort) {
-                        RawSortDirection.ascending => LucideIcons.arrowUp,
-                        RawSortDirection.descending => LucideIcons.arrowDown,
+                        RawSortDirection.ascending => RawGlyph.sortAscending,
+                        RawSortDirection.descending => RawGlyph.sortDescending,
                       },
                       size: 14,
-                      color: c.accent,
+                      color: layered.iconColor ?? c.accent,
                     ),
                   ],
                 ],
@@ -265,8 +315,8 @@ class LacquerDataTable<R> extends StatelessWidget {
       },
       cellBuilder: (context, row, column) => Padding(
         padding: pad,
-        child: Text(
-          cell(row, column.id),
+        child: lacquerWords(
+          cellBuilder(context, row, column.id),
           textAlign: column.numeric ? TextAlign.end : TextAlign.start,
           style: cellStyle(column),
         ),
@@ -324,72 +374,79 @@ class LacquerDataTable<R> extends StatelessWidget {
     );
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _quietCard(
-            theme,
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                vertical: LacquerSpacing.small,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  LayoutBuilder(
-                    builder: (context, box) {
-                      final least = _least(context, headStyle, cellStyle);
-                      if (!box.hasBoundedWidth || box.maxWidth >= least) {
-                        return table;
-                      }
-                      return SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: SizedBox(width: least, child: table),
-                      );
-                    },
-                  ),
-                  if (controller.pageRows.isEmpty) ...[
-                    _hairline(theme),
-                    Padding(
-                      padding: const EdgeInsets.all(LacquerSpacing.regular),
-                      child: Text(
-                        emptyText ?? words.noResultsLabel,
-                        style: t.secondary.copyWith(color: c.inkMuted),
-                      ),
+      builder: (context, _) => lacquerSized(
+        layered,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _quietCard(
+              theme,
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  vertical: LacquerSpacing.small,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, box) {
+                        final least = _least(context, headStyle, cellStyle);
+                        if (!box.hasBoundedWidth || box.maxWidth >= least) {
+                          return table;
+                        }
+                        return SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: SizedBox(width: least, child: table),
+                        );
+                      },
                     ),
+                    if (controller.pageRows.isEmpty) ...[
+                      _hairline(theme),
+                      Padding(
+                        padding: const EdgeInsets.all(LacquerSpacing.regular),
+                        child: lacquerWords(
+                          empty ?? Text(words.noResultsLabel),
+                          style: t.secondary.copyWith(color: c.inkMuted),
+                        ),
+                      ),
+                    ],
                   ],
+                ),
+              ),
+              side: layered.side,
+              corners: layered.corners,
+              shape: layered.shape,
+              borderRadius: layered.borderRadius,
+            ),
+            if (controller.pageSize != null && controller.pageCount > 1) ...[
+              const SizedBox(height: LacquerSpacing.medium),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: LacquerSpacing.medium,
+                runSpacing: LacquerSpacing.small,
+                children: [
+                  Text(
+                    selectable && controller.selectedCount > 0
+                        ? words.selectedRowCountTitle(controller.selectedCount)
+                        : words.positionLabel(
+                            controller.page + 1,
+                            controller.pageCount,
+                          ),
+                    style: t.secondary.copyWith(color: c.inkMuted),
+                  ),
+                  LacquerPagination(
+                    page: controller.page + 1,
+                    pageCount: controller.pageCount,
+                    onPageChanged: (p) => controller.goToPage(p - 1),
+                  ),
                 ],
               ),
-            ),
-          ),
-          if (controller.pageSize != null && controller.pageCount > 1) ...[
-            const SizedBox(height: LacquerSpacing.medium),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: LacquerSpacing.medium,
-              runSpacing: LacquerSpacing.small,
-              children: [
-                Text(
-                  selectable && controller.selectedCount > 0
-                      ? words.selectedRowCountTitle(controller.selectedCount)
-                      : words.positionLabel(
-                          controller.page + 1,
-                          controller.pageCount,
-                        ),
-                  style: t.secondary.copyWith(color: c.inkMuted),
-                ),
-                LacquerPagination(
-                  page: controller.page + 1,
-                  pageCount: controller.pageCount,
-                  onPageChanged: (p) => controller.goToPage(p - 1),
-                ),
-              ],
-            ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -419,7 +476,8 @@ class LacquerDataTable<R> extends StatelessWidget {
           ) +
           (sorted ? LacquerSpacing.tight + 14 : 0);
       final words = lacquerWidestWord(context, [
-        for (final row in rows) cell(row, col.id),
+        for (final row in rows)
+          ?lacquerWordsOf(cellBuilder(context, row, col.id)),
       ], cellStyle(col));
       final need = math.max(head, words) + 2 * LacquerSpacing.medium;
       least = math.max(
@@ -458,6 +516,7 @@ class LacquerScrollArea extends StatelessWidget {
     required this.child,
     this.axis = Axis.vertical,
     this.semanticLabel,
+    this.style,
   });
 
   /// The scroll it follows; [child]'s scroll view must take it too.
@@ -472,65 +531,105 @@ class LacquerScrollArea extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Overrides: `fill` the brass thumb at its states (hovered, pressed), `edge`
+  /// the track's hairline.
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `padding` the room inside it; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final across = axis == Axis.horizontal;
-    return RawScrollArea(
-      controller: controller,
-      axis: axis,
-      semanticLabel: semanticLabel,
-      thickness: 10,
-      trackBuilder: (context, thumb) => AnimatedOpacity(
-        opacity: thumb.visible ? 1 : 0,
-        duration: const Duration(milliseconds: 160),
-        child: Center(
-          child: SizedBox(
-            width: across ? null : theme.stroke,
-            height: across ? theme.stroke : null,
-            child: ColoredBox(color: c.line),
-          ),
-        ),
-      ),
-      thumbBuilder: (context, thumb) {
-        final held = thumb.states.contains(WidgetState.pressed);
-        final near = thumb.states.contains(WidgetState.hovered);
-        return AnimatedOpacity(
+    final look = RawStyleOf([style], const {});
+    final rail = look.side;
+    return lacquerSized(
+      look,
+      RawScrollArea(
+        controller: controller,
+        axis: axis,
+        semanticLabel: semanticLabel,
+        thickness: 10,
+        trackBuilder: (context, thumb) => AnimatedOpacity(
           opacity: thumb.visible ? 1 : 0,
           duration: const Duration(milliseconds: 160),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: across ? 0 : 2,
-              vertical: across ? 2 : 0,
-            ),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: c.metal.withValues(
-                  alpha: held
-                      ? 1
-                      : near
-                      ? 0.85
-                      : 0.6,
-                ),
-                borderRadius: BorderRadius.circular(3),
-              ),
+          child: Center(
+            child: SizedBox(
+              width: across ? null : rail?.width ?? theme.stroke,
+              height: across ? rail?.width ?? theme.stroke : null,
+              child: ColoredBox(color: rail?.color ?? look.edge ?? c.line),
             ),
           ),
-        );
-      },
-      frameBuilder: (context, states, area) => LacquerFocusLines(
-        focused: states.contains(WidgetState.focused),
-        child: area,
+        ),
+        thumbBuilder: (context, thumb) {
+          final held = thumb.states.contains(WidgetState.pressed);
+          final near = thumb.states.contains(WidgetState.hovered);
+          return AnimatedOpacity(
+            opacity: thumb.visible ? 1 : 0,
+            duration: const Duration(milliseconds: 160),
+            child: Padding(
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  EdgeInsets.symmetric(
+                    horizontal: across ? 0 : 2,
+                    vertical: across ? 2 : 0,
+                  ),
+              child: DecoratedBox(
+                // The thumb: a 3 radius, or the style's outline.
+                decoration: switch (RawStyleOf([style], thumb.states).fill ??
+                    c.metal.withValues(
+                      alpha: held
+                          ? 1
+                          : near
+                          ? 0.85
+                          : 0.6,
+                    )) {
+                  final ink
+                      when look.shape != null ||
+                          look.borderRadius != null ||
+                          look.corners != null =>
+                    ShapeDecoration(
+                      color: ink,
+                      shape: lacquerShape(
+                        theme,
+                        RawCorner.extraSmall,
+                        corners: look.corners,
+                        shape: look.shape,
+                        borderRadius: look.borderRadius,
+                      ),
+                    ),
+                  final ink => BoxDecoration(
+                    color: ink,
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                },
+              ),
+            ),
+          );
+        },
+        frameBuilder: (context, states, area) => LacquerFocusLines(
+          focused: states.contains(WidgetState.focused),
+          child: area,
+        ),
+        child: child,
       ),
-      child: child,
     );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(EnumProperty<Axis>('axis', axis));
+    properties
+      ..add(EnumProperty<Axis>('axis', axis))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -553,6 +652,7 @@ class LacquerSplitView extends StatelessWidget {
     this.minSecond = 120,
     this.onChanged,
     this.semanticLabel,
+    this.style,
   });
 
   /// The start (or top) pane.
@@ -579,6 +679,17 @@ class LacquerSplitView extends StatelessWidget {
   /// What a screen reader calls the line; null: "Resize".
   final String? semanticLabel;
 
+  /// Overrides: `edge` the hairline between the panes, `fill` the brass grip at
+  /// its states (hovered, focused, pressed).
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `padding` the room inside it; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final LacquerStyle? style;
+
   static const double _reach = 16;
 
   @override
@@ -589,63 +700,102 @@ class LacquerSplitView extends StatelessWidget {
     // Nothing a tap reaches sits under the line's reach.
     final clear = (_reach - line) / 2;
     final across = axis == Axis.horizontal;
-    return RawSplitView(
-      first: Padding(
-        padding: across
-            ? EdgeInsetsDirectional.only(end: clear)
-            : EdgeInsets.only(bottom: clear),
-        child: first,
-      ),
-      second: Padding(
-        padding: across
-            ? EdgeInsetsDirectional.only(start: clear)
-            : EdgeInsets.only(top: clear),
-        child: second,
-      ),
-      axis: axis,
-      initialFraction: initialFraction,
-      minFirst: minFirst,
-      minSecond: minSecond,
-      onChanged: onChanged,
-      semanticLabel:
-          semanticLabel ??
-          RawWidgetsLocalizations.of(context).splitViewHandleLabel,
-      dividerThickness: line,
-      hitExtent: _reach,
-      dividerBuilder: (context, states, axis) {
-        final along = axis == Axis.horizontal;
-        final held = states.contains(WidgetState.pressed);
-        final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
-        final shown =
-            touch ||
-            held ||
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.focused);
-        return Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(child: ColoredBox(color: c.line)),
-            OverflowBox(
-              maxWidth: along ? 14 : 48,
-              maxHeight: along ? 48 : 14,
-              child: AnimatedOpacity(
-                opacity: shown ? 1 : 0,
-                duration: const Duration(milliseconds: 120),
-                child: LacquerFocusLines(
-                  focused: states.contains(WidgetState.focused),
-                  reach: 1,
-                  child: SizedBox(
-                    width: along ? 14 : 48,
-                    height: along ? 48 : 14,
-                    child: Center(
-                      child: SizedBox(
-                        width: along ? 4 : 36,
-                        height: along ? 36 : 4,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: held ? c.metalLight : c.metal,
-                            borderRadius: BorderRadius.circular(2),
+    final look = RawStyleOf([style], const {});
+    final dir = Directionality.of(context);
+    // The room round each pane: the style's padding, else clear of the
+    // line's reach.
+    final room = look.padding(dir);
+    return lacquerSized(
+      look,
+      RawSplitView(
+        first: Padding(
+          padding:
+              room ??
+              (across
+                  ? EdgeInsetsDirectional.only(end: clear)
+                  : EdgeInsets.only(bottom: clear)),
+          child: first,
+        ),
+        second: Padding(
+          padding:
+              room ??
+              (across
+                  ? EdgeInsetsDirectional.only(start: clear)
+                  : EdgeInsets.only(top: clear)),
+          child: second,
+        ),
+        axis: axis,
+        initialFraction: initialFraction,
+        minFirst: minFirst,
+        minSecond: minSecond,
+        onChanged: onChanged,
+        semanticLabel:
+            semanticLabel ??
+            RawWidgetsLocalizations.of(context).splitViewHandleLabel,
+        dividerThickness: look.side?.width ?? line,
+        hitExtent: _reach,
+        dividerBuilder: (context, states, axis) {
+          final along = axis == Axis.horizontal;
+          final held = states.contains(WidgetState.pressed);
+          final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+          final shown =
+              touch ||
+              held ||
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused);
+          return Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: ColoredBox(
+                  color:
+                      look.side?.color ??
+                      RawStyleOf([style], states).edge ??
+                      c.line,
+                ),
+              ),
+              OverflowBox(
+                maxWidth: along ? 14 : 48,
+                maxHeight: along ? 48 : 14,
+                child: AnimatedOpacity(
+                  opacity: shown ? 1 : 0,
+                  duration: const Duration(milliseconds: 120),
+                  child: LacquerFocusLines(
+                    focused: states.contains(WidgetState.focused),
+                    reach: 1,
+                    child: SizedBox(
+                      width: along ? 14 : 48,
+                      height: along ? 48 : 14,
+                      child: Center(
+                        child: SizedBox(
+                          width: along ? 4 : 36,
+                          height: along ? 36 : 4,
+                          child: DecoratedBox(
+                            // The grip: a 2 radius, or the style's outline.
+                            decoration: switch (RawStyleOf([
+                                  style,
+                                ], states).fill ??
+                                (held ? c.metalLight : c.metal)) {
+                              final ink
+                                  when look.shape != null ||
+                                      look.borderRadius != null ||
+                                      look.corners != null =>
+                                ShapeDecoration(
+                                  color: ink,
+                                  shape: lacquerShape(
+                                    theme,
+                                    RawCorner.extraSmall,
+                                    corners: look.corners,
+                                    shape: look.shape,
+                                    borderRadius: look.borderRadius,
+                                  ),
+                                ),
+                              final ink => BoxDecoration(
+                                color: ink,
+                                borderRadius: BorderRadius.circular(2),
+                              ),
+                            },
                           ),
                         ),
                       ),
@@ -653,10 +803,10 @@ class LacquerSplitView extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ],
-        );
-      },
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -665,7 +815,10 @@ class LacquerSplitView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<Axis>('axis', axis))
-      ..add(DoubleProperty('initialFraction', initialFraction));
+      ..add(DoubleProperty('initialFraction', initialFraction))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -687,6 +840,7 @@ class LacquerCarousel extends StatelessWidget {
     this.aspectRatio = 16 / 9,
     this.semanticLabel,
     this.onPageChanged,
+    this.style,
   });
 
   /// How many slides.
@@ -704,70 +858,86 @@ class LacquerCarousel extends StatelessWidget {
   /// A slide turned to.
   final ValueChanged<int>? onPageChanged;
 
+  /// Overrides for its frame: `side` the brass string, `shape` (as given),
+  /// `borderRadius` or `corners` its outline and `fill` the ground behind a
+  /// slide.
+  ///
+  /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style], const {});
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final shape = lacquerShape(
       theme,
       RawCorner.medium,
       side: BorderSide(color: c.metal, width: theme.stroke),
+      styleSide: layered.side,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
-    return RawCarousel(
-      itemCount: itemCount,
-      itemBuilder: itemBuilder,
-      semanticLabel: semanticLabel,
-      onPageChanged: onPageChanged,
-      layoutBuilder: (context, viewport, controls) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AspectRatio(
-            aspectRatio: aspectRatio,
-            child: LacquerFocusLines(
-              focused: controls.focused,
-              reach: 0.4,
-              child: DecoratedBox(
-                position: DecorationPosition.foreground,
-                decoration: ShapeDecoration(shape: shape),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(shape: shape),
-                  child: ColoredBox(color: c.sunk, child: viewport),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: LacquerSpacing.medium),
-          Row(
-            children: [
-              LacquerIconButton(
-                onPressed: controls.previous,
-                semanticLabel: words.previousPageTooltip,
-                icon: Icon(
-                  rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: LacquerPageDots(
-                    pageCount: controls.count,
-                    page: controls.page,
-                    onPageChanged: controls.goToPage,
+    return lacquerSized(
+      layered,
+      RawCarousel(
+        itemCount: itemCount,
+        itemBuilder: itemBuilder,
+        semanticLabel: semanticLabel,
+        onPageChanged: onPageChanged,
+        layoutBuilder: (context, viewport, controls) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AspectRatio(
+              aspectRatio: aspectRatio,
+              child: LacquerFocusLines(
+                focused: controls.focused,
+                reach: 0.4,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: ShapeDecoration(shape: shape),
+                  child: ClipPath(
+                    clipper: ShapeBorderClipper(shape: shape),
+                    child: ColoredBox(
+                      color: layered.fill ?? c.sunk,
+                      child: viewport,
+                    ),
                   ),
                 ),
               ),
-              LacquerIconButton(
-                onPressed: controls.next,
-                semanticLabel: words.nextPageTooltip,
-                icon: Icon(
-                  rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
+            ),
+            const SizedBox(height: LacquerSpacing.medium),
+            Row(
+              children: [
+                LacquerIconButton(
+                  onPressed: controls.previous,
+                  semanticLabel: words.previousPageTooltip,
+                  icon: lacquerGlyph(context, RawGlyph.chevronStart),
                 ),
-              ),
-            ],
-          ),
-        ],
+                Expanded(
+                  child: Center(
+                    child: LacquerPageDots(
+                      pageCount: controls.count,
+                      page: controls.page,
+                      onPageChanged: controls.goToPage,
+                    ),
+                  ),
+                ),
+                LacquerIconButton(
+                  onPressed: controls.next,
+                  semanticLabel: words.nextPageTooltip,
+                  icon: lacquerGlyph(context, RawGlyph.chevronEnd),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -802,6 +972,7 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
     required this.itemBuilder,
     required this.labelOf,
     this.shrinkWrap = true,
+    this.style,
   });
 
   /// The rows, in order.
@@ -820,73 +991,116 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
   /// Whether it sizes to its rows (inside another scroll).
   final bool shrinkWrap;
 
+  /// Overrides: `foreground` and `textStyle` the rows' words, `iconColor` the
+  /// grips; for the row a drag holds, `fill` its panel, `side` its rim and
+  /// `shadows` its lift (at full lift).
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `padding` the room inside it; `iconSize` its glyphs; `depth`
+  /// its shadow (1 the design, 0 none); and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    const rowHeight = LacquerMetrics.controlHeight + 8;
-    return _quietCard(
-      theme,
-      RawReorderableList<T>(
-        items: items,
-        onReorder: onReorder,
-        labelOf: labelOf,
-        shrinkWrap: shrinkWrap,
-        // The row a drag holds lifts off the card on a raised panel.
-        proxyDecorator: (child, index, animation) => AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) => DecoratedBox(
-            decoration: ShapeDecoration(
-              color: c.raised,
-              shape: lacquerShape(
-                theme,
-                RawCorner.small,
-                side: BorderSide(color: c.metal, width: theme.stroke),
-              ),
-              shadows: [
-                BoxShadow(
-                  color: const Color(0xFF000000)
-                      .withValues(alpha: 0.3 * animation.value),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+    final layered = RawStyleOf([style], const {});
+    final rowHeight = LacquerTheme.of(context).metrics.controlHeight + 8;
+    return lacquerSized(
+      layered,
+      _quietCard(
+        theme,
+        RawReorderableList<T>(
+          items: items,
+          onReorder: onReorder,
+          labelOf: labelOf,
+          shrinkWrap: shrinkWrap,
+          // The row a drag holds lifts off the card on a raised panel.
+          proxyDecorator: (child, index, animation) => AnimatedBuilder(
+            animation: animation,
+            builder: (context, _) => DecoratedBox(
+              decoration: ShapeDecoration(
+                color: layered.fill ?? c.raised,
+                shape: lacquerShape(
+                  theme,
+                  RawCorner.small,
+                  side: BorderSide(color: c.metal, width: theme.stroke),
+                  styleSide: layered.side,
+                  corners: layered.corners,
+                  shape: layered.shape,
+                  borderRadius: layered.borderRadius,
                 ),
-              ],
-            ),
-            child: child,
-          ),
-        ),
-        itemBuilder: (context, item, reorder) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (reorder.index > 0) _hairline(theme, indent: 48),
-            DefaultTextStyle(
-              style: theme.textTheme.body.copyWith(color: c.ink),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: rowHeight),
-                child: Row(
-                  children: [
-                    reorder.handle(
-                      MouseRegion(
-                        cursor: SystemMouseCursors.grab,
-                        child: SizedBox(
-                          width: 48,
-                          height: rowHeight,
-                          child: Icon(
-                            LucideIcons.gripVertical,
-                            size: 20,
-                            color: c.inkMuted,
-                          ),
-                        ),
+                shadows: [
+                  for (final s in lacquerShadows(layered, [
+                    BoxShadow(
+                      color: const Color(0xFF000000).withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ]))
+                    s.copyWith(
+                      color: s.color.withValues(
+                        alpha: s.color.a * animation.value,
                       ),
                     ),
-                    Expanded(child: itemBuilder(context, item)),
-                    const SizedBox(width: LacquerSpacing.regular),
-                  ],
+                ],
+              ),
+              child: child,
+            ),
+          ),
+          itemBuilder: (context, item, reorder) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (reorder.index > 0) _hairline(theme, indent: 48),
+              DefaultTextStyle(
+                style: theme.textTheme.body
+                    .copyWith(color: layered.foreground ?? c.ink)
+                    .merge(layered.textStyle),
+                child: ConstrainedBox(
+                  constraints: lacquerConstraints(
+                    layered,
+                    minHeight: rowHeight,
+                  ),
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        EdgeInsets.zero,
+                    child: Row(
+                      children: [
+                        reorder.handle(
+                          MouseRegion(
+                            cursor: SystemMouseCursors.grab,
+                            child: SizedBox(
+                              width: 48,
+                              height: rowHeight,
+                              child: lacquerGlyph(
+                                context,
+                                RawGlyph.dragHandle,
+                                size: layered.iconSize ?? 20,
+                                color: layered.iconColor ?? c.inkMuted,
+                              ),
+                            ),
+                          ),
+                        ),
+                        Expanded(child: itemBuilder(context, item)),
+                        const SizedBox(width: LacquerSpacing.regular),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
+        side: layered.side,
+        corners: layered.corners,
+        shape: layered.shape,
+        borderRadius: layered.borderRadius,
       ),
     );
   }
@@ -894,7 +1108,11 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('items', items.length));
+    properties
+      ..add(IntProperty('items', items.length))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -910,7 +1128,7 @@ class LacquerSwipeAction {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What it does.
   final VoidCallback onPressed;
@@ -933,12 +1151,12 @@ class LacquerSwipeAction {
 /// LacquerSwipeRow(
 ///   endActions: [
 ///     LacquerSwipeAction(
-///       label: 'Remove',
+///       label: const Text('Remove'),
 ///       isDestructiveAction: true,
 ///       onPressed: () {},
 ///     ),
 ///   ],
-///   child: const LacquerListTile(title: 'Orlando'),
+///   child: const LacquerListTile(title: Text('Orlando')),
 /// )
 /// ```
 class LacquerSwipeRow extends StatelessWidget {
@@ -948,6 +1166,7 @@ class LacquerSwipeRow extends StatelessWidget {
     required this.child,
     this.startActions = const [],
     this.endActions = const [],
+    this.style,
   });
 
   /// The row.
@@ -959,14 +1178,25 @@ class LacquerSwipeRow extends StatelessWidget {
   /// The actions a swipe toward the start shows.
   final List<LacquerSwipeAction> endActions;
 
+  /// Overrides for each action's plate at its states: `fill` and `foreground`
+  /// (an action that is not destructive; a destructive one keeps the danger
+  /// red), `edge` the rim, `shape`, `borderRadius` or `corners` the outline and
+  /// `textStyle` over the words' face.
+  ///
+  /// Also `padding` the room inside it; and `iconSize` its glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `textStyle` and `iconSize`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     RawSwipeAction wrap(LacquerSwipeAction a) => RawSwipeAction(
-      label: a.label,
+      label: lacquerWordsOf(a.label) ?? '',
       onPressed: a.onPressed,
-      destructive: a.isDestructiveAction,
+      isDestructiveAction: a.isDestructiveAction,
       data: a,
     );
     return ClipRect(
@@ -974,23 +1204,36 @@ class LacquerSwipeRow extends StatelessWidget {
         startActions: [for (final a in startActions) wrap(a)],
         endActions: [for (final a in endActions) wrap(a)],
         actionExtent: 88,
-        dampingRatio: LacquerMotion.panel.dampingRatio,
-        stiffness: LacquerMotion.panel.stiffness,
+        dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+        stiffness: LacquerMotion.of(context).panelSpring.stiffness,
         actionBuilder: (context, action, details) {
           final a = action.data! as LacquerSwipeAction;
-          final fill = a.isDestructiveAction ? c.danger : c.lacquer;
-          final ink = a.isDestructiveAction ? c.onDanger : c.onLacquer;
+          final layered = RawStyleOf([style], details.states);
+          final fill = a.isDestructiveAction
+              ? c.danger
+              : layered.fill ?? c.lacquer;
+          final ink = a.isDestructiveAction
+              ? c.onDanger
+              : layered.foreground ?? c.onLacquer;
           return Padding(
-            padding: const EdgeInsets.all(LacquerSpacing.tight),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(LacquerSpacing.tight),
             child: LacquerStateSprings(
               states: details.states,
               builder: (context, v, _) => CustomPaint(
                 painter: LacquerPlatePainter(
                   LacquerPlate(
-                    shape: lacquerShape(theme, RawCorner.extraSmall),
+                    shape: lacquerShape(
+                      theme,
+                      RawCorner.extraSmall,
+                      corners: layered.corners,
+                      shape: layered.shape,
+                      borderRadius: layered.borderRadius,
+                    ),
                     colors: c,
                     fill: fill,
-                    edge: c.metal,
+                    edge: layered.edge ?? c.metal,
                     stroke: theme.stroke,
                     overlay: lacquerPlateOverlay(
                       v,
@@ -1011,16 +1254,18 @@ class LacquerSwipeRow extends StatelessWidget {
                     children: [
                       if (a.icon case final glyph?)
                         IconTheme.merge(
-                          data: IconThemeData(size: 20, color: ink),
+                          data: IconThemeData(
+                            size: layered.iconSize ?? 20,
+                            color: ink,
+                          ),
                           child: glyph,
                         ),
-                      Text(
+                      lacquerWords(
                         a.label,
                         maxLines: 1,
-                        style: theme.textTheme.secondary.copyWith(
-                          color: ink,
-                          fontWeight: FontWeight.w500,
-                        ),
+                        style: theme.textTheme.secondary
+                            .copyWith(color: ink, fontWeight: FontWeight.w500)
+                            .merge(layered.textStyle),
                       ),
                     ],
                   ),
@@ -1039,7 +1284,10 @@ class LacquerSwipeRow extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('startActions', startActions.length))
-      ..add(IntProperty('endActions', endActions.length));
+      ..add(IntProperty('endActions', endActions.length))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -1059,6 +1307,7 @@ class LacquerPullToRefresh extends StatelessWidget {
     super.key,
     required this.onRefresh,
     required this.child,
+    this.style,
   });
 
   /// Fetches again.
@@ -1067,10 +1316,22 @@ class LacquerPullToRefresh extends StatelessWidget {
   /// The scrolling content.
   final Widget child;
 
+  /// Overrides for the disc that comes down: `fill` its lacquer, `edge` its rim
+  /// once armed, `iconColor` the glyph once armed.
+  ///
+  /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
+  /// concentric; `side` its rim; `iconSize` its glyphs; and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style], const {});
     return RawRefreshIndicator(
       onRefresh: onRefresh,
       indicatorBuilder: (context, details) {
@@ -1081,17 +1342,38 @@ class LacquerPullToRefresh extends StatelessWidget {
           height: details.extent,
           child: ClipRect(
             child: Center(
-              child: SizedBox.square(
-                dimension: 40,
+              child: SizedBox.fromSize(
+                size: lacquerSizeOf(layered, const Size.square(40)),
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.raised,
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: armed || done || turning ? c.metal : c.line,
-                      width: theme.stroke,
+                  decoration: switch (layered.side ??
+                      BorderSide(
+                        color: armed || done || turning
+                            ? layered.edge ?? c.metal
+                            : c.line,
+                        width: theme.stroke,
+                      )) {
+                    // A disc, or the style's outline.
+                    final ring
+                        when layered.shape != null ||
+                            layered.borderRadius != null ||
+                            layered.corners != null =>
+                      ShapeDecoration(
+                        color: layered.fill ?? c.raised,
+                        shape: lacquerShape(
+                          theme,
+                          RawCorner.full,
+                          styleSide: ring,
+                          corners: layered.corners,
+                          shape: layered.shape,
+                          borderRadius: layered.borderRadius,
+                        ),
+                      ),
+                    final ring => BoxDecoration(
+                      color: layered.fill ?? c.raised,
+                      shape: BoxShape.circle,
+                      border: Border.fromBorderSide(ring),
                     ),
-                  ),
+                  },
                   child: Center(
                     child: turning
                         ? const LacquerSpinner(size: 22)
@@ -1099,10 +1381,13 @@ class LacquerPullToRefresh extends StatelessWidget {
                             angle: done
                                 ? 0
                                 : math.pi * details.progress.clamp(0.0, 1.0),
-                            child: Icon(
-                              done ? LucideIcons.check : LucideIcons.arrowDown,
-                              size: 20,
-                              color: armed || done ? c.accent : c.inkMuted,
+                            child: lacquerGlyph(
+                              context,
+                              done ? RawGlyph.check : LacquerGlyph.pull,
+                              size: layered.iconSize ?? 20,
+                              color: armed || done
+                                  ? layered.iconColor ?? c.accent
+                                  : c.inkMuted,
                             ),
                           ),
                   ),
@@ -1141,16 +1426,27 @@ class LacquerTree<T extends Object> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.labelOf,
+    this.labelBuilder,
     this.iconOf,
     this.onActivate,
     this.semanticLabel,
+    this.style,
   });
 
   /// The nodes and their state.
   final LacquerTreeController<T> controller;
 
-  /// A node's words.
+  /// A node's words: what a screen reader says and typing a letter finds;
+  /// drawn as the row's [Text] unless [labelBuilder] gives one.
   final String Function(T node) labelOf;
+
+  /// A node's own widget in its row, in the row's words; null: [labelOf]'s
+  /// words.
+  ///
+  /// ```dart
+  /// LacquerTree<String>(controller: shelves, labelOf: (shelf) => shelf, labelBuilder: (context, shelf) => Text.rich(TextSpan(text: shelf)))
+  /// ```
+  final Widget Function(BuildContext context, T node)? labelBuilder;
 
   /// A node's glyph.
   final Widget? Function(T node)? iconOf;
@@ -1160,6 +1456,18 @@ class LacquerTree<T extends Object> extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Overrides, over [LacquerThemeData.treeStyle], at each row's states
+  /// (selected when chosen): `foreground` the words and the glyph, `textStyle`
+  /// over the words' face, `iconColor` the chevron and `edge` the depth's
+  /// hairlines.
+  ///
+  /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
+  /// `maximumSize` its size.
+  ///
+  /// Reads only `foreground`, `iconColor`, `edge`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -1174,6 +1482,11 @@ class LacquerTree<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       rowBuilder: (context, item) {
         final icon = iconOf?.call(item.row.node);
+        final layered = RawStyleOf(
+          [style, theme.treeStyle],
+          {...item.states, if (item.selected) WidgetState.selected},
+        );
+        final ink = layered.foreground ?? c.ink;
         // Every row, leaf or not, is the same height, its plate the whole
         // row's: 40, or the words' line and the same 18 around them once
         // larger words need more. The depth only moves where the plate
@@ -1182,94 +1495,108 @@ class LacquerTree<T extends Object> extends StatelessWidget {
         final line =
             MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
             (body.height ?? 1.45);
-        return SizedBox(
-          height: math.max(
-            LacquerMetrics.controlHeight - 4,
-            (line + 18).ceilToDouble(),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var d = 0; d < item.row.depth; d++)
-                SizedBox(
-                  width: 22,
-                  child: Center(
-                    child: SizedBox(
-                      width: theme.stroke,
-                      height: double.infinity,
-                      child: ColoredBox(color: c.line),
+        return lacquerTarget(
+          layered,
+          SizedBox(
+            height: lacquerConstraints(
+              layered,
+              minHeight: math.max(
+                theme.metrics.controlHeight - 4,
+                (line + 18).ceilToDouble(),
+              ),
+            ).minHeight,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var d = 0; d < item.row.depth; d++)
+                  SizedBox(
+                    width: 22,
+                    child: Center(
+                      child: SizedBox(
+                        width: theme.stroke,
+                        height: double.infinity,
+                        child: ColoredBox(color: layered.edge ?? c.line),
+                      ),
                     ),
                   ),
-                ),
-              Expanded(
-                child: LacquerStateSprings(
-                  states: item.states,
-                  selected: item.selected,
-                  builder: (context, v, child) => CustomPaint(
-                    painter: LacquerPlatePainter(
-                      _rowPlate(theme, v, v.select),
-                      Directionality.of(context),
+                Expanded(
+                  child: LacquerStateSprings(
+                    states: item.states,
+                    selected: item.selected,
+                    builder: (context, v, child) => CustomPaint(
+                      painter: LacquerPlatePainter(
+                        _rowPlate(theme, v, v.select),
+                        Directionality.of(context),
+                      ),
+                      child: child,
                     ),
-                    child: child,
-                  ),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 32,
-                        child: item.hasChildren
-                            ? MouseRegion(
-                                cursor: SystemMouseCursors.click,
-                                child: GestureDetector(
-                                  onTap: item.toggle,
-                                  behavior: HitTestBehavior.opaque,
-                                  // Closed, it points along the line; open,
-                                  // down at what it holds.
-                                  child: Center(
-                                    child: AnimatedRotation(
-                                      turns: item.expanded
-                                          ? 0
-                                          : (rtl ? 0.25 : -0.25),
-                                      duration: still
-                                          ? Duration.zero
-                                          : const Duration(milliseconds: 180),
-                                      curve: Curves.easeOutCubic,
-                                      child: Icon(
-                                        LucideIcons.chevronDown,
-                                        size: 18,
-                                        color: c.inkMuted,
+                    child: Row(
+                      children: [
+                        SizedBox(
+                          width: 32,
+                          child: item.hasChildren
+                              ? MouseRegion(
+                                  cursor: SystemMouseCursors.click,
+                                  child: GestureDetector(
+                                    onTap: item.toggle,
+                                    behavior: HitTestBehavior.opaque,
+                                    // Closed, it points along the line; open,
+                                    // down at what it holds.
+                                    child: Center(
+                                      child: AnimatedRotation(
+                                        turns: item.expanded
+                                            ? 0
+                                            : (rtl ? 0.25 : -0.25),
+                                        duration: still
+                                            ? Duration.zero
+                                            : const Duration(milliseconds: 180),
+                                        curve: Curves.easeOutCubic,
+                                        child: lacquerGlyph(
+                                          context,
+                                          RawGlyph.expand,
+                                          size: layered.iconSize ?? 18,
+                                          color:
+                                              layered.iconColor ?? c.inkMuted,
+                                        ),
                                       ),
                                     ),
                                   ),
-                                ),
-                              )
-                            : null,
-                      ),
-                      if (icon != null) ...[
-                        IconTheme.merge(
-                          data: IconThemeData(size: 18, color: c.ink),
-                          child: icon,
+                                )
+                              : null,
+                        ),
+                        if (icon != null) ...[
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 18,
+                              color: ink,
+                            ),
+                            child: icon,
+                          ),
+                          const SizedBox(width: LacquerSpacing.small),
+                        ],
+                        Expanded(
+                          child: lacquerWords(
+                            labelBuilder?.call(context, item.row.node) ??
+                                Text(labelOf(item.row.node)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.body
+                                .copyWith(
+                                  color: ink,
+                                  fontWeight: item.selected
+                                      ? FontWeight.w500
+                                      : FontWeight.w400,
+                                )
+                                .merge(layered.textStyle),
+                          ),
                         ),
                         const SizedBox(width: LacquerSpacing.small),
                       ],
-                      Expanded(
-                        child: Text(
-                          labelOf(item.row.node),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.body.copyWith(
-                            color: c.ink,
-                            fontWeight: item.selected
-                                ? FontWeight.w500
-                                : FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: LacquerSpacing.small),
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

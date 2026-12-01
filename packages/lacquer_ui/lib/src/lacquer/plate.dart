@@ -1,6 +1,8 @@
 // The lacquer plate every pressable part stands on: an edge, a fill (plain
 // lacquer or brass), the hover and press layers, the inlaid line and the
 // focus lines, painted in the part's own outline.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -18,8 +20,10 @@ class LacquerPlate {
     this.fill,
     this.brass = 0,
     this.edge = const Color(0x00000000),
+    this.side,
     this.stroke = 1,
     this.inlay = const Color(0x00000000),
+    this.inlayInset = 3,
     this.overlay = const Color(0x00000000),
     this.lines = const Color(0x00000000),
     this.linesT = 0,
@@ -44,11 +48,20 @@ class LacquerPlate {
   /// The rim, inside the outline.
   final Color edge;
 
+  /// The rim as a style gives it, over [edge] and [stroke]: its colour and
+  /// its width (the inlay keeps [stroke]). A side of no width or
+  /// [BorderStyle.none] leaves no rim; the inlay still draws. Null: [edge].
+  final BorderSide? side;
+
   /// The rim's and the inlay's width.
   final double stroke;
 
-  /// The line inlaid 3 px inside.
+  /// The inlaid line.
   final Color inlay;
+
+  /// How far inside the rim [inlay] runs (the theme's
+  /// [LacquerMetrics.inlayInset]).
+  final double inlayInset;
 
   /// The hover and press layer over the fill.
   final Color overlay;
@@ -88,27 +101,60 @@ class LacquerPlatePainter extends CustomPainter {
     final p = plate;
     final rect = Offset.zero & size;
     final outer = p.shape.getOuterPath(rect, textDirection: direction);
-    final hasEdge = p.edge.a > 0;
-    final inner = hasEdge ? _inside(p.shape, rect, p.stroke) : outer;
-    if (hasEdge) canvas.drawPath(outer, Paint()..color = p.edge);
+    final side = p.side;
+    final rim = side == null
+        ? p.edge
+        : side.style == BorderStyle.none || side.width <= 0
+        ? const Color(0x00000000)
+        : side.color;
+    final rimWidth = side?.width ?? p.stroke;
+    final hasEdge = rim.a > 0;
+    final inner = hasEdge ? _inside(p.shape, rect, rimWidth) : outer;
+    // The rim under an opaque face; round a see-through one, a ring alone.
+    final covered = (p.fill?.a ?? 0) >= 1 || p.brass > 0;
+    if (hasEdge) {
+      canvas.drawPath(
+        covered ? outer : Path.combine(PathOperation.difference, outer, inner),
+        Paint()..color = rim,
+      );
+    }
     if (p.fill case final fill? when fill.a > 0) {
       canvas.drawPath(inner, Paint()..color = fill);
     }
     if (p.brass > 0) lacquerPaintBrass(canvas, inner, p.colors, t: p.brass);
     if (p.overlay.a > 0) canvas.drawPath(inner, Paint()..color = p.overlay);
-    if (p.trim case final trim?) {
+    // Round corners (a rounded rectangle, a stadium) take the hardware,
+    // following each corner; any other outline its inlaid line alone.
+    final rectLike = switch (p.shape) {
+      RoundedRectangleBorder() || StadiumBorder() => true,
+      final RawCornerBorder b =>
+        b.style == RawCornerStyle.round && b.styles == null,
+      _ => false,
+    };
+    if (p.trim case final trim? when !rectLike && trim.filet) {
+      // The hardware sits on a rectangle's corners: any other outline takes
+      // its inlaid line alone, along the outline.
+      canvas.drawPath(
+        _inside(p.shape, rect, p.inlayInset + p.stroke / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = p.stroke
+          ..color = p.trimColor,
+      );
+    } else if (p.trim case final trim?) {
       lacquerPaintTrim(
         canvas,
         rect,
         trim,
         p.trimColor,
         shape: p.trimShape,
-        radius: _radius(p.shape),
+        outline: p.shape,
+        direction: direction,
         stroke: p.stroke,
       );
     } else if (p.inlay.a > 0) {
       canvas.drawPath(
-        _inside(p.shape, rect, LacquerMetrics.inlayInset + p.stroke / 2),
+        _inside(p.shape, rect, p.inlayInset + p.stroke / 2),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = p.stroke
@@ -124,14 +170,6 @@ class LacquerPlatePainter extends CustomPainter {
       stroke: p.stroke * 1.5,
     );
   }
-
-  double _radius(ShapeBorder shape) => switch (shape) {
-    RawCornerBorder(:final borderRadius) =>
-      borderRadius.resolve(direction).topLeft.x,
-    RoundedRectangleBorder(:final borderRadius) =>
-      borderRadius.resolve(direction).topLeft.x,
-    _ => 2,
-  };
 
   Path _inside(ShapeBorder shape, Rect rect, double by) {
     if (shape is OutlinedBorder) {
@@ -150,6 +188,7 @@ class LacquerPlatePainter extends CustomPainter {
       old.plate.fill != plate.fill ||
       old.plate.brass != plate.brass ||
       old.plate.edge != plate.edge ||
+      old.plate.side != plate.side ||
       old.plate.stroke != plate.stroke ||
       old.plate.inlay != plate.inlay ||
       old.plate.overlay != plate.overlay ||
@@ -168,8 +207,9 @@ class LacquerPlatePainter extends CustomPainter {
 /// [polish] is how far a full press goes (0.22 toward brass, 0.2 toward
 /// black when null). [sheen] is the theme's [LacquerOrnament.polish]: below
 /// 1 the press leans from brass toward a plain shade (toward black, or
-/// toward light words on a near-black [fill]), so it shows at every strength
-/// and its words keep their contrast.
+/// toward light words on a near-black [fill]), so it shows at every
+/// strength; above 1 a press on lacquer polishes further toward brass, a
+/// brighter sheen.
 Color lacquerPlateOverlay(
   LacquerStateLike v,
   Color ink, {
@@ -193,25 +233,11 @@ Color lacquerPlateOverlay(
       ? metal
       : Color.lerp(shade, metal, sheen)!;
   final tone = toward == null ? black : Color.lerp(toward, black, brass)!;
-  final reach = polish ?? (metal == null ? 0.2 : 0.22);
-  final sink = tone.withValues(alpha: reach * v.press);
+  final reach =
+      (polish ?? (metal == null ? 0.2 : 0.22)) *
+      (metal != null && brass == 0 && sheen > 1 ? sheen : 1);
+  final sink = tone.withValues(alpha: math.min(1, reach * v.press));
   return Color.alphaBlend(sink, lift);
-}
-
-/// How far a full press may polish [fill] toward [tone], at most [want],
-/// with [ink] still 4.5:1 on the polished fill.
-double lacquerPressPolish(Color fill, Color tone, Color ink, double want) {
-  double ratio(Color a, Color b) {
-    final x = a.computeLuminance(), y = b.computeLuminance();
-    return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05);
-  }
-
-  var a = want;
-  while (a > 0 &&
-      ratio(ink, Color.alphaBlend(tone.withValues(alpha: a), fill)) < 4.6) {
-    a -= 0.02;
-  }
-  return a < 0 ? 0 : a;
 }
 
 /// The hover and press values a plate reads.
@@ -241,3 +267,30 @@ Widget lacquerCaps(Widget child) {
   }
   return child;
 }
+
+/// [child] set in [style]: a [Text] of a string in tracked capitals when
+/// [caps] ([lacquerCaps]); any other widget laid out as given, [style] the
+/// default for any [Text] inside it. The other values are the words'
+/// defaults, as a [DefaultTextStyle.merge]'s.
+Widget lacquerWords(
+  Widget child, {
+  required TextStyle style,
+  bool caps = false,
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+}) => DefaultTextStyle.merge(
+  style: style,
+  maxLines: maxLines,
+  overflow: overflow,
+  textAlign: textAlign,
+  softWrap: softWrap,
+  child: caps ? lacquerCaps(child) : child,
+);
+
+/// The words of [slot] when it is a [Text] (of a string or a span), for a
+/// screen reader's label or a measure; null for any other widget.
+String? lacquerWordsOf(Widget? slot) => slot is Text
+    ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
+    : null;

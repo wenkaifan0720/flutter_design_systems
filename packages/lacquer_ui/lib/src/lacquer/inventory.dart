@@ -27,9 +27,12 @@ import 'wayfinding.dart';
 void _none() {}
 
 const _places = [
-  LacquerDestination(icon: Icon(LucideIcons.libraryBig), label: 'Library'),
-  LacquerDestination(icon: Icon(LucideIcons.notebookPen), label: 'Notes'),
-  LacquerDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+  LacquerDestination(
+    icon: Icon(LucideIcons.libraryBig),
+    label: Text('Library'),
+  ),
+  LacquerDestination(icon: Icon(LucideIcons.notebookPen), label: Text('Notes')),
+  LacquerDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
 ];
 
 final _first = DateTime(2026);
@@ -118,9 +121,9 @@ RawInventory _registry() => RawInventory(
       'ButtonGroup',
       (_) => const LacquerButtonGroup(
         items: [
-          LacquerButtonGroupItem(label: 'Bold', onPressed: _none),
-          LacquerButtonGroupItem(label: 'Italic', onPressed: _none),
-          LacquerButtonGroupItem(label: 'Quote', onPressed: _none),
+          LacquerButtonGroupItem(label: Text('Bold'), onPressed: _none),
+          LacquerButtonGroupItem(label: Text('Italic'), onPressed: _none),
+          LacquerButtonGroupItem(label: Text('Quote'), onPressed: _none),
         ],
       ),
     ),
@@ -135,17 +138,17 @@ RawInventory _registry() => RawInventory(
           toggles: const [
             LacquerToggle(
               value: 'bold',
-              label: 'Bold',
+              label: Text('Bold'),
               icon: Icon(LucideIcons.bold),
             ),
             LacquerToggle(
               value: 'italic',
-              label: 'Italic',
+              label: Text('Italic'),
               icon: Icon(LucideIcons.italic),
             ),
             LacquerToggle(
               value: 'underline',
-              label: 'Underline',
+              label: Text('Underline'),
               icon: Icon(LucideIcons.underline),
             ),
           ],
@@ -155,7 +158,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'SplitButton',
       (_) => const LacquerSplitButton(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: _none,
         actions: [
           LacquerSplitAction(label: 'Save a copy', onPressed: _none),
@@ -163,12 +166,19 @@ RawInventory _registry() => RawInventory(
         ],
       ),
     ),
-    _row('Link', (_) => const LacquerLink('Reading terms', onPressed: _none)),
+    _row(
+      'Link',
+      (_) => const LacquerLink(Text('Reading terms'), onPressed: _none),
+    ),
     _row(
       'Kbd',
       (_) => const Row(
         mainAxisSize: MainAxisSize.min,
-        children: [LacquerKbd('⌘'), SizedBox(width: 4), LacquerKbd('K')],
+        children: [
+          LacquerKbd(Text('⌘')),
+          SizedBox(width: 4),
+          LacquerKbd(Text('K')),
+        ],
       ),
     ),
 
@@ -214,9 +224,9 @@ RawInventory _registry() => RawInventory(
           value: v,
           onChanged: set,
           items: const [
-            LacquerSelectItem(value: 'fiction', label: 'Fiction'),
-            LacquerSelectItem(value: 'poetry', label: 'Poetry'),
-            LacquerSelectItem(value: 'essays', label: 'Essays'),
+            LacquerSelectItem(value: 'fiction', label: Text('Fiction')),
+            LacquerSelectItem(value: 'poetry', label: Text('Poetry')),
+            LacquerSelectItem(value: 'essays', label: Text('Essays')),
           ],
         ),
       ),
@@ -305,9 +315,9 @@ RawInventory _registry() => RawInventory(
           value: v,
           onChanged: set,
           segments: const [
-            LacquerSegment(value: 'all', label: 'All'),
-            LacquerSegment(value: 'reading', label: 'Reading'),
-            LacquerSegment(value: 'done', label: 'Done'),
+            LacquerSegment(value: 'all', label: Text('All')),
+            LacquerSegment(value: 'reading', label: Text('Reading')),
+            LacquerSegment(value: 'done', label: Text('Done')),
           ],
         ),
       ),
@@ -320,7 +330,7 @@ RawInventory _registry() => RawInventory(
           children: [
             for (final s in const ['Fiction', 'Poetry', 'Essays'])
               LacquerChip(
-                label: s,
+                label: Text(s),
                 selected: on.contains(s),
                 onSelected: (pick) =>
                     set(pick ? {...on, s} : ({...on}..remove(s))),
@@ -342,7 +352,7 @@ RawInventory _registry() => RawInventory(
       (_) => const LacquerFileDrop(
         labelText: 'Cover',
         hintText: 'A JPEG, up to 5 MB',
-        chooseLabel: 'Choose a file',
+        chooseLabel: Text('Choose a file'),
         onChoose: _none,
       ),
     ),
@@ -432,7 +442,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'AppBar',
       (_) => const LacquerAppBar(
-        title: 'Library',
+        title: Text('Library'),
         onBack: _none,
         actions: [
           LacquerIconButton(
@@ -491,9 +501,9 @@ RawInventory _registry() => RawInventory(
           value: v,
           onChanged: set,
           tabs: const [
-            LacquerSegment(value: 'shelves', label: 'Shelves'),
-            LacquerSegment(value: 'authors', label: 'Authors'),
-            LacquerSegment(value: 'notes', label: 'Notes'),
+            LacquerSegment(value: 'shelves', label: Text('Shelves')),
+            LacquerSegment(value: 'authors', label: Text('Authors')),
+            LacquerSegment(value: 'notes', label: Text('Notes')),
           ],
         ),
       ),
@@ -502,8 +512,8 @@ RawInventory _registry() => RawInventory(
       'Breadcrumb',
       (_) => const LacquerBreadcrumb(
         crumbs: [
-          LacquerCrumb(label: 'Shelves', onPressed: _none),
-          LacquerCrumb(label: 'Poetry'),
+          LacquerCrumb(label: Text('Shelves'), onPressed: _none),
+          LacquerCrumb(label: Text('Poetry')),
         ],
       ),
     ),
@@ -518,7 +528,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'StepProgress',
       (_) => const LacquerStepProgress(
-        steps: ['Book', 'Shelf', 'Reminder'],
+        steps: [Text('Book'), Text('Shelf'), Text('Reminder')],
         currentStep: 1,
       ),
     ),
@@ -535,19 +545,21 @@ RawInventory _registry() => RawInventory(
       (_) => const LacquerMenuBar(
         menus: [
           LacquerMenuBarMenu(
-            label: 'Book',
+            label: Text('Book'),
             items: [
               LacquerMenuItem(
-                label: 'New book',
+                label: Text('New book'),
                 shortcut: '⌘N',
                 onPressed: _none,
               ),
-              LacquerMenuItem(label: 'Shelve', onPressed: _none),
+              LacquerMenuItem(label: Text('Shelve'), onPressed: _none),
             ],
           ),
           LacquerMenuBarMenu(
-            label: 'View',
-            items: [LacquerMenuItem(label: 'By author', onPressed: _none)],
+            label: Text('View'),
+            items: [
+              LacquerMenuItem(label: Text('By author'), onPressed: _none),
+            ],
           ),
         ],
       ),
@@ -559,15 +571,19 @@ RawInventory _registry() => RawInventory(
         child: LacquerCommandPalette(
           commands: [
             LacquerCommand(
-              label: 'New book',
+              label: Text('New book'),
               group: 'Books',
               icon: Icon(LucideIcons.plus),
               shortcut: '⌘N',
               onPressed: _none,
             ),
-            LacquerCommand(label: 'Shelve', group: 'Books', onPressed: _none),
             LacquerCommand(
-              label: 'Settings',
+              label: Text('Shelve'),
+              group: 'Books',
+              onPressed: _none,
+            ),
+            LacquerCommand(
+              label: Text('Settings'),
               group: 'Go to',
               icon: Icon(LucideIcons.settings),
               onPressed: _none,
@@ -586,7 +602,7 @@ RawInventory _registry() => RawInventory(
             destinations: _places,
             selectedIndex: i,
             onDestinationSelected: set,
-            body: Center(child: Text(_places[i].label)),
+            body: Center(child: _places[i].label),
           ),
         ),
       ),
@@ -605,10 +621,10 @@ RawInventory _registry() => RawInventory(
     _row(
       'ListTile',
       (_) => const LacquerListTile(
-        title: 'Orlando',
-        subtitle: 'Virginia Woolf',
-        leading: LacquerMonogram('O'),
-        value: '62%',
+        title: Text('Orlando'),
+        subtitle: Text('Virginia Woolf'),
+        leading: LacquerMonogram(Text('O')),
+        value: Text('62%'),
         onTap: _none,
       ),
     ),
@@ -616,23 +632,35 @@ RawInventory _registry() => RawInventory(
       'ListSection',
       (_) => const LacquerListGroup(
         children: [
-          LacquerListTile(title: 'Orlando', value: '62%', onTap: _none),
-          LacquerListTile(title: 'Beloved', value: '18%', onTap: _none),
-          LacquerListTile(title: 'Persuasion', value: 'Done', onTap: _none),
+          LacquerListTile(
+            title: Text('Orlando'),
+            value: Text('62%'),
+            onTap: _none,
+          ),
+          LacquerListTile(
+            title: Text('Beloved'),
+            value: Text('18%'),
+            onTap: _none,
+          ),
+          LacquerListTile(
+            title: Text('Persuasion'),
+            value: Text('Done'),
+            onTap: _none,
+          ),
         ],
       ),
     ),
     _row(
       'SectionHeader',
       (_) => const LacquerSectionHeader(
-        'Reading now',
+        Text('Reading now'),
         trailing: LacquerButton.text(onPressed: _none, child: Text('See all')),
       ),
     ),
     _row(
       'Disclosure',
       (_) => const LacquerDisclosure(
-        title: 'About this edition',
+        title: Text('About this edition'),
         child: Text('First published by the Hogarth Press in 1928.'),
       ),
     ),
@@ -640,12 +668,12 @@ RawInventory _registry() => RawInventory(
       'Table',
       (_) => const LacquerTable(
         columns: [
-          LacquerTableColumn('Book', flex: 2),
-          LacquerTableColumn('Pages', numeric: true),
+          LacquerTableColumn(Text('Book'), flex: 2),
+          LacquerTableColumn(Text('Pages'), numeric: true),
         ],
         rows: [
-          ['Orlando', '333'],
-          ['Beloved', '324'],
+          [Text('Orlando'), Text('333')],
+          [Text('Beloved'), Text('324')],
         ],
       ),
     ),
@@ -686,13 +714,16 @@ RawInventory _registry() => RawInventory(
       (_) => const LacquerSwipeRow(
         endActions: [
           LacquerSwipeAction(
-            label: 'Remove',
+            label: Text('Remove'),
             icon: Icon(LucideIcons.trash2),
             isDestructiveAction: true,
             onPressed: _none,
           ),
         ],
-        child: LacquerListTile(title: 'Orlando', subtitle: 'Swipe to remove'),
+        child: LacquerListTile(
+          title: Text('Orlando'),
+          subtitle: Text('Swipe to remove'),
+        ),
       ),
     ),
     _row(
@@ -703,9 +734,9 @@ RawInventory _registry() => RawInventory(
           onRefresh: () async {},
           child: ListView(
             children: const [
-              LacquerListTile(title: 'Orlando'),
-              LacquerListTile(title: 'Beloved'),
-              LacquerListTile(title: 'Persuasion'),
+              LacquerListTile(title: Text('Orlando')),
+              LacquerListTile(title: Text('Beloved')),
+              LacquerListTile(title: Text('Persuasion')),
             ],
           ),
         ),
@@ -716,9 +747,9 @@ RawInventory _registry() => RawInventory(
       'Timeline',
       (_) => const LacquerTimeline(
         entries: [
-          LacquerTimelineEntry(title: 'Started', time: 'Nov 2'),
-          LacquerTimelineEntry(title: 'Half way', time: 'Nov 14'),
-          LacquerTimelineEntry(title: 'Finished', done: false),
+          LacquerTimelineEntry(title: Text('Started'), time: Text('Nov 2')),
+          LacquerTimelineEntry(title: Text('Half way'), time: Text('Nov 14')),
+          LacquerTimelineEntry(title: Text('Finished'), done: false),
         ],
       ),
     ),
@@ -753,9 +784,9 @@ RawInventory _registry() => RawInventory(
       (_) => const Wrap(
         spacing: 8,
         children: [
-          LacquerTag('Reading'),
-          LacquerTag('Finished', tone: LacquerTone.success),
-          LacquerTag('Overdue', tone: LacquerTone.danger),
+          LacquerTag(Text('Reading')),
+          LacquerTag(Text('Finished'), tone: LacquerTone.success),
+          LacquerTag(Text('Overdue'), tone: LacquerTone.danger),
         ],
       ),
     ),
@@ -770,8 +801,8 @@ RawInventory _registry() => RawInventory(
       'EmptyState',
       (_) => const LacquerStatusView(
         status: LacquerStatus.empty,
-        title: 'No books yet',
-        message: 'Add the first one to start a shelf.',
+        title: Text('No books yet'),
+        message: Text('Add the first one to start a shelf.'),
         actions: [
           LacquerButton.primary(onPressed: _none, child: Text('Add book')),
         ],
@@ -781,9 +812,9 @@ RawInventory _registry() => RawInventory(
       'DescriptionList',
       (_) => const LacquerDescriptionList(
         entries: [
-          LacquerDescription('Author', 'Virginia Woolf'),
-          LacquerDescription('Published', '1928'),
-          LacquerDescription('Pages', '333'),
+          LacquerDescription(Text('Author'), Text('Virginia Woolf')),
+          LacquerDescription(Text('Published'), Text('1928')),
+          LacquerDescription(Text('Pages'), Text('333')),
         ],
       ),
     ),
@@ -792,7 +823,7 @@ RawInventory _registry() => RawInventory(
     _row(
       'Dialog',
       (_) => const LacquerDialog(
-        title: 'Remove Orlando?',
+        title: Text('Remove Orlando?'),
         content: Text('Your notes on it stay in Notes.'),
         actions: [
           LacquerButton.text(onPressed: _none, child: Text('Keep')),
@@ -809,7 +840,7 @@ RawInventory _registry() => RawInventory(
       (context) => LacquerButton(
         onPressed: () => showLacquerBottomSheet<void>(
           context: context,
-          title: 'Orlando',
+          title: const Text('Orlando'),
           builder: (_) => const Text('Virginia Woolf, 1928. 333 pages.'),
         ),
         child: const Text('Open the sheet'),
@@ -820,7 +851,7 @@ RawInventory _registry() => RawInventory(
       (context) => LacquerButton(
         onPressed: () => showLacquerSideSheet<void>(
           context: context,
-          title: 'Filters',
+          title: const Text('Filters'),
           builder: (_) => const Text('Shelf, author and year.'),
         ),
         child: const Text('Open the side sheet'),
@@ -831,11 +862,11 @@ RawInventory _registry() => RawInventory(
       (context) => LacquerButton(
         onPressed: () => showLacquerActionSheet<String>(
           context: context,
-          title: 'Orlando',
+          title: const Text('Orlando'),
           actions: const [
-            LacquerSheetAction(label: 'Share', value: 'share'),
+            LacquerSheetAction(label: Text('Share'), value: 'share'),
             LacquerSheetAction(
-              label: 'Remove',
+              label: Text('Remove'),
               value: 'remove',
               isDestructiveAction: true,
             ),
@@ -857,7 +888,7 @@ RawInventory _registry() => RawInventory(
       'HoverCard',
       (_) => LacquerHoverCard(
         content: (_) => const Text('English writer, 1882–1941.'),
-        child: const LacquerLink('Virginia Woolf', onPressed: _none),
+        child: const LacquerLink(Text('Virginia Woolf'), onPressed: _none),
       ),
     ),
     _row(
@@ -876,10 +907,10 @@ RawInventory _registry() => RawInventory(
       (_) => LacquerMenu(
         semanticLabel: 'Sort',
         items: const [
-          LacquerMenuItem(label: 'By title', onPressed: _none),
-          LacquerMenuItem(label: 'By author', onPressed: _none),
+          LacquerMenuItem(label: Text('By title'), onPressed: _none),
+          LacquerMenuItem(label: Text('By author'), onPressed: _none),
           LacquerMenuItem(
-            label: 'Remove all',
+            label: Text('Remove all'),
             isDestructiveAction: true,
             onPressed: _none,
           ),
@@ -903,8 +934,8 @@ RawInventory _registry() => RawInventory(
     _row(
       'Banner',
       (_) => const LacquerBanner(
-        title: 'Sync paused',
-        message: 'Your notes save here until you are online.',
+        title: Text('Sync paused'),
+        message: Text('Your notes save here until you are online.'),
         tone: LacquerTone.warning,
       ),
     ),
@@ -930,12 +961,15 @@ RawInventory _registry() => RawInventory(
       'StatusView',
       (_) => const LacquerStatusView(
         status: LacquerStatus.error,
-        title: "Couldn't sync",
-        message: 'Check the connection and try again.',
+        title: Text("Couldn't sync"),
+        message: Text('Check the connection and try again.'),
         actions: [LacquerButton(onPressed: _none, child: Text('Try again'))],
       ),
     ),
-    _row('Meter', (_) => const LacquerMeter(value: 0.62, label: 'Shelf space')),
+    _row(
+      'Meter',
+      (_) => const LacquerMeter(value: 0.62, label: Text('Shelf space')),
+    ),
 
     // Charts.
     _row(
@@ -1031,7 +1065,8 @@ class _DataTableSpecimenState extends State<_DataTableSpecimen> {
   @override
   Widget build(BuildContext context) => LacquerDataTable<_Book>(
     controller: _table,
-    cell: (b, column) => column == 'title' ? b.title : '${b.pages}',
+    cellBuilder: (context, b, column) =>
+        Text(column == 'title' ? b.title : '${b.pages}'),
   );
 }
 
@@ -1060,7 +1095,8 @@ class _ScrollSpecimenState extends State<_ScrollSpecimen> {
       child: ListView(
         controller: _scroll,
         children: [
-          for (var i = 1; i <= 12; i++) LacquerListTile(title: 'Chapter $i'),
+          for (var i = 1; i <= 12; i++)
+            LacquerListTile(title: Text('Chapter $i')),
         ],
       ),
     ),

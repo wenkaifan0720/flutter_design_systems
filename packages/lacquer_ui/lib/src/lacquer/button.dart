@@ -92,8 +92,14 @@ class LacquerButton extends StatelessWidget {
 
   /// Overrides, over the theme's button style.
   ///
-  /// Its `corners` (one step on all four, square to medium) round the part
-  /// in the theme's scale; `shape` wins over them.
+  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
+  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  ///
+  /// Also `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}
@@ -141,6 +147,7 @@ class LacquerButton extends StatelessWidget {
                 : RawCorner.small,
             corners: layered.corners,
             shape: layered.shape,
+            borderRadius: layered.borderRadius,
           );
           final plate = LacquerPlate(
             shape: shape,
@@ -148,7 +155,9 @@ class LacquerButton extends StatelessWidget {
             fill: layered.fill ?? look.fill,
             brass: look.brass && layered.fill == null ? 1 : 0,
             edge: layered.edge ?? look.edge,
+            side: layered.side,
             stroke: theme.stroke,
+            inlayInset: LacquerTheme.of(context).metrics.inlayInset,
             inlay: look.inlay,
             overlay: _kind == LacquerButtonKind.text
                 ? ink.withValues(alpha: 0.06 * v.hover)
@@ -160,8 +169,7 @@ class LacquerButton extends StatelessWidget {
                     sheen: theme.ornament.polish,
                     fill: look.fill,
                     // By day a press polishes the main action's lacquer
-                    // well toward brass, as far as its words keep 4.5:1
-                    // (and as far as the theme's polish goes).
+                    // well toward brass, as far as the theme's polish goes.
                     polish:
                         _kind == LacquerButtonKind.primary &&
                             c.brightness != Brightness.dark &&
@@ -169,12 +177,7 @@ class LacquerButton extends StatelessWidget {
                             !off &&
                             look.fill != null &&
                             theme.ornament.polish > 0
-                        ? lacquerPressPolish(
-                            look.fill!,
-                            c.metal,
-                            ink,
-                            0.6 * theme.ornament.polish,
-                          )
+                        ? 0.6 * theme.ornament.polish
                         : null,
                   ),
             lines: look.lines,
@@ -189,8 +192,6 @@ class LacquerButton extends StatelessWidget {
                 ? look.inlay
                 : (layered.edge ?? look.edge),
           );
-          final height =
-              layered.minimumSize?.height ?? LacquerMetrics.controlHeight;
           final padding =
               layered.padding(dir) ??
               EdgeInsets.symmetric(
@@ -207,11 +208,10 @@ class LacquerButton extends StatelessWidget {
               .merge(layered.textStyle);
           return RawTapTargetPadding(
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: height,
-                minWidth:
-                    layered.minimumSize?.width ??
-                    (_kind == LacquerButtonKind.text ? 48 : 72),
+              constraints: lacquerConstraints(
+                layered,
+                minHeight: theme.metrics.controlHeight,
+                minWidth: _kind == LacquerButtonKind.text ? 48 : 72,
               ),
               child: Transform.translate(
                 offset: Offset(0, v.press),
@@ -354,8 +354,13 @@ class LacquerIconButton extends StatelessWidget {
 
   /// Overrides, over the theme's icon button style.
   ///
-  /// Its `corners` (one step on all four, square to medium) round the part
-  /// in the theme's scale; `shape` wins over them.
+  /// Its `shape` (as given), else `borderRadius`, else `corners` (each
+  /// corner's step in the theme's scale) is its outline; `side` its rim.
+  ///
+  /// Also `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}
@@ -389,10 +394,13 @@ class LacquerIconButton extends StatelessWidget {
           final ink =
               layered.foreground ??
               (off ? c.inkDisabled : (selected ? c.accent : c.ink));
-          final side = layered.minimumSize?.shortestSide ?? size;
+          final box = lacquerSizeOf(
+            layered,
+            Size.square(layered.minimumSize?.shortestSide ?? size),
+          );
           return RawTapTargetPadding(
-            child: SizedBox.square(
-              dimension: side,
+            child: SizedBox.fromSize(
+              size: box,
               child: Transform.translate(
                 offset: Offset(0, v.press),
                 child: CustomPaint(
@@ -403,9 +411,12 @@ class LacquerIconButton extends StatelessWidget {
                         RawCorner.small,
                         corners: layered.corners,
                         shape: layered.shape,
+                        borderRadius: layered.borderRadius,
                       ),
                       colors: c,
                       fill: layered.fill,
+                      edge: layered.edge ?? const Color(0x00000000),
+                      side: layered.side,
                       overlay: lacquerPlateOverlay(
                         v,
                         c.ink,

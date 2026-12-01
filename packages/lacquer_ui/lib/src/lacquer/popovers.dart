@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'corners.dart';
 import 'keep_in_view.dart';
+import 'plate.dart';
 import 'type_ahead.dart';
 import 'text_field.dart';
 import 'theme.dart';
@@ -29,7 +30,7 @@ class LacquerMenuItem {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
@@ -57,7 +58,7 @@ const double _menuMaxWidth = 320;
 ///
 /// ```dart
 /// LacquerMenu(
-///   items: [LacquerMenuItem(label: 'Rename', onPressed: () {})],
+///   items: [LacquerMenuItem(label: const Text('Rename'), onPressed: () {})],
 ///   builder: (context, toggle, open) => LacquerIconButton(
 ///     icon: const Icon(LucideIcons.ellipsis),
 ///     semanticLabel: 'More',
@@ -73,6 +74,7 @@ class LacquerMenu extends StatelessWidget {
     required this.builder,
     this.semanticLabel,
     this.alignEnd = false,
+    this.style,
   });
 
   /// What it holds.
@@ -88,6 +90,20 @@ class LacquerMenu extends StatelessWidget {
   /// Whether it lines up with the key's end rather than its start.
   final bool alignEnd;
 
+  /// Overrides, over [LacquerThemeData.menuStyle] (which every menu reads, a
+  /// select's, a menu bar's and a command palette's too): for the panel `fill`,
+  /// `side`, `shape`, `borderRadius`, `corners` and `shadows`; for each row, at
+  /// its states, `foreground`, `iconColor`, `textStyle`, `padding` and
+  /// `minimumSize`.
+  ///
+  /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
+  /// `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     arrowKeyNavigation: true,
@@ -98,8 +114,8 @@ class LacquerMenu extends StatelessWidget {
       margin: LacquerSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: LacquerMotion.panel.dampingRatio,
-    stiffness: LacquerMotion.panel.stiffness,
+    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     // A tooltip round the key stays hidden while the menu is open.
     anchorBuilder: (context, anchor) => _LacquerAnchorOpen(
       open: anchor.isOpen,
@@ -125,13 +141,15 @@ class LacquerMenu extends StatelessWidget {
       // As wide as its widest row, within a menu's measures: a key's menu is
       // not as wide as the window.
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
+        constraints: lacquerConstraints(
+          RawStyleOf([style, LacquerTheme.of(context).menuStyle], const {}),
           minWidth: _menuMinWidth,
           maxWidth: _menuMaxWidth,
         ),
         child: IntrinsicWidth(
           child: _MenuList(
             items: items,
+            style: style,
             maxHeight: info.maxSize.height.clamp(120.0, 360.0),
             onChosen: (i) {
               info.close();
@@ -148,7 +166,10 @@ class LacquerMenu extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
-      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'end'));
+      ..add(FlagProperty('alignEnd', value: alignEnd, ifTrue: 'end'))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -159,9 +180,11 @@ class _MenuList extends StatefulWidget {
     required this.items,
     required this.maxHeight,
     required this.onChosen,
+    this.style,
   });
 
   final List<LacquerMenuItem> items;
+  final LacquerStyle? style;
   final double maxHeight;
   final ValueChanged<int> onChosen;
 
@@ -171,7 +194,8 @@ class _MenuList extends StatefulWidget {
 
 class _MenuListState extends State<_MenuList> {
   late final List<FocusNode> _nodes = [
-    for (final item in widget.items) FocusNode(debugLabel: item.label),
+    for (final item in widget.items)
+      FocusNode(debugLabel: lacquerWordsOf(item.label)),
   ];
 
   late final int _first = widget.items.indexWhere((i) => i.onPressed != null);
@@ -209,8 +233,9 @@ class _MenuListState extends State<_MenuList> {
     final items = widget.items;
     return LacquerMenuPanel(
       maxHeight: widget.maxHeight,
+      style: widget.style,
       child: LacquerTypeAhead(
-        labels: [for (final item in items) item.label],
+        labels: [for (final item in items) lacquerWordsOf(item.label) ?? ''],
         nodes: [
           for (final (i, item) in items.indexed)
             item.onPressed != null ? _nodes[i] : null,
@@ -233,10 +258,11 @@ class _MenuListState extends State<_MenuList> {
                       : () => widget.onChosen(i),
                   focusNode: _nodes[i],
                   autofocus: i == _first,
-                  semanticLabel: item.label,
-                  excludeSemantics: true,
+                  semanticLabel: lacquerWordsOf(item.label),
+                  excludeSemantics: lacquerWordsOf(item.label) != null,
                   builder: (context, states, _) => LacquerMenuRow(
                     label: item.label,
+                    style: widget.style,
                     enabled: item.onPressed != null,
                     isDestructiveAction: item.isDestructiveAction,
                     leading: item.icon,
@@ -261,7 +287,7 @@ class _MenuListState extends State<_MenuList> {
 ///
 /// ```dart
 /// LacquerContextMenu(
-///   items: [LacquerMenuItem(label: 'Mark as read', onPressed: () {})],
+///   items: [LacquerMenuItem(label: const Text('Mark as read'), onPressed: () {})],
 ///   child: const Text('Mrs Dalloway'),
 /// )
 /// ```
@@ -272,6 +298,7 @@ class LacquerContextMenu extends StatelessWidget {
     required this.items,
     required this.child,
     this.semanticLabel,
+    this.style,
   });
 
   /// What it holds.
@@ -283,15 +310,26 @@ class LacquerContextMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
+  /// Overrides, over [LacquerThemeData.menuStyle], as [LacquerMenu.style] reads
+  /// them.
+  ///
+  /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
+  /// `fixedSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) => RawContextMenu(
     semanticLabel: semanticLabel,
-    dampingRatio: LacquerMotion.panel.dampingRatio,
-    stiffness: LacquerMotion.panel.stiffness,
+    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     menuChildren: [
       for (final item in items)
         RawMenuEntry(
-          label: item.label,
+          label: lacquerWordsOf(item.label) ?? '',
           onPressed: item.onPressed,
           shortcut: item.shortcut,
           isDestructiveAction: item.isDestructiveAction,
@@ -301,7 +339,8 @@ class LacquerContextMenu extends StatelessWidget {
     itemBuilder: (context, entry, level, states) {
       final item = entry.data as LacquerMenuItem?;
       return LacquerMenuRow(
-        label: entry.label,
+        label: item?.label ?? Text(entry.label),
+        style: style,
         enabled: entry.onPressed != null,
         leading: item?.icon,
         trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
@@ -316,13 +355,15 @@ class LacquerContextMenu extends StatelessWidget {
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
+        constraints: lacquerConstraints(
+          RawStyleOf([style, LacquerTheme.of(context).menuStyle], const {}),
           minWidth: _menuMinWidth,
           maxWidth: _menuMaxWidth,
         ),
         child: IntrinsicWidth(
           child: LacquerMenuPanel(
             maxHeight: info.maxSize.height.clamp(120.0, 420.0),
+            style: style,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -338,27 +379,43 @@ class LacquerContextMenu extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IntProperty('items', items.length));
+    properties
+      ..add(IntProperty('items', items.length))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
 /// A lacquer panel holding [child], [width] wide, its words in the body ink.
 class _Card extends StatelessWidget {
-  const _Card({required this.width, required this.child});
+  const _Card({required this.width, required this.child, this.style});
 
   final double width;
   final Widget child;
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    return SizedBox(
-      width: width,
+    final layered = RawStyleOf([style], const {});
+    return ConstrainedBox(
+      constraints: lacquerConstraints(
+        layered,
+        minWidth: width,
+        maxWidth: width,
+      ),
       child: LacquerMenuPanel(
+        style: style,
+        menu: false,
         child: Padding(
-          padding: const EdgeInsets.all(LacquerSpacing.medium),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(LacquerSpacing.medium),
           child: DefaultTextStyle(
-            style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+            style: theme.textTheme.body
+                .copyWith(color: layered.foreground ?? theme.colors.ink)
+                .merge(layered.textStyle),
             child: child,
           ),
         ),
@@ -386,6 +443,7 @@ class LacquerPopover extends StatelessWidget {
     this.side = RawPopoverSide.below,
     this.width = 280,
     this.semanticLabel,
+    this.style,
   });
 
   /// The key that opens it: given the toggle and whether it is open.
@@ -404,6 +462,18 @@ class LacquerPopover extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Overrides, over [LacquerThemeData.popoverStyle]: `fill`, `side`, `shape`,
+  /// `borderRadius`, `corners` and `shadows` its panel, `padding` round what it
+  /// holds, `foreground` and `textStyle` its words.
+  ///
+  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     semanticLabel: semanticLabel,
@@ -413,8 +483,8 @@ class LacquerPopover extends StatelessWidget {
       margin: LacquerSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: LacquerMotion.panel.dampingRatio,
-    stiffness: LacquerMotion.panel.stiffness,
+    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     // A tooltip round the key stays hidden while the popover is open.
     anchorBuilder: (context, anchor) => _LacquerAnchorOpen(
       open: anchor.isOpen,
@@ -425,6 +495,7 @@ class LacquerPopover extends StatelessWidget {
       below: info.side != RawPopoverSide.above,
       child: _Card(
         width: width,
+        style: lacquerStyleOver(style, LacquerTheme.of(context).popoverStyle),
         child: Builder(builder: (context) => content(context, info.close)),
       ),
     ),
@@ -435,7 +506,10 @@ class LacquerPopover extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<RawPopoverSide>('side', side))
-      ..add(DoubleProperty('width', width));
+      ..add(DoubleProperty('width', width))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -445,7 +519,7 @@ class LacquerPopover extends StatelessWidget {
 /// ```dart
 /// LacquerHoverCard(
 ///   content: (context) => const Text('Virginia Woolf, 1882–1941'),
-///   child: LacquerLink('Woolf', onPressed: () {}),
+///   child: LacquerLink(const Text('Woolf'), onPressed: () {}),
 /// )
 /// ```
 class LacquerHoverCard extends StatelessWidget {
@@ -456,6 +530,7 @@ class LacquerHoverCard extends StatelessWidget {
     required this.content,
     this.width = 280,
     this.semanticLabel,
+    this.style,
   });
 
   /// What it is the card of.
@@ -470,6 +545,17 @@ class LacquerHoverCard extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Overrides, over [LacquerThemeData.hoverCardStyle], as
+  /// [LacquerPopover.style] reads them.
+  ///
+  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     trigger: RawPopoverTrigger.hover,
@@ -480,14 +566,15 @@ class LacquerHoverCard extends StatelessWidget {
       margin: LacquerSpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: LacquerMotion.panel.dampingRatio,
-    stiffness: LacquerMotion.panel.stiffness,
+    dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
+    stiffness: LacquerMotion.of(context).panelSpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => LacquerMenuReveal(
       animation: info.animation,
       below: info.side != RawPopoverSide.above,
       child: _Card(
         width: width,
+        style: lacquerStyleOver(style, LacquerTheme.of(context).hoverCardStyle),
         child: Builder(builder: content),
       ),
     ),
@@ -496,7 +583,11 @@ class LacquerHoverCard extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('width', width));
+    properties
+      ..add(DoubleProperty('width', width))
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -516,17 +607,40 @@ class LacquerHoverCard extends StatelessWidget {
 /// LacquerTooltip(message: 'Pages read today', child: const Text('42'))
 /// ```
 class LacquerTooltip extends StatelessWidget {
-  /// A tooltip saying [message] over [child].
-  const LacquerTooltip({super.key, required this.message, required this.child});
+  /// A tooltip saying [message] (or [richMessage]) over [child].
+  const LacquerTooltip({
+    super.key,
+    this.message,
+    this.richMessage,
+    required this.child,
+    this.style,
+  });
 
   /// What it says.
-  final String message;
+  final String? message;
+
+  /// What it says in spans of their own styles, in place of [message]; a
+  /// screen reader hears its plain text.
+  final InlineSpan? richMessage;
 
   /// What it is the tooltip of.
   final Widget child;
 
+  /// Overrides, over [LacquerThemeData.tooltipStyle]: `fill` the plate, `side`
+  /// its rim, `shape`, `borderRadius` or `corners` its outline, `shadows` its
+  /// depth, `padding` round the words, `foreground` and `textStyle` the words.
+  ///
+  /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
+  /// `minimumSize` or `maximumSize` its size.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final LacquerStyle? style;
+
   @override
   Widget build(BuildContext context) {
+    final message = richMessage?.toPlainText() ?? this.message ?? '';
     if (Overlay.maybeOf(context) == null) {
       return MergeSemantics(
         child: Semantics(tooltip: message, child: child),
@@ -566,7 +680,14 @@ class LacquerTooltip extends StatelessWidget {
                           (RawTooltipPlacement.sideOf(context) ??
                               RawPopoverSide.above) ==
                           RawPopoverSide.above,
-                      child: _Tip(message: message),
+                      child: _Tip(
+                        message: message,
+                        rich: richMessage,
+                        style: lacquerStyleOver(
+                          style,
+                          LacquerTheme.of(context).tooltipStyle,
+                        ),
+                      ),
                     ),
                   ),
             child: RawTooltipFocusTrigger(child: child),
@@ -579,7 +700,18 @@ class LacquerTooltip extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('message', message));
+    properties
+      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<InlineSpan>(
+          'richMessage',
+          richMessage,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<LacquerStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -785,19 +917,25 @@ class _TipReveal extends StatelessWidget {
 /// The tip: raised lacquer with a brass hairline rim, its words in the
 /// secondary type.
 class _Tip extends StatelessWidget {
-  const _Tip({required this.message});
+  const _Tip({required this.message, this.rich, this.style});
 
   final String message;
+  final InlineSpan? rich;
+  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style], const {});
+    final words = theme.textTheme.secondary
+        .copyWith(color: layered.foreground ?? c.ink)
+        .merge(layered.textStyle);
     return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 260),
+      constraints: lacquerConstraints(layered, maxWidth: 260),
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: c.raised,
+          color: layered.fill ?? c.raised,
           shape: lacquerShape(
             theme,
             RawCorner.small,
@@ -805,24 +943,29 @@ class _Tip extends StatelessWidget {
               color: Color.lerp(c.line, c.metal, 0.45)!,
               width: theme.stroke,
             ),
+            styleSide: layered.side,
+            corners: layered.corners,
+            shape: layered.shape,
+            borderRadius: layered.borderRadius,
           ),
-          shadows: [
+          shadows: lacquerShadows(layered, [
             BoxShadow(
               color: const Color(0xFF000000).withValues(alpha: 0.28),
               blurRadius: 10,
               offset: const Offset(0, 3),
             ),
-          ],
+          ]),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LacquerSpacing.medium,
-            vertical: LacquerSpacing.small - 2,
-          ),
-          child: Text(
-            message,
-            style: theme.textTheme.secondary.copyWith(color: c.ink),
-          ),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: LacquerSpacing.medium,
+                vertical: LacquerSpacing.small - 2,
+              ),
+          child: rich == null
+              ? Text(message, style: words)
+              : Text.rich(rich!, style: words),
         ),
       ),
     );

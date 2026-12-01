@@ -45,9 +45,9 @@ void main() {
               theme,
               Center(
                 child: LacquerListTile(
-                  leading: const LacquerMonogram('G'),
-                  title: 'The Great Gatsby',
-                  value: 'Reading',
+                  leading: const LacquerMonogram(Text('G')),
+                  title: const Text('The Great Gatsby'),
+                  value: const Text('Reading'),
                   onTap: () {},
                 ),
               ),
@@ -131,10 +131,10 @@ void main() {
         lacquerPreset('noire', Brightness.dark),
         Center(
           child: LacquerListTile(
-            leading: const LacquerMonogram('G'),
-            title: 'The Great Gatsby',
-            subtitle: 'F. Scott Fitzgerald',
-            below: const LacquerTag('Novel'),
+            leading: const LacquerMonogram(Text('G')),
+            title: const Text('The Great Gatsby'),
+            subtitle: const Text('F. Scott Fitzgerald'),
+            below: const LacquerTag(Text('Novel')),
             trailing: const Icon(LucideIcons.chevronRight),
             onTap: () {},
           ),

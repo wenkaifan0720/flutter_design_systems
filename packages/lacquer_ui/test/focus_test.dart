@@ -30,9 +30,9 @@ void main() {
             Center(
               child: LacquerTabBar<String>(
                 tabs: const [
-                  LacquerSegment(value: 'all', label: 'All'),
-                  LacquerSegment(value: 'reading', label: 'Reading'),
-                  LacquerSegment(value: 'wishlist', label: 'Wishlist'),
+                  LacquerSegment(value: 'all', label: Text('All')),
+                  LacquerSegment(value: 'reading', label: Text('Reading')),
+                  LacquerSegment(value: 'wishlist', label: Text('Wishlist')),
                 ],
                 value: 'reading',
                 onChanged: (_) {},
