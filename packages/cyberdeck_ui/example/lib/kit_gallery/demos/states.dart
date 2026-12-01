@@ -120,7 +120,7 @@ class StateSheet extends StatelessWidget {
           ),
         );
     Widget tab(Set<WidgetState> s, {bool on = false}) =>
-        CyberdeckTabFace(label: 'Activity', states: s, selected: on);
+        CyberdeckTabFace(label: Text('Activity'), states: s, selected: on);
     const gap = SizedBox.shrink();
     final rows = <(String, List<Widget>)>[
       (

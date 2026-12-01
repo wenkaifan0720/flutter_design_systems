@@ -134,8 +134,8 @@ void main() {
         labelText: 'Layout',
         child: CyberdeckSegmentedButton<String>(
           segments: const [
-            CyberdeckSegment(value: 'grid', label: 'Grid'),
-            CyberdeckSegment(value: 'list', label: 'List'),
+            CyberdeckSegment(value: 'grid', label: Text('Grid')),
+            CyberdeckSegment(value: 'list', label: Text('List')),
           ],
           value: 'grid',
           onChanged: (_) {},
@@ -156,8 +156,8 @@ void main() {
         labelText: 'Format',
         child: CyberdeckSelect<String>(
           items: const [
-            CyberdeckSelectItem(value: 'print', label: 'Print'),
-            CyberdeckSelectItem(value: 'ebook', label: 'Ebook'),
+            CyberdeckSelectItem(value: 'print', label: Text('Print')),
+            CyberdeckSelectItem(value: 'ebook', label: Text('Ebook')),
           ],
           value: 'print',
           onChanged: (_) {},
@@ -175,8 +175,8 @@ void main() {
       t,
       CyberdeckSelect<String>(
         items: const [
-          CyberdeckSelectItem(value: 'print', label: 'Print'),
-          CyberdeckSelectItem(value: 'ebook', label: 'Ebook'),
+          CyberdeckSelectItem(value: 'print', label: Text('Print')),
+          CyberdeckSelectItem(value: 'ebook', label: Text('Ebook')),
         ],
         value: 'print',
         onChanged: (_) {},

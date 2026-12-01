@@ -27,8 +27,12 @@ enum _Kind { outlined, primary, text }
 /// reads [CyberdeckThemeData.buttonStyle], [CyberdeckButton.primary]
 /// [CyberdeckThemeData.primaryButtonStyle], [CyberdeckButton.text]
 /// [CyberdeckThemeData.textButtonStyle]. The style's `fill`, `foreground`,
-/// `edge`, `shape` (the cuts, corner by corner), `padding`, `minimumSize`,
-/// `textStyle` and `iconSize` slots are read.
+/// `iconColor`, `edge`, `side`, `shape`, `borderRadius` and `corners`
+/// (the cuts, corner by corner), `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
+/// `tapTargetSize`, `depth`, `shadows`, `motion`, `overlay` and the
+/// background and foreground builders are read; [styleFrom] builds one from
+/// single values.
 ///
 /// [isDestructiveAction] makes it a button that destroys: a primary one is
 /// filled in the danger ink, the others take the danger ink for their words
@@ -84,6 +88,69 @@ class CyberdeckButton extends StatelessWidget {
     this.statesController,
   }) : _kind = _Kind.text;
 
+  /// A style from single values, as `ButtonStyle.styleFrom` builds one: a
+  /// [fill] that steps as Cyberdeck's blocks do ([CyberdeckStateTones]: a
+  /// hover lifts it toward white, a press sinks it toward black, focus is
+  /// the corner pips and tints nothing), the [foreground] as given, and
+  /// [disabledFill] and [disabledForeground] when disabled (else the
+  /// colours at 38 %). Every other value holds for every state; a value
+  /// left null falls through to the button's theme slot and then to
+  /// Cyberdeck's own.
+  ///
+  /// ```dart
+  /// CyberdeckButton.primary(style: CyberdeckButton.styleFrom(fill: const Color(0xFF0A7D4F), foreground: const Color(0xFFFFFFFF)), onPressed: save, child: const Text('Save'))
+  /// ```
+  static CyberdeckStyle styleFrom({
+    Color? fill,
+    Color? foreground,
+    Color? iconColor,
+    Color? edge,
+    Color? disabledFill,
+    Color? disabledForeground,
+    BorderSide? side,
+    OutlinedBorder? shape,
+    BorderRadiusGeometry? borderRadius,
+    RawCorners? corners,
+    List<BoxShadow>? shadows,
+    double? depth,
+    EdgeInsetsGeometry? padding,
+    Size? minimumSize,
+    Size? maximumSize,
+    Size? fixedSize,
+    AlignmentGeometry? alignment,
+    TextStyle? textStyle,
+    double? iconSize,
+    MouseCursor? enabledMouseCursor,
+    MouseCursor? disabledMouseCursor,
+    Size? tapTargetSize,
+    RawMotion? motion,
+  }) => RawStyle.from(
+    fill: fill,
+    foreground: foreground,
+    iconColor: iconColor,
+    edge: edge,
+    disabledFill: disabledFill,
+    disabledForeground: disabledForeground,
+    tones: const CyberdeckStateTones(),
+    side: side,
+    shape: shape,
+    borderRadius: borderRadius,
+    corners: corners,
+    padding: padding,
+    minimumSize: minimumSize,
+    maximumSize: maximumSize,
+    fixedSize: fixedSize,
+    alignment: alignment,
+    textStyle: textStyle,
+    iconSize: iconSize,
+    enabledMouseCursor: enabledMouseCursor,
+    disabledMouseCursor: disabledMouseCursor,
+    depth: depth,
+    shadows: shadows,
+    tapTargetSize: tapTargetSize,
+    motion: motion,
+  );
+
   final _Kind _kind;
 
   /// Called when the button is pressed; null turns it off.
@@ -102,6 +169,12 @@ class CyberdeckButton extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// Overrides for this button, over its component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// The button's focus node.
@@ -127,6 +200,7 @@ class CyberdeckButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     return RawButton(
+      mouseCursor: cyberdeckCursor([style, _themed(theme)]),
       onPressed: onPressed,
       onLongPress: onLongPress,
       focusNode: focusNode,
@@ -148,6 +222,7 @@ class CyberdeckButton extends StatelessWidget {
           RawCorner.medium,
           corners: layered.corners,
           shape: layered.shape,
+          borderRadius: layered.borderRadius,
         );
         final height = layered.minimumSize?.height ?? theme.controlHeight;
         final padding =
@@ -163,12 +238,21 @@ class CyberdeckButton extends StatelessWidget {
         final c = theme.colors;
         final resolvedFill =
             layered.fill ??
-            (isOutlined && !disabled && !pressed
-                ? (states.contains(WidgetState.hovered)
-                      ? cyberdeckOver(c.surface, face.edge, 0.14)
-                      : c.surface)
-                : face.fill);
-        final resolvedEdge = layered.edge ?? face.edge;
+            cyberdeckStateFill(
+              layered,
+              states,
+              rest: isOutlined
+                  ? c.surface
+                  : isPrimary
+                  ? (isDestructiveAction ? c.danger : c.fill)
+                  : c.ground.withValues(alpha: 0),
+              stated: isOutlined && !disabled && !pressed
+                  ? (states.contains(WidgetState.hovered)
+                        ? cyberdeckOver(c.surface, face.edge, 0.14)
+                        : c.surface)
+                  : face.fill,
+            );
+        final resolvedEdge = layered.side?.color ?? layered.edge ?? face.edge;
         final resolvedFg = layered.foreground ?? face.foreground;
         final railInset = math.max(defaultCut + 7.0, 16.0);
         final railInk = isPrimary
@@ -178,88 +262,104 @@ class CyberdeckButton extends StatelessWidget {
                   : c.ground.withValues(alpha: 0));
         final pressDrop = isPrimary || isOutlined ? 3.5 : 1.0;
 
-        Widget block = ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: height,
-            minWidth: layered.minimumSize?.width ?? 64,
-          ),
-          child: CyberdeckFace(
-            border: border,
-            fill: resolvedFill,
-            edge: disabled && !isPrimary && isOutlined
-                ? c.ground.withValues(alpha: 0)
-                : (disabled && isPrimary
-                      ? c.ground.withValues(alpha: 0)
-                      : resolvedEdge),
-            width: disabled ? 0 : face.width,
-            foreground: resolvedFg,
-            duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
-            builder: (context, fg) {
-              Widget inner = Padding(
-                padding: padding,
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: CyberdeckLabel(
-                    color: fg,
-                    style: theme.textTheme.label.merge(layered.textStyle),
-                    icon: icon,
-                    iconSize: layered.iconSize ?? 18,
-                    child: child,
+        Widget block = cyberdeckSized(
+          layered,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: height,
+              minWidth: layered.minimumSize?.width ?? 64,
+            ),
+            child: CyberdeckFace(
+              style: layered,
+              border: border,
+              fill: resolvedFill,
+              edge: disabled && !isPrimary && isOutlined
+                  ? c.ground.withValues(alpha: 0)
+                  : (disabled && isPrimary
+                        ? c.ground.withValues(alpha: 0)
+                        : resolvedEdge),
+              width: disabled ? 0 : layered.side?.width ?? face.width,
+              foreground: resolvedFg,
+              duration: RawMotion.durationOf(
+                CyberdeckMotion.of(context, own: layered.motion).state,
+              ),
+              curve: RawMotion.curveOf(
+                CyberdeckMotion.of(context, own: layered.motion).state,
+              ),
+              builder: (context, fg) {
+                Widget inner = Padding(
+                  padding: padding,
+                  child: Align(
+                    alignment: layered.alignment ?? Alignment.center,
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: CyberdeckLabel(
+                      iconColor: layered.iconColor,
+                      color: fg,
+                      style: theme.textTheme.label.merge(layered.textStyle),
+                      icon: icon,
+                      iconSize: layered.iconSize ?? 18,
+                      child: child,
+                    ),
                   ),
-                ),
-              );
-              if (disabled && (isPrimary || isOutlined)) {
-                inner = CustomPaint(
-                  foregroundPainter: CyberdeckDashedBevelPainter(
-                    border: border,
-                    color: c.inkFaint,
-                    direction: dir,
-                  ),
-                  child: inner,
                 );
-              } else if (isPrimary) {
-                inner = CustomPaint(
-                  foregroundPainter: CyberdeckSideNotchesPainter(
-                    color: fg,
-                    depth: 3.5,
-                    height: 8,
-                    inset: 1.5,
-                  ),
-                  child: inner,
-                );
-              } else if (isOutlined) {
-                inner = CustomPaint(
-                  foregroundPainter: CyberdeckSideNotchesPainter(
-                    color: pressed ? fg : resolvedEdge,
-                    depth: 3,
-                    height: 6,
-                    inset: 1.5,
-                  ),
-                  child: inner,
-                );
-                if (!pressed && theme.effects.frameBrackets) {
+                if (disabled && (isPrimary || isOutlined)) {
                   inner = CustomPaint(
-                    foregroundPainter: CyberdeckCornerClampsPainter(
+                    foregroundPainter: CyberdeckDashedBevelPainter(
                       border: border,
-                      color: resolvedEdge,
+                      color: c.inkFaint,
                       direction: dir,
-                      strokeWidth: 2.5,
-                      wing: 5,
-                      inset: 1,
                     ),
                     child: inner,
                   );
+                } else if (isPrimary) {
+                  inner = CustomPaint(
+                    foregroundPainter: CyberdeckSideNotchesPainter(
+                      color: fg,
+                      depth: 3.5,
+                      height: 8,
+                      inset: 1.5,
+                    ),
+                    child: inner,
+                  );
+                } else if (isOutlined) {
+                  inner = CustomPaint(
+                    foregroundPainter: CyberdeckSideNotchesPainter(
+                      color: pressed ? fg : resolvedEdge,
+                      depth: 3,
+                      height: 6,
+                      inset: 1.5,
+                    ),
+                    child: inner,
+                  );
+                  if (!pressed && theme.effects.frameBrackets) {
+                    inner = CustomPaint(
+                      foregroundPainter: CyberdeckCornerClampsPainter(
+                        border: border,
+                        color: resolvedEdge,
+                        direction: dir,
+                        strokeWidth: 2.5,
+                        wing: 5,
+                        inset: 1,
+                      ),
+                      child: inner,
+                    );
+                  }
                 }
-              }
-              return inner;
-            },
+                return inner;
+              },
+            ),
           ),
         );
 
         block = AnimatedSlide(
           offset: Offset(0, pressed ? pressDrop / height : 0),
-          duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+          duration: RawMotion.durationOf(
+            CyberdeckMotion.of(context, own: layered.motion).state,
+          ),
+          curve: RawMotion.curveOf(
+            CyberdeckMotion.of(context, own: layered.motion).state,
+          ),
           child: block,
         );
 
@@ -278,7 +378,7 @@ class CyberdeckButton extends StatelessWidget {
         }
 
         return RawTapTargetPadding(
-          minSize: const Size.square(40),
+          minSize: layered.tapTargetSize ?? theme.tapTargets.touch,
           child: CyberdeckPips(
             shown: states.contains(WidgetState.focused),
             color: c.focus,
@@ -351,6 +451,11 @@ class CyberdeckIconButton extends StatelessWidget {
   final bool outlined;
 
   /// Overrides for this button, over [CyberdeckThemeData.iconButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// The button's focus node.
@@ -367,6 +472,7 @@ class CyberdeckIconButton extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     return RawButton(
+      mouseCursor: cyberdeckCursor([style, theme.iconButtonStyle]),
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -406,30 +512,54 @@ class CyberdeckIconButton extends StatelessWidget {
           RawCorner.medium,
           corners: layered.corners,
           shape: layered.shape,
+          borderRadius: layered.borderRadius,
         );
         final side = layered.minimumSize?.height ?? theme.controlHeight;
+        final fixed = layered.fixedSize;
+        final most = layered.maximumSize;
+        double sized(double? given, double? limit) => math.min(
+          given != null && given.isFinite ? given : side,
+          limit ?? double.infinity,
+        );
         return RawTapTargetPadding(
-          minSize: const Size.square(40),
+          minSize: layered.tapTargetSize ?? theme.tapTargets.touch,
           child: CyberdeckPips(
             shown: states.contains(WidgetState.focused),
             color: onFill ? cyberdeckFocusOnFace(c, c.fill) : c.focus,
             border: border,
             spec: CyberdeckPipSpec.cut(defaultCut),
-            child: SizedBox.square(
-              dimension: side,
+            child: SizedBox(
+              width: sized(fixed?.width, most?.width),
+              height: sized(fixed?.height, most?.height),
               child: CyberdeckFace(
+                style: layered,
                 border: border,
-                fill: layered.fill ?? face.fill,
-                edge: layered.edge ?? face.edge,
-                width: face.width,
+                fill:
+                    layered.fill ??
+                    cyberdeckStateFill(
+                      layered,
+                      states,
+                      rest: outlined
+                          ? c.surface
+                          : c.ground.withValues(alpha: 0),
+                      stated: face.fill,
+                    ),
+                edge: layered.side?.color ?? layered.edge ?? face.edge,
+                width: layered.side?.width ?? face.width,
                 foreground: layered.foreground ?? face.foreground,
-                duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+                duration: RawMotion.durationOf(
+                  CyberdeckMotion.of(context, own: layered.motion).state,
+                ),
+                curve: RawMotion.curveOf(
+                  CyberdeckMotion.of(context, own: layered.motion).state,
+                ),
                 builder: (context, fg) {
-                  Widget inner = Center(
+                  Widget inner = Align(
+                    alignment: layered.alignment ?? Alignment.center,
                     child: IconTheme.merge(
                       data: IconThemeData(
                         size: layered.iconSize ?? 20,
-                        color: fg,
+                        color: layered.iconColor ?? fg,
                       ),
                       child: icon,
                     ),
@@ -472,4 +602,43 @@ class CyberdeckIconButton extends StatelessWidget {
         DiagnosticsProperty<bool>('isSelected', isSelected, defaultValue: null),
       );
   }
+}
+
+/// Cyberdeck's state tones for a style from single values
+/// ([CyberdeckButton.styleFrom], `RawStyle.from`): a block's fill lifts
+/// toward white on a hover and sinks toward black on a press, by more on a
+/// dark fill than a light one, as Cyberdeck's own blocks do; focus is the
+/// corner pips, so it tints nothing; the ink is as given. Disabled, both
+/// fade to 38 %. No wash goes over the face.
+///
+/// ```dart
+/// RawStyle.from(fill: const Color(0xFF00E5FF), tones: const CyberdeckStateTones())
+/// ```
+class CyberdeckStateTones extends RawStateTones {
+  /// Cyberdeck's tones.
+  const CyberdeckStateTones();
+
+  static Color _faded(Color color, Set<WidgetState> states) =>
+      states.contains(WidgetState.disabled)
+      ? color.withValues(alpha: color.a * 0.38)
+      : color;
+
+  @override
+  Color fill(Color base, Set<WidgetState> states) {
+    if (states.contains(WidgetState.disabled)) return _faded(base, states);
+    final light = base.computeLuminance() > 0.25;
+    if (states.contains(WidgetState.pressed)) {
+      return cyberdeckMix(base, const Color(0xFF000000), light ? 0.10 : 0.18);
+    }
+    if (states.contains(WidgetState.hovered)) {
+      return cyberdeckMix(base, const Color(0xFFFFFFFF), light ? 0.10 : 0.08);
+    }
+    return base;
+  }
+
+  @override
+  Color foreground(Color base, Set<WidgetState> states) => _faded(base, states);
+
+  @override
+  Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }

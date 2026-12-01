@@ -11,18 +11,18 @@ Widget kitInventoryDemo(Brightness brightness) => Builder(
   builder: (context) {
     final page = CyberdeckScreen(
       topBar: CyberdeckAppBar(
-        title: 'Component inventory',
+        title: Text('Component inventory'),
         onBack: ModalRoute.of(context)?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
         readouts: [
           CyberdeckReadout(
-            label: 'Present',
-            value: '${cyberdeckInventory.presentCount}/89',
+            label: Text('Present'),
+            value: Text('${cyberdeckInventory.presentCount}/89'),
           ),
           CyberdeckReadout(
-            label: 'Absent',
-            value: '${cyberdeckInventory.absentCount}'.padLeft(2, '0'),
+            label: Text('Absent'),
+            value: Text('${cyberdeckInventory.absentCount}'.padLeft(2, '0')),
           ),
         ],
       ),

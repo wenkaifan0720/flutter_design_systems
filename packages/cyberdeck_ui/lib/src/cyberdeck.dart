@@ -12,6 +12,7 @@ export 'cyberdeck/charts.dart';
 export 'cyberdeck/choices.dart'
     hide CyberdeckCheckFace, CyberdeckRadioFace, CyberdeckSwitchFace;
 export 'cyberdeck/containers.dart';
+export 'cyberdeck/cut.dart' show CyberdeckCutBorder, CyberdeckDiamondBorder;
 export 'cyberdeck/feedback.dart';
 export 'cyberdeck/fonts.dart' hide cyberdeckRegisteredFamily;
 export 'cyberdeck/inputs.dart';
@@ -22,5 +23,5 @@ export 'cyberdeck/page_transitions.dart';
 export 'cyberdeck/pickers.dart';
 export 'cyberdeck/sliders.dart';
 export 'cyberdeck/text_field.dart';
-export 'cyberdeck/theme.dart' hide cyberdeckContrast;
+export 'cyberdeck/theme.dart';
 export 'cyberdeck/wayfinding.dart';

@@ -29,7 +29,7 @@ Widget _opener() => Builder(
     onPressed: () => showCyberdeckDialog<void>(
       context: context,
       builder: (dialog) => CyberdeckDialog(
-        title: 'Delete book?',
+        title: const Text('Delete book?'),
         actions: [
           CyberdeckButton(
             key: const ValueKey('keep'),

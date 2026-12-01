@@ -59,7 +59,10 @@ final _frames = <(String, Type, Widget Function())>[
   (
     'dialog',
     CyberdeckDialog,
-    () => CyberdeckDialog(title: 'Task', content: _column(_rows(field: true))),
+    () => CyberdeckDialog(
+      title: const Text('Task'),
+      content: _column(_rows(field: true)),
+    ),
   ),
   (
     'bottom sheet',
@@ -78,7 +81,7 @@ final _frames = <(String, Type, Widget Function())>[
     'disclosure',
     CyberdeckDisclosure,
     () => CyberdeckDisclosure(
-      title: 'More',
+      title: const Text('More'),
       initiallyExpanded: true,
       child: _column(_rows(field: true)),
     ),

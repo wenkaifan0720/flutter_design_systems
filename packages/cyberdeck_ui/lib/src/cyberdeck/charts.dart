@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cut.dart';
+import 'label.dart';
 import 'theme.dart';
 
 List<Color> _seriesPalette(CyberdeckColors c) => [
@@ -49,7 +50,13 @@ class CyberdeckLineChart extends StatelessWidget {
   /// Optional category labels along the x-axis.
   final List<String>? categories;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
+  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
+  /// `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -99,7 +106,13 @@ class CyberdeckBarChart extends StatelessWidget {
   /// Optional category labels along the x-axis.
   final List<String>? categories;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
+  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
+  /// `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -149,7 +162,13 @@ class CyberdeckAreaChart extends StatelessWidget {
   /// Optional category labels along the x-axis.
   final List<String>? categories;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle] and
+  /// [CyberdeckThemeData.cardStyle]: the frame's `fill`, `edge` or `side`,
+  /// `shape`, `corners` and `padding`; the axis words' `foreground` and
+  /// `textStyle`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -185,6 +204,7 @@ class CyberdeckSparkline extends StatelessWidget {
     this.width = 120,
     this.height = 36,
     this.color,
+    this.style,
   });
 
   /// Sequential numeric values.
@@ -202,12 +222,21 @@ class CyberdeckSparkline extends StatelessWidget {
   /// Optional stroke color override.
   final Color? color;
 
+  /// Overrides, over [CyberdeckThemeData.chartStyle]: `foreground` for the
+  /// line (under [color]), `side` width for its stroke, `padding`.
+  ///
+  /// Reads only `foreground`, `side` and `padding`.
+  final CyberdeckStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, theme.chartStyle], const {});
     final ink =
-        color ?? (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
+        color ??
+        layered.foreground ??
+        (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
     final series = [
       RawChartSeries(
         label: semanticLabel,
@@ -223,10 +252,16 @@ class CyberdeckSparkline extends StatelessWidget {
       child: RawChart(
         series: series,
         semanticLabel: semanticLabel,
-        padding: const EdgeInsets.all(CyberdeckSpacing.tight),
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(CyberdeckSpacing.tight),
         builder: (context, details) => CustomPaint(
           size: details.size,
-          painter: _SparklinePainter(details: details, color: ink),
+          painter: _SparklinePainter(
+            details: details,
+            color: ink,
+            stroke: layered.side?.width,
+          ),
         ),
       ),
     );
@@ -272,37 +307,54 @@ class CyberdeckDonutChart extends StatelessWidget {
   /// Inner hole radius fraction (`0` for solid pie, `0.56` default donut).
   final double holeRadius;
 
-  /// Optional center mono readout; defaults to the total value.
-  final String? centerLabel;
+  /// Optional center read-out, any widget, set in the read-out face;
+  /// defaults to the total value.
+  final Widget? centerLabel;
 
   /// Whether to show the slice legend alongside the donut.
   final bool showLegend;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
+  /// Overrides, over [CyberdeckThemeData.chartStyle]: `fill` for the
+  /// donut's ground, `edge` for the slices' seams, `foreground` and
+  /// `textStyle` for the read-outs, `padding`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
+    final layered = RawStyleOf([style, theme.chartStyle], const {});
     final inks = _seriesPalette(c);
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
-    final readout =
+    final Widget readout =
         centerLabel ??
-        (total == total.roundToDouble()
-            ? total.round().toString()
-            : total.toStringAsFixed(1));
+        Text(
+          total == total.roundToDouble()
+              ? total.round().toString()
+              : total.toStringAsFixed(1),
+        );
+    final words = cyberdeckTextOf(
+      theme.textTheme.mono.copyWith(
+        fontWeight: FontWeight.w700,
+        color: layered.foreground ?? c.ink,
+      ),
+      layered.textStyle,
+    );
     final donut = SizedBox.square(
       dimension: size,
       child: RawPieChart(
         slices: slices,
         semanticLabel: semanticLabel,
         holeRadius: holeRadius,
-        padding: const EdgeInsets.all(CyberdeckSpacing.small),
+        padding:
+            layered.padding(Directionality.of(context)) ??
+            const EdgeInsets.all(CyberdeckSpacing.small),
         builder: (context, details) {
           final active = details.active;
-          final label = active != null && active < details.slices.length
-              ? details.slices[active].label.toUpperCase()
+          final Widget label = active != null && active < details.slices.length
+              ? Text(details.slices[active].label.toUpperCase())
               : readout;
           return Stack(
             alignment: Alignment.center,
@@ -312,18 +364,12 @@ class CyberdeckDonutChart extends StatelessWidget {
                 painter: _DonutPainter(
                   details: details,
                   inks: inks,
-                  ground: c.surface,
-                  edge: c.edge,
+                  ground: layered.fill ?? c.surface,
+                  edge: layered.edge ?? c.edge,
                 ),
               ),
               if (holeRadius > 0.35)
-                Text(
-                  label,
-                  style: theme.textTheme.mono.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: c.ink,
-                  ),
-                ),
+                cyberdeckWords(context, label, style: words),
             ],
           );
         },
@@ -360,9 +406,12 @@ class CyberdeckDonutChart extends StatelessWidget {
                     Text(
                       '${slice.label.toUpperCase()}  '
                       '${slice.value == slice.value.roundToDouble() ? slice.value.round() : slice.value.toStringAsFixed(1)}',
-                      style: theme.textTheme.mono.copyWith(
-                        fontSize: 12,
-                        color: c.ink,
+                      style: cyberdeckTextOf(
+                        theme.textTheme.mono.copyWith(
+                          fontSize: 12,
+                          color: layered.foreground ?? c.ink,
+                        ),
+                        layered.textStyle,
                       ),
                     ),
                   ],
@@ -406,19 +455,26 @@ class _DeckCartesianChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.cardStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.chartStyle,
+      theme.cardStyle,
+    ], const {});
     final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
       shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
     final inks = _seriesPalette(c);
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: layered.fill ?? c.surface,
         shape: border.copyWith(
-          side: BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
+          side:
+              layered.side ??
+              BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
         ),
       ),
       child: SizedBox(
@@ -430,12 +486,14 @@ class _DeckCartesianChart extends StatelessWidget {
           categories: categories,
           // The value axis stands at the reading start: on the right in a
           // right-to-left app, where the x scale runs from the right too.
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            44,
-            CyberdeckSpacing.regular,
-            CyberdeckSpacing.regular,
-            28,
-          ),
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsetsDirectional.fromSTEB(
+                44,
+                CyberdeckSpacing.regular,
+                CyberdeckSpacing.regular,
+                28,
+              ),
           builder: (context, details) => CustomPaint(
             size: details.size,
             painter: _CartesianPainter(
@@ -443,9 +501,12 @@ class _DeckCartesianChart extends StatelessWidget {
               inks: inks,
               ruleColor: c.rule,
               axisColor: c.edge,
-              labelStyle: theme.textTheme.mono.copyWith(
-                fontSize: 11,
-                color: c.inkMuted,
+              labelStyle: cyberdeckTextOf(
+                theme.textTheme.mono.copyWith(
+                  fontSize: 11,
+                  color: layered.foreground ?? c.inkMuted,
+                ),
+                layered.textStyle,
               ),
               categories: categories,
               mode: mode,
@@ -665,10 +726,15 @@ class _CartesianPainter extends CustomPainter {
 }
 
 class _SparklinePainter extends CustomPainter {
-  const _SparklinePainter({required this.details, required this.color});
+  const _SparklinePainter({
+    required this.details,
+    required this.color,
+    this.stroke,
+  });
 
   final RawChartDetails details;
   final Color color;
+  final double? stroke;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -693,7 +759,7 @@ class _SparklinePainter extends CustomPainter {
       Paint()
         ..color = color
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.75,
+        ..strokeWidth = stroke ?? 1.75,
     );
     if (last != null) {
       drawDeckDiamond(canvas, last, 3.0, Paint()..color = color);
@@ -702,7 +768,7 @@ class _SparklinePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SparklinePainter old) =>
-      old.details != details || old.color != color;
+      old.details != details || old.color != color || old.stroke != stroke;
 }
 
 class _DonutPainter extends CustomPainter {

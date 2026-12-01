@@ -39,7 +39,7 @@ class _Frame extends StatelessWidget {
               CyberdeckPageRoute<void>(
                 builder: (context) => CyberdeckScreen(
                   topBar: CyberdeckAppBar(
-                    title: 'Pushed',
+                    title: Text('Pushed'),
                     onBack: () => Navigator.of(context).pop(),
                   ),
                   body: CyberdeckCard(

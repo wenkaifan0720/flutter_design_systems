@@ -3,6 +3,8 @@
 /// side with the active row selected.
 library;
 
+import 'dart:math' as math;
+
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -108,8 +110,8 @@ class _BooksPageState extends State<BooksPage> {
       children: [
         if (_showOfflineBanner) ...[
           CyberdeckBanner(
-            title: l10n.syncPausedTitle,
-            message: l10n.syncPausedBody,
+            title: Text(l10n.syncPausedTitle),
+            message: Text(l10n.syncPausedBody),
             tone: CyberdeckTagTone.warning,
             onDismiss: () => setState(() => _showOfflineBanner = false),
           ),
@@ -166,7 +168,7 @@ class _BooksPageState extends State<BooksPage> {
         ),
         const SizedBox(height: CyberdeckSpacing.large),
         CyberdeckTabBar(
-          tabs: l10n.bookTabs,
+          tabs: [for (final t in l10n.bookTabs) Text(t)],
           selectedIndex: tab,
           semanticLabel: l10n.booksByStatus,
           onChanged: (i) => setState(() => tab = i),
@@ -174,22 +176,23 @@ class _BooksPageState extends State<BooksPage> {
         const SizedBox(height: CyberdeckSpacing.small),
         if (shown.isNotEmpty)
           CyberdeckDataFrame(
-            // The widest tag (READING 62%, 100 px) on the 4 px grid.
-            trailingWidth: 104,
+            trailingWidth: _statusColumn(context, [
+              for (final book in shown) l10n.bookStatusTag(book),
+            ]),
             header: CyberdeckListHeader(
-              indexLabel: l10n.colNo,
-              titleLabel: l10n.colTitle,
-              trailingLabel: l10n.colStatus,
+              indexLabel: Text(l10n.colNo),
+              titleLabel: Text(l10n.colTitle),
+              trailingLabel: Text(l10n.colStatus),
             ),
             children: [
               for (var i = 0; i < shown.length; i++)
                 CyberdeckListTile(
-                  index: l10n.code(i + 1),
+                  index: Text(l10n.code(i + 1)),
                   title: Text(l10n.bookTitle(shown[i])),
                   subtitle: Text(l10n.bookAuthor(shown[i])),
                   selected: wide && activeBook?.id == shown[i].id,
                   trailing: CyberdeckTag(
-                    label: l10n.bookStatusTag(shown[i]),
+                    label: Text(l10n.bookStatusTag(shown[i])),
                     tone: shown[i].tone,
                   ),
                   showRule: i < shown.length - 1,
@@ -199,10 +202,12 @@ class _BooksPageState extends State<BooksPage> {
           )
         else
           CyberdeckEmptyState(
-            title: q.isEmpty ? l10n.emptyShelfTitle : l10n.noMatchTitle,
-            message: q.isEmpty
-                ? l10n.emptyShelfBody
-                : l10n.noMatchBody(_query.text.trim()),
+            title: Text(q.isEmpty ? l10n.emptyShelfTitle : l10n.noMatchTitle),
+            message: Text(
+              q.isEmpty
+                  ? l10n.emptyShelfBody
+                  : l10n.noMatchBody(_query.text.trim()),
+            ),
             action: q.isNotEmpty
                 ? CyberdeckButton(
                     onPressed: () => setState(() {
@@ -220,14 +225,17 @@ class _BooksPageState extends State<BooksPage> {
       title: l10n.appTitle,
       maxWidth: wide ? 1160 : 760,
       readouts: [
-        CyberdeckReadout(label: l10n.readoutIndex, value: 'SH-0042'),
         CyberdeckReadout(
-          label: l10n.readoutCatalog,
-          value: l10n.code(frame.books.length),
+          label: Text(l10n.readoutIndex),
+          value: Text('SH-0042'),
         ),
         CyberdeckReadout(
-          label: l10n.readoutGoal,
-          value: l10n.digits('$read/$goal'),
+          label: Text(l10n.readoutCatalog),
+          value: Text(l10n.code(frame.books.length)),
+        ),
+        CyberdeckReadout(
+          label: Text(l10n.readoutGoal),
+          value: Text(l10n.digits('$read/$goal')),
         ),
       ],
       actions: [
@@ -259,8 +267,8 @@ class _BooksPageState extends State<BooksPage> {
                         embedded: true,
                       )
                     : CyberdeckEmptyState(
-                        title: l10n.noBookSelectedTitle,
-                        message: l10n.noBookSelectedBody,
+                        title: Text(l10n.noBookSelectedTitle),
+                        message: Text(l10n.noBookSelectedBody),
                       ),
               ),
             ],
@@ -270,4 +278,34 @@ class _BooksPageState extends State<BooksPage> {
       ],
     );
   }
+}
+
+// The status column: the widest tag on the 4 px grid (READING 62%, 100 px
+// in Cyberdeck's own lettering, so 104), wider where a theme's lettering or
+// the words' scale sets the tags wider.
+double _statusColumn(BuildContext context, Iterable<String> words) {
+  final theme = CyberdeckTheme.of(context);
+  final caps = theme.textTheme.lettering.capitals;
+  var widest = 0.0;
+  for (final w in words) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: caps ? w.toUpperCase() : w,
+        style: theme.textTheme.tag,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    widest = math.max(widest, painter.width);
+    painter.dispose();
+  }
+  // The tag's mark and gap, its padding and its edges around the words.
+  final tag =
+      widest +
+      7 +
+      CyberdeckSpacing.tight +
+      2 * CyberdeckSpacing.small +
+      2 * theme.stroke;
+  return math.max(104, (tag / 4).ceil() * 4.0);
 }

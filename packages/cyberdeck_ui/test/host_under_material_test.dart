@@ -3,6 +3,7 @@
 // change as Cyberdeck's do, a toast and a dialog work, and a text field's
 // copy and paste menu has its words.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,14 +38,15 @@ void main() {
           builder: (context) => Column(
             children: [
               CyberdeckButton(
-                onPressed: () => showCyberdeckToast(context, 'Saved'),
+                onPressed: () =>
+                    showCyberdeckToast(context, const Text('Saved')),
                 child: const Text('Save'),
               ),
               CyberdeckButton(
                 onPressed: () => showCyberdeckDialog<void>(
                   context: context,
                   builder: (context) => CyberdeckDialog(
-                    title: 'Remove the book?',
+                    title: const Text('Remove the book?'),
                     actions: [
                       CyberdeckButton.primary(
                         onPressed: () => Navigator.of(context).pop(),
@@ -87,7 +89,7 @@ void main() {
         MaterialApp(
           builder: (context, child) => CyberdeckHost(child: child!),
           home: CyberdeckScreen(
-            topBar: const CyberdeckAppBar(title: 'Add'),
+            topBar: const CyberdeckAppBar(title: Text('Add')),
             body: CyberdeckTextField(
               labelText: 'Title',
               controller: controller,
@@ -112,4 +114,36 @@ void main() {
       TargetPlatform.iOS,
     }),
   );
+
+  for (final b in Brightness.values) {
+    testWidgets('CyberdeckHost paints its ground under a MaterialApp by '
+        '${b.name}', (tester) async {
+      tester.view.physicalSize = const Size(200, 200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final key = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: key,
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            builder: (context, child) =>
+                CyberdeckHost(brightness: b, child: child!),
+            home: const SizedBox.expand(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final alpha = await tester.runAsync(() async {
+        final image =
+            await (key.currentContext!.findRenderObject()!
+                    as RenderRepaintBoundary)
+                .toImage();
+        final raw = await image.toByteData();
+        image.dispose();
+        return raw!.getUint8(100 * 200 * 4 + 100 * 4 + 3);
+      });
+      expect(alpha, 255);
+    });
+  }
 }

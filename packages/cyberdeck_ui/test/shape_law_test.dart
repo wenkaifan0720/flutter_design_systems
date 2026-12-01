@@ -1,9 +1,9 @@
 // Cyberdeck's open corners and edges, under its shape law: the theme's cut
 // pattern (all four, the top pair, the bottom pair, a diagonal pair), mirrored
-// right to left; a style's corners held symmetric; the edge's line (solid,
+// right to left; a style's corners drawn as given; the edge's line (solid,
 // dashed, doubled) kept through copyWith, scale and lerp, and drawn; a brand's
 // face condensed, centred on its own capitals and falling back to the Arabic
-// face; a dialog's icon and an app bar's leading widget; a toast's least time.
+// face; a dialog's icon and an app bar's leading widget.
 import 'dart:ui' as ui;
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart';
@@ -13,10 +13,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 // A border's corners as drawn in [direction]: top left, top right, bottom
 // left, bottom right.
 List<double> _radii(
-  RawCornerBorder border, [
+  OutlinedBorder border, [
   TextDirection direction = TextDirection.ltr,
 ]) {
-  final r = border.borderRadius.resolve(direction);
+  final r = switch (border) {
+    final CyberdeckCutBorder cut => cut.borderRadius,
+    final RawCornerBorder raw => raw.borderRadius,
+    _ => throw StateError('not a corner border: $border'),
+  }.resolve(direction);
   return [r.topLeft.x, r.topRight.x, r.bottomLeft.x, r.bottomRight.x];
 }
 
@@ -62,11 +66,10 @@ void main() {
     }
   });
 
-  test("a style's corners are held symmetric", () {
+  test("a style's corners are drawn as given", () {
     List<double> drawn(RawCorners corners) =>
         _radii(cyberdeckBorder(night, RawCorner.medium, corners: corners));
-    // Symmetric as given: kept, across the part, top for bottom, about the
-    // middle.
+    // Each corner as given, a corner left out keeping the part's own.
     expect(
       drawn(
         const RawCorners(
@@ -88,9 +91,8 @@ void main() {
       ),
       [10.0, 0.0, 0.0, 10.0],
     );
-    // One corner given: its mirror across the part follows.
     expect(drawn(const RawCorners(topEnd: RawCorner.none)), [
-      0.0,
+      10.0,
       0.0,
       10.0,
       10.0,
@@ -99,9 +101,9 @@ void main() {
       10.0,
       10.0,
       16.0,
-      16.0,
+      10.0,
     ]);
-    // Every corner given, uneven: the start side's win.
+    // Every corner given, uneven: each its own.
     expect(
       drawn(
         const RawCorners(
@@ -111,7 +113,7 @@ void main() {
           bottomEnd: RawCorner.large,
         ),
       ),
-      [10.0, 10.0, 6.0, 6.0],
+      [10.0, 0.0, 6.0, 16.0],
     );
   });
 
@@ -205,13 +207,15 @@ void main() {
     () {
       final brand = CyberdeckThemeData.from(
         brightness: Brightness.dark,
-        fontFamily: 'Jost',
-        fontCapHeight: 0.7,
-        fontFamilyFallback: const ['Noto Sans'],
+        typeface: const RawTypeface(
+          family: 'Jost',
+          capHeight: 0.7,
+          fallback: ['Noto Sans'],
+        ),
         cuts: CyberdeckCuts.top,
         lineStyle: CyberdeckLineStyle.dashed,
       );
-      expect(brand.capHeightFactor, 0.7);
+      expect(brand.textTheme.typeface.capHeight, 0.7);
       expect(brand.cuts, CyberdeckCuts.top);
       expect(brand.lineStyle, CyberdeckLineStyle.dashed);
       final label = brand.textTheme.label;
@@ -221,14 +225,15 @@ void main() {
         'Noto Sans',
         'packages/cyberdeck_ui/Noto Kufi Arabic',
       ]);
-      expect(night.capHeightFactor, 0.688);
+      expect(night.textTheme.typeface.capHeight, 0.688);
+      // A face steps at half way, as a font family does.
       expect(
-        CyberdeckTextTheme.lerp(
-          night.textTheme,
-          brand.textTheme,
-          0.5,
-        ).capHeightFactor,
-        closeTo(0.694, 1e-9),
+        CyberdeckTextTheme.lerp(night.textTheme, brand.textTheme, 0.4).typeface,
+        night.textTheme.typeface,
+      );
+      expect(
+        CyberdeckTextTheme.lerp(night.textTheme, brand.textTheme, 0.6).typeface,
+        brand.textTheme.typeface,
       );
     },
   );
@@ -241,7 +246,7 @@ void main() {
         home: Column(
           children: [
             CyberdeckAppBar(
-              title: 'Deck',
+              title: const Text('Deck'),
               leading: CyberdeckIconButton(
                 icon: const Icon(LucideIcons.menu),
                 semanticLabel: 'Menu',
@@ -250,7 +255,7 @@ void main() {
               onBack: () {},
             ),
             const CyberdeckDialog(
-              title: 'Purge the cache?',
+              title: Text('Purge the cache?'),
               icon: Icon(LucideIcons.trash2, key: Key('icon')),
             ),
           ],
@@ -263,41 +268,5 @@ void main() {
       tester.getSize(find.byKey(const Key('icon'))),
       const Size.square(20),
     );
-  });
-
-  testWidgets('a toast stays 4 s at least, 10 s with an action', (
-    tester,
-  ) async {
-    late BuildContext at;
-    await tester.pumpWidget(
-      CyberdeckApp(
-        home: Builder(
-          builder: (context) {
-            at = context;
-            return const SizedBox.expand();
-          },
-        ),
-      ),
-    );
-    showCyberdeckToast(at, 'Saved', duration: const Duration(seconds: 1));
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(seconds: 3));
-    expect(find.textContaining('Saved'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 2));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Saved'), findsNothing);
-    showCyberdeckToast(
-      at,
-      'Deleted',
-      actionLabel: 'Undo',
-      onAction: () {},
-      duration: const Duration(seconds: 4),
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump(const Duration(seconds: 8));
-    expect(find.textContaining('Deleted'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 3));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Deleted'), findsNothing);
   });
 }

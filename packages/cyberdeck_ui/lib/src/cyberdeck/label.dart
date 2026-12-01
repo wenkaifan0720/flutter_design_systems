@@ -5,11 +5,14 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// [child] in capitals when it is a [Text] of a string, in either reading
+/// [child] in capitals when it is a [Text] of a string and the theme's
+/// lettering sets capitals ([CyberdeckLettering.capitals]), in either reading
 /// direction (a script without capitals, as Arabic and Hebrew, keeps its
-/// letters); a screen reader still hears the words as written.
+/// letters); a screen reader still hears the words as written. Any other
+/// widget is laid out as given.
 Widget cyberdeckCaps(BuildContext context, Widget child) {
   if (child is! Text || child.data == null) return child;
+  if (!CyberdeckTheme.of(context).textTheme.lettering.capitals) return child;
   final words = child.data!;
   return Text(
     words.toUpperCase(),
@@ -23,6 +26,64 @@ Widget cyberdeckCaps(BuildContext context, Widget child) {
     semanticsLabel: child.semanticsLabel ?? words,
   );
 }
+
+/// An entry's words ([label]) in [style], or its own widget ([own], a
+/// ui_core entry's `labelWidget`) with [style] the default for any [Text]
+/// inside it.
+///
+/// ```dart
+/// cyberdeckEntryLabel(entry.label, entry.labelWidget, style: theme.textTheme.body)
+/// ```
+Widget cyberdeckEntryLabel(String label, Widget? own, {TextStyle? style}) =>
+    own == null
+    ? Text(label, style: style)
+    : DefaultTextStyle.merge(style: style, child: own);
+
+/// [child] set in [style]: a [Text] of a string in the look's lettering
+/// (capitals when [caps] and [CyberdeckLettering.capitals]); any other widget
+/// laid out as given, [style] the default for any [Text] inside it. The
+/// other values are the words' defaults, as a [DefaultTextStyle]'s: over
+/// the ones around when [inherit], in their place when not.
+Widget cyberdeckWords(
+  BuildContext context,
+  Widget child, {
+  required TextStyle style,
+  bool caps = false,
+  bool inherit = true,
+  int? maxLines,
+  TextOverflow? overflow,
+  TextAlign? textAlign,
+  bool? softWrap,
+}) {
+  final words = caps ? cyberdeckCaps(context, child) : child;
+  if (!inherit) {
+    return DefaultTextStyle(
+      style: style,
+      maxLines: maxLines,
+      overflow: overflow ?? TextOverflow.clip,
+      textAlign: textAlign,
+      softWrap: softWrap ?? true,
+      child: words,
+    );
+  }
+  return DefaultTextStyle.merge(
+    style: style,
+    maxLines: maxLines,
+    overflow: overflow,
+    textAlign: textAlign,
+    softWrap: softWrap,
+    child: words,
+  );
+}
+
+/// The words of [slot] when it is a [Text], for a screen reader's label.
+String? cyberdeckWordsOf(Widget? slot) => slot is Text
+    ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
+    : null;
+
+/// [base] with a part's own text style over it ([RawStyle.textStyle]).
+TextStyle cyberdeckTextOf(TextStyle base, TextStyle? own) =>
+    own == null ? base : base.merge(own);
 
 /// [style] as a label in [context]: right to left, its tracking dropped.
 TextStyle cyberdeckLabelStyle(BuildContext context, TextStyle style) =>
@@ -42,6 +103,7 @@ class CyberdeckLabel extends StatelessWidget {
     this.icon,
     this.trailing,
     this.iconSize = 18,
+    this.iconColor,
     this.gap = CyberdeckSpacing.small,
     this.caps = true,
   });
@@ -64,6 +126,9 @@ class CyberdeckLabel extends StatelessWidget {
   /// The glyphs' size.
   final double iconSize;
 
+  /// The glyphs' ink; null: [color].
+  final Color? iconColor;
+
   /// The space between glyph and words.
   final double gap;
 
@@ -79,13 +144,13 @@ class CyberdeckLabel extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.center,
       child: RawCapCenter(
-        capHeightFactor: theme.capHeightFactor,
+        capHeightFactor: theme.textTheme.typeface.capHeight,
         child: caps ? cyberdeckCaps(context, child) : child,
       ),
     );
     return IconTheme.merge(
       data: IconThemeData(
-        color: color,
+        color: iconColor ?? color,
         size: MediaQuery.textScalerOf(context).scale(iconSize),
       ),
       child: Row(

@@ -203,7 +203,10 @@ void main() {
                   semanticLabel: 'Search',
                   onPressed: () => iconTaps++,
                 ),
-                CyberdeckLink(label: 'Docs', onPressed: () => linkTaps++),
+                CyberdeckLink(
+                  label: const Text('Docs'),
+                  onPressed: () => linkTaps++,
+                ),
                 const CyberdeckKbd(keys: ['Ctrl', 'K']),
               ],
             ),
@@ -255,7 +258,7 @@ void main() {
         await tester.pumpWidget(
           _wrap(
             CyberdeckSplitButton(
-              label: 'Publish',
+              label: const Text('Publish'),
               onPressed: () => primary++,
               actions: [
                 RawSplitAction(label: 'Save draft', onPressed: () => draft++),
@@ -412,8 +415,8 @@ void main() {
               labelText: 'Shelf',
               value: chosen,
               items: const [
-                CyberdeckSelectItem(value: 'fiction', label: 'Fiction'),
-                CyberdeckSelectItem(value: 'essay', label: 'Essay'),
+                CyberdeckSelectItem(value: 'fiction', label: Text('Fiction')),
+                CyberdeckSelectItem(value: 'essay', label: Text('Essay')),
               ],
               onChanged: (v) => setState(() => chosen = v),
             ),
@@ -503,8 +506,8 @@ void main() {
                   ),
                   CyberdeckSegmentedButton<String>(
                     segments: const [
-                      CyberdeckSegment(value: 'full', label: 'Full'),
-                      CyberdeckSegment(value: 'plain', label: 'Plain'),
+                      CyberdeckSegment(value: 'full', label: Text('Full')),
+                      CyberdeckSegment(value: 'plain', label: Text('Plain')),
                     ],
                     value: seg,
                     onChanged: (v) => setState(() => seg = v),
@@ -519,8 +522,8 @@ void main() {
                     onChanged: (v) => setState(() => rating = v),
                   ),
                   CyberdeckFileUpload(
-                    title: 'Import CSV',
-                    buttonLabel: 'Choose file',
+                    title: const Text('Import CSV'),
+                    buttonLabel: const Text('Choose file'),
                     onPick: () => setState(() => pickedFile++),
                   ),
                   const CyberdeckFormField(
@@ -572,7 +575,7 @@ void main() {
                     onChanged: (v) => setState(() => range = v),
                   ),
                   const CyberdeckMeter(
-                    label: 'Goal',
+                    label: Text('Goal'),
                     value: 0.7,
                     valueText: '17/24',
                   ),
@@ -661,7 +664,11 @@ void main() {
                   onChanged: (_) {},
                 ),
                 CyberdeckWheelPicker(
-                  items: const ['12 books', '24 books', '36 books'],
+                  items: const [
+                    Text('12 books'),
+                    Text('24 books'),
+                    Text('36 books'),
+                  ],
                   selectedIndex: 1,
                   onChanged: (_) {},
                 ),
@@ -695,10 +702,10 @@ void main() {
                   CyberdeckBreadcrumb(
                     items: [
                       CyberdeckBreadcrumbItem(
-                        label: 'Shelf',
+                        label: const Text('Shelf'),
                         onPressed: () => rootTapped++,
                       ),
-                      const CyberdeckBreadcrumbItem(label: 'Piranesi'),
+                      const CyberdeckBreadcrumbItem(label: Text('Piranesi')),
                     ],
                   ),
                   CyberdeckPagination(
@@ -709,8 +716,8 @@ void main() {
                   const CyberdeckStepProgress(
                     currentStep: 1,
                     steps: [
-                      CyberdeckStep(label: 'Details'),
-                      CyberdeckStep(label: 'Shelf'),
+                      CyberdeckStep(label: Text('Details')),
+                      CyberdeckStep(label: Text('Shelf')),
                     ],
                   ),
                   CyberdeckPageDots(
@@ -783,7 +790,7 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const CyberdeckDisclosure(
-                  title: 'Metadata',
+                  title: Text('Metadata'),
                   child: Text('Bloomsbury'),
                 ),
                 CyberdeckDataTable<String>(
@@ -824,15 +831,15 @@ void main() {
                 children: [
                   if (!dismissed)
                     CyberdeckBanner(
-                      title: 'Offline',
-                      message: 'Cached books only.',
+                      title: const Text('Offline'),
+                      message: const Text('Cached books only.'),
                       tone: CyberdeckTagTone.warning,
                       onDismiss: () => setState(() => dismissed = true),
                     ),
                   CyberdeckButton(
                     onPressed: () => showCyberdeckSideSheet<void>(
                       context: context,
-                      title: 'Filters',
+                      title: const Text('Filters'),
                       builder: (_) => const Text('Filter body'),
                     ),
                     child: const Text('Open side'),
@@ -840,10 +847,10 @@ void main() {
                   CyberdeckButton(
                     onPressed: () => showCyberdeckActionSheet(
                       context: context,
-                      title: 'Choices',
+                      title: const Text('Choices'),
                       actions: [
                         CyberdeckActionSheetItem(
-                          label: 'Archive',
+                          label: const Text('Archive'),
                           onPressed: () {},
                         ),
                       ],
@@ -853,7 +860,7 @@ void main() {
                   CyberdeckMenu(
                     items: [
                       CyberdeckMenuItem(
-                        label: 'Rename',
+                        label: const Text('Rename'),
                         onPressed: () => menuRan++,
                       ),
                     ],
@@ -864,8 +871,8 @@ void main() {
                   ),
                   const CyberdeckStatusView(
                     kind: CyberdeckStatusKind.success,
-                    title: 'Synced',
-                    message: 'Ready.',
+                    title: Text('Synced'),
+                    message: Text('Ready.'),
                   ),
                   const CyberdeckLineChart(
                     semanticLabel: 'Line',

@@ -29,39 +29,42 @@ class SettingsPage extends StatelessWidget {
 
     final appearance = <Widget>[
       CyberdeckSectionHeader(
-        index: l10n.code(1),
-        title: l10n.sectionAppearance,
+        index: Text(l10n.code(1)),
+        title: Text(l10n.sectionAppearance),
       ),
-      CyberdeckFieldLabel(l10n.labelTheme),
+      CyberdeckFieldLabel(Text(l10n.labelTheme)),
       CyberdeckSegmentedButton<Brightness?>(
         segments: [
-          CyberdeckSegment(value: null, label: l10n.themeSystem),
-          CyberdeckSegment(value: Brightness.light, label: l10n.themeDay),
-          CyberdeckSegment(value: Brightness.dark, label: l10n.themeNight),
+          CyberdeckSegment(value: null, label: Text(l10n.themeSystem)),
+          CyberdeckSegment(value: Brightness.light, label: Text(l10n.themeDay)),
+          CyberdeckSegment(
+            value: Brightness.dark,
+            label: Text(l10n.themeNight),
+          ),
         ],
         value: prefs.brightness,
         semanticLabel: l10n.labelTheme,
         onChanged: (v) => prefs.update((p) => p.brightness = v),
       ),
       const SizedBox(height: CyberdeckSpacing.regular),
-      CyberdeckFieldLabel(l10n.labelLanguage),
+      CyberdeckFieldLabel(Text(l10n.labelLanguage)),
       CyberdeckSegmentedButton<String>(
         segments: const [
-          CyberdeckSegment(value: 'en', label: 'English'),
-          CyberdeckSegment(value: 'ar', label: 'العربية'),
+          CyberdeckSegment(value: 'en', label: Text('English')),
+          CyberdeckSegment(value: 'ar', label: Text('العربية')),
         ],
         value: prefs.locale.languageCode == 'ar' ? 'ar' : 'en',
         semanticLabel: l10n.labelLanguage,
         onChanged: (code) => prefs.setLocale(Locale(code)),
       ),
       const SizedBox(height: CyberdeckSpacing.regular),
-      CyberdeckFieldLabel(l10n.labelPalette),
+      CyberdeckFieldLabel(Text(l10n.labelPalette)),
       CyberdeckDataFrame(
         trailingWidth: 48,
         header: CyberdeckListHeader(
-          indexLabel: l10n.colId,
-          titleLabel: l10n.labelPalette,
-          trailingLabel: l10n.colActive,
+          indexLabel: Text(l10n.colId),
+          titleLabel: Text(l10n.labelPalette),
+          trailingLabel: Text(l10n.colActive),
         ),
         children: [
           for (var i = 0; i < shelfPalettes.length; i++)
@@ -70,7 +73,7 @@ class SettingsPage extends StatelessWidget {
                 final p = shelfPalettes[i];
                 final selected = p.id == prefs.palette;
                 return CyberdeckListTile(
-                  index: l10n.code(i + 1),
+                  index: Text(l10n.code(i + 1)),
                   leading: _Swatches(
                     p.swatchesFor(brightness),
                     keyline: selected ? theme.colors.onFill : null,
@@ -88,21 +91,24 @@ class SettingsPage extends StatelessWidget {
     ];
 
     final effects = <Widget>[
-      CyberdeckSectionHeader(index: l10n.code(2), title: l10n.sectionEffects),
-      CyberdeckFieldLabel(l10n.labelPreset),
+      CyberdeckSectionHeader(
+        index: Text(l10n.code(2)),
+        title: Text(l10n.sectionEffects),
+      ),
+      CyberdeckFieldLabel(Text(l10n.labelPreset)),
       CyberdeckSegmentedButton<CyberdeckEffects?>(
         segments: [
           CyberdeckSegment(
             value: CyberdeckEffects.full,
-            label: l10n.presetFull,
+            label: Text(l10n.presetFull),
           ),
           CyberdeckSegment(
             value: CyberdeckEffects.quiet,
-            label: l10n.presetQuiet,
+            label: Text(l10n.presetQuiet),
           ),
           CyberdeckSegment(
             value: CyberdeckEffects.plain,
-            label: l10n.presetPlain,
+            label: Text(l10n.presetPlain),
           ),
         ],
         value: prefs.effects == CyberdeckEffects.full
@@ -118,12 +124,15 @@ class SettingsPage extends StatelessWidget {
         },
       ),
       const SizedBox(height: CyberdeckSpacing.regular),
-      CyberdeckFieldLabel(l10n.labelBackgroundGrid),
+      CyberdeckFieldLabel(Text(l10n.labelBackgroundGrid)),
       CyberdeckSegmentedButton<CyberdeckGrid>(
         segments: [
-          CyberdeckSegment(value: CyberdeckGrid.on, label: l10n.gridOn),
-          CyberdeckSegment(value: CyberdeckGrid.faint, label: l10n.gridFaint),
-          CyberdeckSegment(value: CyberdeckGrid.off, label: l10n.gridOff),
+          CyberdeckSegment(value: CyberdeckGrid.on, label: Text(l10n.gridOn)),
+          CyberdeckSegment(
+            value: CyberdeckGrid.faint,
+            label: Text(l10n.gridFaint),
+          ),
+          CyberdeckSegment(value: CyberdeckGrid.off, label: Text(l10n.gridOff)),
         ],
         value: prefs.effects.grid,
         semanticLabel: l10n.labelBackgroundGrid,
@@ -180,7 +189,10 @@ class SettingsPage extends StatelessWidget {
     ];
 
     final reading = <Widget>[
-      CyberdeckSectionHeader(index: l10n.code(3), title: l10n.sectionReading),
+      CyberdeckSectionHeader(
+        index: Text(l10n.code(3)),
+        title: Text(l10n.sectionReading),
+      ),
       Row(
         children: [
           Expanded(child: Text(l10n.labelYearlyGoal, style: t.bodyStrong)),
@@ -208,7 +220,7 @@ class SettingsPage extends StatelessWidget {
         onChanged: (v) => prefs.update((p) => p.showFinished = v),
       ),
       const SizedBox(height: CyberdeckSpacing.regular),
-      CyberdeckFieldLabel(l10n.labelDefaultShelf),
+      CyberdeckFieldLabel(Text(l10n.labelDefaultShelf)),
       CyberdeckRadioGroup<String>(
         options: const ['fiction', 'essays', 'poetry'],
         groupValue: prefs.defaultShelf,
@@ -220,7 +232,10 @@ class SettingsPage extends StatelessWidget {
     ];
 
     final shelfData = <Widget>[
-      CyberdeckSectionHeader(index: l10n.code(4), title: l10n.sectionShelfData),
+      CyberdeckSectionHeader(
+        index: Text(l10n.code(4)),
+        title: Text(l10n.sectionShelfData),
+      ),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: CyberdeckButton(
@@ -237,18 +252,20 @@ class SettingsPage extends StatelessWidget {
       maxWidth: wide ? 1160 : 760,
       readouts: [
         CyberdeckReadout(
-          label: l10n.readoutMode,
-          value: l10n.modeValue(brightness),
+          label: Text(l10n.readoutMode),
+          value: Text(l10n.modeValue(brightness)),
         ),
         CyberdeckReadout(
-          label: l10n.readoutPalette,
-          value: l10n.isArabic
-              ? l10n.paletteName(activePalette.id, activePalette.label)
-              : prefs.palette.toUpperCase(),
+          label: Text(l10n.readoutPalette),
+          value: Text(
+            l10n.isArabic
+                ? l10n.paletteName(activePalette.id, activePalette.label)
+                : prefs.palette.toUpperCase(),
+          ),
         ),
         CyberdeckReadout(
-          label: l10n.readoutGoal,
-          value: l10n.digits(prefs.goal.round()),
+          label: Text(l10n.readoutGoal),
+          value: Text(l10n.digits(prefs.goal.round())),
         ),
       ],
       children: [

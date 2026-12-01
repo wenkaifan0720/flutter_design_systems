@@ -171,8 +171,8 @@ class _ShelfAppState extends State<ShelfApp> {
     setState(() => books.remove(book));
     showCyberdeckToast(
       context,
-      'Deleted “${book.title}”',
-      actionLabel: 'Undo',
+      Text('Deleted “${book.title}”'),
+      actionLabel: Text('Undo'),
       onAction: () => setState(() => books.insert(at, book)),
     );
   }
@@ -185,11 +185,14 @@ class _ShelfAppState extends State<ShelfApp> {
     supportedLocales: const [Locale('en'), Locale('ar')],
     home: CyberdeckScaffold.branches(
       destinations: const [
-        CyberdeckDestination(icon: Icon(LucideIcons.library), label: 'Books'),
-        CyberdeckDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
+        CyberdeckDestination(
+          icon: Icon(LucideIcons.library),
+          label: Text('Books'),
+        ),
+        CyberdeckDestination(icon: Icon(LucideIcons.plus), label: Text('Add')),
         CyberdeckDestination(
           icon: Icon(LucideIcons.settings),
-          label: 'Settings',
+          label: Text('Settings'),
         ),
       ],
       selectedIndex: place,
@@ -281,7 +284,7 @@ class _Books extends StatelessWidget {
   );
 
   Widget _list(BuildContext context, Book? open) => CyberdeckScreen(
-    topBar: const CyberdeckAppBar(title: 'Shelf'),
+    topBar: const CyberdeckAppBar(title: Text('Shelf')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -290,7 +293,7 @@ class _Books extends StatelessWidget {
             title: Text(book.title),
             subtitle: Text(book.author),
             trailing: CyberdeckTag(
-              label: book.status.label,
+              label: Text(book.status.label),
               tone: book.status.tone,
             ),
             selected: book == open,
@@ -358,7 +361,7 @@ class _BookFormState extends State<_BookForm> {
       notes: notes.text.trim(),
     );
     widget.onSave(next);
-    showCyberdeckToast(context, 'Saved “${next.title}”');
+    showCyberdeckToast(context, Text('Saved “${next.title}”'));
   }
 
   void _revert() {
@@ -377,7 +380,7 @@ class _BookFormState extends State<_BookForm> {
   @override
   Widget build(BuildContext context) => CyberdeckScreen(
     topBar: CyberdeckAppBar(
-      title: widget.book.title,
+      title: Text(widget.book.title),
       // The open book's Delete stands in its bar; on a phone the book's own
       // page has it.
       actions: [
@@ -420,7 +423,7 @@ class _BookFormState extends State<_BookForm> {
           value: status,
           items: [
             for (final status in Status.values)
-              CyberdeckSelectItem(value: status, label: status.label),
+              CyberdeckSelectItem(value: status, label: Text(status.label)),
           ],
           onChanged: (value) => setState(() => status = value),
         ),
@@ -455,7 +458,7 @@ Future<bool> confirmDelete(BuildContext context, Book book) async {
   final yes = await showCyberdeckDialog<bool>(
     context: context,
     builder: (context) => CyberdeckDialog(
-      title: 'Delete “${book.title}”?',
+      title: Text('Delete “${book.title}”?'),
       isDestructiveAction: true,
       content: const Text('The book leaves your shelf.'),
       actions: [
@@ -483,7 +486,7 @@ class _BookPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CyberdeckScreen(
     topBar: CyberdeckAppBar(
-      title: book.title,
+      title: Text(book.title),
       onBack: () => Navigator.of(context).pop(),
       actions: [
         CyberdeckIconButton(
@@ -534,7 +537,7 @@ class _AddBookState extends State<_AddBook> {
 
   @override
   Widget build(BuildContext context) => CyberdeckScreen(
-    topBar: const CyberdeckAppBar(title: 'Add book'),
+    topBar: const CyberdeckAppBar(title: Text('Add book')),
     footer: Align(
       alignment: AlignmentDirectional.centerEnd,
       child: CyberdeckButton.primary(
@@ -581,22 +584,22 @@ class _Settings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CyberdeckScreen(
-    topBar: const CyberdeckAppBar(title: 'Settings'),
+    topBar: const CyberdeckAppBar(title: Text('Settings')),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const CyberdeckFieldLabel('Theme'),
+        const CyberdeckFieldLabel(Text('Theme')),
         CyberdeckSegmentedButton<Brightness?>(
           segments: const [
-            CyberdeckSegment(value: null, label: 'System'),
-            CyberdeckSegment(value: Brightness.light, label: 'Day'),
-            CyberdeckSegment(value: Brightness.dark, label: 'Night'),
+            CyberdeckSegment(value: null, label: Text('System')),
+            CyberdeckSegment(value: Brightness.light, label: Text('Day')),
+            CyberdeckSegment(value: Brightness.dark, label: Text('Night')),
           ],
           value: brightness,
           semanticLabel: 'Theme',
           onChanged: onBrightness,
         ),
-        const CyberdeckSectionHeader(title: 'Palette'),
+        const CyberdeckSectionHeader(title: Text('Palette')),
         // Each palette by its name, its inks after it.
         CyberdeckRadioGroup<RawNamedPalette>(
           options: shelfPalettes,

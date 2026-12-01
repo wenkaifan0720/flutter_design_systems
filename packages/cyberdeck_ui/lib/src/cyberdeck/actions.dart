@@ -6,14 +6,14 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'cut.dart';
 import 'label.dart';
 import 'theme.dart';
 
 /// A horizontal or wrapping toolbar of related Cyberdeck actions framed on a
-/// quiet cut bar. Reads [CyberdeckThemeData.cardStyle].
+/// quiet cut bar. Reads [CyberdeckThemeData.buttonGroupStyle] and
+/// [CyberdeckThemeData.cardStyle].
 ///
 /// ```dart
 /// CyberdeckButtonGroup(children: [CyberdeckButton(onPressed: () {}, child: const Text('Copy'))])
@@ -37,7 +37,11 @@ class CyberdeckButtonGroup extends StatelessWidget {
   /// Whether to wrap the strip in a flat cut tray.
   final bool framed;
 
-  /// Overrides for the optional tray, over [CyberdeckThemeData.cardStyle].
+  /// Overrides for the optional tray, over
+  /// [CyberdeckThemeData.buttonGroupStyle] and [CyberdeckThemeData.cardStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -51,23 +55,36 @@ class CyberdeckButtonGroup extends StatelessWidget {
     if (!framed) return row;
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.cardStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.buttonGroupStyle,
+      theme.cardStyle,
+    ], const {});
     final border = cyberdeckBorder(
       theme,
       RawCorner.medium,
       corners: layered.corners,
       shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: layered.fill ?? c.surface,
-        shape: border.copyWith(
-          side: BorderSide(color: layered.edge ?? c.rule, width: theme.stroke),
+    return cyberdeckSized(
+      layered,
+      DecoratedBox(
+        decoration: ShapeDecoration(
+          color: layered.fill ?? c.surface,
+          shape: cyberdeckEdged(
+            border,
+            layered.side,
+            color: layered.edge ?? c.rule,
+            width: theme.stroke,
+          ),
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(CyberdeckSpacing.small),
-        child: row,
+        child: Padding(
+          padding:
+              layered.padding(Directionality.of(context)) ??
+              const EdgeInsets.all(CyberdeckSpacing.small),
+          child: row,
+        ),
       ),
     );
   }
@@ -82,8 +99,10 @@ class CyberdeckButtonGroup extends StatelessWidget {
 }
 
 /// A multi- or single-select group of flat cut toggle buttons on ui_core's
-/// [RawSegmentedButton]. Chosen options invert into the fill ink; keyboard
-/// focus draws corner pips on the active option. Reads
+/// [RawSegmentedButton]. Chosen options are marked as
+/// [CyberdeckThemeData.selection] says (inverted into the fill ink by
+/// default); keyboard focus draws corner pips on the active option. Reads
+/// [CyberdeckThemeData.toggleGroupStyle] and
 /// [CyberdeckThemeData.segmentedButtonStyle].
 ///
 /// ```dart
@@ -97,6 +116,7 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
     required this.selected,
     required this.onSelectionChanged,
     this.labelOf,
+    this.itemBuilder,
     this.iconOf,
     this.multiSelectionEnabled = true,
     this.emptySelectionAllowed = true,
@@ -113,8 +133,14 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
   /// Called with the updated selection; null disables the group.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Text label for each option; defaults to `value.toString()`.
+  /// Each option's words, for a screen reader and, without [itemBuilder], on
+  /// the option; defaults to `value.toString()`.
   final String Function(T value)? labelOf;
+
+  /// Builds an option's content in its states; a [Text] of [labelOf]'s words
+  /// when null. A [Text] is set in the label's capitals.
+  final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
+  itemBuilder;
 
   /// An option's leading icon, any widget, sized and inked by the option's
   /// `IconTheme`; null for none.
@@ -130,6 +156,11 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.segmentedButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -150,27 +181,35 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
         children: items,
       ),
       itemBuilder: (context, value, states) {
-        final on = states.contains(WidgetState.selected);
+        final selected = states.contains(WidgetState.selected);
+        final mark = cyberdeckMarkOf(theme, selected);
+        final on = selected && mark == null;
+        final surface = cyberdeckMarkedFill(theme, mark != null, c.surface);
         final off = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
         final focused = states.contains(WidgetState.focused);
-        final layered = RawStyleOf([style, theme.segmentedButtonStyle], states);
+        final layered = RawStyleOf([
+          style,
+          theme.toggleGroupStyle,
+          theme.segmentedButtonStyle,
+        ], states);
         final (:border, :defaultCut) = cyberdeckCut(
           theme,
           RawCorner.small,
           corners: layered.corners,
           shape: layered.shape,
+          borderRadius: layered.borderRadius,
         );
         final fill = off
             ? c.disabled
             : on
             ? (pressed ? cyberdeckMix(c.fill, c.ground, 0.14) : c.fill)
             : pressed
-            ? Color.alphaBlend(c.ink.withValues(alpha: 0.16), c.surface)
+            ? Color.alphaBlend(c.ink.withValues(alpha: 0.16), surface)
             : hovered
-            ? Color.alphaBlend(c.ink.withValues(alpha: 0.08), c.surface)
-            : c.surface;
+            ? Color.alphaBlend(c.ink.withValues(alpha: 0.08), surface)
+            : surface;
         final ink = off
             ? c.inkFaint
             : on
@@ -182,7 +221,10 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
             ? c.fillEdge
             : c.edge;
         final icon = iconOf?.call(value);
-        final text = labelOf?.call(value) ?? '$value';
+        final words =
+            itemBuilder?.call(context, value, states) ??
+            Text(labelOf?.call(value) ?? '$value');
+        final dir = Directionality.of(context);
         return RawTapTargetPadding(
           child: CyberdeckPips(
             shown: focused,
@@ -190,38 +232,64 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
             border: border,
             spec: CyberdeckPipSpec.cut(defaultCut),
             child: CyberdeckFace(
-              fill: layered.fill ?? fill,
-              edge: layered.edge ?? edge,
-              width: theme.stroke * (on ? 1.5 : 1),
+              style: layered,
+              fill:
+                  layered.fill ??
+                  cyberdeckStateFill(
+                    layered,
+                    states,
+                    rest: on ? c.fill : surface,
+                    stated: fill,
+                  ),
+              edge: layered.side?.color ?? layered.edge ?? edge,
+              width: layered.side?.width ?? theme.stroke * (on ? 1.5 : 1),
               foreground: layered.foreground ?? ink,
               border: border,
-              builder: (context, fg) => RawControlBox(
-                minHeight: theme.controlHeight,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CyberdeckSpacing.medium,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null) ...[
-                        IconTheme.merge(
-                          data: IconThemeData(size: 16, color: fg),
-                          child: icon,
-                        ),
-                        const SizedBox(width: CyberdeckSpacing.tight),
-                      ],
-                      RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
-                        child: DefaultTextStyle(
-                          style: cyberdeckLabelStyle(
-                            context,
-                            theme.textTheme.label.copyWith(color: fg),
+              builder: (context, fg) => CustomPaint(
+                foregroundPainter: mark,
+                child: cyberdeckSized(
+                  layered,
+                  RawControlBox(
+                    minHeight:
+                        layered.minimumSize?.height ?? theme.controlHeight,
+                    child: Padding(
+                      padding:
+                          layered.padding(dir) ??
+                          const EdgeInsets.symmetric(
+                            horizontal: CyberdeckSpacing.medium,
                           ),
-                          child: cyberdeckCaps(context, Text(text)),
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (icon != null) ...[
+                            IconTheme.merge(
+                              data: IconThemeData(
+                                size: layered.iconSize ?? 16,
+                                color: layered.iconColor ?? fg,
+                              ),
+                              child: icon,
+                            ),
+                            const SizedBox(width: CyberdeckSpacing.tight),
+                          ],
+                          RawCapCenter(
+                            capHeightFactor: theme.textTheme.typeface.capHeight,
+                            child: cyberdeckWords(
+                              context,
+                              words,
+                              caps: true,
+                              inherit: false,
+                              style: cyberdeckTextOf(
+                                cyberdeckLabelStyle(
+                                  context,
+                                  theme.textTheme.label.copyWith(color: fg),
+                                ),
+                                layered.textStyle,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -250,11 +318,11 @@ class CyberdeckToggleGroup<T> extends StatelessWidget {
 
 /// A split action button built on ui_core's [RawSplitButton]: a primary
 /// chamfered action paired with an adjacent menu trigger opening secondary
-/// actions in a cut menu panel. Reads [CyberdeckThemeData.primaryButtonStyle]
-/// and [CyberdeckThemeData.menuStyle].
+/// actions in a cut menu panel. Reads [CyberdeckThemeData.splitButtonStyle],
+/// [CyberdeckThemeData.primaryButtonStyle] and [CyberdeckThemeData.menuStyle].
 ///
 /// ```dart
-/// CyberdeckSplitButton(label: 'Deploy', onPressed: () {}, actions: [RawSplitAction(label: 'Deploy to staging', onPressed: () {})])
+/// CyberdeckSplitButton(label: const Text('Deploy'), onPressed: () {}, actions: [RawSplitAction(label: 'Deploy to staging', onPressed: () {})])
 /// ```
 class CyberdeckSplitButton extends StatelessWidget {
   /// A split button with primary [label]/[onPressed] and dropdown [actions].
@@ -264,12 +332,18 @@ class CyberdeckSplitButton extends StatelessWidget {
     required this.onPressed,
     required this.actions,
     this.menuLabel,
+    this.semanticLabel,
     this.controller,
     this.style,
   });
 
-  /// Primary action label.
-  final String label;
+  /// Primary action label: a [Text] is set in the label's capitals; any
+  /// other widget is laid out as given.
+  final Widget label;
+
+  /// What a screen reader says for the primary half: [label]'s words when
+  /// null.
+  final String? semanticLabel;
 
   /// Called when the primary half is pressed; null disables it.
   final VoidCallback? onPressed;
@@ -283,7 +357,14 @@ class CyberdeckSplitButton extends StatelessWidget {
   /// Optional controller for opening/closing the menu programmatically.
   final MenuController? controller;
 
-  /// Overrides, over [CyberdeckThemeData.primaryButtonStyle].
+  /// Overrides for both halves, over [CyberdeckThemeData.splitButtonStyle]
+  /// and [CyberdeckThemeData.primaryButtonStyle]. The menu panel reads
+  /// [CyberdeckThemeData.menuStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -291,8 +372,14 @@ class CyberdeckSplitButton extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final dir = Directionality.of(context);
+    final menu = RawStyleOf([theme.menuStyle], const {});
     return RawSplitButton(
-      label: label,
+      mouseCursor: cyberdeckCursor([
+        style,
+        theme.splitButtonStyle,
+        theme.primaryButtonStyle,
+      ]),
+      label: semanticLabel ?? cyberdeckWordsOf(label) ?? '',
       onPressed: onPressed,
       actions: actions,
       menuLabel: menuLabel,
@@ -311,12 +398,17 @@ class CyberdeckSplitButton extends StatelessWidget {
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
         final focused = states.contains(WidgetState.focused);
-        final layered = RawStyleOf([style, theme.primaryButtonStyle], states);
+        final layered = RawStyleOf([
+          style,
+          theme.splitButtonStyle,
+          theme.primaryButtonStyle,
+        ], states);
         final (:border, :defaultCut) = cyberdeckCut(
           theme,
           RawCorner.medium,
           corners: layered.corners,
           shape: layered.shape,
+          borderRadius: layered.borderRadius,
         );
         final isMain = part == RawSplitPart.main;
         final fill = off
@@ -349,37 +441,55 @@ class CyberdeckSplitButton extends StatelessWidget {
             border: border,
             spec: CyberdeckPipSpec.cut(defaultCut),
             child: CyberdeckFace(
-              fill: layered.fill ?? fill,
-              edge: layered.edge ?? edge,
-              width: theme.stroke * 1.5,
+              style: layered,
+              fill:
+                  layered.fill ??
+                  cyberdeckStateFill(
+                    layered,
+                    states,
+                    rest: isMain ? c.fill : c.surface,
+                    stated: fill,
+                  ),
+              edge: layered.side?.color ?? layered.edge ?? edge,
+              width: layered.side?.width ?? theme.stroke * 1.5,
               foreground: layered.foreground ?? ink,
               border: border,
-              builder: (context, fg) => RawControlBox(
-                minHeight: theme.controlHeight,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: isMain
-                        ? CyberdeckSpacing.regular
-                        : CyberdeckSpacing.small,
-                  ),
-                  child: isMain
-                      ? RawCapCenter(
-                          capHeightFactor: theme.capHeightFactor,
-                          child: DefaultTextStyle(
-                            style: cyberdeckLabelStyle(
-                              context,
-                              theme.textTheme.label.copyWith(color: fg),
-                            ),
-                            child: cyberdeckCaps(context, Text(label)),
-                          ),
-                        )
-                      : Icon(
-                          open
-                              ? LucideIcons.chevronUp
-                              : LucideIcons.chevronDown,
-                          size: 18,
-                          color: fg,
+              builder: (context, fg) => cyberdeckSized(
+                layered,
+                RawControlBox(
+                  minHeight: layered.minimumSize?.height ?? theme.controlHeight,
+                  child: Padding(
+                    padding:
+                        (isMain ? layered.padding(dir) : null) ??
+                        EdgeInsets.symmetric(
+                          horizontal: isMain
+                              ? CyberdeckSpacing.regular
+                              : CyberdeckSpacing.small,
                         ),
+                    child: isMain
+                        ? RawCapCenter(
+                            capHeightFactor: theme.textTheme.typeface.capHeight,
+                            child: cyberdeckWords(
+                              context,
+                              label,
+                              caps: true,
+                              inherit: false,
+                              style: cyberdeckTextOf(
+                                cyberdeckLabelStyle(
+                                  context,
+                                  theme.textTheme.label.copyWith(color: fg),
+                                ),
+                                layered.textStyle,
+                              ),
+                            ),
+                          )
+                        : cyberdeckGlyph(
+                            context,
+                            open ? RawGlyph.collapse : RawGlyph.dropdown,
+                            size: layered.iconSize ?? 18,
+                            color: fg,
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -387,18 +497,30 @@ class CyberdeckSplitButton extends StatelessWidget {
         );
       },
       surfaceBuilder: (context, info, items) {
-        final border = cyberdeckBorder(theme, RawCorner.medium);
+        final border = cyberdeckBorder(
+          theme,
+          RawCorner.medium,
+          corners: menu.corners,
+          shape: menu.shape,
+          borderRadius: menu.borderRadius,
+        );
+        // 180 to 320 wide by default; a menu style's minimum width widens
+        // both.
+        final least = menu.minimumSize?.width ?? 180;
         return ConstrainedBox(
           constraints: BoxConstraints(
-            minWidth: 180,
-            maxWidth: info.maxSize.width.clamp(180, 320),
+            minWidth: least,
+            maxWidth: info.maxSize.width.clamp(least, least + 140),
             maxHeight: info.maxSize.height,
           ),
           child: DecoratedBox(
             decoration: ShapeDecoration(
-              color: c.raised,
-              shape: border.copyWith(
-                side: BorderSide(color: c.fillEdge, width: theme.stroke * 1.5),
+              color: menu.fill ?? c.raised,
+              shape: cyberdeckEdged(
+                border,
+                menu.side,
+                color: menu.edge ?? c.fillEdge,
+                width: theme.stroke * 1.5,
               ),
             ),
             child: ClipPath(
@@ -440,8 +562,9 @@ class CyberdeckSplitButton extends StatelessWidget {
               ),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(
+                child: cyberdeckEntryLabel(
                   action.label,
+                  action.labelWidget,
                   style: theme.textTheme.body.copyWith(color: ink),
                 ),
               ),
@@ -456,17 +579,17 @@ class CyberdeckSplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(IntProperty('actions', actions.length));
   }
 }
 
 /// An inline action link in Cyberdeck's high-contrast [CyberdeckColors.lineInk]
 /// with a crisp 1 px underline and keyboard-only corner focus pips. Reads
-/// [CyberdeckThemeData.textButtonStyle].
+/// [CyberdeckThemeData.linkStyle] and [CyberdeckThemeData.textButtonStyle].
 ///
 /// ```dart
-/// CyberdeckLink(label: 'Documentation', onPressed: () {})
+/// CyberdeckLink(label: const Text('Documentation'), onPressed: () {})
 /// ```
 class CyberdeckLink extends StatelessWidget {
   /// A link reading [label].
@@ -475,13 +598,18 @@ class CyberdeckLink extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.semanticLabel,
     this.style,
     this.focusNode,
     this.autofocus = false,
   });
 
-  /// Visible link text.
-  final String label;
+  /// Visible link words: a [Text] is set in the body face, underlined; any
+  /// other widget is laid out as given.
+  final Widget label;
+
+  /// What a screen reader says: [label]'s words when null.
+  final String? semanticLabel;
 
   /// Called when activated; null disables the link.
   final VoidCallback? onPressed;
@@ -489,7 +617,12 @@ class CyberdeckLink extends StatelessWidget {
   /// A trailing icon, any widget, sized and inked as the link's words.
   final Widget? icon;
 
-  /// Overrides, over [CyberdeckThemeData.textButtonStyle].
+  /// Overrides, over [CyberdeckThemeData.linkStyle] and
+  /// [CyberdeckThemeData.textButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `iconSize` and
+  /// `mouseCursor`.
   final CyberdeckStyle? style;
 
   /// Optional focus node.
@@ -503,19 +636,34 @@ class CyberdeckLink extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     return RawButton(
+      mouseCursor: cyberdeckCursor([
+        style,
+        theme.linkStyle,
+        theme.textButtonStyle,
+      ]),
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
       link: true,
       button: false,
-      semanticLabel: label,
+      semanticLabel: semanticLabel ?? cyberdeckWordsOf(label),
       builder: (context, states, _) {
         final off = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         final hovered = states.contains(WidgetState.hovered);
         final focused = states.contains(WidgetState.focused);
-        final layered = RawStyleOf([style, theme.textButtonStyle], states);
-        final border = cyberdeckBorder(theme, RawCorner.extraSmall);
+        final layered = RawStyleOf([
+          style,
+          theme.linkStyle,
+          theme.textButtonStyle,
+        ], states);
+        final border = cyberdeckBorder(
+          theme,
+          RawCorner.extraSmall,
+          corners: layered.corners,
+          shape: layered.shape,
+          borderRadius: layered.borderRadius,
+        );
         final ink = off
             ? c.inkFaint
             : pressed
@@ -534,30 +682,48 @@ class CyberdeckLink extends StatelessWidget {
             spec: const CyberdeckPipSpec.cut(4),
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: layered.fill ?? fill,
-                shape: border,
+                color:
+                    layered.fill ??
+                    cyberdeckStateFill(
+                      layered,
+                      states,
+                      rest: c.ground.withValues(alpha: 0),
+                      stated: fill,
+                    ),
+                shape: layered.side == null
+                    ? border
+                    : border.copyWith(side: layered.side),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: CyberdeckSpacing.tight,
-                  vertical: CyberdeckSpacing.tight,
-                ),
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      horizontal: CyberdeckSpacing.tight,
+                      vertical: CyberdeckSpacing.tight,
+                    ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
+                    cyberdeckWords(
+                      context,
                       label,
-                      style: theme.textTheme.body.copyWith(
-                        color: ink,
-                        fontWeight: FontWeight.w600,
-                        decoration: TextDecoration.underline,
-                        decorationColor: ink,
+                      style: cyberdeckTextOf(
+                        theme.textTheme.body.copyWith(
+                          color: ink,
+                          fontWeight: FontWeight.w600,
+                          decoration: TextDecoration.underline,
+                          decorationColor: ink,
+                        ),
+                        layered.textStyle,
                       ),
                     ),
                     if (icon case final glyph?) ...[
                       const SizedBox(width: CyberdeckSpacing.tight),
                       IconTheme.merge(
-                        data: IconThemeData(size: 15, color: ink),
+                        data: IconThemeData(
+                          size: layered.iconSize ?? 15,
+                          color: layered.iconColor ?? ink,
+                        ),
                         child: glyph,
                       ),
                     ],
@@ -574,12 +740,12 @@ class CyberdeckLink extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label));
+    properties.add(DiagnosticsProperty<Widget>('label', label));
   }
 }
 
 /// A compact 45° cut keyboard shortcut keycap in Share Tech Mono. Reads
-/// [CyberdeckThemeData.tagStyle].
+/// [CyberdeckThemeData.kbdStyle] and [CyberdeckThemeData.tagStyle].
 ///
 /// ```dart
 /// const CyberdeckKbd(keys: ['Ctrl', 'K'])
@@ -591,19 +757,28 @@ class CyberdeckKbd extends StatelessWidget {
   /// Key legends (e.g. `['Ctrl', 'K']`).
   final List<String> keys;
 
-  /// Overrides, over [CyberdeckThemeData.tagStyle].
+  /// Overrides, over [CyberdeckThemeData.kbdStyle] and
+  /// [CyberdeckThemeData.tagStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.tagStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.kbdStyle,
+      theme.tagStyle,
+    ], const {});
     final border = cyberdeckBorder(
       theme,
       RawCorner.extraSmall,
       corners: layered.corners,
       shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
     return Semantics(
       label: keys.join(' + '),
@@ -617,24 +792,31 @@ class CyberdeckKbd extends StatelessWidget {
               DecoratedBox(
                 decoration: ShapeDecoration(
                   color: layered.fill ?? c.well,
-                  shape: border.copyWith(
-                    side: BorderSide(
-                      color: layered.edge ?? c.edge,
-                      width: theme.stroke,
-                    ),
+                  shape: cyberdeckEdged(
+                    border,
+                    layered.side,
+                    color: layered.edge ?? c.edge,
+                    width: theme.stroke,
                   ),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: CyberdeckSpacing.small,
-                    vertical: CyberdeckSpacing.tight,
-                  ),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(
+                        horizontal: CyberdeckSpacing.small,
+                        vertical: CyberdeckSpacing.tight,
+                      ),
                   child: Text(
-                    key.toUpperCase(),
-                    style: theme.textTheme.mono.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: layered.foreground ?? c.ink,
+                    theme.textTheme.lettering.capitals
+                        ? key.toUpperCase()
+                        : key,
+                    style: cyberdeckTextOf(
+                      theme.textTheme.mono.copyWith(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: layered.foreground ?? c.ink,
+                      ),
+                      layered.textStyle,
                     ),
                   ),
                 ),

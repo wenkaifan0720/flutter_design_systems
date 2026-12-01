@@ -19,19 +19,20 @@ import 'theme.dart';
 /// while the field is wrong.
 ///
 /// ```dart
-/// const CyberdeckFieldLabel('Title')
+/// const CyberdeckFieldLabel(Text('Title'))
 /// ```
 class CyberdeckFieldLabel extends StatelessWidget {
-  /// A label reading [text].
+  /// A label reading [label].
   const CyberdeckFieldLabel(
-    this.text, {
+    this.label, {
     super.key,
     this.enabled = true,
     this.isError = false,
   });
 
-  /// The label's words.
-  final String text;
+  /// The label's words: a [Text] is set in small tracked capitals; any other
+  /// widget is laid out as given.
+  final Widget label;
 
   /// Whether the field it names is on.
   final bool enabled;
@@ -59,14 +60,17 @@ class CyberdeckFieldLabel extends StatelessWidget {
           ),
           const SizedBox(width: CyberdeckSpacing.small),
           Flexible(
-            child: DefaultTextStyle(
+            child: cyberdeckWords(
+              context,
+              label,
+              caps: true,
+              inherit: false,
               style: cyberdeckLabelStyle(context, theme.textTheme.caption)
                   .copyWith(
                     color: !enabled
                         ? c.inkFaint
                         : (isError ? c.danger : c.inkMuted),
                   ),
-              child: cyberdeckCaps(context, Text(text)),
             ),
           ),
         ],
@@ -77,7 +81,7 @@ class CyberdeckFieldLabel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Widget>('label', label));
   }
 }
 
@@ -89,7 +93,13 @@ class CyberdeckFieldLabel extends StatelessWidget {
 /// ```
 class CyberdeckFieldMessage extends StatelessWidget {
   /// A message under a field.
-  const CyberdeckFieldMessage({super.key, this.helperText, this.errorText});
+  const CyberdeckFieldMessage({
+    super.key,
+    this.helperText,
+    this.errorText,
+    this.helper,
+    this.error,
+  });
 
   /// Help with the field.
   final String? helperText;
@@ -97,28 +107,40 @@ class CyberdeckFieldMessage extends StatelessWidget {
   /// What is wrong; an empty string marks the field wrong without words.
   final String? errorText;
 
+  /// Help with the field, any widget, in place of [helperText].
+  final Widget? helper;
+
+  /// What is wrong, any widget, in place of [errorText].
+  final Widget? error;
+
   @override
   Widget build(BuildContext context) {
     final theme = CyberdeckTheme.of(context);
     final style = theme.textTheme.secondary;
     final errorText = this.errorText;
-    if (errorText != null) {
-      if (errorText.isEmpty) return const SizedBox.shrink();
+    final error =
+        this.error ??
+        (errorText == null || errorText.isEmpty ? null : Text(errorText));
+    if (error != null) {
       return Padding(
         padding: const EdgeInsets.only(top: CyberdeckSpacing.tight),
         child: Semantics(
           liveRegion: true,
-          child: Text(
-            errorText,
+          child: cyberdeckWords(
+            context,
+            error,
             style: style.copyWith(color: theme.colors.danger),
           ),
         ),
       );
     }
-    if (helperText != null) {
+    if (errorText != null) return const SizedBox.shrink();
+    final helper =
+        this.helper ?? (helperText == null ? null : Text(helperText!));
+    if (helper != null) {
       return Padding(
         padding: const EdgeInsets.only(top: CyberdeckSpacing.tight),
-        child: Text(helperText!, style: style),
+        child: cyberdeckWords(context, helper, style: style),
       );
     }
     return const SizedBox.shrink();
@@ -145,6 +167,10 @@ class CyberdeckTextField extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.semanticLabel,
     this.leading,
     this.trailing,
@@ -167,7 +193,22 @@ class CyberdeckTextField extends StatefulWidget {
     this.minLines,
     this.style,
     this.statesController,
-  });
+  }) : assert(
+         label == null || labelText == null,
+         'Give a label or a labelText, not both.',
+       ),
+       assert(
+         hint == null || hintText == null,
+         'Give a hint or a hintText, not both.',
+       ),
+       assert(
+         helper == null || helperText == null,
+         'Give a helper or a helperText, not both.',
+       ),
+       assert(
+         error == null || errorText == null,
+         'Give an error or an errorText, not both.',
+       );
 
   /// The words; the field keeps its own when null.
   final TextEditingController? controller;
@@ -187,7 +228,22 @@ class CyberdeckTextField extends StatefulWidget {
   /// What is wrong, under the field.
   final String? errorText;
 
-  /// The field's name for a screen reader, when there is no [labelText].
+  /// The words over the field, any widget, in place of [labelText]: a
+  /// [Text] is set in the label's capitals.
+  final Widget? label;
+
+  /// The words in an empty field, any widget, in place of [hintText].
+  final Widget? hint;
+
+  /// Help under the field, any widget, in place of [helperText].
+  final Widget? helper;
+
+  /// What is wrong under the field, any widget, in place of [errorText];
+  /// it marks the field wrong as [errorText] does.
+  final Widget? error;
+
+  /// The field's name for a screen reader, when there is no [labelText]
+  /// (or [label] [Text]).
   final String? semanticLabel;
 
   /// A glyph at the field's start (a search field's).
@@ -250,8 +306,15 @@ class CyberdeckTextField extends StatefulWidget {
   final int? minLines;
 
   /// Overrides for the well, over [CyberdeckThemeData.textFieldStyle]:
-  /// `fill` its floor, `edge` its line, `foreground` its words,
-  /// `textStyle` their style, `shape` its cuts, `minimumSize` its height.
+  /// `fill` its floor, `overlay` over it by state, `edge` or `side` its
+  /// line, `foreground` its words, `textStyle` their style, `shape` and
+  /// `corners` its cuts, `minimumSize` its height, `padding` its inner
+  /// margin, `iconSize` its glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   /// States to hold on (a hover, a focus), as a state sheet does; the
@@ -326,7 +389,11 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
   Widget build(BuildContext context) {
     final validator = widget.validator;
     if (validator == null && widget.onSaved == null) {
-      return _field(context, widget.errorText, widget.onChanged);
+      return _field(
+        context,
+        widget.errorText ?? (widget.error == null ? null : ''),
+        widget.onChanged,
+      );
     }
     return RawFormField<String>(
       focusNode: _focus,
@@ -337,11 +404,16 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
           : (_) => widget.onSaved!(_controller.text),
       autovalidateMode: widget.autovalidateMode,
       enabled: widget.enabled,
-      builder: (state) =>
-          _field(context, widget.errorText ?? state.errorText, (value) {
-            state.didChange(value);
-            widget.onChanged?.call(value);
-          }),
+      builder: (state) => _field(
+        context,
+        widget.errorText ??
+            (widget.error == null ? null : '') ??
+            state.errorText,
+        (value) {
+          state.didChange(value);
+          widget.onChanged?.call(value);
+        },
+      ),
     );
   }
 
@@ -377,18 +449,22 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
       RawCorner.medium,
       corners: layered.corners,
       shape: layered.shape,
+      borderRadius: layered.borderRadius,
     );
+    final hint =
+        widget.hint ??
+        (widget.hintText == null ? null : Text(widget.hintText!));
     final Widget editable = RawTextEntryBox(
       minHeight: height,
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
+      hint: hint == null
           ? null
-          : Text(
-              widget.hintText!,
+          : DefaultTextStyle.merge(
               maxLines: oneLine ? 1 : widget.maxLines,
               overflow: widget.maxLines == null ? null : TextOverflow.ellipsis,
               style: words.copyWith(color: c.inkFaint),
+              child: hint,
             ),
       child: Material(
         type: MaterialType.transparency,
@@ -417,15 +493,25 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
       ),
     );
     final named = Semantics(
-      label: widget.semanticLabel ?? widget.labelText,
-      hint: widget.hintText,
+      label:
+          widget.semanticLabel ??
+          widget.labelText ??
+          cyberdeckWordsOf(widget.label),
+      hint: widget.hintText ?? cyberdeckWordsOf(widget.hint),
       child: editable,
     );
+    final inset = layered.padding(dir);
     final pad = CyberdeckSpacing.medium + theme.density.paddingDelta / 2;
     final base = layered.fill ?? (widget.enabled ? c.well : c.disabled);
-    final fill = states.contains(WidgetState.hovered)
-        ? cyberdeckOver(base, c.ink, 0.05)
-        : base;
+    final fill = cyberdeckStateFill(
+      layered,
+      states,
+      rest: base,
+      stated: states.contains(WidgetState.hovered)
+          ? cyberdeckOver(base, c.ink, 0.05)
+          : base,
+    );
+    final glyph = layered.iconSize ?? 20;
     const cap = 26.0;
     final clampInk = wrong
         ? c.danger
@@ -433,6 +519,7 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
               ? c.line
               : cyberdeckRailColor(c));
     final fieldEdge =
+        layered.side?.color ??
         layered.edge ??
         (!widget.enabled
             ? c.ground.withValues(alpha: 0)
@@ -455,14 +542,21 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
           border: border,
           spec: CyberdeckPipSpec.cut(defaultCut),
           child: CyberdeckFace(
+            style: layered,
             border: border,
             fill: fill,
             edge: fieldEdge,
             width: !widget.enabled
                 ? 0
-                : (wrong ? theme.stroke * 1.5 : theme.stroke),
+                : layered.side?.width ??
+                      (wrong ? theme.stroke * 1.5 : theme.stroke),
             foreground: words.color!,
-            duration: CyberdeckMotion.of(context, CyberdeckMotion.state),
+            duration: RawMotion.durationOf(
+              CyberdeckMotion.of(context, own: layered.motion).state,
+            ),
+            curve: RawMotion.curveOf(
+              CyberdeckMotion.of(context, own: layered.motion).state,
+            ),
             builder: (context, fg) => CustomPaint(
               foregroundPainter: !widget.enabled
                   ? CyberdeckDashedBevelPainter(
@@ -513,12 +607,12 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                       if (widget.leading != null)
                         Padding(
                           padding: EdgeInsetsDirectional.only(
-                            start: pad,
-                            top: oneLine ? 0 : pad,
+                            start: inset?.left ?? pad,
+                            top: oneLine ? 0 : inset?.top ?? pad,
                           ),
                           child: IconTheme.merge(
                             data: IconThemeData(
-                              size: 20,
+                              size: glyph,
                               color: widget.enabled ? c.inkMuted : c.inkFaint,
                             ),
                             child: widget.leading!,
@@ -526,10 +620,12 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                         ),
                       Expanded(
                         child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: pad),
+                          padding:
+                              inset ?? EdgeInsets.symmetric(horizontal: pad),
                           child: oneLine
                               ? RawCapCenter(
-                                  capHeightFactor: theme.capHeightFactor,
+                                  capHeightFactor:
+                                      theme.textTheme.typeface.capHeight,
                                   child: named,
                                 )
                               : named,
@@ -537,11 +633,16 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
                       ),
                       if (widget.trailing != null)
                         Padding(
-                          padding: EdgeInsetsDirectional.only(end: pad),
+                          padding: EdgeInsetsDirectional.only(
+                            end: inset?.right ?? pad,
+                          ),
                           child: DefaultTextStyle(
                             style: theme.textTheme.mono,
                             child: IconTheme.merge(
-                              data: IconThemeData(size: 20, color: c.inkMuted),
+                              data: IconThemeData(
+                                size: glyph,
+                                color: c.inkMuted,
+                              ),
                               child: widget.trailing!,
                             ),
                           ),
@@ -560,10 +661,12 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.labelText != null)
+        if (widget.label ??
+                (widget.labelText == null ? null : Text(widget.labelText!))
+            case final label?)
           ExcludeSemantics(
             child: CyberdeckFieldLabel(
-              widget.labelText!,
+              label,
               enabled: widget.enabled,
               isError: wrong,
             ),
@@ -572,6 +675,8 @@ class _CyberdeckTextFieldState extends State<CyberdeckTextField> {
         CyberdeckFieldMessage(
           helperText: widget.helperText,
           errorText: errorText,
+          helper: widget.helper,
+          error: widget.error,
         ),
       ],
     );

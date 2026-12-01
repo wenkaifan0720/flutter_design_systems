@@ -3,20 +3,8 @@
 library;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawNavigationMode;
-import 'package:ui_core/ui_core.dart' show RawDateRange;
-import 'package:ui_core/ui_core.dart'
-    show RawChartPoint, RawChartSeries, RawPieSlice;
-import 'package:ui_core/ui_core.dart' show RawCommand;
-import 'package:ui_core/ui_core.dart'
-    show RawDataColumn, RawDataTableController;
-import 'package:ui_core/ui_core.dart' show RawTimeOfDay;
+import 'package:ui_core/ui_core.dart';
 import 'package:ui_core/inventory.dart';
-import 'package:ui_core/ui_core.dart' show RawMenuEntry;
-import 'package:ui_core/ui_core.dart' show RawRangeValues;
-import 'package:ui_core/ui_core.dart' show RawSplitAction;
-import 'package:ui_core/ui_core.dart' show RawSwipeAction;
-import 'package:ui_core/ui_core.dart' show RawTreeController;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart';
@@ -58,7 +46,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'IconButton',
       (context) => CyberdeckIconButton(
-        icon: const Icon(LucideIcons.search),
+        icon: cyberdeckGlyph(context, RawGlyph.search),
         semanticLabel: 'Search',
         onPressed: () {},
       ),
@@ -90,7 +78,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (context) => CyberdeckSplitButton(
-        label: 'Publish',
+        label: const Text('Publish'),
         onPressed: () {},
         actions: [
           RawSplitAction(label: 'Save draft', onPressed: () {}),
@@ -100,7 +88,8 @@ final RawInventory cyberdeckInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Link',
-      (context) => CyberdeckLink(label: 'Documentation', onPressed: () {}),
+      (context) =>
+          CyberdeckLink(label: const Text('Documentation'), onPressed: () {}),
     ),
     RawInventoryEntry.present(
       'Kbd',
@@ -155,8 +144,8 @@ final RawInventory cyberdeckInventory = RawInventory(
         labelText: 'Shelf',
         value: 'fiction',
         items: const [
-          CyberdeckSelectItem(value: 'fiction', label: 'Fiction'),
-          CyberdeckSelectItem(value: 'nonfiction', label: 'Non-fiction'),
+          CyberdeckSelectItem(value: 'fiction', label: Text('Fiction')),
+          CyberdeckSelectItem(value: 'nonfiction', label: Text('Non-fiction')),
         ],
         onChanged: (_) {},
       ),
@@ -218,9 +207,9 @@ final RawInventory cyberdeckInventory = RawInventory(
       'SegmentedButton',
       (context) => CyberdeckSegmentedButton<String>(
         segments: const [
-          CyberdeckSegment(value: 'full', label: 'Full'),
-          CyberdeckSegment(value: 'quiet', label: 'Quiet'),
-          CyberdeckSegment(value: 'plain', label: 'Plain'),
+          CyberdeckSegment(value: 'full', label: Text('Full')),
+          CyberdeckSegment(value: 'quiet', label: Text('Quiet')),
+          CyberdeckSegment(value: 'plain', label: Text('Plain')),
         ],
         value: 'full',
         onChanged: (_) {},
@@ -241,9 +230,9 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'FileUpload',
       (context) => CyberdeckFileUpload(
-        title: 'Import shelf CSV',
-        subtitle: 'CSV, JSON, or EPUB up to 10 MB',
-        buttonLabel: 'Choose file',
+        title: const Text('Import shelf CSV'),
+        subtitle: const Text('CSV, JSON, or EPUB up to 10 MB'),
+        buttonLabel: const Text('Choose file'),
         onPick: () {},
       ),
     ),
@@ -287,7 +276,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'WheelPicker',
       (context) => CyberdeckWheelPicker(
-        items: const ['12 books', '24 books', '36 books'],
+        items: const [Text('12 books'), Text('24 books'), Text('36 books')],
         selectedIndex: 1,
         onChanged: (_) {},
       ),
@@ -312,8 +301,8 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'AppBar',
       (context) => const CyberdeckAppBar(
-        title: 'Shelf',
-        readouts: [CyberdeckReadout(label: 'Books', value: '06')],
+        title: Text('Shelf'),
+        readouts: [CyberdeckReadout(label: Text('Books'), value: Text('06'))],
       ),
     ),
     RawInventoryEntry.present(
@@ -325,11 +314,11 @@ final RawInventory cyberdeckInventory = RawInventory(
           destinations: const [
             CyberdeckDestination(
               icon: Icon(LucideIcons.library),
-              label: 'Books',
+              label: Text('Books'),
             ),
             CyberdeckDestination(
               icon: Icon(LucideIcons.settings),
-              label: 'Settings',
+              label: Text('Settings'),
             ),
           ],
           selectedIndex: 0,
@@ -347,11 +336,11 @@ final RawInventory cyberdeckInventory = RawInventory(
           destinations: const [
             CyberdeckDestination(
               icon: Icon(LucideIcons.library),
-              label: 'Books',
+              label: Text('Books'),
             ),
             CyberdeckDestination(
               icon: Icon(LucideIcons.settings),
-              label: 'Settings',
+              label: Text('Settings'),
             ),
           ],
           selectedIndex: 0,
@@ -369,11 +358,11 @@ final RawInventory cyberdeckInventory = RawInventory(
           destinations: const [
             CyberdeckDestination(
               icon: Icon(LucideIcons.library),
-              label: 'Books',
+              label: Text('Books'),
             ),
             CyberdeckDestination(
               icon: Icon(LucideIcons.settings),
-              label: 'Settings',
+              label: Text('Settings'),
             ),
           ],
           selectedIndex: 0,
@@ -385,7 +374,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'TabBar',
       (context) => CyberdeckTabBar(
-        tabs: const ['All', 'Reading', 'Finished'],
+        tabs: const [Text('All'), Text('Reading'), Text('Finished')],
         selectedIndex: 0,
         onChanged: (_) {},
       ),
@@ -394,8 +383,8 @@ final RawInventory cyberdeckInventory = RawInventory(
       'Breadcrumb',
       (context) => CyberdeckBreadcrumb(
         items: [
-          CyberdeckBreadcrumbItem(label: 'Shelf', onPressed: () {}),
-          const CyberdeckBreadcrumbItem(label: 'Piranesi'),
+          CyberdeckBreadcrumbItem(label: const Text('Shelf'), onPressed: () {}),
+          const CyberdeckBreadcrumbItem(label: Text('Piranesi')),
         ],
       ),
     ),
@@ -409,9 +398,9 @@ final RawInventory cyberdeckInventory = RawInventory(
       (context) => const CyberdeckStepProgress(
         currentStep: 1,
         steps: [
-          CyberdeckStep(label: 'Details'),
-          CyberdeckStep(label: 'Shelf'),
-          CyberdeckStep(label: 'Done'),
+          CyberdeckStep(label: Text('Details')),
+          CyberdeckStep(label: Text('Shelf')),
+          CyberdeckStep(label: Text('Done')),
         ],
       ),
     ),
@@ -456,11 +445,11 @@ final RawInventory cyberdeckInventory = RawInventory(
           destinations: const [
             CyberdeckDestination(
               icon: Icon(LucideIcons.library),
-              label: 'Books',
+              label: Text('Books'),
             ),
             CyberdeckDestination(
               icon: Icon(LucideIcons.settings),
-              label: 'Settings',
+              label: Text('Settings'),
             ),
           ],
           selectedIndex: 0,
@@ -479,7 +468,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'ListTile',
       (context) => CyberdeckListTile(
-        index: '01',
+        index: const Text('01'),
         title: const Text('Piranesi'),
         subtitle: const Text('Susanna Clarke'),
         onTap: () {},
@@ -489,12 +478,12 @@ final RawInventory cyberdeckInventory = RawInventory(
       'ListSection',
       (context) => CyberdeckDataFrame(
         header: const CyberdeckListHeader(
-          indexLabel: 'No.',
-          titleLabel: 'Title',
+          indexLabel: Text('No.'),
+          titleLabel: Text('Title'),
         ),
         children: [
           CyberdeckListTile(
-            index: '01',
+            index: const Text('01'),
             title: const Text('Piranesi'),
             showRule: false,
             onTap: () {},
@@ -504,13 +493,15 @@ final RawInventory cyberdeckInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (context) =>
-          const CyberdeckSectionHeader(index: '01', title: 'Appearance'),
+      (context) => const CyberdeckSectionHeader(
+        index: Text('01'),
+        title: Text('Appearance'),
+      ),
     ),
     RawInventoryEntry.present(
       'Disclosure',
       (context) => const CyberdeckDisclosure(
-        title: 'Publication details',
+        title: Text('Publication details'),
         initiallyExpanded: true,
         child: Text('Bloomsbury · 2020'),
       ),
@@ -518,17 +509,17 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'Table',
       (context) => const CyberdeckTable(
-        columns: ['Title', 'Pages'],
+        columns: [Text('Title'), Text('Pages')],
         rows: [
-          ['Piranesi', '272'],
-          ['Middlemarch', '880'],
+          [Text('Piranesi'), Text('272')],
+          [Text('Middlemarch'), Text('880')],
         ],
       ),
     ),
     RawInventoryEntry.present('DataTable', (context) => const _DataTableDemo()),
     RawInventoryEntry.present(
       'Divider',
-      (context) => const CyberdeckDivider(label: 'Section break'),
+      (context) => const CyberdeckDivider(label: Text('Section break')),
     ),
     RawInventoryEntry.present(
       'ScrollArea',
@@ -610,11 +601,14 @@ final RawInventory cyberdeckInventory = RawInventory(
       (context) => const CyberdeckTimeline(
         items: [
           CyberdeckTimelineItem(
-            title: 'Started reading',
-            time: 'NOV 20',
+            title: Text('Started reading'),
+            time: Text('NOV 20'),
             active: true,
           ),
-          CyberdeckTimelineItem(title: 'Added note', time: 'NOV 23'),
+          CyberdeckTimelineItem(
+            title: Text('Added note'),
+            time: Text('NOV 23'),
+          ),
         ],
       ),
     ),
@@ -638,8 +632,10 @@ final RawInventory cyberdeckInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Tag',
-      (context) =>
-          const CyberdeckTag(label: 'Finished', tone: CyberdeckTagTone.success),
+      (context) => const CyberdeckTag(
+        label: Text('Finished'),
+        tone: CyberdeckTagTone.success,
+      ),
     ),
     RawInventoryEntry.present(
       'Media',
@@ -651,16 +647,19 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'EmptyState',
       (context) => const CyberdeckEmptyState(
-        title: 'No books match',
-        message: 'Clear your filter to view the shelf.',
+        title: Text('No books match'),
+        message: Text('Clear your filter to view the shelf.'),
       ),
     ),
     RawInventoryEntry.present(
       'DescriptionList',
       (context) => const CyberdeckDescriptionList(
         entries: [
-          CyberdeckDescriptionEntry(term: 'Author', value: 'Susanna Clarke'),
-          CyberdeckDescriptionEntry(term: 'Pages', value: '272'),
+          CyberdeckDescriptionEntry(
+            term: Text('Author'),
+            value: Text('Susanna Clarke'),
+          ),
+          CyberdeckDescriptionEntry(term: Text('Pages'), value: Text('272')),
         ],
       ),
     ),
@@ -669,7 +668,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'Dialog',
       (context) => const CyberdeckDialog(
-        title: 'Delete book?',
+        title: Text('Delete book?'),
         isDestructiveAction: true,
         content: Text('This cannot be undone.'),
       ),
@@ -677,7 +676,7 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'BottomSheet',
       (context) => CyberdeckSheet(
-        title: 'Sort by',
+        title: const Text('Sort by'),
         onClose: () {},
         child: const Text('Title · Author · Progress'),
       ),
@@ -687,7 +686,7 @@ final RawInventory cyberdeckInventory = RawInventory(
       (context) => SizedBox(
         height: 160,
         child: CyberdeckSideSheet(
-          title: 'Filters',
+          title: const Text('Filters'),
           onClose: () {},
           child: const Text('Shelf filters'),
         ),
@@ -697,9 +696,12 @@ final RawInventory cyberdeckInventory = RawInventory(
       'ActionSheet',
       (context) => CyberdeckActionSheet(
         actions: [
-          CyberdeckActionSheetItem(label: 'Rename', onPressed: () {}),
           CyberdeckActionSheetItem(
-            label: 'Delete',
+            label: const Text('Rename'),
+            onPressed: () {},
+          ),
+          CyberdeckActionSheetItem(
+            label: const Text('Delete'),
             isDestructiveAction: true,
             onPressed: () {},
           ),
@@ -738,9 +740,9 @@ final RawInventory cyberdeckInventory = RawInventory(
       'Menu',
       (context) => CyberdeckMenu(
         items: [
-          CyberdeckMenuItem(label: 'Rename', onPressed: () {}),
+          CyberdeckMenuItem(label: const Text('Rename'), onPressed: () {}),
           CyberdeckMenuItem(
-            label: 'Delete',
+            label: const Text('Delete'),
             isDestructiveAction: true,
             onPressed: () {},
           ),
@@ -756,8 +758,8 @@ final RawInventory cyberdeckInventory = RawInventory(
       (context) => CyberdeckButton(
         onPressed: () => showCyberdeckToast(
           context,
-          'Book archived',
-          actionLabel: 'Undo',
+          const Text('Book archived'),
+          actionLabel: const Text('Undo'),
           onAction: () {},
         ),
         child: const Text('Show toast'),
@@ -766,8 +768,8 @@ final RawInventory cyberdeckInventory = RawInventory(
     RawInventoryEntry.present(
       'Banner',
       (context) => const CyberdeckBanner(
-        title: 'Offline',
-        message: 'Showing cached books.',
+        title: Text('Offline'),
+        message: Text('Showing cached books.'),
         tone: CyberdeckTagTone.warning,
       ),
     ),
@@ -789,14 +791,14 @@ final RawInventory cyberdeckInventory = RawInventory(
       'StatusView',
       (context) => const CyberdeckStatusView(
         kind: CyberdeckStatusKind.success,
-        title: 'Synced',
-        message: 'All books up to date.',
+        title: Text('Synced'),
+        message: Text('All books up to date.'),
       ),
     ),
     RawInventoryEntry.present(
       'Meter',
       (context) => const CyberdeckMeter(
-        label: 'Reading goal',
+        label: Text('Reading goal'),
         value: 0.71,
         valueText: '17/24',
       ),
@@ -954,8 +956,10 @@ class CyberdeckInventoryGallery extends StatelessWidget {
       inventory: cyberdeckInventory,
       controller: controller,
       padding: const EdgeInsets.all(CyberdeckSpacing.regular),
-      groupBuilder: (context, group, present, total) =>
-          CyberdeckSectionHeader(index: '$present/$total', title: group),
+      groupBuilder: (context, group, present, total) => CyberdeckSectionHeader(
+        index: Text('$present/$total'),
+        title: Text(group),
+      ),
       rowBuilder: (context, row, entry, specimen) => KeyedSubtree(
         key: ValueKey<String>('inventory-${row.id}'),
         child: Padding(

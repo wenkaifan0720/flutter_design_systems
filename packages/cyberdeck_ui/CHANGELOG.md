@@ -1,3 +1,110 @@
+## 2.0.0
+
+- **2.0: make Cyberdeck yours.** Every value Cyberdeck draws is open, and a widget goes wherever words did. An app
+  that sets nothing draws as on 0.3: the colours 0.3 picked by contrast are the default theme's own constants now.
+- **The look's signature, as options on the theme.** `cutStyle:`, any of ui_core's `RawCornerStyle`s for every part
+  (`.bevel`, the default, `.notch`, `.step`, `.concave`, `.round`, `.continuous`); `cuts:` gains
+  `CyberdeckCuts.single`; `lineStyle:` gains `CyberdeckLineStyle.brackets`, `.rail` and `.glow`; `selection:`
+  (`CyberdeckSelection.invert`, the default; `.underline`, a bar along the foot, and `.bracket`, a bracket the whole
+  height of each end, each over a wash of the fill ink); `focusIndicator:` (`CyberdeckFocus.pips`, the
+  default, `.outline`, `.bracket`, `.none`); `CyberdeckTextTheme.from(lettering: CyberdeckLettering(capitals:,
+  condensed:, tracking:))`; and on `effects:`, `grid: CyberdeckGrid(kind:, pitch:, strength:, nodes:, bay:,
+  scanlines:)` (`CyberdeckGridKind.lines`, `.dots`, `.crosshairs`, `.hex`, `.none`) and `stripes:
+  CyberdeckStripes(angle:, width:, gap:, color:, under:)` for the hazard tape. Each lerps and takes part in `copyWith`
+  and equality; the README's Make it yours shows them.
+- **The look's edge as a border.** `CyberdeckCutBorder(style:, borderRadius:, line:)` and `CyberdeckDiamondBorder`,
+  now in the main library, draw Cyberdeck's cut and edge on any `ShapeDecoration`. A style's `shape:` takes any
+  `OutlinedBorder` on every part, the radio's diamond included, and is drawn in the theme's line style.
+- **Words as widgets.** Every label, title, message and list of words takes widgets: a `Text` is set in Cyberdeck's
+  lettering and centred on its capitals, any other widget is laid out as given, in the part's text style and icon
+  colour. Fields add `label:`, `hint:`, `helper:` and `error:` widgets beside their strings; parts whose words a
+  widget may carry take a `semanticLabel`; `CyberdeckTooltip` takes a `richMessage` beside `message`, now optional;
+  `CyberdeckCommandPalette(empty:)` and `CyberdeckBreadcrumb(separator:)` take a widget; `CyberdeckRadioGroup`,
+  `CyberdeckToggleGroup`, `CyberdeckReorderableList` and `CyberdeckTreeView` take an `itemBuilder`.
+- **A style for every part.** `CyberdeckThemeData` gains a slot for each part that had none (`buttonGroupStyle`,
+  `linkStyle`, `kbdStyle`, `calendarStyle`, `tableStyle`, `scaffoldStyle`, `tooltipStyle`, `chartStyle` and 45 more),
+  and each of those parts takes `style:`; `CyberdeckMenuBar` takes `menuStyle:`. A style's `side:` sets its part's
+  edge width as well as its colour, and `padding`, `minimumSize`, `textStyle` and `iconSize` reach every part. Each part's `style` doc, and each
+  `show…` function's, ends with the slots it reads ("Reads only …").
+- **Nothing is held to a band or moved to meet a ratio.** Corners, strokes, sizes and colours are drawn as given:
+  `CyberdeckColors.from` keeps the fill and line it is given and tones the line's words to a set tone, and the focus
+  marks take `colors.focusMark`. The look's laws live in its defaults and in the presets.
+- **ui_core 2.0's ways in.** `from(typeface:)` and `CyberdeckTextTheme.from(typeface:)` take an app's face as one
+  `RawTypeface` (`CyberdeckTextTheme.saira` is Cyberdeck's), handed on in a `RawTypefaceScope`. `glyphs:` draws every
+  system glyph by role (`CyberdeckThemeData.lucide`, the default; `CyberdeckGlyph` names the look's own roles).
+  `motion:` holds Cyberdeck's timings as `CyberdeckMotion` tokens of ui_core's `RawMotion` (`.standard`, `.off`),
+  and `CyberdeckPageTransitionsBuilder(motion:)` takes one. `extensions:` carries an app's own tokens
+  (`theme.extension<T>()`). A style reaches its part's `shadows`, `backgroundBuilder`, `foregroundBuilder`,
+  `mouseCursor`, `iconColor`, `alignment`, fixed, minimum and maximum sizes, `tapTargetSize` and `motion`, and its
+  `borderRadius` is cut in the theme's corner style. `CyberdeckButton.styleFrom` and `CyberdeckStateTones`. Menu
+  entries, commands, split and swipe actions and table columns draw ui_core's `labelWidget`.
+- **Five presets as code**, each a style and a palette: the style sets everything but the colours on whatever colours
+  it is given, so it can be worn in any palette, and the palette gives the preset's own by day and by night. Quiet ops,
+  Blueprint, Salvage, Neon line and Clean room keep Cyberdeck's laws (square corners or straight 45° cuts on a
+  symmetric set of corners, single solid lines) and between them show every option that does; one block each in the README, all in the example's `lib/presets/cyberdeck_presets.dart`.
+- **Painters for a part of your own.** `cyberdeckGridLineColor(colors, strength)`, `CyberdeckHazardPainter(stripes:)`,
+  `CyberdeckHudGridPainter(kind:)` and `CyberdeckScanlinesPainter` in `cyberdeck_parts.dart`.
+- **Smaller changes.** A cut radio (one given `corners` or a `shape`) shows its focus marks outside its edge, as
+  every cut part does; a tag's words end in an ellipsis in a slot too narrow for them; the command palette's empty
+  words are localised; a toast given a duration keeps it (0.3 held a toast to at least 4 s, and 10 s with an
+  action: those stay the defaults), and `persist: true` keeps it until it is closed.
+- Requires ui_core 2.0.0 (ui_core_test 2.0.0 for the checks). On a desktop, a `CyberdeckScrollArea` shows one scroll
+  bar, the look's, under `CyberdeckApp` and under a `MaterialApp` with `CyberdeckHost`.
+
+### Moving from 0.3
+
+`dart fix --apply` moves a call of `cyberdeckContrast` to `RawPalette.contrastRatio` and `CyberdeckTheme.tapTargets` to
+`RawTapTargets.fallback`. The rest change a type, a constructor's arguments or a static to a field, which no
+data-driven fix can write, so the analyzer names every line to change.
+
+- **Strings to widgets.** Wrap the words in `Text`:
+  - `label:` on `CyberdeckDestination`, `CyberdeckSegment`, `CyberdeckTabFace`, `CyberdeckSplitButton`,
+    `CyberdeckLink`, `CyberdeckTag`, `CyberdeckBadge`, `CyberdeckDivider`, `CyberdeckReadout`, `CyberdeckSelectItem`,
+    `CyberdeckMenuItem`, `CyberdeckActionSheetItem`, `CyberdeckBreadcrumbItem`, `CyberdeckStep`, `CyberdeckSlider` and
+    `CyberdeckMeter`; `CyberdeckFieldLabel`'s positional words, whose field `text` is now `label`.
+  - `title:` on `CyberdeckAppBar`, `CyberdeckDialog`, `CyberdeckSheet`, `CyberdeckSideSheet`, `CyberdeckDisclosure`,
+    `CyberdeckSectionHeader`, `CyberdeckBanner`, `CyberdeckEmptyState`, `CyberdeckStatusView`,
+    `CyberdeckTimelineItem` and `CyberdeckFileUpload`, and on `showCyberdeckBottomSheet`, `showCyberdeckSideSheet`,
+    `showCyberdeckActionSheet` and `showCyberdeckToast`.
+  - `subtitle:`, `message:`, `value:`, `term:`, `time:`, `detail:`, `index:`, `shortcut:`, `centerLabel:`,
+    `buttonLabel:` and `actionLabel:` on the same parts and on `CyberdeckListTile`, `CyberdeckDescriptionEntry` and
+    `CyberdeckDonutChart`; `CyberdeckListHeader`'s `indexLabel:`, `titleLabel:` and `trailingLabel:`;
+    `showCyberdeckToast`'s message.
+  - `CyberdeckTabBar(tabs:)`, `CyberdeckTable(columns:, rows:)`, `CyberdeckWheelPicker(items:)` and
+    `CyberdeckFileUpload(files:)` take lists of widgets: `tabs: [Text('Logs'), Text('Sync')]`.
+  - Code that read words back reads the widget: `(tag.label as Text).data`.
+- **`CyberdeckThemeData.shapeLimits`** is gone with the bands it set. Uneven `RawCorners` on a style are drawn as
+  given: 0.3 mirrored them to keep the part symmetric, so give the symmetric corners you want.
+- **`CyberdeckGrid`** is a class: `CyberdeckGrid.on`, `.faint` and `.off` stay, a `switch` on it reads `grid.kind`,
+  and `CyberdeckGrid.values` is gone. `CyberdeckCuts` gains `.single` and `CyberdeckLineStyle` gains `.brackets`,
+  `.rail` and `.glow`: an exhaustive `switch` on either adds their cases.
+- **`cyberdeckBestInk`, `cyberdeckFocusInk` and `cyberdeckInksApart`** are gone with the contrast picks: a copied
+  part reads `colors.onFill` and `colors.focusMark`, or sets its own ink. `cyberdeckGridLineColorFaint(colors)` is
+  `cyberdeckGridLineColor(colors, 0.5)`.
+- **`cyberdeckBorder` and `cyberdeckCut`** return an `OutlinedBorder` (a `CyberdeckCutBorder` unless a style gives
+  its own shape), and `CyberdeckFace`, `CyberdeckPips`, `CyberdeckPipSpec`, `CyberdeckCornerClampsPainter` and
+  `CyberdeckDashedBevelPainter` take one: a `RawCornerBorder` passed in still works.
+- **`showCyberdeckToast(duration: null)`** no longer keeps a toast: pass `persist: true`.
+- **`CyberdeckColors.from`** tones the line's words to tone 70 by night and 40 by day rather than until they read a
+  set ratio, so for some lines `lineInk` moves: `copyWith(lineInk:)` keeps yours. A style's `side:` given for its
+  colour now sets the edge's width too (`BorderSide`'s 1 is Cyberdeck's own stroke).
+- **`CyberdeckTheme.tapTargets`** is gone: read `CyberdeckThemeData.tapTargets`, which each theme carries
+  (`RawTapTargets.fallback` unless set, the same 40 by 40 for a finger and 24 by 24 for a pointer).
+- **An app's face is one `RawTypeface`.** `CyberdeckThemeData.from(fontFamily:, fontPackage:, fontCapHeight:,
+  fontFamilyFallback:)` and `CyberdeckTextTheme.from(family:, package:, capHeightFactor:, fontFamilyFallback:)` take
+  `typeface: RawTypeface(family: 'Jost', package: 'my_fonts', capHeight: 0.7, fallback: ['Noto Sans'])`.
+  `cyberdeckCapHeightFactor`, `CyberdeckThemeData.capHeightFactor` and `CyberdeckTextTheme.capHeightFactor` read
+  `textTheme.typeface.capHeight` (`CyberdeckTextTheme.saira.capHeight`, 0.688, for Cyberdeck's own), and
+  `CyberdeckTextTheme(capHeightFactor:)` takes `typeface:`.
+- **`CyberdeckMotion` is a set of tokens on the theme.** The statics `CyberdeckMotion.state`, `.toggle`, `.strip`,
+  `.pips` and `.travel` are fields of `CyberdeckMotion.of(context)` (the theme's, or `.off` under Reduce Motion),
+  each a `RawMotion`: `RawMotion.durationOf(token)` and `RawMotion.curveOf(token)` give its time and
+  curve, so `CyberdeckMotion.of(context, CyberdeckMotion.state)` is
+  `RawMotion.durationOf(CyberdeckMotion.of(context).state)`. `CyberdeckMotion.curve` (always linear) is each
+  token's own curve, and `CyberdeckMotion.raise`, which no part ran, is gone.
+- **`CyberdeckEmptyState.icon`** may be null, and null draws the theme's `CyberdeckGlyph.empty`: code that reads it
+  checks for null.
+
 ## 0.3.0
 
 - Requires ui_core 1.0.0 (ui_core_test 1.0.0 for the checks), the first stable ui_core, whose API is 0.9.0's. Its

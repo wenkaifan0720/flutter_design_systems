@@ -86,7 +86,7 @@ void main() {
       _host(
         Column(
           children: [
-            CyberdeckAppBar(title: 'Regal', onBack: () {}),
+            CyberdeckAppBar(title: const Text('Regal'), onBack: () {}),
             const CyberdeckOtpField(),
             const CyberdeckCombobox<String>(options: ['Piranesi']),
             CyberdeckCommandPalette(
@@ -149,7 +149,11 @@ void main() {
       _host(
         Column(
           children: [
-            CyberdeckAppBar(title: 'Shelf', onBack: () {}, backLabel: 'Back'),
+            CyberdeckAppBar(
+              title: const Text('Shelf'),
+              onBack: () {},
+              backLabel: 'Back',
+            ),
             const CyberdeckOtpField(semanticLabel: 'One-time code'),
             const CyberdeckCombobox<String>(
               options: ['Piranesi'],
@@ -174,7 +178,7 @@ void main() {
               hintText: 'Select date range',
             ),
             CyberdeckSelect<String>(
-              items: const [CyberdeckSelectItem(value: 'a', label: 'A')],
+              items: const [CyberdeckSelectItem(value: 'a', label: Text('A'))],
               value: null,
               onChanged: (_) {},
               hintText: 'Choose…',
@@ -219,7 +223,7 @@ void main() {
         Column(
           children: [
             CyberdeckSelect<String>(
-              items: const [CyberdeckSelectItem(value: 'a', label: 'A')],
+              items: const [CyberdeckSelectItem(value: 'a', label: Text('A'))],
               value: null,
               onChanged: (_) {},
             ),
@@ -231,8 +235,8 @@ void main() {
               lastDate: _last,
             ),
             CyberdeckFileUpload(
-              title: 'CSV importieren',
-              buttonLabel: 'Datei wählen',
+              title: const Text('CSV importieren'),
+              buttonLabel: const Text('Datei wählen'),
               onPick: () {},
             ),
           ],

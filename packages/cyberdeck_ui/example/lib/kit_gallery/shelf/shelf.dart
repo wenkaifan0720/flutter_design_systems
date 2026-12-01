@@ -159,6 +159,7 @@ class ShelfApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
 
   /// The place it opens on.
@@ -195,6 +196,10 @@ class ShelfApp extends StatefulWidget {
   /// A part page to open over the Overview.
   final int? initialPart;
 
+  /// The theme by night and by day, in place of the palette's: a style
+  /// preset's.
+  final CyberdeckThemeData Function(Brightness brightness)? theme;
+
   @override
   State<ShelfApp> createState() => _ShelfAppState();
 }
@@ -220,6 +225,8 @@ class _ShelfAppState extends State<ShelfApp> {
     builder: (context, _) => CyberdeckApp(
       title: ShelfLocalizations.forLocale(_prefs.locale).appTitle,
       debugShowCheckedModeBanner: false,
+      theme: widget.theme?.call(Brightness.light),
+      darkTheme: widget.theme?.call(Brightness.dark),
       palette: shelfPalette(_prefs.palette),
       brightness: _prefs.brightness,
       effects: _prefs.effects,
@@ -345,7 +352,7 @@ class ShelfFrameState extends State<ShelfFrame> {
     var chosen = sortOrder;
     await showCyberdeckBottomSheet<void>(
       context: sheetContext,
-      title: l10n.sortBooks,
+      title: Text(l10n.sortBooks),
       builder: (context) => StatefulBuilder(
         builder: (context, setModal) => CyberdeckRadioGroup<String>(
           options: const ['title', 'author', 'progress'],
@@ -465,7 +472,7 @@ class ShelfFrameState extends State<ShelfFrame> {
         builder: (context, setModal) {
           final theme = context.cyberdeckTheme;
           return CyberdeckDialog(
-            title: l10n.updateProgress,
+            title: Text(l10n.updateProgress),
             content: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -550,7 +557,7 @@ class ShelfFrameState extends State<ShelfFrame> {
       }
       _booksVersion++;
     });
-    showCyberdeckToast(context, l10n.updatedToast(l10n.bookTitle(book)));
+    showCyberdeckToast(context, Text(l10n.updatedToast(l10n.bookTitle(book))));
   }
 
   /// Asks whether to delete [book]; a yes takes it off the shelf, pops its
@@ -565,7 +572,7 @@ class ShelfFrameState extends State<ShelfFrame> {
     final yes = await showCyberdeckDialog<bool>(
       context: context,
       builder: (context) => CyberdeckDialog(
-        title: l10n.deleteDialogTitle(displayTitle),
+        title: Text(l10n.deleteDialogTitle(displayTitle)),
         isDestructiveAction: true,
         content: Text(l10n.deleteDialogBody(book.notes)),
         actions: [
@@ -603,8 +610,8 @@ class ShelfFrameState extends State<ShelfFrame> {
     });
     showCyberdeckToast(
       context,
-      l10n.deletedToast(l10n.bookTitle(book)),
-      actionLabel: l10n.undo,
+      Text(l10n.deletedToast(l10n.bookTitle(book))),
+      actionLabel: Text(l10n.undo),
       duration: null,
       onAction: () => setState(() {
         final insertAt = math.max(0, math.min(at, books.length));
@@ -655,12 +662,12 @@ class ShelfFrameState extends State<ShelfFrame> {
           child: CyberdeckStatusStrip(
             items: [
               CyberdeckReadout(
-                label: l10n.readoutBooks,
-                value: l10n.code(books.length),
+                label: Text(l10n.readoutBooks),
+                value: Text(l10n.code(books.length)),
               ),
               CyberdeckReadout(
-                label: l10n.readoutBuild,
-                value: l10n.digits('0.1'),
+                label: Text(l10n.readoutBuild),
+                value: Text(l10n.digits('0.1')),
               ),
             ],
           ),
@@ -668,19 +675,19 @@ class ShelfFrameState extends State<ShelfFrame> {
         destinations: [
           CyberdeckDestination(
             icon: Icon(LucideIcons.layoutGrid),
-            label: l10n.navDeck,
+            label: Text(l10n.navDeck),
           ),
           CyberdeckDestination(
             icon: Icon(LucideIcons.library),
-            label: l10n.navBooks,
+            label: Text(l10n.navBooks),
           ),
           CyberdeckDestination(
             icon: Icon(LucideIcons.plus),
-            label: l10n.navAdd,
+            label: Text(l10n.navAdd),
           ),
           CyberdeckDestination(
             icon: Icon(LucideIcons.settings),
-            label: l10n.navSettings,
+            label: Text(l10n.navSettings),
           ),
         ],
         selectedIndex: _place.index,
@@ -743,8 +750,11 @@ class ShelfPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CyberdeckScreen(
     topBar: CyberdeckAppBar(
-      title: title,
-      subtitle: subtitle,
+      title: Text(title),
+      subtitle: switch (subtitle) {
+        final words? => Text(words),
+        null => null,
+      },
       readouts: readouts,
       onBack: onBack,
       backLabel:

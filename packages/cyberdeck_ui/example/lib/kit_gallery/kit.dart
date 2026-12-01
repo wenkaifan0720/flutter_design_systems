@@ -82,7 +82,7 @@ class _KitPage extends StatelessWidget {
     return CyberdeckScreen(
       maxWidth: wide ? double.infinity : CyberdeckScreen.pageWidth,
       topBar: CyberdeckAppBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -134,7 +134,7 @@ class KitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CyberdeckSectionHeader(title: title),
+          CyberdeckSectionHeader(title: Text(title)),
           if (note != null)
             Padding(
               padding: const EdgeInsets.only(bottom: CyberdeckSpacing.medium),

@@ -85,8 +85,8 @@ void main() {
       _host(
         CyberdeckSegmentedButton<String>(
           segments: const [
-            CyberdeckSegment(value: 'day', label: 'day'),
-            CyberdeckSegment(value: 'week', label: 'week'),
+            CyberdeckSegment(value: 'day', label: Text('day')),
+            CyberdeckSegment(value: 'week', label: Text('week')),
           ],
           value: 'day',
           onChanged: (_) {},

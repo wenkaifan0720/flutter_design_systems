@@ -49,7 +49,7 @@ class _AddBookPageState extends State<AddBookPage> {
       return;
     }
     final l10n = ShelfLocalizations.of(context);
-    showCyberdeckToast(context, l10n.savedToast(title.text.trim()));
+    showCyberdeckToast(context, Text(l10n.savedToast(title.text.trim())));
     setState(() {
       showErrors = false;
       title.clear();
@@ -109,15 +109,21 @@ class _AddBookPageState extends State<AddBookPage> {
           onChanged: (_) => _authorEdited = true,
         ),
         const SizedBox(height: CyberdeckSpacing.regular),
-        CyberdeckFieldLabel(l10n.specShelf),
+        CyberdeckFieldLabel(Text(l10n.specShelf)),
         CyberdeckSegmentedButton<String>(
           segments: [
             CyberdeckSegment(
               value: 'fiction',
-              label: l10n.shelfName('fiction'),
+              label: Text(l10n.shelfName('fiction')),
             ),
-            CyberdeckSegment(value: 'essays', label: l10n.shelfName('essays')),
-            CyberdeckSegment(value: 'poetry', label: l10n.shelfName('poetry')),
+            CyberdeckSegment(
+              value: 'essays',
+              label: Text(l10n.shelfName('essays')),
+            ),
+            CyberdeckSegment(
+              value: 'poetry',
+              label: Text(l10n.shelfName('poetry')),
+            ),
           ],
           value: shelf,
           semanticLabel: l10n.specShelf,

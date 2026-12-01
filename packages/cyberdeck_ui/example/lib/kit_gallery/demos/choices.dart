@@ -112,9 +112,9 @@ class _ChoicesState extends State<_Choices> {
         children: [
           CyberdeckSegmentedButton<String>(
             segments: const [
-              CyberdeckSegment(value: 'fiction', label: 'Fiction'),
-              CyberdeckSegment(value: 'essays', label: 'Essays'),
-              CyberdeckSegment(value: 'poetry', label: 'Poetry'),
+              CyberdeckSegment(value: 'fiction', label: Text('Fiction')),
+              CyberdeckSegment(value: 'essays', label: Text('Essays')),
+              CyberdeckSegment(value: 'poetry', label: Text('Poetry')),
             ],
             value: shelf,
             semanticLabel: 'Shelf',

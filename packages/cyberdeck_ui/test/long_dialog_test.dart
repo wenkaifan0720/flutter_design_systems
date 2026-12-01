@@ -33,7 +33,7 @@ void main() {
           (context) => showCyberdeckDialog<void>(
             context: context,
             builder: (context) => CyberdeckDialog(
-              title: 'Log',
+              title: const Text('Log'),
               content: SingleChildScrollView(child: Column(children: _lines)),
               actions: [
                 CyberdeckButton(
@@ -62,7 +62,7 @@ void main() {
         _app(
           (context) => showCyberdeckBottomSheet<void>(
             context: context,
-            title: 'Log',
+            title: const Text('Log'),
             builder: (context) =>
                 SingleChildScrollView(child: Column(children: _lines)),
           ),

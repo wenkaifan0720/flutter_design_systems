@@ -31,7 +31,12 @@ class _NavigationState extends State<_Navigation> {
         title: 'Tabs',
         children: [
           CyberdeckTabBar(
-            tabs: const ['All', 'Reading', 'Finished', 'To read'],
+            tabs: const [
+              Text('All'),
+              Text('Reading'),
+              Text('Finished'),
+              Text('To read'),
+            ],
             selectedIndex: tab,
             semanticLabel: 'Books',
             onChanged: (i) => setState(() => tab = i),
@@ -42,13 +47,13 @@ class _NavigationState extends State<_Navigation> {
         title: 'Top bar',
         children: [
           CyberdeckAppBar(
-            title: 'Settings',
+            title: Text('Settings'),
             onBack: () {},
             readouts: const [
-              CyberdeckReadout(label: 'Mode', value: 'Night'),
+              CyberdeckReadout(label: Text('Mode'), value: Text('Night')),
               CyberdeckReadout(
-                label: 'Palette',
-                value: 'Acid',
+                label: Text('Palette'),
+                value: Text('Acid'),
                 tone: CyberdeckTagTone.fill,
               ),
             ],
@@ -76,19 +81,19 @@ class _NavigationState extends State<_Navigation> {
                 destinations: const [
                   CyberdeckDestination(
                     icon: Icon(LucideIcons.library),
-                    label: 'Books',
+                    label: Text('Books'),
                   ),
                   CyberdeckDestination(
                     icon: Icon(LucideIcons.search),
-                    label: 'Search',
+                    label: Text('Search'),
                   ),
                   CyberdeckDestination(
                     icon: Icon(LucideIcons.chartBar),
-                    label: 'Stats',
+                    label: Text('Stats'),
                   ),
                   CyberdeckDestination(
                     icon: Icon(LucideIcons.settings),
-                    label: 'Settings',
+                    label: Text('Settings'),
                   ),
                 ],
                 selectedIndex: place,

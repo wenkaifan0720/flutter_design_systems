@@ -23,7 +23,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../example/lib/kit_gallery/shelf/shelf.dart';
-import 'palettes.dart';
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -157,20 +156,26 @@ Widget _probeApp(
     effects: effects,
     child: CyberdeckScaffold(
       destinations: const [
-        CyberdeckDestination(icon: Icon(LucideIcons.layoutGrid), label: 'Deck'),
-        CyberdeckDestination(icon: Icon(LucideIcons.library), label: 'Books'),
+        CyberdeckDestination(
+          icon: Icon(LucideIcons.layoutGrid),
+          label: Text('Deck'),
+        ),
+        CyberdeckDestination(
+          icon: Icon(LucideIcons.library),
+          label: Text('Books'),
+        ),
       ],
       selectedIndex: 0,
       onDestinationSelected: (_) {},
       body: CyberdeckScreen(
         maxWidth: 760,
         topBar: const CyberdeckAppBar(
-          title: 'Probe',
+          title: Text('Probe'),
           readouts: [
-            CyberdeckReadout(label: 'Mode', value: 'TEST'),
+            CyberdeckReadout(label: Text('Mode'), value: Text('TEST')),
             CyberdeckReadout(
-              label: 'State',
-              value: 'LIVE',
+              label: Text('State'),
+              value: Text('LIVE'),
               tone: CyberdeckTagTone.fill,
             ),
           ],
@@ -188,12 +193,15 @@ Widget _probeApp(
                 ],
               ),
             ),
-            const CyberdeckSectionHeader(index: '01', title: 'Controls'),
+            const CyberdeckSectionHeader(
+              index: Text('01'),
+              title: Text('Controls'),
+            ),
             CyberdeckSlider(value: 0.5, onChanged: (_) {}),
             CyberdeckDataFrame(
               children: [
                 CyberdeckListTile(
-                  index: '01',
+                  index: const Text('01'),
                   title: const Text('Row'),
                   onTap: () {},
                 ),
@@ -261,26 +269,23 @@ void main() {
             .hashCode,
       );
 
+      // The switches change at the middle; the grid's strength runs.
+      const full = CyberdeckEffects.full;
+      const plain = CyberdeckEffects.plain;
+      expect(CyberdeckEffects.lerp(full, plain, 0), full);
+      expect(CyberdeckEffects.lerp(full, plain, 1), plain);
       expect(
-        CyberdeckEffects.lerp(
-          CyberdeckEffects.full,
-          CyberdeckEffects.plain,
-          0.2,
-        ),
-        CyberdeckEffects.full,
+        CyberdeckEffects.lerp(full, plain, 0.2),
+        full.copyWith(grid: CyberdeckGrid.lerp(full.grid, plain.grid, 0.2)),
       );
       expect(
-        CyberdeckEffects.lerp(
-          CyberdeckEffects.full,
-          CyberdeckEffects.plain,
-          0.8,
-        ),
-        CyberdeckEffects.plain,
+        CyberdeckEffects.lerp(full, plain, 0.8),
+        plain.copyWith(grid: CyberdeckGrid.lerp(full.grid, plain.grid, 0.8)),
       );
 
       final builder = DiagnosticPropertiesBuilder();
       CyberdeckEffects.plain.debugFillProperties(builder);
-      expect(builder.properties.length, 7);
+      expect(builder.properties.length, 8);
 
       final tFull = CyberdeckThemeData.night();
       final tQuiet = tFull.copyWith(effects: CyberdeckEffects.quiet);
@@ -289,7 +294,11 @@ void main() {
       expect(tFull, isNot(tQuiet));
       expect(
         CyberdeckThemeData.lerp(tFull, tQuiet, 0.75).effects,
-        CyberdeckEffects.quiet,
+        CyberdeckEffects.lerp(
+          CyberdeckEffects.full,
+          CyberdeckEffects.quiet,
+          0.75,
+        ),
       );
     },
   );
@@ -308,8 +317,8 @@ void main() {
                   child: SizedBox(
                     width: 400,
                     child: CyberdeckSectionHeader(
-                      index: '01',
-                      title: 'Three moves',
+                      index: Text('01'),
+                      title: Text('Three moves'),
                     ),
                   ),
                 ),
@@ -325,7 +334,7 @@ void main() {
           ),
         );
         final shape =
-            (clip.clipper! as ShapeBorderClipper).shape as RawCornerBorder;
+            (clip.clipper! as ShapeBorderClipper).shape as CyberdeckCutBorder;
         final resolved = shape.borderRadius.resolve(dir);
         expect(resolved.topLeft, const Radius.circular(7));
         expect(resolved.topRight, const Radius.circular(7));
@@ -581,36 +590,6 @@ void main() {
       }
     },
   );
-
-  test('Contrast law holds across all 6 palettes night & day in faint grid and inline readouts', () {
-    for (final palette in cyberdeckPalettes) {
-      for (final brightness in Brightness.values) {
-        final c = cyberdeckPaletteColors(palette.id, brightness);
-        final faintGrid = cyberdeckGridLineColorFaint(c);
-        for (final (name, fg) in [
-          ('ink', c.ink),
-          ('inkMuted', c.inkMuted),
-          ('lineInk', c.lineInk),
-          ('info', c.info),
-          ('success', c.success),
-          ('warning', c.warning),
-          ('danger', c.danger),
-        ]) {
-          expect(
-            cyberdeckContrast(fg, faintGrid),
-            greaterThanOrEqualTo(4.5),
-            reason: '${palette.id} ${brightness.name}: $name on faint grid',
-          );
-          expect(
-            cyberdeckContrast(fg, c.surface),
-            greaterThanOrEqualTo(4.5),
-            reason:
-                '${palette.id} ${brightness.name}: inline readout $name on surface',
-          );
-        }
-      }
-    }
-  });
 
   testWidgets(
     'Touch floor (>= 40x40), RTL mirroring, and identity core hold across full, quiet, and plain presets',

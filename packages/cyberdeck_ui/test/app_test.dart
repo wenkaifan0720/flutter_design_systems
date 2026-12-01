@@ -41,12 +41,12 @@ class _Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => CyberdeckScreen(
-    topBar: const CyberdeckAppBar(title: 'Books'),
+    topBar: const CyberdeckAppBar(title: Text('Books')),
     body: Column(
       children: [
         const CyberdeckListTile(title: Text('Stoner')),
         CyberdeckButton(
-          onPressed: () => showCyberdeckToast(context, 'Saved'),
+          onPressed: () => showCyberdeckToast(context, const Text('Saved')),
           child: const Text('Save'),
         ),
         CyberdeckButton(
@@ -54,7 +54,7 @@ class _Home extends StatelessWidget {
             final yes = await showCyberdeckDialog<bool>(
               context: context,
               builder: (context) => CyberdeckDialog(
-                title: 'Remove the book?',
+                title: const Text('Remove the book?'),
                 actions: [
                   CyberdeckButton.primary(
                     onPressed: () => Navigator.of(context).pop(true),
@@ -64,7 +64,7 @@ class _Home extends StatelessWidget {
               ),
             );
             if ((yes ?? false) && context.mounted) {
-              showCyberdeckToast(context, 'Removed');
+              showCyberdeckToast(context, const Text('Removed'));
             }
           },
           child: const Text('Remove'),
@@ -263,7 +263,7 @@ void main() {
             locale: Locale(language),
             supportedLocales: const [Locale('en'), Locale('ar')],
             home: CyberdeckScreen(
-              topBar: const CyberdeckAppBar(title: 'Add'),
+              topBar: const CyberdeckAppBar(title: Text('Add')),
               body: CyberdeckTextField(
                 labelText: 'Title',
                 controller: controller,

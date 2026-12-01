@@ -12,7 +12,8 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 
 /// Cyberdeck's page change, for a `PageTransitionsTheme`: a wipe from the
-/// reading end over [CyberdeckMotion.travel], linear, its leading edge a
+/// reading end over [motion] (the theme's [CyberdeckMotion.travel]: 220 ms,
+/// linear), its leading edge a
 /// cut block's ([cut] at its top corner), the page sliding [travel] pixels
 /// as it comes.
 ///
@@ -20,8 +21,12 @@ import 'theme.dart';
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: cyberdeckPageTransitions))
 /// ```
 class CyberdeckPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Cyberdeck's page change.
-  const CyberdeckPageTransitionsBuilder();
+  /// Cyberdeck's page change over [motion].
+  const CyberdeckPageTransitionsBuilder({this.motion = _travel});
+
+  /// The change's time and curve ([RawMotion.durationOf],
+  /// [RawMotion.curveOf]); [RawMotion.none] changes at once.
+  final RawMotion motion;
 
   /// How far the new page slides as it is cut in.
   static const double travel = 20;
@@ -30,10 +35,10 @@ class CyberdeckPageTransitionsBuilder extends PageTransitionsBuilder {
   static const double cut = 40;
 
   @override
-  Duration get transitionDuration => CyberdeckMotion.travel;
+  Duration get transitionDuration => RawMotion.durationOf(motion);
 
   @override
-  Duration get reverseTransitionDuration => CyberdeckMotion.travel;
+  Duration get reverseTransitionDuration => RawMotion.durationOf(motion);
 
   @override
   Widget buildTransitions<T>(
@@ -42,8 +47,52 @@ class CyberdeckPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) =>
-      _CutIn(animation: animation, rises: route.fullscreenDialog, child: child);
+  ) {
+    final curve = RawMotion.curveOf(motion);
+    return _CutIn(
+      animation: curve == Curves.linear
+          ? animation
+          : animation.drive(CurveTween(curve: curve)),
+      rises: route.fullscreenDialog,
+      child: child,
+    );
+  }
+}
+
+const RawMotion _travel = RawMotion.timed(
+  duration: Duration(milliseconds: 220),
+  curve: Curves.linear,
+);
+
+/// Cyberdeck's page change for every platform travelling on [travel], as
+/// [cyberdeckPageTransitions] does on the look's own: what [CyberdeckTheme]
+/// puts under a theme by its [CyberdeckMotion.travel].
+///
+/// ```dart
+/// PageTransitionsTheme(builders: cyberdeckPageTransitionsOf(RawMotion.none))
+/// ```
+Map<TargetPlatform, PageTransitionsBuilder> cyberdeckPageTransitionsOf(
+  RawMotion travel,
+) {
+  if (travel == _travel) return cyberdeckPageTransitions;
+  final cut = CyberdeckPageTransitionsBuilder(motion: travel);
+  return {
+    TargetPlatform.android: cut,
+    TargetPlatform.fuchsia: cut,
+    TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(cut),
+    TargetPlatform.linux: cut,
+    TargetPlatform.macOS: cut,
+    TargetPlatform.windows: cut,
+  };
+}
+
+// The page change of the theme above the route's navigator.
+PageTransitionsBuilder _builderAt(NavigatorState? navigator) {
+  final travel = navigator == null
+      ? _travel
+      : CyberdeckTheme.of(navigator.context).motion.travel;
+  return cyberdeckPageTransitionsOf(travel)[defaultTargetPlatform] ??
+      CyberdeckPageTransitionsBuilder(motion: travel);
 }
 
 /// Cyberdeck's page change for every platform, for a
@@ -227,9 +276,7 @@ class CyberdeckPageRoute<T> extends PageRoute<T> {
   @override
   final bool maintainState;
 
-  PageTransitionsBuilder get _builder =>
-      cyberdeckPageTransitions[defaultTargetPlatform] ??
-      const CyberdeckPageTransitionsBuilder();
+  PageTransitionsBuilder get _builder => _builderAt(navigator);
 
   @override
   Color? get barrierColor => null;
@@ -272,9 +319,7 @@ class _CyberdeckPageRoute<T> extends PageRoute<T> {
   _CyberdeckPageRoute(CyberdeckPage<T> page)
     : super(settings: page, fullscreenDialog: page.fullscreenDialog);
 
-  PageTransitionsBuilder get _builder =>
-      cyberdeckPageTransitions[defaultTargetPlatform] ??
-      const CyberdeckPageTransitionsBuilder();
+  PageTransitionsBuilder get _builder => _builderAt(navigator);
 
   @override
   Color? get barrierColor => null;

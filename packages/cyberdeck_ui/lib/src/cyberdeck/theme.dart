@@ -3,6 +3,7 @@
 /// [CyberdeckTheme.of] (or `context.cyberdeckTheme`).
 library;
 
+import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -10,6 +11,7 @@ import 'package:cupertino_ui/cupertino_ui.dart'
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'fonts.dart';
 import 'page_transitions.dart';
@@ -20,12 +22,12 @@ import 'page_transitions.dart';
 ///
 /// Its `corners` slot gives a part a step per corner ([RawCorners]), over
 /// the part's own: [RawCorner.none] leaves a corner square, any other step
-/// cuts it in the theme's scale, held to [CyberdeckThemeData.shapeLimits]
-/// (`perCorner`, none to extra large) and to the look's shape law: the
-/// corners stay symmetric ([CyberdeckThemeData] says how). The button, icon button, text field,
-/// checkbox, switch, chip, card and dialog read it, and their focus pips
-/// follow the corners they have. Its `shape` slot is the raw path, as
-/// Material's: a corner border given is drawn as it is, and wins.
+/// cuts it in the theme's scale, [RawCorner.full] to the middle. Every corner
+/// is drawn as given, even or not. Its `shape` slot is any [OutlinedBorder],
+/// drawn as given and winning over the corners: a [CyberdeckCutBorder], a
+/// [RawCornerBorder], a `StadiumBorder` or an app's own. The focus pips
+/// follow the corners a cut border has, and stand at the box's corners on
+/// any other shape.
 ///
 /// ```dart
 /// CyberdeckStyle(corners: const WidgetStatePropertyAll(RawCorners(bottomStart: RawCorner.none, bottomEnd: RawCorner.none)))
@@ -35,9 +37,6 @@ typedef CyberdeckStyle = RawStyle;
 /// How tight Cyberdeck's controls stand: ui_core's [RawDensity]. A step takes
 /// height off a control's face, never its tap target.
 typedef CyberdeckDensity = RawDensity;
-
-/// The contrast between two colours, from 1 to 21, as WCAG reads it.
-double cyberdeckContrast(Color a, Color b) => RawPalette.contrastRatio(a, b);
 
 /// Cyberdeck's inks, by night or by day. Each has one job.
 ///
@@ -79,7 +78,14 @@ class CyberdeckColors with Diagnosticable {
     required this.warning,
     required this.danger,
     required this.onDanger,
-  });
+    Color? focusMark,
+    Color? focusOnFill,
+    Color? onFocus,
+  }) : focusMark = focusMark ?? (brightness == Brightness.dark ? ink : focus),
+       focusOnFill =
+           focusOnFill ??
+           (brightness == Brightness.dark ? onFill : (focusMark ?? focus)),
+       onFocus = onFocus ?? (brightness == Brightness.dark ? ground : raised);
 
   /// Night or day.
   final Brightness brightness;
@@ -137,8 +143,24 @@ class CyberdeckColors with Diagnosticable {
   /// The mark ink: a chart's second series.
   final Color mark;
 
-  /// The keyboard's focus: the corner pips.
+  /// The keyboard's focus as a block: an outlined button or a chip while
+  /// pressed. By day, the focus marks' ink too.
   final Color focus;
+
+  /// The keyboard focus's marks: the pips, the outline or the brackets
+  /// ([CyberdeckThemeData.focusIndicator]). When not given: the words' ink by
+  /// night (the line ink is the one controls' corners carry at rest), [focus]
+  /// by day.
+  final Color focusMark;
+
+  /// The focus marks where they fall on a block of the fill ink (a chosen
+  /// row, a part on one). When not given: [onFill] by night, [focusMark] by
+  /// day.
+  final Color focusOnFill;
+
+  /// Words and marks on a [focus] block. When not given: [ground] by night,
+  /// [raised] by day.
+  final Color onFocus;
 
   /// Information.
   final Color info;
@@ -164,10 +186,13 @@ class CyberdeckColors with Diagnosticable {
   static final CyberdeckColors day = _palettes['acid']!.build(Brightness.light);
 
   /// A brand's inks over the default palette: its [fill] for the primary
-  /// action and a selection, its [line] for outlines and the focus. The
-  /// words on the fill take the page's ink or the ground's, whichever reads
-  /// better, and the line's words are toned until they read 4.5:1 on every
-  /// surface, so a brand keeps the look's contrast.
+  /// action and a selection, its [line] for outlines and the focus, both
+  /// drawn as given. The words on the fill take the page's ink or the
+  /// ground's, whichever stands further from it. By day a light fill's edge
+  /// takes the page's ink, so the block keeps its outline on paper; the
+  /// line's words take the line's hue at a fixed tone (70 by night, 40 by
+  /// day, or the line's own where it is already there). Any ink can be set
+  /// afterwards with [copyWith].
   ///
   /// ```dart
   /// CyberdeckColors.from(brightness: Brightness.dark, fill: const Color(0xFF7CFFB2))
@@ -183,24 +208,27 @@ class CyberdeckColors with Diagnosticable {
     final f = fill ?? base.fill;
     final l = line ?? base.line;
     final onFill =
-        cyberdeckContrast(base.ink, f) >= cyberdeckContrast(base.ground, f)
+        RawPalette.contrastRatio(base.ink, f) >=
+            RawPalette.contrastRatio(base.ground, f)
         ? base.ink
         : base.ground;
     final night = brightness == Brightness.dark;
-    final fillEdge = night || cyberdeckContrast(f, base.ground) >= 3
-        ? f
-        : base.ink;
-    final lineInk = RawPalette.readableTone(
-      l,
-      on: [base.ground, base.surface, base.raised, base.well],
-    );
+    final fillEdge = night || RawHct.fromColor(f).tone < 60 ? f : base.ink;
+    final lineHct = RawHct.fromColor(l);
+    final lineInk = night
+        ? (lineHct.tone >= 70 ? l : lineHct.withTone(70).toColor())
+        : (lineHct.tone <= 40 ? l : lineHct.withTone(40).toColor());
+    final focus = night ? l : Color.lerp(base.ground, fillEdge, 0.88)!;
+    final focusMark = night ? base.ink : focus;
     return base.copyWith(
       fill: f,
       onFill: onFill,
       fillEdge: fillEdge,
       line: l,
       lineInk: lineInk,
-      focus: night ? l : Color.lerp(base.ground, fillEdge, 0.88),
+      focus: focus,
+      focusMark: focusMark,
+      focusOnFill: night ? onFill : focusMark,
     );
   }
 
@@ -230,6 +258,9 @@ class CyberdeckColors with Diagnosticable {
     Color? warning,
     Color? danger,
     Color? onDanger,
+    Color? focusMark,
+    Color? focusOnFill,
+    Color? onFocus,
   }) => CyberdeckColors(
     brightness: brightness ?? this.brightness,
     ground: ground ?? this.ground,
@@ -255,6 +286,9 @@ class CyberdeckColors with Diagnosticable {
     warning: warning ?? this.warning,
     danger: danger ?? this.danger,
     onDanger: onDanger ?? this.onDanger,
+    focusMark: focusMark ?? this.focusMark,
+    focusOnFill: focusOnFill ?? this.focusOnFill,
+    onFocus: onFocus ?? this.onFocus,
   );
 
   List<Color> get _inks => [
@@ -281,6 +315,9 @@ class CyberdeckColors with Diagnosticable {
     warning,
     danger,
     onDanger,
+    focusMark,
+    focusOnFill,
+    onFocus,
   ];
 
   /// Between [a] and [b] by [t], ink by ink.
@@ -314,6 +351,9 @@ class CyberdeckColors with Diagnosticable {
       warning: at(20),
       danger: at(21),
       onDanger: at(22),
+      focusMark: at(23),
+      focusOnFill: at(24),
+      onFocus: at(25),
     );
   }
 
@@ -437,6 +477,82 @@ const Map<String, _Palette> _palettes = {
   ),
 };
 
+/// How Cyberdeck letters its labels, titles and keys
+/// ([CyberdeckTextTheme.lettering]): in capitals or as written, how far the
+/// width axis condenses them, and how widely they are tracked.
+///
+/// ```dart
+/// CyberdeckTextTheme.from(CyberdeckColors.night, lettering: const CyberdeckLettering(capitals: false, condensed: 0.5))
+/// ```
+@immutable
+class CyberdeckLettering with Diagnosticable {
+  /// Lettering as given; the defaults are Cyberdeck's own.
+  const CyberdeckLettering({
+    this.capitals = true,
+    this.condensed = 1,
+    this.tracking = 1,
+  });
+
+  /// Cyberdeck's own: condensed, tracked capitals.
+  static const CyberdeckLettering standard = CyberdeckLettering();
+
+  /// Whether the parts set their labels in capitals. A screen reader hears
+  /// the words as written either way, and a script without capitals keeps
+  /// its letters.
+  final bool capitals;
+
+  /// How far the width axis condenses the capitals' styles: 1 is
+  /// Cyberdeck's (labels at 78, titles at 62 on Saira's axis), 0 the face's
+  /// normal width, past 1 narrower still. A face without the axis keeps its
+  /// width.
+  final double condensed;
+
+  /// The capitals' tracking as a share of Cyberdeck's (0.07 to 0.12 of the
+  /// size): 0 untracked, 2 twice as wide.
+  final double tracking;
+
+  /// This with the given settings changed.
+  CyberdeckLettering copyWith({
+    bool? capitals,
+    double? condensed,
+    double? tracking,
+  }) => CyberdeckLettering(
+    capitals: capitals ?? this.capitals,
+    condensed: condensed ?? this.condensed,
+    tracking: tracking ?? this.tracking,
+  );
+
+  /// Between [a] and [b] by [t]; the capitals switch halfway.
+  static CyberdeckLettering lerp(
+    CyberdeckLettering a,
+    CyberdeckLettering b,
+    double t,
+  ) => CyberdeckLettering(
+    capitals: t < 0.5 ? a.capitals : b.capitals,
+    condensed: lerpDouble(a.condensed, b.condensed, t)!,
+    tracking: lerpDouble(a.tracking, b.tracking, t)!,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is CyberdeckLettering &&
+      other.capitals == capitals &&
+      other.condensed == condensed &&
+      other.tracking == tracking;
+
+  @override
+  int get hashCode => Object.hash(capitals, condensed, tracking);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('capitals', value: capitals, ifFalse: 'as written'))
+      ..add(DoubleProperty('condensed', condensed, defaultValue: 1))
+      ..add(DoubleProperty('tracking', tracking, defaultValue: 1));
+  }
+}
+
 /// Cyberdeck's type: Saira, its width axis condensing the capitals of
 /// titles, labels and keys, its normal width setting the body; Share Tech
 /// Mono for read-outs. Nothing is set under 11 px.
@@ -467,43 +583,52 @@ class CyberdeckTextTheme with Diagnosticable {
     required this.tag,
     required this.nav,
     required this.mono,
-    this.capHeightFactor = cyberdeckCapHeightFactor,
+    this.typeface = saira,
+    this.lettering = CyberdeckLettering.standard,
   });
 
-  /// Cyberdeck's type in [colors]' inks, in [family] (Saira when null) from
-  /// [package].
+  /// Cyberdeck's face: Saira, bundled, its capitals 0.688 of its size (its
+  /// OS/2 cap height, 688, over its 1000 units per em), falling back to
+  /// Cyberdeck's Arabic face.
+  static const RawTypeface saira = RawTypeface(
+    family: cyberdeckFontFamily,
+    package: cyberdeckFontPackage,
+    fallback: [cyberdeckArabicFontFamily],
+    capHeight: 0.688,
+  );
+
+  /// Cyberdeck's type in [colors]' inks, set in [typeface] (Saira when
+  /// null).
   ///
   /// An app's face takes the width axis as Saira does, so a variable face
   /// with one condenses the capitals as far as its axis goes (a face without
-  /// one sets them at its own width); [capHeightFactor] is its capitals'
-  /// height over its size (its OS/2 cap height over its units per em), which
-  /// centres labels on their capitals. Its letters fall back to
-  /// [fontFamilyFallback] (names as Flutter registers them), then to
+  /// one sets them at its own width); its `capHeight` (its OS/2 cap height
+  /// over its units per em) centres labels on their capitals, and
+  /// [CyberdeckTheme] puts it in a `RawTypefaceScope`. Its letters fall back
+  /// to its `fallback` (names as Flutter registers them), then to
   /// Cyberdeck's Arabic face.
   ///
+  /// [lettering] sets the capitals' styles: in capitals or as written, how
+  /// condensed, how tracked.
+  ///
   /// ```dart
-  /// CyberdeckTextTheme.from(CyberdeckColors.night, family: 'Jost', capHeightFactor: 0.7)
+  /// CyberdeckTextTheme.from(CyberdeckColors.night, typeface: const RawTypeface(family: 'Jost', capHeight: 0.7))
   /// ```
   factory CyberdeckTextTheme.from(
     CyberdeckColors colors, {
-    String? family,
-    String? package,
-    double? capHeightFactor,
-    List<String>? fontFamilyFallback,
+    RawTypeface? typeface,
+    CyberdeckLettering lettering = CyberdeckLettering.standard,
   }) {
-    final own = family == null;
+    final type = typeface ?? saira;
+    final own = type == saira;
     // An app's face goes by its registered name, so Cyberdeck's Arabic face
     // can follow it from Cyberdeck's own package.
-    final fam = own
-        ? cyberdeckFontFamily
-        : package == null
-        ? family
-        : 'packages/$package/$family';
+    final fam = own ? cyberdeckFontFamily : type.fontFamily;
     final pkg = own ? cyberdeckFontPackage : null;
     final fallback = own
         ? const [cyberdeckArabicFontFamily]
         : [
-            ...?fontFamilyFallback,
+            ...type.fallback,
             cyberdeckRegisteredFamily(cyberdeckArabicFontFamily),
           ];
     TextStyle face(
@@ -524,9 +649,12 @@ class CyberdeckTextTheme with Diagnosticable {
       fontWeight: FontWeight.values[(weight ~/ 100) - 1],
       fontVariations: [
         FontVariation('wght', weight),
-        FontVariation('wdth', width),
+        FontVariation(
+          'wdth',
+          width >= 100 ? width : 100 - (100 - width) * lettering.condensed,
+        ),
       ],
-      letterSpacing: tracking * size,
+      letterSpacing: tracking * lettering.tracking * size,
       color: color ?? colors.ink,
       fontFeatures: features,
       textBaseline: TextBaseline.alphabetic,
@@ -576,13 +704,19 @@ class CyberdeckTextTheme with Diagnosticable {
         leadingDistribution: TextLeadingDistribution.even,
         decoration: TextDecoration.none,
       ),
-      capHeightFactor: capHeightFactor ?? cyberdeckCapHeightFactor,
+      typeface: type,
+      lettering: lettering,
     );
   }
 
-  /// The capitals' height as a fraction of the size: what `RawCapCenter`
-  /// centres a label by. Saira's is 0.688.
-  final double capHeightFactor;
+  /// How the capitals' styles are lettered: [CyberdeckLettering.capitals]
+  /// tells the parts whether to case their labels.
+  final CyberdeckLettering lettering;
+
+  /// The face the styles are set in ([saira] by default): its family, its
+  /// fallbacks, and its capitals' height, which `RawCapCenter` centres a
+  /// label by.
+  final RawTypeface typeface;
 
   /// A screen's title on a tablet or a desktop: condensed capitals.
   final TextStyle display;
@@ -673,18 +807,20 @@ class CyberdeckTextTheme with Diagnosticable {
       tag: at(12),
       nav: at(13),
       mono: at(14),
-      capHeightFactor: lerpDouble(a.capHeightFactor, b.capHeightFactor, t)!,
+      typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
+      lettering: CyberdeckLettering.lerp(a.lettering, b.lettering, t),
     );
   }
 
   @override
   bool operator ==(Object other) =>
       other is CyberdeckTextTheme &&
-      other.capHeightFactor == capHeightFactor &&
+      other.typeface == typeface &&
+      other.lettering == lettering &&
       listEquals(other._styles, _styles);
 
   @override
-  int get hashCode => Object.hash(capHeightFactor, Object.hashAll(_styles));
+  int get hashCode => Object.hash(typeface, lettering, Object.hashAll(_styles));
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -795,34 +931,191 @@ abstract final class CyberdeckSpacing {
       : regular;
 }
 
-/// Cyberdeck's motion: short and linear, with no easing and no bounce, as a
-/// read-out changes. Every state still moves, so nothing snaps; under Reduce
-/// Motion each is a cut ([of]).
-abstract final class CyberdeckMotion {
-  /// Hover and press: a state layer, a press's inversion.
-  static const Duration state = Duration(milliseconds: 70);
+/// Cyberdeck's motion, as ui_core's motion tokens
+/// ([CyberdeckThemeData.motion]): short and linear, with no easing and no
+/// bounce, as a read-out changes. Every state still moves, so nothing snaps;
+/// under Reduce Motion, or a `RawMotionScope` of reduced or off, each is a cut
+/// ([of]).
+///
+/// A token may be any [RawMotion]. Cyberdeck's parts animate by time: a timed
+/// token runs its duration on its curve, a spring the time it settles in on
+/// an ease out ([RawMotion.durationOf], [RawMotion.curveOf]), and [RawMotion.none] lands at once.
+/// A part's own style `motion` wins over its token here.
+///
+/// ```dart
+/// CyberdeckThemeData.night().copyWith(motion: CyberdeckMotion.off)
+/// ```
+@immutable
+class CyberdeckMotion with Diagnosticable {
+  /// Cyberdeck's tokens, each replaceable.
+  const CyberdeckMotion({
+    this.state = const RawMotion.timed(
+      duration: Duration(milliseconds: 70),
+      curve: Curves.linear,
+    ),
+    this.toggle = const RawMotion.timed(
+      duration: Duration(milliseconds: 90),
+      curve: Curves.linear,
+    ),
+    this.strip = const RawMotion.timed(
+      duration: Duration(milliseconds: 110),
+      curve: Curves.linear,
+    ),
+    this.pips = const RawMotion.timed(
+      duration: Duration(milliseconds: 90),
+      curve: Curves.linear,
+    ),
+    this.travel = const RawMotion.timed(
+      duration: Duration(milliseconds: 220),
+      curve: Curves.linear,
+    ),
+  });
 
-  /// A switch's thumb, a check, a radio's stone.
-  static const Duration toggle = Duration(milliseconds: 90);
+  /// Cyberdeck's own motion.
+  static const CyberdeckMotion standard = CyberdeckMotion();
 
-  /// The inverted block sliding to a new tab or segment.
-  static const Duration strip = Duration(milliseconds: 110);
+  /// No motion: every part lands where it goes at once.
+  static const CyberdeckMotion off = CyberdeckMotion(
+    state: RawMotion.none,
+    toggle: RawMotion.none,
+    strip: RawMotion.none,
+    pips: RawMotion.none,
+    travel: RawMotion.none,
+  );
 
-  /// The corner pips closing onto the cut.
-  static const Duration pips = Duration(milliseconds: 90);
+  /// Hover and press: a state layer, a press's inversion (70 ms).
+  final RawMotion state;
 
-  /// A menu, a dialog, a toast arriving.
-  static const Duration raise = Duration(milliseconds: 140);
+  /// A switch's thumb, a check, a radio's stone (90 ms).
+  final RawMotion toggle;
 
-  /// A sheet travelling up; a page cut in.
-  static const Duration travel = Duration(milliseconds: 220);
+  /// The inverted block sliding to a new tab or segment (110 ms).
+  final RawMotion strip;
 
-  /// The one curve: linear.
-  static const Curve curve = Curves.linear;
+  /// The corner pips closing onto the cut (90 ms).
+  final RawMotion pips;
 
-  /// [duration] at [context]: a cut under Reduce Motion.
-  static Duration of(BuildContext context, Duration duration) =>
-      rawReduceMotionOf(context) ? Duration.zero : duration;
+  /// A page cut in, a value travelling along its track, the theme changing
+  /// (220 ms).
+  final RawMotion travel;
+
+  /// The motion in force at [context]: the theme's, every token [own] when a
+  /// part's style gives one (`RawStyle.motion`), or [off] under Reduce
+  /// Motion or a `RawMotionScope` of reduced or off.
+  static CyberdeckMotion of(BuildContext context, {RawMotion? own}) =>
+      rawReduceMotionOf(context)
+      ? off
+      : own == null
+      ? CyberdeckTheme.of(context).motion
+      : CyberdeckMotion(
+          state: own,
+          toggle: own,
+          strip: own,
+          pips: own,
+          travel: own,
+        );
+
+  /// [token] as it runs at [context]: [RawMotion.none] under Reduce Motion or
+  /// a `RawMotionScope` of reduced or off.
+  static RawMotion resolve(BuildContext context, RawMotion token) =>
+      rawReduceMotionOf(context) ? RawMotion.none : token;
+
+  /// A copy with the given tokens replaced.
+  CyberdeckMotion copyWith({
+    RawMotion? state,
+    RawMotion? toggle,
+    RawMotion? strip,
+    RawMotion? pips,
+    RawMotion? travel,
+  }) => CyberdeckMotion(
+    state: state ?? this.state,
+    toggle: toggle ?? this.toggle,
+    strip: strip ?? this.strip,
+    pips: pips ?? this.pips,
+    travel: travel ?? this.travel,
+  );
+
+  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
+  /// way.
+  static CyberdeckMotion lerp(CyberdeckMotion a, CyberdeckMotion b, double t) {
+    if (identical(a, b)) return a;
+    RawMotion l(RawMotion x, RawMotion y) =>
+        RawMotion.lerp(x, y, t) ?? (t < 0.5 ? x : y);
+    return CyberdeckMotion(
+      state: l(a.state, b.state),
+      toggle: l(a.toggle, b.toggle),
+      strip: l(a.strip, b.strip),
+      pips: l(a.pips, b.pips),
+      travel: l(a.travel, b.travel),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is CyberdeckMotion &&
+      other.state == state &&
+      other.toggle == toggle &&
+      other.strip == strip &&
+      other.pips == pips &&
+      other.travel == travel;
+
+  @override
+  int get hashCode => Object.hash(state, toggle, strip, pips, travel);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawMotion>('state', state))
+      ..add(DiagnosticsProperty<RawMotion>('toggle', toggle))
+      ..add(DiagnosticsProperty<RawMotion>('strip', strip))
+      ..add(DiagnosticsProperty<RawMotion>('pips', pips))
+      ..add(DiagnosticsProperty<RawMotion>('travel', travel));
+  }
+}
+
+/// Cyberdeck's own glyph roles, beside ui_core's shared ones ([RawGlyph]):
+/// each drawn by [CyberdeckThemeData.glyphs] like the rest.
+///
+/// ```dart
+/// CyberdeckThemeData.night().copyWith(glyphs: CyberdeckThemeData.lucide.merge(RawGlyphs({CyberdeckGlyph.empty: (context) => const Text('∅')})))
+/// ```
+abstract final class CyberdeckGlyph {
+  /// An empty state's mark: Lucide's inbox.
+  static const RawGlyph empty = RawGlyph('cyberdeck.empty');
+
+  /// A picture that has not come: Lucide's image.
+  static const RawGlyph image = RawGlyph('cyberdeck.image');
+
+  /// A date range field's mark: Lucide's calendar range.
+  static const RawGlyph dateRange = RawGlyph('cyberdeck.dateRange');
+
+  /// The fill tone's mark on a tag or a banner: Lucide's bolt.
+  static const RawGlyph signal = RawGlyph('cyberdeck.signal');
+}
+
+/// [glyph] as the theme's [CyberdeckThemeData.glyphs] draw it, at [size] in
+/// [color] when given, else in the `IconTheme` around it.
+///
+/// ```dart
+/// cyberdeckGlyph(context, RawGlyph.close, size: 16)
+/// ```
+Widget cyberdeckGlyph(
+  BuildContext context,
+  RawGlyph glyph, {
+  double? size,
+  Color? color,
+}) {
+  final drawn = Builder(
+    builder: (context) =>
+        CyberdeckTheme.of(context).glyphs.build(context, glyph),
+  );
+  return size == null && color == null
+      ? drawn
+      : IconTheme.merge(
+          data: IconThemeData(size: size, color: color),
+          child: drawn,
+        );
 }
 
 /// Cyberdeck's own shape scheme: every corner cut at 45 degrees (a bevel),
@@ -847,34 +1140,263 @@ const RawShapeScheme cyberdeckShapeScheme = RawShapeScheme(
   stroke: 1,
 );
 
-/// How strongly [CyberdeckScreen] draws its background coordinate grid.
+/// What [CyberdeckScreen]'s background grid draws ([CyberdeckGrid.kind]).
+enum CyberdeckGridKind {
+  /// Lines across and down: Cyberdeck's own.
+  lines,
+
+  /// A dot at every crossing, no lines.
+  dots,
+
+  /// A `+` at every crossing, no lines.
+  crosshairs,
+
+  /// A mesh of hexagons a pitch across.
+  hex,
+
+  /// No grid: the page rests on [CyberdeckColors.ground].
+  none,
+}
+
+/// [CyberdeckScreen]'s background grid: its [kind], its [pitch], how
+/// strongly it is drawn, its crosshairs and open desktop bay, and
+/// scanlines over the page.
 ///
-/// - [on]: full contrast-certified grid lines, intersection crosshairs, and
-///   the open desktop diagnostic bay.
-/// - [faint]: subtle orthogonal grid lines alone, with no crosshairs or
-///   diagnostic bay hatch.
-/// - [off]: flat [CyberdeckColors.ground] with no grid.
+/// [on], [faint] and [off] are the three grids of 0.3.
 ///
 /// ```dart
-/// const CyberdeckEffects(grid: CyberdeckGrid.faint)
+/// const CyberdeckEffects(grid: CyberdeckGrid(kind: CyberdeckGridKind.dots, pitch: 24))
 /// ```
-enum CyberdeckGrid {
-  /// Full HUD coordinate grid, intersection crosshairs, and open desktop bay.
-  on,
+@immutable
+class CyberdeckGrid with Diagnosticable {
+  /// A grid as given; the defaults are [on].
+  const CyberdeckGrid({
+    this.kind = CyberdeckGridKind.lines,
+    this.pitch,
+    this.strength = 1,
+    this.nodes = true,
+    this.bay = true,
+    this.scanlines = false,
+  });
 
-  /// Quiet half-strength orthogonal grid lines with no crosshairs or bay hatch.
-  faint,
+  /// The full coordinate grid: lines, a crosshair at every second crossing,
+  /// and the open bay past a desktop page's column.
+  static const CyberdeckGrid on = CyberdeckGrid();
 
-  /// No background grid; pages rest on flat [CyberdeckColors.ground].
-  off,
+  /// Lines at half strength, no crosshairs, no bay.
+  static const CyberdeckGrid faint = CyberdeckGrid(
+    strength: 0.5,
+    nodes: false,
+    bay: false,
+  );
+
+  /// No grid.
+  static const CyberdeckGrid off = CyberdeckGrid(
+    kind: CyberdeckGridKind.none,
+    nodes: false,
+    bay: false,
+  );
+
+  /// What the grid draws.
+  final CyberdeckGridKind kind;
+
+  /// The grid's cell; null: 40 on a phone, 48 wider.
+  final double? pitch;
+
+  /// How strongly it is drawn: 1 full, 0.5 faint, 0 not at all.
+  final double strength;
+
+  /// Whether a crosshair marks every second crossing.
+  final bool nodes;
+
+  /// Whether the open bay past a desktop page's column draws its stronger
+  /// grid, its rail and its ruler.
+  final bool bay;
+
+  /// Whether fine horizontal scanlines lie on the page's ground, as on a
+  /// display, under its parts.
+  final bool scanlines;
+
+  /// This with the given settings changed.
+  CyberdeckGrid copyWith({
+    CyberdeckGridKind? kind,
+    double? pitch,
+    double? strength,
+    bool? nodes,
+    bool? bay,
+    bool? scanlines,
+  }) => CyberdeckGrid(
+    kind: kind ?? this.kind,
+    pitch: pitch ?? this.pitch,
+    strength: strength ?? this.strength,
+    nodes: nodes ?? this.nodes,
+    bay: bay ?? this.bay,
+    scanlines: scanlines ?? this.scanlines,
+  );
+
+  /// Between [a] and [b] by [t]: the strength and pitch blend, the rest
+  /// switch halfway.
+  static CyberdeckGrid lerp(CyberdeckGrid a, CyberdeckGrid b, double t) {
+    if (identical(a, b)) return a;
+    final near = t < 0.5 ? a : b;
+    return near.copyWith(
+      strength: lerpDouble(a.strength, b.strength, t),
+      pitch: a.pitch != null && b.pitch != null
+          ? lerpDouble(a.pitch, b.pitch, t)
+          : near.pitch,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is CyberdeckGrid &&
+      other.kind == kind &&
+      other.pitch == pitch &&
+      other.strength == strength &&
+      other.nodes == nodes &&
+      other.bay == bay &&
+      other.scanlines == scanlines;
+
+  @override
+  int get hashCode => Object.hash(kind, pitch, strength, nodes, bay, scanlines);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<CyberdeckGridKind>('kind', kind))
+      ..add(DoubleProperty('pitch', pitch, defaultValue: null))
+      ..add(DoubleProperty('strength', strength, defaultValue: 1))
+      ..add(FlagProperty('nodes', value: nodes, ifFalse: 'no crosshairs'))
+      ..add(FlagProperty('bay', value: bay, ifFalse: 'no bay'))
+      ..add(FlagProperty('scanlines', value: scanlines, ifTrue: 'scanlines'));
+  }
+}
+
+/// The hazard stripes' pattern ([CyberdeckEffects.stripes]): bands [width]
+/// wide and [gap] apart, rising at [angle] degrees, in [color] over
+/// [under].
+///
+/// ```dart
+/// const CyberdeckStripes(angle: 30, color: Color(0xFFFFB000))
+/// ```
+@immutable
+class CyberdeckStripes with Diagnosticable {
+  /// Stripes as given; the defaults are Cyberdeck's own.
+  const CyberdeckStripes({
+    this.angle = 45,
+    this.width = 7,
+    this.gap = 7,
+    this.color,
+    this.under,
+  }) : assert(angle > 0 && angle < 180);
+
+  /// Cyberdeck's own: 7 px bands 7 px apart at 45 degrees in the fill ink.
+  static const CyberdeckStripes standard = CyberdeckStripes();
+
+  /// The bands' rise from the horizontal, in degrees.
+  final double angle;
+
+  /// A band's width, across it.
+  final double width;
+
+  /// The space between two bands, across them.
+  final double gap;
+
+  /// The bands' ink; null: the fill ink.
+  final Color? color;
+
+  /// What lies under the bands; null: nothing by night, by day the ink or
+  /// the paper the fill ink stands out on.
+  final Color? under;
+
+  /// This with the given settings changed.
+  CyberdeckStripes copyWith({
+    double? angle,
+    double? width,
+    double? gap,
+    Color? color,
+    Color? under,
+  }) => CyberdeckStripes(
+    angle: angle ?? this.angle,
+    width: width ?? this.width,
+    gap: gap ?? this.gap,
+    color: color ?? this.color,
+    under: under ?? this.under,
+  );
+
+  /// Between [a] and [b] by [t].
+  static CyberdeckStripes lerp(
+    CyberdeckStripes a,
+    CyberdeckStripes b,
+    double t,
+  ) => CyberdeckStripes(
+    angle: lerpDouble(a.angle, b.angle, t)!,
+    width: lerpDouble(a.width, b.width, t)!,
+    gap: lerpDouble(a.gap, b.gap, t)!,
+    color: Color.lerp(a.color, b.color, t),
+    under: Color.lerp(a.under, b.under, t),
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is CyberdeckStripes &&
+      other.angle == angle &&
+      other.width == width &&
+      other.gap == gap &&
+      other.color == color &&
+      other.under == under;
+
+  @override
+  int get hashCode => Object.hash(angle, width, gap, color, under);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('angle', angle, defaultValue: 45))
+      ..add(DoubleProperty('width', width, defaultValue: 7))
+      ..add(DoubleProperty('gap', gap, defaultValue: 7))
+      ..add(ColorProperty('color', color, defaultValue: null))
+      ..add(ColorProperty('under', under, defaultValue: null));
+  }
+}
+
+/// How the keyboard's focus shows on a part
+/// ([CyberdeckThemeData.focusIndicator]). It shows for the keyboard only,
+/// never for a tap.
+enum CyberdeckFocus {
+  /// The cut corners filled solid, a gap off the part: Cyberdeck's own.
+  pips,
+
+  /// A line round the part, a gap off it, following its shape.
+  outline,
+
+  /// Corner brackets round the part, a gap off it.
+  bracket,
+
+  /// Nothing drawn: an app that shows focus its own way.
+  none,
+}
+
+/// How a chosen tab, segment, row or destination shows
+/// ([CyberdeckThemeData.selection]).
+enum CyberdeckSelection {
+  /// The part inverts to a block of the fill ink: Cyberdeck's own.
+  invert,
+
+  /// A bar of the fill ink under the words, which keep their ink.
+  underline,
+
+  /// Corner brackets in the fill ink round the part.
+  bracket,
 }
 
 /// Which corners Cyberdeck cuts, theme-wide ([CyberdeckThemeData.cuts]).
 ///
-/// Every pattern keeps the look's shape law (see [CyberdeckThemeData]): a
-/// part's corners are symmetric, and start and end swap right to left. The
-/// pattern shapes every part cut on all four corners; a tab, cut on its top
-/// pair over its panel, keeps its own.
+/// Start and end swap right to left. The pattern shapes every part cut on
+/// all four corners; a tab, cut on its top pair over its panel, keeps its
+/// own. A part's style can cut any corners of its own.
 ///
 /// ```dart
 /// CyberdeckThemeData.night().copyWith(cuts: CyberdeckCuts.diagonal)
@@ -892,10 +1414,14 @@ enum CyberdeckCuts {
   /// The top corner at the reading start and the bottom corner at the
   /// reading end: a pair symmetric about the middle.
   diagonal,
+
+  /// The top corner at the reading end alone, as a folder's tab.
+  single,
 }
 
-/// How Cyberdeck draws a part's edge ([CyberdeckThemeData.lineStyle]): at the
-/// theme's stroke weight ([CyberdeckThemeData.stroke]), in the part's own
+/// How Cyberdeck draws a part's edge ([CyberdeckThemeData.lineStyle],
+/// [CyberdeckCutBorder.line]): at the side's width (the theme's stroke,
+/// [CyberdeckThemeData.stroke], unless a style gives one), in the part's own
 /// ink, following its cut.
 ///
 /// ```dart
@@ -913,16 +1439,27 @@ enum CyberdeckLineStyle {
   /// under 24 px across (a checkbox, a radio's stone) keeps one line: two
   /// would fill it.
   doubled,
+
+  /// The corners alone: an L along each corner and a little past it, the
+  /// sides open between.
+  brackets,
+
+  /// The outline, and a bar three strokes wide down the side at the reading
+  /// start.
+  rail,
+
+  /// The outline with a bloom in its own ink round it, as a lit tube.
+  glow,
 }
 
 /// Decorative HUD layers on a [CyberdeckThemeData].
 ///
 /// Tuning effects down lets an app dial Cyberdeck's chrome from the full
 /// cockpit ([full], the default) to a calmer dashboard ([quiet]) or the bare
-/// control identity ([plain]). The identity core—45° chamfered cuts, condensed
-/// capitals, inverted fill-ink selection blocks, and keyboard-only corner focus
-/// pips—never turns off, and every contrast, touch-target, and RTL law holds in
-/// every preset and combination.
+/// controls ([plain]). The cuts, the capitals, the selection and the focus
+/// are the theme's own options ([CyberdeckThemeData.cuts],
+/// [CyberdeckTextTheme.lettering], [CyberdeckThemeData.selection],
+/// [CyberdeckThemeData.focusIndicator]).
 ///
 /// ```dart
 /// CyberdeckThemeData.night(effects: CyberdeckEffects.quiet)
@@ -938,6 +1475,7 @@ class CyberdeckEffects with Diagnosticable {
     this.rulerTicks = true,
     this.sectionIndices = true,
     this.readoutCasing = true,
+    this.stripes = CyberdeckStripes.standard,
   });
 
   /// Every HUD layer active: Cyberdeck's default look.
@@ -964,8 +1502,7 @@ class CyberdeckEffects with Diagnosticable {
     readoutCasing: true,
   );
 
-  /// The bare identity core: 45° cuts, condensed capitals, inverted selection
-  /// blocks, and corner focus pips, with every decorative HUD layer turned off.
+  /// The bare controls, with every decorative HUD layer turned off.
   ///
   /// ```dart
   /// CyberdeckThemeData.night(effects: CyberdeckEffects.plain)
@@ -980,7 +1517,7 @@ class CyberdeckEffects with Diagnosticable {
     readoutCasing: false,
   );
 
-  /// How strongly [CyberdeckScreen] draws its background coordinate grid.
+  /// [CyberdeckScreen]'s background grid.
   final CyberdeckGrid grid;
 
   /// Armored corner L-brackets on the viewport frame, corner-lock clamps on
@@ -1007,6 +1544,9 @@ class CyberdeckEffects with Diagnosticable {
   /// [CyberdeckStatusStrip] readouts; when false, readouts render inline.
   final bool readoutCasing;
 
+  /// The hazard stripes' pattern, where [hazardStripes] draws them.
+  final CyberdeckStripes stripes;
+
   /// This with the given layers changed.
   ///
   /// ```dart
@@ -1020,6 +1560,7 @@ class CyberdeckEffects with Diagnosticable {
     bool? rulerTicks,
     bool? sectionIndices,
     bool? readoutCasing,
+    CyberdeckStripes? stripes,
   }) => CyberdeckEffects(
     grid: grid ?? this.grid,
     frameBrackets: frameBrackets ?? this.frameBrackets,
@@ -1028,14 +1569,22 @@ class CyberdeckEffects with Diagnosticable {
     rulerTicks: rulerTicks ?? this.rulerTicks,
     sectionIndices: sectionIndices ?? this.sectionIndices,
     readoutCasing: readoutCasing ?? this.readoutCasing,
+    stripes: stripes ?? this.stripes,
   );
 
-  /// Between [a] and [b] by [t].
+  /// Between [a] and [b] by [t]: the grid and the stripes blend, the layers
+  /// switch halfway.
   static CyberdeckEffects lerp(
     CyberdeckEffects a,
     CyberdeckEffects b,
     double t,
-  ) => t < 0.5 ? a : b;
+  ) {
+    if (identical(a, b)) return a;
+    return (t < 0.5 ? a : b).copyWith(
+      grid: CyberdeckGrid.lerp(a.grid, b.grid, t),
+      stripes: CyberdeckStripes.lerp(a.stripes, b.stripes, t),
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
@@ -1046,7 +1595,8 @@ class CyberdeckEffects with Diagnosticable {
       other.hazardStripes == hazardStripes &&
       other.rulerTicks == rulerTicks &&
       other.sectionIndices == sectionIndices &&
-      other.readoutCasing == readoutCasing;
+      other.readoutCasing == readoutCasing &&
+      other.stripes == stripes;
 
   @override
   int get hashCode => Object.hash(
@@ -1057,6 +1607,7 @@ class CyberdeckEffects with Diagnosticable {
     rulerTicks,
     sectionIndices,
     readoutCasing,
+    stripes,
   );
 
   @override
@@ -1064,10 +1615,17 @@ class CyberdeckEffects with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(
-        EnumProperty<CyberdeckGrid>(
+        DiagnosticsProperty<CyberdeckGrid>(
           'grid',
           grid,
           defaultValue: CyberdeckGrid.on,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<CyberdeckStripes>(
+          'stripes',
+          stripes,
+          defaultValue: CyberdeckStripes.standard,
         ),
       )
       ..add(
@@ -1107,41 +1665,30 @@ class CyberdeckEffects with Diagnosticable {
   }
 }
 
-/// Cyberdeck's theme: its inks, type, density, shape scheme, [effects] and the
-/// component themes of its parts.
+/// Cyberdeck's theme: its inks, type, density, shape scheme, [effects], its
+/// options and the component themes of every part.
 ///
-/// The shape scheme is held to [shapeLimits]: the corners stay cut (a round
-/// or continuous corner given comes back cut), each step within its band,
-/// the line from 1 to 2. Depth is not drawn.
+/// Nothing here is held to a range: a scheme, a corner, a stroke or a size
+/// given is drawn as given. The look lives in the defaults:
 ///
-/// | value | default | band | why |
-/// |---|---|---|---|
-/// | style | bevel | bevel only | the cut is the material |
-/// | extra small | 4 | 3 to 6 | under 3 a checkbox's cut reads as a stray pixel, over 6 as an octagon |
-/// | small | 6 | 4 to 9 | a 22 to 32 high chip or tag keeps a cut that reads |
-/// | medium | 10 | 6 to 14 | a 44 high button stays a block, never a hexagon |
-/// | large | 16 | 10 to 22 | a card's cut reads across a room, short of a bezel |
-/// | extra large | 18 | 12 to 26 | a dialog and a sheet, the largest cut |
-/// | stroke | 1 | 1 to 2 | flat lines; heavier reads as a frame |
-/// | depth | none | not drawn | flat: no shadow |
-/// | a part's corners | per corner | none to extra large | an app may square or re-cut any corner of one part, kept symmetric (the shape law below) |
-/// | [cuts] | all | all, top, bottom, diagonal | which corners every part cuts; each pattern symmetric |
-/// | [lineStyle] | solid | solid, dashed, doubled | the edge's line; no glow (no depth), no corner-only brackets (the corners are the focus pips') |
-/// | a part's full corner | extra large | not drawn | a corner cut to the middle turns a block into an arrow |
+/// | value | default | what it does |
+/// |---|---|---|
+/// | [cutStyle] | bevel | the corners' cut: a 45° chamfer; notch, step, concave or round as an app chooses |
+/// | extra small | 4 | a checkbox's cut |
+/// | small | 6 | a chip's, a tag's, a tab's |
+/// | medium | 10 | a button's, a field's, a menu's |
+/// | large | 16 | a card's |
+/// | extra large | 18 | a dialog's and a sheet's |
+/// | stroke | 1 | the line; an acting outline's is half as much again, a rule's twice |
+/// | [cuts] | all | which corners every part cuts |
+/// | [lineStyle] | solid | how an edge is drawn |
+/// | [focusIndicator] | pips | how the keyboard's focus shows |
+/// | [selection] | invert | how a chosen tab, segment or row shows |
 ///
 /// A part's own corners come from its style's `corners` ([CyberdeckStyle]),
-/// a step per corner, held by [shapeLimits]; its `shape` is the raw path.
-/// Radios keep their diamond geometry and skip this corner freedom.
+/// a step per corner, and its `shape` is any [OutlinedBorder].
 ///
-/// The shape law: a part's corners are symmetric. They mirror across the
-/// part (each top corner as the other, each bottom corner as the other),
-/// flip top for bottom (each side's pair alike), or turn about the middle
-/// (each corner as the one opposite); start and end swap right to left.
-/// A style's corners that break it take their mirror across the part, unless
-/// that mirror is given too; what is still uneven takes the start side's (a
-/// debug build says so once). [cuts] keeps it for every part at once.
-///
-/// The cuts' size is [shapeScheme]'s, each step within its band: `shapeScheme:
+/// The cuts' size is [shapeScheme]'s: `shapeScheme:
 /// RawShapeScheme(corners: cyberdeckShapeScheme.corners.scaled(1.25))` cuts
 /// a quarter deeper everywhere.
 ///
@@ -1150,22 +1697,40 @@ class CyberdeckEffects with Diagnosticable {
 /// ```
 @immutable
 class CyberdeckThemeData with Diagnosticable {
-  /// Every setting given; [shapeScheme] held to [shapeLimits].
+  /// Every setting given. [cutStyle], when given, sets [shapeScheme]'s
+  /// corner style.
   CyberdeckThemeData({
     required this.colors,
     CyberdeckTextTheme? textTheme,
     RawDensity? density,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
+    RawCornerStyle? cutStyle,
     this.effects = CyberdeckEffects.full,
     this.cuts = CyberdeckCuts.all,
     this.lineStyle = CyberdeckLineStyle.solid,
+    this.focusIndicator = CyberdeckFocus.pips,
+    this.selection = CyberdeckSelection.invert,
+    this.tapTargets = RawTapTargets.fallback,
+    this.glyphs = lucide,
+    this.motion = CyberdeckMotion.standard,
+    this.extensions = RawThemeExtensions.empty,
     this.buttonStyle,
     this.primaryButtonStyle,
     this.textButtonStyle,
     this.iconButtonStyle,
+    this.buttonGroupStyle,
+    this.toggleGroupStyle,
+    this.splitButtonStyle,
+    this.linkStyle,
+    this.kbdStyle,
     this.textFieldStyle,
     this.selectStyle,
     this.menuStyle,
+    this.inputGroupStyle,
+    this.otpFieldStyle,
+    this.numberFieldStyle,
+    this.tagInputStyle,
+    this.fileUploadStyle,
     this.checkboxStyle,
     this.radioStyle,
     this.switchStyle,
@@ -1173,19 +1738,66 @@ class CyberdeckThemeData with Diagnosticable {
     this.segmentedButtonStyle,
     this.sliderStyle,
     this.progressStyle,
+    this.ratingStyle,
+    this.meterStyle,
+    this.calendarStyle,
+    this.timePickerStyle,
+    this.wheelPickerStyle,
+    this.colorPickerStyle,
     this.listTileStyle,
+    this.listHeaderStyle,
     this.cardStyle,
+    this.dataFrameStyle,
     this.sectionHeaderStyle,
     this.tagStyle,
+    this.badgeStyle,
+    this.avatarStyle,
+    this.dividerStyle,
+    this.hazardStyle,
+    this.disclosureStyle,
+    this.tableStyle,
+    this.dataTableStyle,
+    this.descriptionListStyle,
+    this.treeStyle,
+    this.timelineStyle,
+    this.reorderableListStyle,
+    this.swipeActionsStyle,
+    this.carouselStyle,
+    this.mediaStyle,
+    this.scrollAreaStyle,
+    this.splitViewStyle,
+    this.refreshIndicatorStyle,
     this.tabBarStyle,
     this.appBarStyle,
     this.navigationStyle,
+    this.scaffoldStyle,
+    this.screenStyle,
+    this.statusStripStyle,
+    this.breadcrumbStyle,
+    this.paginationStyle,
+    this.stepProgressStyle,
+    this.pageDotsStyle,
+    this.menuBarStyle,
+    this.commandPaletteStyle,
     this.dialogStyle,
     this.sheetStyle,
+    this.actionSheetStyle,
+    this.popoverStyle,
+    this.tooltipStyle,
     this.toastStyle,
+    this.bannerStyle,
+    this.emptyStateStyle,
+    this.statusViewStyle,
+    this.spinnerStyle,
+    this.skeletonStyle,
+    this.chartStyle,
   }) : textTheme = textTheme ?? CyberdeckTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity,
-       shapeScheme = shapeLimits.clamp(shapeScheme, look: 'Cyberdeck');
+       shapeScheme = cutStyle == null
+           ? shapeScheme
+           : shapeScheme.copyWith(
+               corners: shapeScheme.corners.copyWith(style: cutStyle),
+             );
 
   const CyberdeckThemeData._raw({
     required this.colors,
@@ -1195,13 +1807,29 @@ class CyberdeckThemeData with Diagnosticable {
     required this.effects,
     required this.cuts,
     required this.lineStyle,
+    required this.focusIndicator,
+    required this.selection,
+    required this.tapTargets,
+    required this.glyphs,
+    required this.motion,
+    required this.extensions,
     required this.buttonStyle,
     required this.primaryButtonStyle,
     required this.textButtonStyle,
     required this.iconButtonStyle,
+    required this.buttonGroupStyle,
+    required this.toggleGroupStyle,
+    required this.splitButtonStyle,
+    required this.linkStyle,
+    required this.kbdStyle,
     required this.textFieldStyle,
     required this.selectStyle,
     required this.menuStyle,
+    required this.inputGroupStyle,
+    required this.otpFieldStyle,
+    required this.numberFieldStyle,
+    required this.tagInputStyle,
+    required this.fileUploadStyle,
     required this.checkboxStyle,
     required this.radioStyle,
     required this.switchStyle,
@@ -1209,16 +1837,59 @@ class CyberdeckThemeData with Diagnosticable {
     required this.segmentedButtonStyle,
     required this.sliderStyle,
     required this.progressStyle,
+    required this.ratingStyle,
+    required this.meterStyle,
+    required this.calendarStyle,
+    required this.timePickerStyle,
+    required this.wheelPickerStyle,
+    required this.colorPickerStyle,
     required this.listTileStyle,
+    required this.listHeaderStyle,
     required this.cardStyle,
+    required this.dataFrameStyle,
     required this.sectionHeaderStyle,
     required this.tagStyle,
+    required this.badgeStyle,
+    required this.avatarStyle,
+    required this.dividerStyle,
+    required this.hazardStyle,
+    required this.disclosureStyle,
+    required this.tableStyle,
+    required this.dataTableStyle,
+    required this.descriptionListStyle,
+    required this.treeStyle,
+    required this.timelineStyle,
+    required this.reorderableListStyle,
+    required this.swipeActionsStyle,
+    required this.carouselStyle,
+    required this.mediaStyle,
+    required this.scrollAreaStyle,
+    required this.splitViewStyle,
+    required this.refreshIndicatorStyle,
     required this.tabBarStyle,
     required this.appBarStyle,
     required this.navigationStyle,
+    required this.scaffoldStyle,
+    required this.screenStyle,
+    required this.statusStripStyle,
+    required this.breadcrumbStyle,
+    required this.paginationStyle,
+    required this.stepProgressStyle,
+    required this.pageDotsStyle,
+    required this.menuBarStyle,
+    required this.commandPaletteStyle,
     required this.dialogStyle,
     required this.sheetStyle,
+    required this.actionSheetStyle,
+    required this.popoverStyle,
+    required this.tooltipStyle,
     required this.toastStyle,
+    required this.bannerStyle,
+    required this.emptyStateStyle,
+    required this.statusViewStyle,
+    required this.spinnerStyle,
+    required this.skeletonStyle,
+    required this.chartStyle,
   });
 
   /// The default palette, acid, by night: Cyberdeck's first theme.
@@ -1266,7 +1937,8 @@ class CyberdeckThemeData with Diagnosticable {
   /// own; an app's own palette gives its first swatch the fill's job (the
   /// primary action, a selection), its second the line's (outlines, the
   /// focus) and its third the mark's (a chart's second series), each by day
-  /// and by night, kept readable as [CyberdeckColors.from] keeps a brand's.
+  /// and by night, its edges and words derived as [CyberdeckColors.from]
+  /// derives a brand's.
   ///
   /// ```dart
   /// const neon = RawNamedPalette(
@@ -1308,10 +1980,9 @@ class CyberdeckThemeData with Diagnosticable {
   }
 
   /// A brand's Cyberdeck: its [fill] and [line] inks ([CyberdeckColors.from]),
-  /// set in [fontFamily] when given ([CyberdeckTextTheme.from] says how its
-  /// [fontCapHeight] and [fontFamilyFallback] are read), its corners cut in
-  /// [cuts] and its edges drawn in [lineStyle]. The cut, the pips and the inks'
-  /// jobs stay the look's.
+  /// set in [typeface] when given ([CyberdeckTextTheme.from] says how it is
+  /// read), its corners cut in
+  /// [cutStyle] on [cuts] and its edges drawn in [lineStyle].
   ///
   /// ```dart
   /// CyberdeckThemeData.from(brightness: Brightness.dark, fill: const Color(0xFF7CFFB2))
@@ -1320,15 +1991,15 @@ class CyberdeckThemeData with Diagnosticable {
     required Brightness brightness,
     Color? fill,
     Color? line,
-    String? fontFamily,
-    String? fontPackage,
-    double? fontCapHeight,
-    List<String>? fontFamilyFallback,
+    RawTypeface? typeface,
     RawDensity? density,
     RawShapeScheme shapeScheme = cyberdeckShapeScheme,
     CyberdeckEffects effects = CyberdeckEffects.full,
+    RawCornerStyle? cutStyle,
     CyberdeckCuts cuts = CyberdeckCuts.all,
     CyberdeckLineStyle lineStyle = CyberdeckLineStyle.solid,
+    CyberdeckFocus focusIndicator = CyberdeckFocus.pips,
+    CyberdeckSelection selection = CyberdeckSelection.invert,
   }) {
     final colors = CyberdeckColors.from(
       brightness: brightness,
@@ -1337,45 +2008,19 @@ class CyberdeckThemeData with Diagnosticable {
     );
     return CyberdeckThemeData(
       colors: colors,
-      textTheme: fontFamily == null
+      textTheme: typeface == null
           ? null
-          : CyberdeckTextTheme.from(
-              colors,
-              family: fontFamily,
-              package: fontPackage,
-              capHeightFactor: fontCapHeight,
-              fontFamilyFallback: fontFamilyFallback,
-            ),
+          : CyberdeckTextTheme.from(colors, typeface: typeface),
       density: density,
       shapeScheme: shapeScheme,
+      cutStyle: cutStyle,
       effects: effects,
       cuts: cuts,
       lineStyle: lineStyle,
+      focusIndicator: focusIndicator,
+      selection: selection,
     );
   }
-
-  /// Cyberdeck's bands for [shapeScheme]: the corners cut (bevel), each step
-  /// within its band, the line from 1 to 2, no depth; a part's corners one
-  /// by one, none to extra large. The table in this class's documentation
-  /// says why.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
-    styles: {RawCornerStyle.bevel},
-    extraSmall: RawBand(3, 6),
-    small: RawBand(4, 9),
-    medium: RawBand(6, 14),
-    large: RawBand(10, 22),
-    extraLarge: RawBand(12, 26),
-    stroke: RawBand(1, 2),
-    cornerFreedom: RawCornerFreedom.perCorner,
-    cornerSteps: {
-      RawCorner.none,
-      RawCorner.extraSmall,
-      RawCorner.small,
-      RawCorner.medium,
-      RawCorner.large,
-      RawCorner.extraLarge,
-    },
-  );
 
   /// The inks.
   final CyberdeckColors colors;
@@ -1386,7 +2031,7 @@ class CyberdeckThemeData with Diagnosticable {
   /// How tight the controls stand.
   final RawDensity density;
 
-  /// The corners' cuts and the line's weight, held to [shapeLimits].
+  /// The corners' cuts and the line's weight.
   final RawShapeScheme shapeScheme;
 
   /// Which decorative HUD layers are painted; defaults to [CyberdeckEffects.full].
@@ -1397,6 +2042,75 @@ class CyberdeckThemeData with Diagnosticable {
 
   /// How a part's edge is drawn; defaults to [CyberdeckLineStyle.solid].
   final CyberdeckLineStyle lineStyle;
+
+  /// How the keyboard's focus shows; defaults to [CyberdeckFocus.pips].
+  final CyberdeckFocus focusIndicator;
+
+  /// How a chosen tab, segment, row or destination shows; defaults to
+  /// [CyberdeckSelection.invert].
+  final CyberdeckSelection selection;
+
+  /// The least a part takes a tap over: 40 by 40 for a finger, 24 by 24 for
+  /// a pointer. [CyberdeckTheme] puts them in a `RawTapTargetScope`; a
+  /// part's style can still shrink its own.
+  final RawTapTargets tapTargets;
+
+  /// The glyphs the parts draw by role (a close, the chevrons, a check, a
+  /// search, a calendar, a field's reveal, the tones' marks): Lucide's by
+  /// default ([lucide]). `glyphs.merge` swaps a few; any widget can draw a
+  /// role.
+  final RawGlyphs glyphs;
+
+  /// The motion tokens: a state, a toggle, a strip, the pips and a travel
+  /// ([CyberdeckMotion.standard]; [CyberdeckMotion.off] for none).
+  final CyberdeckMotion motion;
+
+  /// An app's own tokens on Cyberdeck's theme, found by type ([extension]),
+  /// lerped with the theme.
+  final RawThemeExtensions extensions;
+
+  /// The app's extension of type [T] on this theme, or null: for an app's
+  /// `class Brand extends RawThemeExtension<Brand>` given in [extensions],
+  /// `CyberdeckTheme.of(context).extension<Brand>()` finds it.
+  T? extension<T>() => extensions.get<T>();
+
+  /// Cyberdeck's glyphs: Lucide's, by role.
+  static const RawGlyphs lucide = RawGlyphs.icons({
+    RawGlyph.back: LucideIcons.arrowLeft,
+    RawGlyph.forward: LucideIcons.arrowRight,
+    RawGlyph.close: LucideIcons.x,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: LucideIcons.ellipsis,
+    RawGlyph.expand: LucideIcons.chevronDown,
+    RawGlyph.collapse: LucideIcons.chevronUp,
+    RawGlyph.dropdown: LucideIcons.chevronDown,
+    RawGlyph.chevronStart: LucideIcons.chevronLeft,
+    RawGlyph.chevronEnd: LucideIcons.chevronRight,
+    RawGlyph.check: LucideIcons.check,
+    RawGlyph.indeterminate: LucideIcons.minus,
+    RawGlyph.search: LucideIcons.search,
+    RawGlyph.clear: LucideIcons.x,
+    RawGlyph.calendar: LucideIcons.calendar,
+    RawGlyph.clock: LucideIcons.clock,
+    RawGlyph.reveal: LucideIcons.eye,
+    RawGlyph.conceal: LucideIcons.eyeOff,
+    RawGlyph.sortAscending: LucideIcons.chevronUp,
+    RawGlyph.sortDescending: LucideIcons.chevronDown,
+    RawGlyph.sortable: LucideIcons.chevronsUpDown,
+    RawGlyph.dragHandle: LucideIcons.gripVertical,
+    RawGlyph.add: LucideIcons.plus,
+    RawGlyph.remove: LucideIcons.minus,
+    RawGlyph.upload: LucideIcons.upload,
+    RawGlyph.busy: LucideIcons.loaderCircle,
+    RawGlyph.info: LucideIcons.info,
+    RawGlyph.success: LucideIcons.circleCheck,
+    RawGlyph.warning: LucideIcons.triangleAlert,
+    RawGlyph.error: LucideIcons.circleAlert,
+    CyberdeckGlyph.empty: LucideIcons.inbox,
+    CyberdeckGlyph.image: LucideIcons.image,
+    CyberdeckGlyph.dateRange: LucideIcons.calendarRange,
+    CyberdeckGlyph.signal: LucideIcons.zap,
+  });
 
   /// `CyberdeckButton`: the outlined, secondary action.
   final CyberdeckStyle? buttonStyle;
@@ -1410,19 +2124,49 @@ class CyberdeckThemeData with Diagnosticable {
   /// `CyberdeckIconButton`.
   final CyberdeckStyle? iconButtonStyle;
 
-  /// `CyberdeckTextField`.
+  /// `CyberdeckButtonGroup`'s frame.
+  final CyberdeckStyle? buttonGroupStyle;
+
+  /// `CyberdeckToggleGroup`.
+  final CyberdeckStyle? toggleGroupStyle;
+
+  /// `CyberdeckSplitButton`.
+  final CyberdeckStyle? splitButtonStyle;
+
+  /// `CyberdeckLink`.
+  final CyberdeckStyle? linkStyle;
+
+  /// `CyberdeckKbd`.
+  final CyberdeckStyle? kbdStyle;
+
+  /// `CyberdeckTextField`, and the search, password and form fields.
   final CyberdeckStyle? textFieldStyle;
 
-  /// `CyberdeckSelect`'s field.
+  /// `CyberdeckSelect`'s and `CyberdeckCombobox`'s field.
   final CyberdeckStyle? selectStyle;
 
-  /// An open list's panel and its rows: a select's, a menu's.
+  /// An open list's panel and its rows: a select's, a menu's, a context menu's.
   final CyberdeckStyle? menuStyle;
+
+  /// `CyberdeckInputGroup`.
+  final CyberdeckStyle? inputGroupStyle;
+
+  /// `CyberdeckOtpField`'s cells.
+  final CyberdeckStyle? otpFieldStyle;
+
+  /// `CyberdeckNumberField`.
+  final CyberdeckStyle? numberFieldStyle;
+
+  /// `CyberdeckTagInput`.
+  final CyberdeckStyle? tagInputStyle;
+
+  /// `CyberdeckFileUpload`'s drop zone.
+  final CyberdeckStyle? fileUploadStyle;
 
   /// `CyberdeckCheckbox`.
   final CyberdeckStyle? checkboxStyle;
 
-  /// `CyberdeckRadio`.
+  /// `CyberdeckRadio` and `CyberdeckGroupRadio`.
   final CyberdeckStyle? radioStyle;
 
   /// `CyberdeckSwitch`.
@@ -1434,23 +2178,98 @@ class CyberdeckThemeData with Diagnosticable {
   /// `CyberdeckSegmentedButton`.
   final CyberdeckStyle? segmentedButtonStyle;
 
-  /// `CyberdeckSlider`.
+  /// `CyberdeckSlider` and `CyberdeckRangeSlider`.
   final CyberdeckStyle? sliderStyle;
 
   /// `CyberdeckProgressBar`.
   final CyberdeckStyle? progressStyle;
 
-  /// `CyberdeckListTile`.
+  /// `CyberdeckRating`.
+  final CyberdeckStyle? ratingStyle;
+
+  /// `CyberdeckMeter`.
+  final CyberdeckStyle? meterStyle;
+
+  /// `CyberdeckCalendar` and the date pickers.
+  final CyberdeckStyle? calendarStyle;
+
+  /// `CyberdeckTimePicker`.
+  final CyberdeckStyle? timePickerStyle;
+
+  /// `CyberdeckWheelPicker`.
+  final CyberdeckStyle? wheelPickerStyle;
+
+  /// `CyberdeckColorPicker`.
+  final CyberdeckStyle? colorPickerStyle;
+
+  /// `CyberdeckListTile`, and the switch and checkbox rows.
   final CyberdeckStyle? listTileStyle;
+
+  /// `CyberdeckListHeader`.
+  final CyberdeckStyle? listHeaderStyle;
 
   /// `CyberdeckCard`.
   final CyberdeckStyle? cardStyle;
+
+  /// `CyberdeckDataFrame`.
+  final CyberdeckStyle? dataFrameStyle;
 
   /// `CyberdeckSectionHeader`: the label tab.
   final CyberdeckStyle? sectionHeaderStyle;
 
   /// `CyberdeckTag`.
   final CyberdeckStyle? tagStyle;
+
+  /// `CyberdeckBadge`.
+  final CyberdeckStyle? badgeStyle;
+
+  /// `CyberdeckAvatar` and `CyberdeckAvatarGroup`.
+  final CyberdeckStyle? avatarStyle;
+
+  /// `CyberdeckDivider`.
+  final CyberdeckStyle? dividerStyle;
+
+  /// `CyberdeckHazard`: its `fill` is the stripes' ink.
+  final CyberdeckStyle? hazardStyle;
+
+  /// `CyberdeckDisclosure`.
+  final CyberdeckStyle? disclosureStyle;
+
+  /// `CyberdeckTable`.
+  final CyberdeckStyle? tableStyle;
+
+  /// `CyberdeckDataTable`.
+  final CyberdeckStyle? dataTableStyle;
+
+  /// `CyberdeckDescriptionList`.
+  final CyberdeckStyle? descriptionListStyle;
+
+  /// `CyberdeckTreeView`'s rows.
+  final CyberdeckStyle? treeStyle;
+
+  /// `CyberdeckTimeline`.
+  final CyberdeckStyle? timelineStyle;
+
+  /// `CyberdeckReorderableList`'s rows.
+  final CyberdeckStyle? reorderableListStyle;
+
+  /// `CyberdeckSwipeActions`' actions.
+  final CyberdeckStyle? swipeActionsStyle;
+
+  /// `CyberdeckCarousel`.
+  final CyberdeckStyle? carouselStyle;
+
+  /// `CyberdeckMedia`.
+  final CyberdeckStyle? mediaStyle;
+
+  /// `CyberdeckScrollArea`'s bar.
+  final CyberdeckStyle? scrollAreaStyle;
+
+  /// `CyberdeckSplitView`'s divider.
+  final CyberdeckStyle? splitViewStyle;
+
+  /// `CyberdeckRefreshIndicator`.
+  final CyberdeckStyle? refreshIndicatorStyle;
 
   /// `CyberdeckTabBar`.
   final CyberdeckStyle? tabBarStyle;
@@ -1461,14 +2280,71 @@ class CyberdeckThemeData with Diagnosticable {
   /// `CyberdeckScaffold`'s bar, rail and side column.
   final CyberdeckStyle? navigationStyle;
 
+  /// `CyberdeckScaffold`: the frame round its body.
+  final CyberdeckStyle? scaffoldStyle;
+
+  /// `CyberdeckScreen`: its ground, margin and footer.
+  final CyberdeckStyle? screenStyle;
+
+  /// `CyberdeckStatusStrip`.
+  final CyberdeckStyle? statusStripStyle;
+
+  /// `CyberdeckBreadcrumb`.
+  final CyberdeckStyle? breadcrumbStyle;
+
+  /// `CyberdeckPagination`.
+  final CyberdeckStyle? paginationStyle;
+
+  /// `CyberdeckStepProgress`.
+  final CyberdeckStyle? stepProgressStyle;
+
+  /// `CyberdeckPageDots`.
+  final CyberdeckStyle? pageDotsStyle;
+
+  /// `CyberdeckMenuBar`.
+  final CyberdeckStyle? menuBarStyle;
+
+  /// `CyberdeckCommandPalette`.
+  final CyberdeckStyle? commandPaletteStyle;
+
   /// `CyberdeckDialog`.
   final CyberdeckStyle? dialogStyle;
 
-  /// A sheet from `showCyberdeckBottomSheet`.
+  /// A sheet from `showCyberdeckBottomSheet`, and `CyberdeckSideSheet`.
   final CyberdeckStyle? sheetStyle;
+
+  /// `CyberdeckActionSheet`.
+  final CyberdeckStyle? actionSheetStyle;
+
+  /// `CyberdeckPopover` and `CyberdeckHoverCard`.
+  final CyberdeckStyle? popoverStyle;
+
+  /// `CyberdeckTooltip`.
+  final CyberdeckStyle? tooltipStyle;
 
   /// A toast from `showCyberdeckToast`.
   final CyberdeckStyle? toastStyle;
+
+  /// `CyberdeckBanner`.
+  final CyberdeckStyle? bannerStyle;
+
+  /// `CyberdeckEmptyState`.
+  final CyberdeckStyle? emptyStateStyle;
+
+  /// `CyberdeckStatusView`.
+  final CyberdeckStyle? statusViewStyle;
+
+  /// `CyberdeckSpinner`.
+  final CyberdeckStyle? spinnerStyle;
+
+  /// `CyberdeckSkeleton`.
+  final CyberdeckStyle? skeletonStyle;
+
+  /// The charts: line, bar, area, donut and sparkline.
+  final CyberdeckStyle? chartStyle;
+
+  /// How every corner is cut: [shapeScheme]'s corner style.
+  RawCornerStyle get cutStyle => shapeScheme.corners.style;
 
   /// The line's weight: an outline's width (an acting outline's is half as
   /// much again, a rule's twice).
@@ -1476,20 +2352,26 @@ class CyberdeckThemeData with Diagnosticable {
 
   /// A control's face height at this theme's density.
   double get controlHeight =>
-      (CyberdeckMetrics.controlHeight + density.heightDelta).clamp(32, 56);
-
-  /// The capitals' height as a fraction of the size, for `RawCapCenter`:
-  /// [textTheme]'s.
-  double get capHeightFactor => textTheme.capHeightFactor;
+      math.max(0, CyberdeckMetrics.controlHeight + density.heightDelta);
 
   List<CyberdeckStyle?> get _styles => [
     buttonStyle,
     primaryButtonStyle,
     textButtonStyle,
     iconButtonStyle,
+    buttonGroupStyle,
+    toggleGroupStyle,
+    splitButtonStyle,
+    linkStyle,
+    kbdStyle,
     textFieldStyle,
     selectStyle,
     menuStyle,
+    inputGroupStyle,
+    otpFieldStyle,
+    numberFieldStyle,
+    tagInputStyle,
+    fileUploadStyle,
     checkboxStyle,
     radioStyle,
     switchStyle,
@@ -1497,36 +2379,96 @@ class CyberdeckThemeData with Diagnosticable {
     segmentedButtonStyle,
     sliderStyle,
     progressStyle,
+    ratingStyle,
+    meterStyle,
+    calendarStyle,
+    timePickerStyle,
+    wheelPickerStyle,
+    colorPickerStyle,
     listTileStyle,
+    listHeaderStyle,
     cardStyle,
+    dataFrameStyle,
     sectionHeaderStyle,
     tagStyle,
+    badgeStyle,
+    avatarStyle,
+    dividerStyle,
+    hazardStyle,
+    disclosureStyle,
+    tableStyle,
+    dataTableStyle,
+    descriptionListStyle,
+    treeStyle,
+    timelineStyle,
+    reorderableListStyle,
+    swipeActionsStyle,
+    carouselStyle,
+    mediaStyle,
+    scrollAreaStyle,
+    splitViewStyle,
+    refreshIndicatorStyle,
     tabBarStyle,
     appBarStyle,
     navigationStyle,
+    scaffoldStyle,
+    screenStyle,
+    statusStripStyle,
+    breadcrumbStyle,
+    paginationStyle,
+    stepProgressStyle,
+    pageDotsStyle,
+    menuBarStyle,
+    commandPaletteStyle,
     dialogStyle,
     sheetStyle,
+    actionSheetStyle,
+    popoverStyle,
+    tooltipStyle,
     toastStyle,
+    bannerStyle,
+    emptyStateStyle,
+    statusViewStyle,
+    spinnerStyle,
+    skeletonStyle,
+    chartStyle,
   ];
 
-  /// This with the given settings changed; a [shapeScheme] given is held to
-  /// [shapeLimits]. New [colors] without a [textTheme] set the type again in
-  /// them.
+  /// This with the given settings changed. New [colors] without a
+  /// [textTheme] set the type again in them; a [cutStyle] sets
+  /// [shapeScheme]'s corner style.
   CyberdeckThemeData copyWith({
     CyberdeckColors? colors,
     CyberdeckTextTheme? textTheme,
     RawDensity? density,
     RawShapeScheme? shapeScheme,
+    RawCornerStyle? cutStyle,
     CyberdeckEffects? effects,
     CyberdeckCuts? cuts,
     CyberdeckLineStyle? lineStyle,
+    CyberdeckFocus? focusIndicator,
+    CyberdeckSelection? selection,
+    RawTapTargets? tapTargets,
+    RawGlyphs? glyphs,
+    CyberdeckMotion? motion,
+    RawThemeExtensions? extensions,
     CyberdeckStyle? buttonStyle,
     CyberdeckStyle? primaryButtonStyle,
     CyberdeckStyle? textButtonStyle,
     CyberdeckStyle? iconButtonStyle,
+    CyberdeckStyle? buttonGroupStyle,
+    CyberdeckStyle? toggleGroupStyle,
+    CyberdeckStyle? splitButtonStyle,
+    CyberdeckStyle? linkStyle,
+    CyberdeckStyle? kbdStyle,
     CyberdeckStyle? textFieldStyle,
     CyberdeckStyle? selectStyle,
     CyberdeckStyle? menuStyle,
+    CyberdeckStyle? inputGroupStyle,
+    CyberdeckStyle? otpFieldStyle,
+    CyberdeckStyle? numberFieldStyle,
+    CyberdeckStyle? tagInputStyle,
+    CyberdeckStyle? fileUploadStyle,
     CyberdeckStyle? checkboxStyle,
     CyberdeckStyle? radioStyle,
     CyberdeckStyle? switchStyle,
@@ -1534,31 +2476,91 @@ class CyberdeckThemeData with Diagnosticable {
     CyberdeckStyle? segmentedButtonStyle,
     CyberdeckStyle? sliderStyle,
     CyberdeckStyle? progressStyle,
+    CyberdeckStyle? ratingStyle,
+    CyberdeckStyle? meterStyle,
+    CyberdeckStyle? calendarStyle,
+    CyberdeckStyle? timePickerStyle,
+    CyberdeckStyle? wheelPickerStyle,
+    CyberdeckStyle? colorPickerStyle,
     CyberdeckStyle? listTileStyle,
+    CyberdeckStyle? listHeaderStyle,
     CyberdeckStyle? cardStyle,
+    CyberdeckStyle? dataFrameStyle,
     CyberdeckStyle? sectionHeaderStyle,
     CyberdeckStyle? tagStyle,
+    CyberdeckStyle? badgeStyle,
+    CyberdeckStyle? avatarStyle,
+    CyberdeckStyle? dividerStyle,
+    CyberdeckStyle? hazardStyle,
+    CyberdeckStyle? disclosureStyle,
+    CyberdeckStyle? tableStyle,
+    CyberdeckStyle? dataTableStyle,
+    CyberdeckStyle? descriptionListStyle,
+    CyberdeckStyle? treeStyle,
+    CyberdeckStyle? timelineStyle,
+    CyberdeckStyle? reorderableListStyle,
+    CyberdeckStyle? swipeActionsStyle,
+    CyberdeckStyle? carouselStyle,
+    CyberdeckStyle? mediaStyle,
+    CyberdeckStyle? scrollAreaStyle,
+    CyberdeckStyle? splitViewStyle,
+    CyberdeckStyle? refreshIndicatorStyle,
     CyberdeckStyle? tabBarStyle,
     CyberdeckStyle? appBarStyle,
     CyberdeckStyle? navigationStyle,
+    CyberdeckStyle? scaffoldStyle,
+    CyberdeckStyle? screenStyle,
+    CyberdeckStyle? statusStripStyle,
+    CyberdeckStyle? breadcrumbStyle,
+    CyberdeckStyle? paginationStyle,
+    CyberdeckStyle? stepProgressStyle,
+    CyberdeckStyle? pageDotsStyle,
+    CyberdeckStyle? menuBarStyle,
+    CyberdeckStyle? commandPaletteStyle,
     CyberdeckStyle? dialogStyle,
     CyberdeckStyle? sheetStyle,
+    CyberdeckStyle? actionSheetStyle,
+    CyberdeckStyle? popoverStyle,
+    CyberdeckStyle? tooltipStyle,
     CyberdeckStyle? toastStyle,
+    CyberdeckStyle? bannerStyle,
+    CyberdeckStyle? emptyStateStyle,
+    CyberdeckStyle? statusViewStyle,
+    CyberdeckStyle? spinnerStyle,
+    CyberdeckStyle? skeletonStyle,
+    CyberdeckStyle? chartStyle,
   }) => CyberdeckThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? (colors == null ? this.textTheme : null),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
+    cutStyle: cutStyle,
     effects: effects ?? this.effects,
     cuts: cuts ?? this.cuts,
     lineStyle: lineStyle ?? this.lineStyle,
+    focusIndicator: focusIndicator ?? this.focusIndicator,
+    selection: selection ?? this.selection,
+    tapTargets: tapTargets ?? this.tapTargets,
+    glyphs: glyphs ?? this.glyphs,
+    motion: motion ?? this.motion,
+    extensions: extensions ?? this.extensions,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
     iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
+    buttonGroupStyle: buttonGroupStyle ?? this.buttonGroupStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
+    splitButtonStyle: splitButtonStyle ?? this.splitButtonStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    kbdStyle: kbdStyle ?? this.kbdStyle,
     textFieldStyle: textFieldStyle ?? this.textFieldStyle,
     selectStyle: selectStyle ?? this.selectStyle,
     menuStyle: menuStyle ?? this.menuStyle,
+    inputGroupStyle: inputGroupStyle ?? this.inputGroupStyle,
+    otpFieldStyle: otpFieldStyle ?? this.otpFieldStyle,
+    numberFieldStyle: numberFieldStyle ?? this.numberFieldStyle,
+    tagInputStyle: tagInputStyle ?? this.tagInputStyle,
+    fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
     checkboxStyle: checkboxStyle ?? this.checkboxStyle,
     radioStyle: radioStyle ?? this.radioStyle,
     switchStyle: switchStyle ?? this.switchStyle,
@@ -1566,20 +2568,63 @@ class CyberdeckThemeData with Diagnosticable {
     segmentedButtonStyle: segmentedButtonStyle ?? this.segmentedButtonStyle,
     sliderStyle: sliderStyle ?? this.sliderStyle,
     progressStyle: progressStyle ?? this.progressStyle,
+    ratingStyle: ratingStyle ?? this.ratingStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
+    calendarStyle: calendarStyle ?? this.calendarStyle,
+    timePickerStyle: timePickerStyle ?? this.timePickerStyle,
+    wheelPickerStyle: wheelPickerStyle ?? this.wheelPickerStyle,
+    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
     listTileStyle: listTileStyle ?? this.listTileStyle,
+    listHeaderStyle: listHeaderStyle ?? this.listHeaderStyle,
     cardStyle: cardStyle ?? this.cardStyle,
+    dataFrameStyle: dataFrameStyle ?? this.dataFrameStyle,
     sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
     tagStyle: tagStyle ?? this.tagStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    avatarStyle: avatarStyle ?? this.avatarStyle,
+    dividerStyle: dividerStyle ?? this.dividerStyle,
+    hazardStyle: hazardStyle ?? this.hazardStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    dataTableStyle: dataTableStyle ?? this.dataTableStyle,
+    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
     tabBarStyle: tabBarStyle ?? this.tabBarStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     navigationStyle: navigationStyle ?? this.navigationStyle,
+    scaffoldStyle: scaffoldStyle ?? this.scaffoldStyle,
+    screenStyle: screenStyle ?? this.screenStyle,
+    statusStripStyle: statusStripStyle ?? this.statusStripStyle,
+    breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    menuBarStyle: menuBarStyle ?? this.menuBarStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
     dialogStyle: dialogStyle ?? this.dialogStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
+    actionSheetStyle: actionSheetStyle ?? this.actionSheetStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     toastStyle: toastStyle ?? this.toastStyle,
+    bannerStyle: bannerStyle ?? this.bannerStyle,
+    emptyStateStyle: emptyStateStyle ?? this.emptyStateStyle,
+    statusViewStyle: statusViewStyle ?? this.statusViewStyle,
+    spinnerStyle: spinnerStyle ?? this.spinnerStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    chartStyle: chartStyle ?? this.chartStyle,
   );
 
-  /// Between [a] and [b] by [t], as `ThemeData.lerp`. Two held schemes are
-  /// not held again in between.
+  /// Between [a] and [b] by [t], as `ThemeData.lerp`: inks, type, density,
+  /// scheme, effects and part styles blend; the options switch halfway.
   static CyberdeckThemeData lerp(
     CyberdeckThemeData a,
     CyberdeckThemeData b,
@@ -1597,30 +2642,89 @@ class CyberdeckThemeData with Diagnosticable {
       effects: CyberdeckEffects.lerp(a.effects, b.effects, t),
       cuts: t < 0.5 ? a.cuts : b.cuts,
       lineStyle: t < 0.5 ? a.lineStyle : b.lineStyle,
+      focusIndicator: t < 0.5 ? a.focusIndicator : b.focusIndicator,
+      selection: t < 0.5 ? a.selection : b.selection,
+      tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      motion: CyberdeckMotion.lerp(a.motion, b.motion, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
       buttonStyle: at(0),
       primaryButtonStyle: at(1),
       textButtonStyle: at(2),
       iconButtonStyle: at(3),
-      textFieldStyle: at(4),
-      selectStyle: at(5),
-      menuStyle: at(6),
-      checkboxStyle: at(7),
-      radioStyle: at(8),
-      switchStyle: at(9),
-      chipStyle: at(10),
-      segmentedButtonStyle: at(11),
-      sliderStyle: at(12),
-      progressStyle: at(13),
-      listTileStyle: at(14),
-      cardStyle: at(15),
-      sectionHeaderStyle: at(16),
-      tagStyle: at(17),
-      tabBarStyle: at(18),
-      appBarStyle: at(19),
-      navigationStyle: at(20),
-      dialogStyle: at(21),
-      sheetStyle: at(22),
-      toastStyle: at(23),
+      buttonGroupStyle: at(4),
+      toggleGroupStyle: at(5),
+      splitButtonStyle: at(6),
+      linkStyle: at(7),
+      kbdStyle: at(8),
+      textFieldStyle: at(9),
+      selectStyle: at(10),
+      menuStyle: at(11),
+      inputGroupStyle: at(12),
+      otpFieldStyle: at(13),
+      numberFieldStyle: at(14),
+      tagInputStyle: at(15),
+      fileUploadStyle: at(16),
+      checkboxStyle: at(17),
+      radioStyle: at(18),
+      switchStyle: at(19),
+      chipStyle: at(20),
+      segmentedButtonStyle: at(21),
+      sliderStyle: at(22),
+      progressStyle: at(23),
+      ratingStyle: at(24),
+      meterStyle: at(25),
+      calendarStyle: at(26),
+      timePickerStyle: at(27),
+      wheelPickerStyle: at(28),
+      colorPickerStyle: at(29),
+      listTileStyle: at(30),
+      listHeaderStyle: at(31),
+      cardStyle: at(32),
+      dataFrameStyle: at(33),
+      sectionHeaderStyle: at(34),
+      tagStyle: at(35),
+      badgeStyle: at(36),
+      avatarStyle: at(37),
+      dividerStyle: at(38),
+      hazardStyle: at(39),
+      disclosureStyle: at(40),
+      tableStyle: at(41),
+      dataTableStyle: at(42),
+      descriptionListStyle: at(43),
+      treeStyle: at(44),
+      timelineStyle: at(45),
+      reorderableListStyle: at(46),
+      swipeActionsStyle: at(47),
+      carouselStyle: at(48),
+      mediaStyle: at(49),
+      scrollAreaStyle: at(50),
+      splitViewStyle: at(51),
+      refreshIndicatorStyle: at(52),
+      tabBarStyle: at(53),
+      appBarStyle: at(54),
+      navigationStyle: at(55),
+      scaffoldStyle: at(56),
+      screenStyle: at(57),
+      statusStripStyle: at(58),
+      breadcrumbStyle: at(59),
+      paginationStyle: at(60),
+      stepProgressStyle: at(61),
+      pageDotsStyle: at(62),
+      menuBarStyle: at(63),
+      commandPaletteStyle: at(64),
+      dialogStyle: at(65),
+      sheetStyle: at(66),
+      actionSheetStyle: at(67),
+      popoverStyle: at(68),
+      tooltipStyle: at(69),
+      toastStyle: at(70),
+      bannerStyle: at(71),
+      emptyStateStyle: at(72),
+      statusViewStyle: at(73),
+      spinnerStyle: at(74),
+      skeletonStyle: at(75),
+      chartStyle: at(76),
     );
   }
 
@@ -1634,6 +2738,12 @@ class CyberdeckThemeData with Diagnosticable {
       other.effects == effects &&
       other.cuts == cuts &&
       other.lineStyle == lineStyle &&
+      other.focusIndicator == focusIndicator &&
+      other.selection == selection &&
+      other.tapTargets == tapTargets &&
+      other.glyphs == glyphs &&
+      other.motion == motion &&
+      other.extensions == extensions &&
       listEquals(other._styles, _styles);
 
   @override
@@ -1645,6 +2755,12 @@ class CyberdeckThemeData with Diagnosticable {
     effects,
     cuts,
     lineStyle,
+    focusIndicator,
+    selection,
+    tapTargets,
+    glyphs,
+    motion,
+    extensions,
     Object.hashAll(_styles),
   );
 
@@ -1676,6 +2792,44 @@ class CyberdeckThemeData with Diagnosticable {
           lineStyle,
           defaultValue: CyberdeckLineStyle.solid,
         ),
+      )
+      ..add(
+        EnumProperty<CyberdeckFocus>(
+          'focusIndicator',
+          focusIndicator,
+          defaultValue: CyberdeckFocus.pips,
+        ),
+      )
+      ..add(
+        EnumProperty<CyberdeckSelection>(
+          'selection',
+          selection,
+          defaultValue: CyberdeckSelection.invert,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawTapTargets>(
+          'tapTargets',
+          tapTargets,
+          defaultValue: RawTapTargets.fallback,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawGlyphs>('glyphs', glyphs, defaultValue: lucide),
+      )
+      ..add(
+        DiagnosticsProperty<CyberdeckMotion>(
+          'motion',
+          motion,
+          defaultValue: CyberdeckMotion.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawThemeExtensions>(
+          'extensions',
+          extensions,
+          defaultValue: RawThemeExtensions.empty,
+        ),
       );
   }
 }
@@ -1685,7 +2839,7 @@ class CyberdeckThemeData with Diagnosticable {
 ///
 /// It sets the words, the glyphs and the text selection in the look's inks,
 /// declares the look's 4 px grid ([RawSpacingScope]) and its tap floors
-/// ([tapTargets]), and lays a Material theme under the look (its ink off,
+/// ([CyberdeckThemeData.tapTargets]), and lays a Material theme under the look (its ink off,
 /// its page change Cyberdeck's) so the Material parts it draws with never
 /// show.
 ///
@@ -1701,9 +2855,6 @@ class CyberdeckTheme extends StatelessWidget {
 
   /// What wears it.
   final Widget child;
-
-  /// Cyberdeck's tap floors: 40 by 40 for a finger, 24 by 24 for a pointer.
-  static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final CyberdeckThemeData _fallback = CyberdeckThemeData.night();
 
@@ -1737,7 +2888,7 @@ class CyberdeckTheme extends StatelessWidget {
         child: RawSpacingScope(
           spacing: RawSpacing.fallback,
           child: RawTapTargetScope(
-            targets: tapTargets,
+            targets: data.tapTargets,
             child: DefaultSelectionStyle(
               cursorColor: colors.line,
               selectionColor: colors.line.withValues(alpha: 0.32),
@@ -1745,7 +2896,10 @@ class CyberdeckTheme extends StatelessWidget {
                 data: IconThemeData(color: colors.ink, size: 20),
                 child: DefaultTextStyle(
                   style: data.textTheme.body,
-                  child: child,
+                  child: RawTypefaceScope.merge(
+                    typefaces: [data.textTheme.typeface],
+                    child: child,
+                  ),
                 ),
               ),
             ),
@@ -1793,8 +2947,8 @@ class CyberdeckTheme extends StatelessWidget {
       brightness: colors.brightness,
       fontFamily: data.textTheme.body.fontFamily,
       useMaterial3: true,
-      pageTransitionsTheme: const PageTransitionsTheme(
-        builders: cyberdeckPageTransitions,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: cyberdeckPageTransitionsOf(data.motion.travel),
       ),
       visualDensity: VisualDensity.standard,
       materialTapTargetSize: MaterialTapTargetSize.padded,
@@ -1876,10 +3030,12 @@ class AnimatedCyberdeckTheme extends StatefulWidget {
 
 class _AnimatedCyberdeckThemeState extends State<AnimatedCyberdeckTheme>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _t = AnimationController(
-    vsync: this,
-    duration: CyberdeckMotion.travel,
-  )..value = 1;
+  late final AnimationController _t = AnimationController(vsync: this)
+    ..value = 1;
+  late final CurvedAnimation _eased = CurvedAnimation(
+    parent: _t,
+    curve: Curves.linear,
+  );
   late CyberdeckThemeData _from = widget.data;
   late CyberdeckThemeData _to = widget.data;
 
@@ -1887,9 +3043,13 @@ class _AnimatedCyberdeckThemeState extends State<AnimatedCyberdeckTheme>
   void didUpdateWidget(AnimatedCyberdeckTheme old) {
     super.didUpdateWidget(old);
     if (widget.data == _to) return;
-    _from = CyberdeckThemeData.lerp(_from, _to, _t.value);
+    _from = CyberdeckThemeData.lerp(_from, _to, _eased.value);
     _to = widget.data;
-    if (rawReduceMotionOf(context)) {
+    // The new theme's travel, cut under Reduce Motion.
+    final travel = CyberdeckMotion.resolve(context, widget.data.motion.travel);
+    _t.duration = RawMotion.durationOf(travel);
+    _eased.curve = RawMotion.curveOf(travel);
+    if (_t.duration == Duration.zero) {
       _t.value = 1;
       return;
     }
@@ -1898,6 +3058,7 @@ class _AnimatedCyberdeckThemeState extends State<AnimatedCyberdeckTheme>
 
   @override
   void dispose() {
+    _eased.dispose();
     _t.dispose();
     super.dispose();
   }
@@ -1906,7 +3067,9 @@ class _AnimatedCyberdeckThemeState extends State<AnimatedCyberdeckTheme>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _t,
     builder: (context, child) => CyberdeckTheme(
-      data: _t.value >= 1 ? _to : CyberdeckThemeData.lerp(_from, _to, _t.value),
+      data: _t.value >= 1
+          ? _to
+          : CyberdeckThemeData.lerp(_from, _to, _eased.value),
       child: child!,
     ),
     child: widget.child,
