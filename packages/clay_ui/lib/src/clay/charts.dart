@@ -52,8 +52,7 @@ const _pastels = [
 /// neighbours by its hue. By day the accent as it is, then each pastel's hue
 /// at the accent's lightness and chroma (as much of it as sRGB holds at that
 /// hue); legends, labels and values carry the data, not contrast. By night
-/// the accent (a dark brand accent lifted in its own hue until it stands
-/// 3:1 from the clay), then the pastels chalky.
+/// the accent, then the pastels chalky.
 Color claySliceColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
@@ -64,23 +63,16 @@ Color claySliceColor(ClayColors c, int i) {
 /// The colour of the [i]th line. By day it is [claySliceColor]'s, so a line,
 /// its area and its legend's ball share one colour and every line weighs as
 /// the accent does. By night the accent first, then the pastel kept matte
-/// (never saturated); each lifted only as far as a line of it needs to
-/// stand 3:1 from the clay.
+/// (never saturated).
 Color claySeriesColor(ClayColors c, int i) {
   if (c.brightness != Brightness.dark) return _dayColor(c, i);
   if (i == 0) return _nightAccent(c);
   final pastel = HSLColor.fromColor(claySliceColor(c, i));
-  final matte = pastel
-      .withSaturation(math.min(pastel.saturation, 0.42))
-      .toColor();
-  return RawPalette.readableTone(matte, on: [c.clay], ratio: 3);
+  return pastel.withSaturation(math.min(pastel.saturation, 0.42)).toColor();
 }
 
-// The accent by night: as it is where it stands 3:1 from the clay (Clay's
-// coral does), a dark brand accent (a navy) lifted in its own hue until it
-// does, as a line or a piece of it would otherwise sink into the clay.
-Color _nightAccent(ClayColors c) =>
-    RawPalette.readableTone(c.accent, on: [c.clay], ratio: 3);
+// The accent by night, as given.
+Color _nightAccent(ClayColors c) => c.accent;
 
 /// By day, the [i]th series: the accent itself first, then each pastel's hue
 /// at the accent's OKLCH lightness and chroma, so every series weighs as the
@@ -290,7 +282,7 @@ void _focusRim(Canvas canvas, ClayColors c, Size size, double radius) {
   clayDrawShape(
     canvas,
     (Offset.zero & size).deflate(1),
-    radius - 1,
+    math.max(0, radius - 1),
     Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
@@ -805,7 +797,7 @@ class _Cartesian extends StatelessWidget {
           ClaySpacing.medium,
           ClaySpacing.extraLarge,
         ),
-        stiffness: ClayMotion.panelStiffness,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         builder: (context, d) {
           final a = d.active;
           final at = d.activePosition;
@@ -920,6 +912,8 @@ class ClayLineChart extends StatelessWidget {
 
   /// This chart's own style, over [ClayThemeData.lineChartStyle]: `fill`
   /// the first series, `foreground` the axes' words.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1048,6 +1042,8 @@ class ClayBarChart extends StatelessWidget {
 
   /// This chart's own style, over [ClayThemeData.barChartStyle]: `fill` the
   /// first series, `foreground` the axes' words.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1276,11 +1272,14 @@ class _DonutState extends State<_Donut> with SingleTickerProviderStateMixin {
         policy.reduceMotion
             ? policy.effects(
                 dampingRatio: 1,
-                stiffness: ClayMotion.liftStiffness,
+                stiffness: ClayTheme.of(context).motion.liftSpring.stiffness,
               )
             : policy.spatial(
-                dampingRatio: ClayMotion.liftDamping,
-                stiffness: ClayMotion.liftStiffness,
+                dampingRatio: ClayTheme.of(context)
+                    .motion
+                    .liftSpring
+                    .dampingRatio,
+                stiffness: ClayTheme.of(context).motion.liftSpring.stiffness,
               ),
       ),
     );
@@ -1367,6 +1366,8 @@ class ClayPieChart extends StatelessWidget {
 
   /// This chart's own style, over [ClayThemeData.pieChartStyle]: `fill`
   /// the first slice.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -1393,7 +1394,7 @@ class ClayPieChart extends StatelessWidget {
               formatValue: formatValue,
               holeRadius: holeRadius,
               onActiveSliceChanged: onActiveSliceChanged,
-              stiffness: ClayMotion.panelStiffness,
+              stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
               builder: (context, d) {
                 final a = d.active;
                 final big = a == null ? centerLabel : share(slices[a].value);
@@ -1575,6 +1576,8 @@ class ClaySparkline extends StatelessWidget {
 
   /// This sparkline's own style, over [ClayThemeData.sparklineStyle]:
   /// `fill` the line.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -1600,7 +1603,7 @@ class ClaySparkline extends StatelessWidget {
         yIncludesZero: false,
         formatY: formatValue,
         padding: const EdgeInsets.all(ClaySpacing.tight),
-        stiffness: ClayMotion.panelStiffness,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         builder: (context, d) => CustomPaint(
           size: d.size,
           painter: _SparkPainter(

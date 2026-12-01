@@ -31,8 +31,8 @@ void main() {
     await _show(
       tester,
       ClayListTile(
-        title: 'Middlemarch',
-        subtitle: 'George Eliot',
+        title: const Text('Middlemarch'),
+        subtitle: const Text('George Eliot'),
         onTap: () {},
         trailing: ClayIconButton.plain(
           onPressed: () {},
@@ -60,7 +60,7 @@ void main() {
     await _show(
       tester,
       ClayListTile(
-        title: 'Drink water',
+        title: const Text('Drink water'),
         checked: true,
         onTap: () {},
         trailing: ClayCheckbox(value: true, onChanged: (_) {}),

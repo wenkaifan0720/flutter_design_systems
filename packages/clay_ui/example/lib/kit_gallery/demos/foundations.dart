@@ -161,23 +161,22 @@ class _Palette extends StatelessWidget {
 /// The light a palette swatch of [fill] catches by night, or null when it
 /// needs none. A deep night pastel, or the night clay, sinks into the dark
 /// ground; the light inside its top-leading edge (Clay's first law) is
-/// brought up until that edge stands 3:1 from the ground, so it reads as
-/// its colour and apart. A pastel's light is its own hue, lifted; the
-/// clay's, the clay lifted toward the ink, without a hue of its own. The
-/// accent and the danger colour stand apart on their own. By day each
-/// swatch's float, in its own hue, sets it apart.
+/// brought up to the tone of the night's quiet words ([ClayColors.inkQuiet]),
+/// so it reads as its colour and apart. A pastel's light is its own hue,
+/// lifted; the clay's, the clay lifted toward the ink, without a hue of its
+/// own. The accent and the danger colour stand apart on their own. By day
+/// each swatch's float, in its own hue, sets it apart.
 Color? paletteRim(ClayColors colors, Color fill) {
-  // The raised face's shade darkens its lower trailing edge: a margin.
+  final lit = RawHct.fromColor(colors.inkQuiet).tone;
   if (colors.brightness != Brightness.dark ||
-      clayContrast(fill, colors.ground) >= 3.5) {
+      RawHct.fromColor(fill).tone >= lit) {
     return null;
   }
   final hsl = HSLColor.fromColor(fill);
   final hued = hsl.saturation >= 0.3;
   var step = 0.0;
   var rim = fill;
-  // The light is soft: a margin over 3:1 for its blur.
-  while (clayContrast(rim, colors.ground) < 3.8 && step < 1) {
+  while (RawHct.fromColor(rim).tone < lit && step < 1) {
     step = math.min(1.0, step + 0.02);
     rim = hued
         ? hsl.withLightness(math.min(1.0, hsl.lightness + step)).toColor()
@@ -333,10 +332,13 @@ class _MotionState extends State<_Motion> {
         KitRow(
           children: [
             ClayButton(
-              'Switch place',
               onPressed: () => setState(() => _place = 1 - _place),
+              child: Text('Switch place'),
             ),
-            ClayButton('Add a day', onPressed: () => setState(() => _count++)),
+            ClayButton(
+              onPressed: () => setState(() => _count++),
+              child: Text('Add a day'),
+            ),
           ],
         ),
         const SizedBox(height: ClaySpacing.regular),

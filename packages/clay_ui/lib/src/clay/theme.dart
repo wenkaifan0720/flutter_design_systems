@@ -4,13 +4,17 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'display.dart' show ClayTagTone;
 import 'fonts.dart';
+import 'shared/glyph_slot.dart';
 import 'shared/platform_words.dart';
 import 'page_transitions.dart';
 
@@ -21,7 +25,7 @@ import 'page_transitions.dart';
 /// A part reads `fill` as its clay's colour (its light, shade and shadow are
 /// drawn from it), `foreground` as its words and glyphs, `shape` as its
 /// outline (any border, as given), `corners` as the step its corners take
-/// (one on every corner, held to [ClayThemeData.shapeLimits]; `shape` wins)
+/// (one on every corner, as a face takes one radius; `shape` wins)
 /// where the part has an outline of its own, and `padding`, `minimumSize`, `textStyle` and `iconSize` as
 /// Material's buttons do. Clay has no strokes, so `side` and `edge` are not
 /// read.
@@ -114,41 +118,150 @@ abstract final class ClaySpacing {
       : regular;
 }
 
-/// Clay's motion tokens: springs, each a damping ratio and a stiffness, run
-/// through ui_core's `RawMotionPolicy` (so Reduce Motion critically damps
-/// them). Calm: nothing bounces; a press is short.
-abstract final class ClayMotion {
-  /// A press squashing in and coming back.
-  static const double pressDamping = 1;
+/// Clay's motion, as ui_core's motion tokens: springs, settled within about
+/// 150 ms where a finger meets them, softer for a panel inflating into place.
+/// Each runs under the motion mode in force (`RawMotionScope`, the reader's
+/// Reduce Motion), and a part's own style `motion` wins over its token here.
+/// A timed token runs where Clay needs a spring as a critically damped one
+/// that settles in its time, and [RawMotion.none] lands at once.
+///
+/// ```dart
+/// ClayThemeData.clay(Brightness.light).copyWith(motion: ClayMotion.off)
+/// ```
+@immutable
+class ClayMotion with Diagnosticable {
+  /// Clay's tokens, each replaceable.
+  const ClayMotion({
+    this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 2000),
+    this.lift = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
+    this.slide = const RawMotion.spring(dampingRatio: 0.92, stiffness: 1800),
+    this.color = const RawMotion.spring(dampingRatio: 1, stiffness: 2200),
+    this.panel = const RawMotion.spring(dampingRatio: 0.95, stiffness: 480),
+  });
 
-  /// A press squashing in and coming back: settled within 150 ms, so a quick
-  /// run of presses never meets a key still moving.
-  static const double pressStiffness = 2000;
+  /// Clay's own motion.
+  static const ClayMotion standard = ClayMotion();
+
+  /// No motion: every part lands where it goes at once.
+  static const ClayMotion off = ClayMotion(
+    press: RawMotion.none,
+    lift: RawMotion.none,
+    slide: RawMotion.none,
+    color: RawMotion.none,
+    panel: RawMotion.none,
+  );
+
+  /// A press squashing in and coming back: by default settled within
+  /// 150 ms, so a quick run of presses never meets a key still moving.
+  final RawMotion press;
 
   /// A part rising on hover or focus.
-  static const double liftDamping = 1;
-
-  /// A part rising on hover or focus.
-  static const double liftStiffness = 700;
+  final RawMotion lift;
 
   /// A thumb or a selection sliding to its place.
-  static const double slideDamping = 0.92;
+  final RawMotion slide;
 
-  /// A thumb or a selection sliding to its place: settled within 150 ms,
-  /// as a press is.
-  static const double slideStiffness = 1800;
-
-  /// A colour changing (a check filling, a well lighting): settled within
-  /// 150 ms (to 1% of its travel), so a frequent control never lags a
-  /// finger.
-  static const double colorStiffness = 2200;
+  /// A colour changing (a check filling, a well lighting): by default
+  /// settled within 150 ms, so a frequent control never lags a finger.
+  final RawMotion color;
 
   /// A dialog, sheet or menu inflating into place.
-  static const double panelDamping = 0.95;
+  final RawMotion panel;
 
-  /// A dialog, sheet or menu inflating into place.
-  static const double panelStiffness = 480;
+  /// [press] as a spring ([claySpringOf]).
+  ({double dampingRatio, double stiffness}) get pressSpring =>
+      claySpringOf(press);
+
+  /// [lift] as a spring ([claySpringOf]).
+  ({double dampingRatio, double stiffness}) get liftSpring =>
+      claySpringOf(lift);
+
+  /// [slide] as a spring ([claySpringOf]).
+  ({double dampingRatio, double stiffness}) get slideSpring =>
+      claySpringOf(slide);
+
+  /// [color] as a spring ([claySpringOf]).
+  ({double dampingRatio, double stiffness}) get colorSpring =>
+      claySpringOf(color);
+
+  /// [panel] as a spring ([claySpringOf]).
+  ({double dampingRatio, double stiffness}) get panelSpring =>
+      claySpringOf(panel);
+
+  /// A copy with the given tokens replaced.
+  ClayMotion copyWith({
+    RawMotion? press,
+    RawMotion? lift,
+    RawMotion? slide,
+    RawMotion? color,
+    RawMotion? panel,
+  }) => ClayMotion(
+    press: press ?? this.press,
+    lift: lift ?? this.lift,
+    slide: slide ?? this.slide,
+    color: color ?? this.color,
+    panel: panel ?? this.panel,
+  );
+
+  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
+  /// way.
+  static ClayMotion lerp(ClayMotion a, ClayMotion b, double t) {
+    if (identical(a, b)) return a;
+    if (t == 0) return a;
+    if (t == 1) return b;
+    RawMotion l(RawMotion x, RawMotion y) =>
+        RawMotion.lerp(x, y, t) ?? (t < 0.5 ? x : y);
+    return ClayMotion(
+      press: l(a.press, b.press),
+      lift: l(a.lift, b.lift),
+      slide: l(a.slide, b.slide),
+      color: l(a.color, b.color),
+      panel: l(a.panel, b.panel),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClayMotion &&
+      other.press == press &&
+      other.lift == lift &&
+      other.slide == slide &&
+      other.color == color &&
+      other.panel == panel;
+
+  @override
+  int get hashCode => Object.hash(press, lift, slide, color, panel);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<RawMotion>('press', press))
+      ..add(DiagnosticsProperty<RawMotion>('lift', lift))
+      ..add(DiagnosticsProperty<RawMotion>('slide', slide))
+      ..add(DiagnosticsProperty<RawMotion>('color', color))
+      ..add(DiagnosticsProperty<RawMotion>('panel', panel));
+  }
 }
+
+/// [motion] as a spring, for Clay's parts and ui_core's that run on one: a
+/// spring as it is, a timed token as a critically damped spring that
+/// settles (to 1%) in its time, [RawMotion.none] as one stiff enough to land
+/// within a frame.
+({double dampingRatio, double stiffness}) claySpringOf(RawMotion motion) =>
+    switch (motion) {
+      RawSpringMotion(:final dampingRatio, :final stiffness) => (
+        dampingRatio: dampingRatio,
+        stiffness: stiffness,
+      ),
+      RawTimedMotion(:final duration) => (
+        dampingRatio: 1,
+        stiffness: duration <= Duration.zero
+            ? 1e6
+            : math.pow(6.64 / (duration.inMicroseconds / 1e6), 2).toDouble(),
+      ),
+      _ => (dampingRatio: 1, stiffness: 1e6),
+    };
 
 /// A pastel a part can be moulded in (a habit's colour, a card's), each
 /// designed by day and by night.
@@ -194,8 +307,9 @@ const _nightTints = {
 
 /// Clay's colours: the pale ground, the neutral clay most parts are made of,
 /// the wells pressed into the ground, the inks, the one accent and its
-/// danger twin, and six pastels. Every word colour meets 4.5:1 on what it
-/// sits on, by day and by night.
+/// danger twin, and six pastels. Clay's own palettes are chosen so every
+/// word reads on what it sits on, by day and by night; an app's own colours
+/// are drawn as given.
 @immutable
 class ClayColors with Diagnosticable {
   /// Colours given one by one.
@@ -223,7 +337,23 @@ class ClayColors with Diagnosticable {
     required this.light,
     required this.tints,
     this.paletteTint = ClayTint.lilac,
-  });
+    Color? chosenInkSecondary,
+    Color? risenInkSecondary,
+    Color? inkQuiet,
+    Color? wellAccentInk,
+    Map<ClayTagTone, Color>? tagInks,
+  }) : // The tones Clay's palettes set for what they sit on; null falls back
+       // to the base colour (see each getter).
+       // ignore: prefer_initializing_formals
+       _chosenInkSecondary = chosenInkSecondary,
+       // ignore: prefer_initializing_formals
+       _risenInkSecondary = risenInkSecondary,
+       // ignore: prefer_initializing_formals
+       _inkQuiet = inkQuiet,
+       // ignore: prefer_initializing_formals
+       _wellAccentInk = wellAccentInk,
+       // ignore: prefer_initializing_formals
+       _tagInks = tagInks;
 
   /// Clay by day: white clay on a pale lilac ground, a coral accent.
   const ClayColors.light()
@@ -249,7 +379,16 @@ class ClayColors with Diagnosticable {
       scrim = const Color(0x592A2440),
       light = const Color(0xFFFFFFFF),
       tints = _dayTints,
-      paletteTint = ClayTint.lilac;
+      paletteTint = ClayTint.lilac,
+      _chosenInkSecondary = null,
+      _risenInkSecondary = null,
+      _inkQuiet = const Color(0xFF88859B),
+      _wellAccentInk = const Color(0xFFB3391B),
+      _tagInks = const {
+        ClayTagTone.neutral: Color(0xFF544E6E),
+        ClayTagTone.accent: Color(0xFF9B280A),
+        ClayTagTone.danger: Color(0xFF790020),
+      };
 
   /// Clay by night: the same clay in low light, deep and saturated, darker
   /// shades and no glow.
@@ -276,7 +415,12 @@ class ClayColors with Diagnosticable {
       scrim = const Color(0x99050310),
       light = const Color(0xFFFFFFFF),
       tints = _nightTints,
-      paletteTint = ClayTint.lilac;
+      paletteTint = ClayTint.lilac,
+      _chosenInkSecondary = const Color(0xFFCEC8EB),
+      _risenInkSecondary = const Color(0xFFC6BFE3),
+      _inkQuiet = const Color(0xFF736C8E),
+      _wellAccentInk = null,
+      _tagInks = const {ClayTagTone.danger: Color(0xFFFFD3D8)};
 
   /// Day or night.
   final Brightness brightness;
@@ -302,9 +446,8 @@ class ClayColors with Diagnosticable {
   /// Secondary words: subtitles, help, captions.
   final Color inkSecondary;
 
-  /// Words and glyphs of a part turned off: they stand 2.6:1 on the ground,
-  /// the clay and the well, as Material's turned-off words do on its own
-  /// surfaces, clearly quieter than [inkSecondary].
+  /// Words and glyphs of a part turned off: still there to be read on the
+  /// ground, the clay and the well, and clearly quieter than [inkSecondary].
   final Color inkDisabled;
 
   /// The one confident accent: the primary key, what is on or chosen.
@@ -328,8 +471,8 @@ class ClayColors with Diagnosticable {
   /// A done or healthy state's words and glyphs.
   final Color success;
 
-  /// The rim a focused part takes, at 3:1 or more against the clay and the
-  /// wells it sits in.
+  /// The rim a focused part takes, seen against the clay and the wells it
+  /// sits in.
   final Color focus;
 
   /// A toast's clay: the ink's colour, for a message that floats over
@@ -354,18 +497,52 @@ class ClayColors with Diagnosticable {
   /// key ([ClayThemeData.from]) the pastel nearest its hue.
   final ClayTint paletteTint;
 
+  /// Secondary words on a chosen row's warm plate; [inkSecondary] unless
+  /// given. Clay's night palette gives a lighter lilac so they read on the
+  /// plate; a palette of an app's own takes [inkSecondary] as it is.
+  Color get chosenInkSecondary => _chosenInkSecondary ?? inkSecondary;
+  final Color? _chosenInkSecondary;
+
+  /// Secondary words on risen clay (a time picker's colon on its pill);
+  /// [inkSecondary] unless given. Clay's night palette gives a lighter lilac.
+  Color get risenInkSecondary => _risenInkSecondary ?? inkSecondary;
+  final Color? _risenInkSecondary;
+
+  /// Quiet words still there to be seen, below [inkSecondary]: a calendar's
+  /// days of the months beside; [inkDisabled] unless given.
+  Color get inkQuiet => _inkQuiet ?? inkDisabled;
+  final Color? _inkQuiet;
+
+  /// The accent's words on a well (a menu's chosen row under the pointer or
+  /// the keys); [accentInk] unless given.
+  Color get wellAccentInk => _wellAccentInk ?? accentInk;
+  final Color? _wellAccentInk;
+
+  /// A tag's words by its tone, on the tag's fill: neutral [inkSecondary],
+  /// accent [accentInk], success [ink] and danger [dangerInk] unless given.
+  /// Clay's own palettes give deeper tones by day (and a paler danger by
+  /// night) so the words read on the tags' pastel fills.
+  Map<ClayTagTone, Color> get tagInks => {
+    ClayTagTone.neutral: inkSecondary,
+    ClayTagTone.accent: accentInk,
+    ClayTagTone.success: ink,
+    ClayTagTone.danger: dangerInk,
+    ...?_tagInks,
+  };
+  final Map<ClayTagTone, Color>? _tagInks;
+
   /// The pastel [tint].
   Color tint(ClayTint tint) => tints[tint]!;
 
   /// The clay a part rises in when it is chosen out of a groove or a list of
   /// places (a segment, a tab, a rail's or a sidebar's place): the clay
   /// itself by day; by night lifted toward the light, so it reads beside the
-  /// clay and the ground (2:1 from night clay).
+  /// clay and the ground.
   Color get risen =>
       brightness == Brightness.dark ? Color.lerp(clay, ink, 0.20)! : clay;
 
   /// A ball rolled along a groove (a switch's, a slider's): white clay by
-  /// day; by night a pale lilac clay, so it stands 3:1 from its groove,
+  /// day; by night a pale lilac clay, so it stands apart from its groove,
   /// off or on, as the day's white ball does (dark clay on a dark groove
   /// all but vanished, and lay darker than an off track).
   Color get knob =>
@@ -376,7 +553,7 @@ class ClayColors with Diagnosticable {
 
   /// The groove of a control that is off (a switch's track, an unchecked
   /// box's rim, an empty cup's): a quiet grey of the ink, deep enough by day
-  /// and pale enough by night to stand 3:1 from the clay around it, and
+  /// and pale enough by night to stand apart from the clay around it, and
   /// without hue, so off never reads as a second colour of on.
   Color get track =>
       Color.lerp(well, ink, brightness == Brightness.dark ? 0.45 : 0.44)!;
@@ -448,6 +625,11 @@ class ClayColors with Diagnosticable {
     Color? light,
     Map<ClayTint, Color>? tints,
     ClayTint? paletteTint,
+    Color? chosenInkSecondary,
+    Color? risenInkSecondary,
+    Color? inkQuiet,
+    Color? wellAccentInk,
+    Map<ClayTagTone, Color>? tagInks,
   }) => ClayColors(
     brightness: brightness ?? this.brightness,
     ground: ground ?? this.ground,
@@ -472,7 +654,42 @@ class ClayColors with Diagnosticable {
     light: light ?? this.light,
     tints: tints ?? this.tints,
     paletteTint: paletteTint ?? this.paletteTint,
+    // A tone Clay's palettes set for what it sits on goes with a change to
+    // either: the new colours are then used as given.
+    chosenInkSecondary:
+        chosenInkSecondary ??
+        (_none([brightness, inkSecondary, clay, ink, accent])
+            ? _chosenInkSecondary
+            : null),
+    risenInkSecondary:
+        risenInkSecondary ??
+        (_none([brightness, inkSecondary, clay, ink])
+            ? _risenInkSecondary
+            : null),
+    inkQuiet:
+        inkQuiet ??
+        (_none([brightness, inkDisabled, clay, ground]) ? _inkQuiet : null),
+    wellAccentInk:
+        wellAccentInk ??
+        (_none([brightness, accentInk, well]) ? _wellAccentInk : null),
+    tagInks:
+        tagInks ??
+        (_none([
+              brightness,
+              ink,
+              inkSecondary,
+              accentInk,
+              dangerInk,
+              accent,
+              success,
+              danger,
+              well,
+            ])
+            ? _tagInks
+            : null),
   );
+
+  static bool _none(List<Object?> given) => given.every((v) => v == null);
 
   List<Color> get _all => [
     ground,
@@ -551,6 +768,14 @@ class ClayColors with Diagnosticable {
           tint: l(a.tints[tint]!, b.tints[tint]!),
       },
       paletteTint: t < 0.5 ? a.paletteTint : b.paletteTint,
+      chosenInkSecondary: l(a.chosenInkSecondary, b.chosenInkSecondary),
+      risenInkSecondary: l(a.risenInkSecondary, b.risenInkSecondary),
+      inkQuiet: l(a.inkQuiet, b.inkQuiet),
+      wellAccentInk: l(a.wellAccentInk, b.wellAccentInk),
+      tagInks: {
+        for (final tone in ClayTagTone.values)
+          tone: l(a.tagInks[tone]!, b.tagInks[tone]!),
+      },
     );
   }
 
@@ -560,7 +785,17 @@ class ClayColors with Diagnosticable {
       other.brightness == brightness &&
       listEquals(other._all, _all) &&
       mapEquals(other.tints, tints) &&
-      other.paletteTint == paletteTint;
+      other.paletteTint == paletteTint &&
+      listEquals(other._tones, _tones);
+
+  // The tones Clay's palettes set for what they sit on, as drawn.
+  List<Color> get _tones => [
+    chosenInkSecondary,
+    risenInkSecondary,
+    inkQuiet,
+    wellAccentInk,
+    for (final tone in ClayTagTone.values) tagInks[tone]!,
+  ];
 
   @override
   int get hashCode => Object.hash(
@@ -568,6 +803,7 @@ class ClayColors with Diagnosticable {
     Object.hashAll(_all),
     Object.hashAll(tints.values),
     paletteTint,
+    Object.hashAll(_tones),
   );
 
   @override
@@ -577,17 +813,17 @@ class ClayColors with Diagnosticable {
     for (final (i, c) in _all.indexed) {
       properties.add(ColorProperty(_names[i], c));
     }
-    properties.add(EnumProperty<ClayTint>('paletteTint', paletteTint));
+    properties
+      ..add(EnumProperty<ClayTint>('paletteTint', paletteTint))
+      ..add(ColorProperty('chosenInkSecondary', chosenInkSecondary))
+      ..add(ColorProperty('risenInkSecondary', risenInkSecondary))
+      ..add(ColorProperty('inkQuiet', inkQuiet))
+      ..add(ColorProperty('wellAccentInk', wellAccentInk));
+    for (final tone in ClayTagTone.values) {
+      properties.add(ColorProperty('tagInks.${tone.name}', tagInks[tone]));
+    }
   }
 }
-
-/// The contrast ratio between two colours, as WCAG measures it (1 to 21):
-/// ui_core's [RawPalette.contrastRatio], [a] read on [b].
-///
-/// ```dart
-/// clayContrast(const Color(0xFF2A2440), const Color(0xFFFF7A5C))
-/// ```
-double clayContrast(Color a, Color b) => RawPalette.contrastRatio(a, b);
 
 /// Clay's type: one face (Rubik by default) in seven styles, with even
 /// leading so a one-line label centres in its box.
@@ -604,25 +840,24 @@ class ClayTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// Clay's ramp in [family] (the bundled Rubik when null), inked [ink] and
-  /// [secondaryInk]. [fontFamilyFallback] reaches every style, as
+  /// Clay's ramp in [typeface] (the bundled Rubik by default), inked [ink]
+  /// and [secondaryInk]. The face's `fallback` reaches every style, as
   /// [ThemeData.fontFamilyFallback] does: the faces a script the face lacks
   /// is drawn in (a Japanese face for Japanese words, say).
   factory ClayTextTheme.from({
     required Color ink,
     required Color secondaryInk,
-    String? family,
-    String? package,
-    List<String>? fontFamilyFallback,
+    RawTypeface typeface = ClayThemeData.rubik,
   }) {
-    final face = family ?? clayFontFamily;
-    final from = family == null ? clayFontPackage : package;
     TextStyle s(double size, double height, FontWeight weight, Color colour) =>
         TextStyle(
-          // The package's name prefixes the face by hand: TextStyle.package
-          // would prefix the app's fallback faces too.
-          fontFamily: from == null ? face : 'packages/$from/$face',
-          fontFamilyFallback: fontFamilyFallback,
+          // The package's name prefixes the face by hand
+          // (RawTypeface.fontFamily): TextStyle.package would prefix the
+          // app's fallback faces too.
+          fontFamily: typeface.fontFamily,
+          fontFamilyFallback: typeface.fallback.isEmpty
+              ? null
+              : typeface.fallback,
           fontSize: size,
           height: height / size,
           fontWeight: weight,
@@ -682,6 +917,42 @@ class ClayTextTheme with Diagnosticable {
     caption: caption ?? this.caption,
   );
 
+  /// These styles in [typeface], their sizes, weights and colours kept; these
+  /// styles as they are when they are in it already (its family and its
+  /// fallbacks).
+  ClayTextTheme inFace(RawTypeface typeface) {
+    TextStyle f(TextStyle s) => TextStyle(
+      inherit: s.inherit,
+      color: s.color,
+      fontSize: s.fontSize,
+      fontWeight: s.fontWeight,
+      fontStyle: s.fontStyle,
+      letterSpacing: s.letterSpacing,
+      wordSpacing: s.wordSpacing,
+      height: s.height,
+      leadingDistribution: s.leadingDistribution,
+      decoration: s.decoration,
+      fontFeatures: s.fontFeatures,
+      fontVariations: s.fontVariations,
+      fontFamily: typeface.fontFamily,
+      fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
+    );
+    final set = f(body);
+    if (body.fontFamily == set.fontFamily &&
+        listEquals(body.fontFamilyFallback, set.fontFamilyFallback)) {
+      return this;
+    }
+    return ClayTextTheme(
+      display: f(display),
+      headline: f(headline),
+      title: f(title),
+      body: f(body),
+      label: f(label),
+      secondary: f(secondary),
+      caption: f(caption),
+    );
+  }
+
   List<TextStyle> get _all => [
     display,
     headline,
@@ -732,9 +1003,291 @@ class ClayTextTheme with Diagnosticable {
   }
 }
 
-/// Everything Clay's parts read: [colors], [textTheme], [density], and one
-/// part theme per part, each a [ClayStyle] that every one of that part
-/// reads under its own `style:`.
+/// How strong Clay's relief is, each a factor of Clay's own (1): the light
+/// inside a raised part's lit edge, the shade inside its far edge, its drop
+/// shadow, and how soft all three fall. How far a part stands from the ground
+/// is [RawShapeScheme.depth].
+///
+/// ```dart
+/// ClayThemeData.clay(Brightness.light).copyWith(relief: const ClayRelief(light: 1.2, shadow: 0.6))
+/// ```
+@immutable
+class ClayRelief with Diagnosticable {
+  /// A relief of the given strengths.
+  const ClayRelief({
+    this.light = 1,
+    this.shade = 1,
+    this.shadow = 1,
+    this.softness = 1,
+  });
+
+  /// Clay's own relief.
+  static const ClayRelief standard = ClayRelief();
+
+  /// The light inside a raised part's lit edge (a well's lower lip).
+  final double light;
+
+  /// The shade inside a raised part's far edge (a well's upper rim).
+  final double shade;
+
+  /// The shadow a raised part casts on the ground.
+  final double shadow;
+
+  /// How far the light, the shade and the shadow spread: below 1 crisper,
+  /// above 1 softer.
+  final double softness;
+
+  /// A copy with the given strengths changed.
+  ClayRelief copyWith({
+    double? light,
+    double? shade,
+    double? shadow,
+    double? softness,
+  }) => ClayRelief(
+    light: light ?? this.light,
+    shade: shade ?? this.shade,
+    shadow: shadow ?? this.shadow,
+    softness: softness ?? this.softness,
+  );
+
+  /// Between [a] and [b].
+  static ClayRelief lerp(ClayRelief a, ClayRelief b, double t) {
+    if (identical(a, b)) return a;
+    double l(double x, double y) => lerpDouble(x, y, t)!;
+    return ClayRelief(
+      light: l(a.light, b.light),
+      shade: l(a.shade, b.shade),
+      shadow: l(a.shadow, b.shadow),
+      softness: l(a.softness, b.softness),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClayRelief &&
+      other.light == light &&
+      other.shade == shade &&
+      other.shadow == shadow &&
+      other.softness == softness;
+
+  @override
+  int get hashCode => Object.hash(light, shade, shadow, softness);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('light', light, defaultValue: 1.0))
+      ..add(DoubleProperty('shade', shade, defaultValue: 1.0))
+      ..add(DoubleProperty('shadow', shadow, defaultValue: 1.0))
+      ..add(DoubleProperty('softness', softness, defaultValue: 1.0));
+  }
+}
+
+/// The finish of Clay's surface.
+enum ClaySheenKind {
+  /// Chalky: the light inside the lit edge spreads wide and dim.
+  matte,
+
+  /// Clay's own: a soft light inside the lit edge.
+  satin,
+
+  /// Glazed: the satin light and a bright streak across the lit side.
+  gloss,
+}
+
+/// The finish of Clay's surface: [kind], and for a gloss how bright its
+/// streak is ([strength], 0 to 1).
+///
+/// ```dart
+/// ClayThemeData.clay(Brightness.light).copyWith(sheen: const ClaySheen(kind: ClaySheenKind.gloss, strength: 0.8))
+/// ```
+@immutable
+class ClaySheen with Diagnosticable {
+  /// A finish of [kind].
+  const ClaySheen({this.kind = ClaySheenKind.satin, this.strength = 0.6});
+
+  /// Chalky.
+  static const ClaySheen matte = ClaySheen(kind: ClaySheenKind.matte);
+
+  /// Clay's own.
+  static const ClaySheen satin = ClaySheen();
+
+  /// Glazed.
+  static const ClaySheen gloss = ClaySheen(kind: ClaySheenKind.gloss);
+
+  /// The finish.
+  final ClaySheenKind kind;
+
+  /// How bright a gloss's streak is, 0 to 1.
+  final double strength;
+
+  /// A copy with the given values changed.
+  ClaySheen copyWith({ClaySheenKind? kind, double? strength}) =>
+      ClaySheen(kind: kind ?? this.kind, strength: strength ?? this.strength);
+
+  /// Between [a] and [b]: the finish switches halfway, the strength moves.
+  static ClaySheen lerp(ClaySheen a, ClaySheen b, double t) {
+    if (identical(a, b)) return a;
+    return ClaySheen(
+      kind: t < 0.5 ? a.kind : b.kind,
+      strength: a.strength + (b.strength - a.strength) * t,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClaySheen && other.kind == kind && other.strength == strength;
+
+  @override
+  int get hashCode => Object.hash(kind, strength);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(EnumProperty<ClaySheenKind>('kind', kind))
+      ..add(DoubleProperty('strength', strength));
+  }
+}
+
+/// The colour a raised part's drop shadow takes: the part's own shade, in
+/// its hue ([ofFill], Clay's own), a grey of the same depth ([neutral]), or
+/// any [color].
+///
+/// ```dart
+/// ClayThemeData.clay(Brightness.light).copyWith(shadowTint: const ClayShadowTint.color(Color(0xFF7C4DFF)))
+/// ```
+@immutable
+class ClayShadowTint with Diagnosticable {
+  /// Every drop shadow in [color] (its alpha kept as the part's shade's).
+  const ClayShadowTint.color(Color this.color) : _neutral = false;
+
+  const ClayShadowTint._(this.color, this._neutral);
+
+  /// The part's own shade, in its hue: Clay's own.
+  static const ClayShadowTint ofFill = ClayShadowTint._(null, false);
+
+  /// A grey as deep as the part's shade, without its hue.
+  static const ClayShadowTint neutral = ClayShadowTint._(null, true);
+
+  /// The colour given, or null for [ofFill] and [neutral].
+  final Color? color;
+
+  final bool _neutral;
+
+  /// The shadow's colour for a part whose shade is [shade].
+  Color of(Color shade) {
+    if (color case final c?) return c.withValues(alpha: shade.a);
+    if (!_neutral) return shade;
+    return HSLColor.fromColor(shade).withSaturation(0).toColor();
+  }
+
+  /// Between [a] and [b]: two colours mix, else the tint switches halfway.
+  static ClayShadowTint lerp(ClayShadowTint a, ClayShadowTint b, double t) {
+    if (identical(a, b)) return a;
+    if (a.color != null && b.color != null) {
+      return ClayShadowTint.color(Color.lerp(a.color, b.color, t)!);
+    }
+    return t < 0.5 ? a : b;
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClayShadowTint &&
+      other.color == color &&
+      other._neutral == _neutral;
+
+  @override
+  int get hashCode => Object.hash(color, _neutral);
+
+  @override
+  String toStringShort() => color != null
+      ? 'ClayShadowTint.color'
+      : (_neutral ? 'ClayShadowTint.neutral' : 'ClayShadowTint.ofFill');
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(ColorProperty('color', color, defaultValue: null));
+  }
+}
+
+/// Where Clay's light falls from, on a part's box: [topStart] (Clay's own,
+/// the top left in a left-to-right app), [top], [topEnd], any other
+/// [AlignmentGeometry] ([ClayLight.new]) or an angle ([ClayLight.angle]).
+///
+/// The light sets which edges of every part catch it and which take the
+/// shade, and where a glaze's streak lies. The drop shadow always falls
+/// below the part, as under a room's light.
+///
+/// ```dart
+/// ClayThemeData.clay(Brightness.light).copyWith(light: ClayLight.angle(-math.pi / 6))
+/// ```
+@immutable
+class ClayLight with Diagnosticable {
+  /// Light from [direction] on a part's box: the edges that face it catch
+  /// it. The centre is taken as the top.
+  const ClayLight(this.direction);
+
+  /// Light from [radians] clockwise from straight above, toward the end side
+  /// (so it mirrors right to left): 0 from the top, -π/4 from the top start,
+  /// π/4 from the top end, π/2 from the end.
+  ClayLight.angle(double radians)
+    : direction = AlignmentDirectional(math.sin(radians), -math.cos(radians));
+
+  /// The top start corner: Clay's own.
+  static const ClayLight topStart = ClayLight(AlignmentDirectional.topStart);
+
+  /// Straight down from the top: the lit band runs along the top edge.
+  static const ClayLight top = ClayLight(Alignment.topCenter);
+
+  /// The top end corner.
+  static const ClayLight topEnd = ClayLight(AlignmentDirectional.topEnd);
+
+  /// Where the light comes from on a part's box.
+  final AlignmentGeometry direction;
+
+  /// Between [a] and [b]: the light swings from one direction to the other.
+  static ClayLight lerp(ClayLight a, ClayLight b, double t) {
+    if (a == b || t == 0) return a;
+    if (t == 1) return b;
+    return ClayLight(AlignmentGeometry.lerp(a.direction, b.direction, t)!);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is ClayLight && other.direction == direction;
+
+  @override
+  int get hashCode => direction.hashCode;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<AlignmentGeometry>('direction', direction),
+    );
+  }
+}
+
+/// What a press does to a raised part: it sinks into the clay and dents
+/// (Clay's own), squashes a little where it stands, or stays put.
+enum ClayPress {
+  /// Sinks into the ground and dents, its shadow gone: Clay's own.
+  sink,
+
+  /// Squashes a little where it stands, its shadow tightening.
+  squash,
+
+  /// Stays put: only its colours answer.
+  none,
+}
+
+/// Everything Clay's parts read: [colors], [textTheme], [density], the look's
+/// signature ([relief], [sheen], [shadowTint], [light], [press], [edge]),
+/// and one part theme per part, each a [ClayStyle] that every one of that
+/// part reads under its own `style:`.
 @immutable
 class ClayThemeData with Diagnosticable {
   /// A theme of [colors] (Clay by day when null), its words in [textTheme]
@@ -745,7 +1298,17 @@ class ClayThemeData with Diagnosticable {
     ClayTextTheme? textTheme,
     ClayDensity? density,
     RawShapeScheme? shapeScheme,
-    this.capHeightFactor = clayCapHeightFactor,
+    this.typeface = rubik,
+    this.glyphs = lucide,
+    this.motion = ClayMotion.standard,
+    this.extensions = RawThemeExtensions.empty,
+    this.tapTargets = RawTapTargets.fallback,
+    this.relief = ClayRelief.standard,
+    this.sheen = ClaySheen.satin,
+    this.shadowTint = ClayShadowTint.ofFill,
+    this.light = ClayLight.topStart,
+    this.press = ClayPress.sink,
+    this.edge = BorderSide.none,
     this.buttonStyle,
     this.filledButtonStyle,
     this.textButtonStyle,
@@ -840,69 +1403,49 @@ class ClayThemeData with Diagnosticable {
            ClayTextTheme.from(
              ink: (colors ?? const ClayColors.light()).ink,
              secondaryInk: (colors ?? const ClayColors.light()).inkSecondary,
+             typeface: typeface,
            ),
        density = density ?? ClayDensity.adaptivePlatformDensity,
-       shapeScheme = shapeLimits.clamp(
-         shapeScheme ?? defaultShapeScheme,
-         look: 'Clay',
-       );
+       shapeScheme = shapeScheme ?? defaultShapeScheme;
 
-  /// Clay by day. [fontFamilyFallback] reaches every text style, as
-  /// [ThemeData.fontFamilyFallback] does.
+  /// Clay by day, set in [typeface] (Rubik by default; its `fallback`
+  /// reaches every text style, as [ThemeData.fontFamilyFallback] does).
   factory ClayThemeData.light({
     ClayDensity? density,
-    List<String>? fontFamilyFallback,
-  }) => _of(const ClayColors.light(), density, fontFamilyFallback);
+    RawTypeface typeface = rubik,
+  }) => _of(const ClayColors.light(), density, typeface);
 
-  /// Clay by night. [fontFamilyFallback] reaches every text style, as
-  /// [ThemeData.fontFamilyFallback] does.
+  /// Clay by night, set in [typeface] (Rubik by default; its `fallback`
+  /// reaches every text style, as [ThemeData.fontFamilyFallback] does).
   factory ClayThemeData.dark({
     ClayDensity? density,
-    List<String>? fontFamilyFallback,
-  }) => _of(const ClayColors.dark(), density, fontFamilyFallback);
+    RawTypeface typeface = rubik,
+  }) => _of(const ClayColors.dark(), density, typeface);
 
   /// The clay preset at [brightness].
   factory ClayThemeData.clay(
     Brightness brightness, {
     ClayDensity? density,
-    List<String>? fontFamilyFallback,
+    RawTypeface typeface = rubik,
   }) => brightness == Brightness.dark
-      ? ClayThemeData.dark(
-          density: density,
-          fontFamilyFallback: fontFamilyFallback,
-        )
-      : ClayThemeData.light(
-          density: density,
-          fontFamilyFallback: fontFamilyFallback,
-        );
+      ? ClayThemeData.dark(density: density, typeface: typeface)
+      : ClayThemeData.light(density: density, typeface: typeface);
 
-  // A preset's colours, with its type falling back to [fallback] when given.
+  // A preset's colours, set in [typeface].
   static ClayThemeData _of(
     ClayColors colors,
     ClayDensity? density,
-    List<String>? fallback,
-  ) => ClayThemeData(
-    colors: colors,
-    textTheme: fallback == null
-        ? null
-        : ClayTextTheme.from(
-            ink: colors.ink,
-            secondaryInk: colors.inkSecondary,
-            fontFamilyFallback: fallback,
-          ),
-    density: density,
-  );
+    RawTypeface typeface,
+  ) => ClayThemeData(colors: colors, typeface: typeface, density: density);
 
-  /// Clay in a brand's own [accent], at [brightness], with the brand's
-  /// [fontFamily] when given ([fontFamilyFallback] reaches every text
-  /// style). The accent stays the colour of the one key and of what is on or
-  /// chosen wherever Clay's dark ink or its light reads on it at 4.5:1 (a
-  /// gold, a coral or a pastel keeps its colour, with dark words), and moves
-  /// only as far as it must where neither does ([RawAccentRule.named]). Its
-  /// text ink is the nearest tone of its hue that reads at 4.5:1 on the
-  /// ground, on clay and in a well, and the focus rim the nearest that
-  /// stands 3:1 from clay and a well ([RawPalette.readableTone]). Another
-  /// face gives its [capHeightFactor] so labels stay centred on their pills.
+  /// Clay in a brand's own [accent], at [brightness], set in the brand's
+  /// [typeface] when given (Clay's Rubik else). The accent is drawn as
+  /// given: the colour of the one key and of what is on or chosen, its words
+  /// Clay's ink or its light, whichever stands further from it. Its text ink
+  /// and the focus rim are the accent's own hue at the tone of Clay's own
+  /// accent ink, so its words sit on the ground as Clay's coral words do. A
+  /// face of the brand's own gives its `capHeight` so labels stay centred
+  /// on their pills.
   ///
   /// ```dart
   /// ClayThemeData.from(accent: const Color(0xFF4F7BF7), brightness: Brightness.light)
@@ -910,49 +1453,26 @@ class ClayThemeData with Diagnosticable {
   factory ClayThemeData.from({
     required Color accent,
     Brightness brightness = Brightness.light,
-    String? fontFamily,
-    String? fontPackage,
-    List<String>? fontFamilyFallback,
+    RawTypeface typeface = rubik,
     ClayDensity? density,
-    double? capHeightFactor,
   }) {
-    final night = brightness == Brightness.dark;
-    final base = night ? const ClayColors.dark() : const ClayColors.light();
-    final key = RawPalette.accentFill(
-      accent,
-      brightness: brightness,
-      rule: RawAccentRule.named,
-      lightInk: night ? base.ink : base.onInverse,
-      darkInk: night ? base.onInverse : base.ink,
-    );
-    final ink = RawPalette.readableTone(
-      accent.withValues(alpha: 1),
-      on: [base.ground, base.clay, base.well],
-    );
-    final focus = RawPalette.readableTone(
-      ink,
-      on: [base.well, base.clay],
-      ratio: 3,
-    );
+    final base = brightness == Brightness.dark
+        ? const ClayColors.dark()
+        : const ClayColors.light();
+    // The accent is drawn as given; its words are the ink or the ground's
+    // opposite, whichever stands further from it. Its text ink and the focus
+    // rim: its hue at the tone of Clay's own accent ink.
+    final ink = RawHct.fromColor(accent)
+        .withTone(RawHct.fromColor(base.accentInk).tone)
+        .toColor();
     final colors = base.copyWith(
-      accent: key.fill,
-      onAccent: key.ink,
+      accent: accent,
+      onAccent: base.onColor(accent),
       accentInk: ink,
-      focus: focus,
+      focus: ink,
       paletteTint: _nearestTint(accent),
     );
-    return ClayThemeData(
-      colors: colors,
-      textTheme: ClayTextTheme.from(
-        ink: colors.ink,
-        secondaryInk: colors.inkSecondary,
-        family: fontFamily,
-        package: fontPackage,
-        fontFamilyFallback: fontFamilyFallback,
-      ),
-      density: density,
-      capHeightFactor: capHeightFactor ?? clayCapHeightFactor,
-    );
+    return ClayThemeData(colors: colors, typeface: typeface, density: density);
   }
 
   // The pastel whose hue stands nearest [accent]'s, round the colour wheel:
@@ -993,20 +1513,20 @@ class ClayThemeData with Diagnosticable {
     RawNamedPalette palette,
     Brightness brightness, {
     ClayDensity? density,
-    List<String>? fontFamilyFallback,
+    RawTypeface typeface = rubik,
   }) {
     if (palette == defaultPalette) {
       return ClayThemeData.clay(
         brightness,
         density: density,
-        fontFamilyFallback: fontFamilyFallback,
+        typeface: typeface,
       );
     }
     return ClayThemeData.from(
       accent: palette.swatchesFor(brightness).first,
       brightness: brightness,
+      typeface: typeface,
       density: density,
-      fontFamilyFallback: fontFamilyFallback,
     );
   }
 
@@ -1019,7 +1539,7 @@ class ClayThemeData with Diagnosticable {
   /// How tight controls stand.
   final ClayDensity density;
 
-  /// The shapes an app can change, held to [shapeLimits]: Clay's corner
+  /// The shapes, drawn as given: Clay's corner
   /// steps, which its parts take by size (a checkbox and a tag
   /// [RawCorner.small], a control [RawCorner.medium], a group of rows, a
   /// card and a menu [RawCorner.large], a dialog and a sheet
@@ -1035,16 +1555,125 @@ class ClayThemeData with Diagnosticable {
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// The face's capitals as a fraction of its size, which every label and
-  /// title is centred by on its pill (`RawCapCenter`): Rubik's 0.70 unless
-  /// given. An app that sets another face (`from(fontFamily:)`) gives its
-  /// cap height (its OS/2 cap height over its units per em) so the words sit
-  /// in the middle of their keys.
+  /// The face every word is set in, with its cap height: Clay's Rubik
+  /// ([rubik]) unless given. Every label and title is centred by its
+  /// capitals on its pill (`RawCapCenter`); a face of the app's own gives
+  /// its `capHeight` (or `RawTypeface.fromAsset` reads it from the font),
+  /// else ui_core's table of known faces, else Clay's 0.70.
   ///
   /// ```dart
-  /// ClayThemeData.from(accent: const Color(0xFF2F9E8F), fontFamily: 'Nunito', capHeightFactor: 0.705)
+  /// ClayThemeData.from(accent: const Color(0xFF2F9E8F), typeface: const RawTypeface(family: 'Nunito', capHeight: 0.705))
   /// ```
-  final double capHeightFactor;
+  final RawTypeface typeface;
+
+  /// Clay's face: Rubik, bundled, its capitals 0.70 of its size.
+  static const RawTypeface rubik = RawTypeface(
+    family: clayFontFamily,
+    package: clayFontPackage,
+    capHeight: clayCapHeightFactor,
+  );
+
+  /// The capitals of [typeface] as a fraction of its size: its own
+  /// `capHeight`, else ui_core's known height for its family, else Rubik's.
+  double get capHeightFactor =>
+      typeface.capHeight ??
+      RawCapCenter.knownCapHeights[typeface.family] ??
+      clayCapHeightFactor;
+
+  /// The glyphs Clay's parts draw by role (a close, a check, the chevrons,
+  /// search, a calendar, the sort marks, a grip, a field's reveal, a state's
+  /// mark): Lucide's by default ([lucide]). `glyphs.merge` swaps a few, any
+  /// widget a role.
+  ///
+  /// ```dart
+  /// ClayThemeData.clay(Brightness.light).copyWith(glyphs: ClayThemeData.lucide.merge(RawGlyphs.icons({RawGlyph.close: Icons.close})))
+  /// ```
+  final RawGlyphs glyphs;
+
+  /// Clay's motion tokens: a press, a lift, a slide, a colour and a panel
+  /// ([ClayMotion.standard]; [ClayMotion.off] for none).
+  final ClayMotion motion;
+
+  /// An app's own tokens on Clay's theme, found by type ([extension]),
+  /// lerped with the theme.
+  final RawThemeExtensions extensions;
+
+  /// The app's extension of type [T] on this theme, or null.
+  T? extension<T>() => extensions.get<T>();
+
+  /// Clay's glyphs: Lucide's, by role.
+  static const RawGlyphs lucide = RawGlyphs.icons({
+    RawGlyph.back: LucideIcons.chevronLeft,
+    RawGlyph.forward: LucideIcons.chevronRight,
+    RawGlyph.close: LucideIcons.x,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: LucideIcons.ellipsis,
+    RawGlyph.expand: LucideIcons.chevronDown,
+    RawGlyph.collapse: LucideIcons.chevronUp,
+    RawGlyph.dropdown: LucideIcons.chevronDown,
+    RawGlyph.chevronStart: LucideIcons.chevronLeft,
+    RawGlyph.chevronEnd: LucideIcons.chevronRight,
+    RawGlyph.check: LucideIcons.check,
+    RawGlyph.indeterminate: LucideIcons.minus,
+    RawGlyph.search: LucideIcons.search,
+    RawGlyph.clear: LucideIcons.x,
+    RawGlyph.calendar: LucideIcons.calendar,
+    RawGlyph.clock: LucideIcons.clock,
+    RawGlyph.reveal: LucideIcons.eye,
+    RawGlyph.conceal: LucideIcons.eyeOff,
+    RawGlyph.sortAscending: LucideIcons.arrowUp,
+    RawGlyph.sortDescending: LucideIcons.arrowDown,
+    RawGlyph.sortable: LucideIcons.arrowUpDown,
+    RawGlyph.dragHandle: LucideIcons.gripVertical,
+    RawGlyph.add: LucideIcons.plus,
+    RawGlyph.remove: LucideIcons.minus,
+    RawGlyph.upload: LucideIcons.upload,
+    RawGlyph.busy: LucideIcons.loader,
+    RawGlyph.info: LucideIcons.info,
+    RawGlyph.success: LucideIcons.circleCheck,
+    RawGlyph.warning: LucideIcons.triangleAlert,
+    RawGlyph.error: LucideIcons.circleAlert,
+    ClayGlyph.pull: LucideIcons.arrowDown,
+    ClayGlyph.dateRange: LucideIcons.calendarRange,
+    ClayGlyph.attach: LucideIcons.paperclip,
+    ClayGlyph.file: LucideIcons.file,
+    ClayGlyph.image: LucideIcons.image,
+    ClayGlyph.empty: LucideIcons.inbox,
+    ClayGlyph.offline: LucideIcons.cloudOff,
+  });
+
+  /// The least a finger and a pointer can hit, in every part (ui_core's
+  /// [RawTapTargetScope]): 40 by 40 for a finger, 24 by 24 for a pointer
+  /// unless given, as ui_core's defaults.
+  ///
+  /// ```dart
+  /// ClayThemeData.clay(Brightness.light).copyWith(tapTargets: const RawTapTargets(touch: Size(48, 48)))
+  /// ```
+  final RawTapTargets tapTargets;
+
+  /// How strong the light, the shade and the shadow of every part are, and
+  /// how soft: [ClayRelief.standard] unless given.
+  final ClayRelief relief;
+
+  /// The finish of every part: [ClaySheen.satin] unless given.
+  final ClaySheen sheen;
+
+  /// The colour of every drop shadow: [ClayShadowTint.ofFill] unless given.
+  final ClayShadowTint shadowTint;
+
+  /// Where the light falls from: [ClayLight.topStart] unless given.
+  final ClayLight light;
+
+  /// What a press does to a raised part: [ClayPress.sink] unless given.
+  final ClayPress press;
+
+  /// A line round every piece of clay, drawn inside its edge: none unless
+  /// given (Clay draws no lines; a paper cut-out look may want one).
+  ///
+  /// ```dart
+  /// ClayThemeData.clay(Brightness.light).copyWith(edge: const BorderSide(color: Color(0x33000000)))
+  /// ```
+  final BorderSide edge;
 
   /// Clay's own shapes: continuous corners (a rounded superellipse, so a
   /// corner flows into its side with no join) of 6, 9, 16, 24 and 32, and
@@ -1059,38 +1688,6 @@ class ClayThemeData with Diagnosticable {
       extraLarge: 32,
     ),
     depth: 1,
-  );
-
-  /// The bands Clay holds a [shapeScheme] to, so that every end still reads
-  /// as soft clay: continuous corners alone (inflated clay shows no join, so
-  /// no bevel, notch or step), each step within about a quarter of its own
-  /// (a control's corners up to 20: past that a key reads as a chip, which
-  /// is a stadium), no stroke, and a relief from 0.75 (where the smallest
-  /// parts still puff) to 1.5.
-  ///
-  /// A part's own corners (a style's `corners`) take one step on every
-  /// corner, and never none: a piece of clay is one inflated volume whose
-  /// light and shade run round it in one soft curve, so it rounds evenly,
-  /// and it holds no sharp corner (a square one goes to the extra-small
-  /// step). An override whose corners differ is ignored, and a debug build
-  /// says so once.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
-    styles: {RawCornerStyle.continuous},
-    extraSmall: RawBand(4, 8),
-    small: RawBand(6, 12),
-    medium: RawBand(12, 20),
-    large: RawBand(18, 30),
-    extraLarge: RawBand(24, 40),
-    depth: RawBand(0.75, 1.5),
-    cornerFreedom: RawCornerFreedom.uniform,
-    cornerSteps: {
-      RawCorner.extraSmall,
-      RawCorner.small,
-      RawCorner.medium,
-      RawCorner.large,
-      RawCorner.extraLarge,
-      RawCorner.full,
-    },
   );
 
   /// Every `ClayButton`'s style.
@@ -1361,10 +1958,11 @@ class ClayThemeData with Diagnosticable {
   Brightness get brightness => colors.brightness;
 
   /// A control's height at this [density].
-  double get controlHeight => density.height(ClayMetrics.controlHeight);
+  double get controlHeight =>
+      density.height(ClayMetrics.controlHeight, least: 16);
 
   /// A list row's least height at this [density].
-  double get rowHeight => density.height(ClayMetrics.rowHeight);
+  double get rowHeight => density.height(ClayMetrics.rowHeight, least: 16);
 
   /// A copy with the given fields changed.
   ClayThemeData copyWith({
@@ -1372,7 +1970,17 @@ class ClayThemeData with Diagnosticable {
     ClayTextTheme? textTheme,
     ClayDensity? density,
     RawShapeScheme? shapeScheme,
-    double? capHeightFactor,
+    RawTypeface? typeface,
+    RawGlyphs? glyphs,
+    ClayMotion? motion,
+    RawThemeExtensions? extensions,
+    RawTapTargets? tapTargets,
+    ClayRelief? relief,
+    ClaySheen? sheen,
+    ClayShadowTint? shadowTint,
+    ClayLight? light,
+    ClayPress? press,
+    BorderSide? edge,
     ClayStyle? buttonStyle,
     ClayStyle? filledButtonStyle,
     ClayStyle? textButtonStyle,
@@ -1463,10 +2071,22 @@ class ClayThemeData with Diagnosticable {
     ClayStyle? fieldMessageStyle,
   }) => ClayThemeData(
     colors: colors ?? this.colors,
-    textTheme: textTheme ?? this.textTheme,
+    textTheme:
+        textTheme ??
+        (typeface == null ? this.textTheme : this.textTheme.inFace(typeface)),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
-    capHeightFactor: capHeightFactor ?? this.capHeightFactor,
+    typeface: typeface ?? this.typeface,
+    glyphs: glyphs ?? this.glyphs,
+    motion: motion ?? this.motion,
+    extensions: extensions ?? this.extensions,
+    tapTargets: tapTargets ?? this.tapTargets,
+    relief: relief ?? this.relief,
+    sheen: sheen ?? this.sheen,
+    shadowTint: shadowTint ?? this.shadowTint,
+    light: light ?? this.light,
+    press: press ?? this.press,
+    edge: edge ?? this.edge,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -1749,8 +2369,17 @@ class ClayThemeData with Diagnosticable {
       textTheme: ClayTextTheme.lerp(a.textTheme, b.textTheme, t),
       density: ClayDensity.lerp(a.density, b.density, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
-      capHeightFactor:
-          a.capHeightFactor + (b.capHeightFactor - a.capHeightFactor) * t,
+      typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      motion: ClayMotion.lerp(a.motion, b.motion, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
+      tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
+      relief: ClayRelief.lerp(a.relief, b.relief, t),
+      sheen: ClaySheen.lerp(a.sheen, b.sheen, t),
+      shadowTint: ClayShadowTint.lerp(a.shadowTint, b.shadowTint, t),
+      light: ClayLight.lerp(a.light, b.light, t),
+      press: t < 0.5 ? a.press : b.press,
+      edge: BorderSide.lerp(a.edge, b.edge, t),
     );
   }
 
@@ -1761,7 +2390,17 @@ class ClayThemeData with Diagnosticable {
       other.textTheme == textTheme &&
       other.density == density &&
       other.shapeScheme == shapeScheme &&
-      other.capHeightFactor == capHeightFactor &&
+      other.typeface == typeface &&
+      other.glyphs == glyphs &&
+      other.motion == motion &&
+      other.extensions == extensions &&
+      other.tapTargets == tapTargets &&
+      other.relief == relief &&
+      other.sheen == sheen &&
+      other.shadowTint == shadowTint &&
+      other.light == light &&
+      other.press == press &&
+      other.edge == edge &&
       listEquals(other._styles, _styles);
 
   @override
@@ -1770,7 +2409,17 @@ class ClayThemeData with Diagnosticable {
     textTheme,
     density,
     shapeScheme,
-    capHeightFactor,
+    typeface,
+    glyphs,
+    motion,
+    extensions,
+    tapTargets,
+    relief,
+    sheen,
+    shadowTint,
+    light,
+    press,
+    edge,
     Object.hashAll(_styles),
   );
 
@@ -1783,10 +2432,58 @@ class ClayThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<ClayDensity>('density', density))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme))
       ..add(
-        DoubleProperty(
-          'capHeightFactor',
-          capHeightFactor,
-          defaultValue: clayCapHeightFactor,
+        DiagnosticsProperty<RawTypeface>(
+          'typeface',
+          typeface,
+          defaultValue: rubik,
+        ),
+      )
+      ..add(DiagnosticsProperty<RawGlyphs>('glyphs', glyphs))
+      ..add(DiagnosticsProperty<ClayMotion>('motion', motion))
+      ..add(DiagnosticsProperty<RawThemeExtensions>('extensions', extensions))
+      ..add(
+        DiagnosticsProperty<RawTapTargets>(
+          'tapTargets',
+          tapTargets,
+          defaultValue: RawTapTargets.fallback,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ClayRelief>(
+          'relief',
+          relief,
+          defaultValue: ClayRelief.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ClaySheen>(
+          'sheen',
+          sheen,
+          defaultValue: ClaySheen.satin,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ClayShadowTint>(
+          'shadowTint',
+          shadowTint,
+          defaultValue: ClayShadowTint.ofFill,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ClayLight>(
+          'light',
+          light,
+          defaultValue: ClayLight.topStart,
+        ),
+      )
+      ..add(
+        EnumProperty<ClayPress>('press', press, defaultValue: ClayPress.sink),
+      )
+      ..add(
+        DiagnosticsProperty<BorderSide>(
+          'edge',
+          edge,
+          defaultValue: BorderSide.none,
         ),
       );
     for (final (i, s) in _styles.indexed) {
@@ -1815,10 +2512,6 @@ class ClayTheme extends StatelessWidget {
 
   /// What the theme is for.
   final Widget child;
-
-  /// Clay's tap floors: 40 by 40 for a finger, 24 by 24 for a pointer, as
-  /// ui_core's defaults.
-  static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final ClayThemeData _fallback = ClayThemeData.light();
 
@@ -1850,19 +2543,22 @@ class ClayTheme extends StatelessWidget {
         // one, whatever app widget hosts it.
         child: ScrollConfiguration(
           behavior: ClayScrollBehavior(colors.inkSecondary),
-          child: RawSpacingScope(
-            // Clay keeps ui_core's 4 px grid.
-            spacing: RawSpacing.fallback,
-            child: RawTapTargetScope(
-              targets: tapTargets,
-              child: DefaultSelectionStyle(
-                cursorColor: colors.accentInk,
-                selectionColor: colors.accent.withValues(alpha: 0.32),
-                child: IconTheme(
-                  data: IconThemeData(color: colors.ink, size: 20),
-                  child: DefaultTextStyle(
-                    style: data.textTheme.body,
-                    child: child,
+          child: RawTypefaceScope(
+            typefaces: [data.typeface],
+            child: RawSpacingScope(
+              // Clay keeps ui_core's 4 px grid.
+              spacing: RawSpacing.fallback,
+              child: RawTapTargetScope(
+                targets: data.tapTargets,
+                child: DefaultSelectionStyle(
+                  cursorColor: colors.accentInk,
+                  selectionColor: colors.accent.withValues(alpha: 0.32),
+                  child: IconTheme(
+                    data: IconThemeData(color: colors.ink, size: 20),
+                    child: DefaultTextStyle(
+                      style: data.textTheme.body,
+                      child: child,
+                    ),
                   ),
                 ),
               ),

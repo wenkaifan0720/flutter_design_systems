@@ -20,7 +20,7 @@ void main() {
             ),
           ),
           home: const Center(
-            child: ClayTag('Reading', icon: Icon(IconData(0xe000))),
+            child: ClayTag(Text('Reading'), icon: Icon(IconData(0xe000))),
           ),
         ),
       );

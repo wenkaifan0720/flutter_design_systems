@@ -33,9 +33,12 @@ void main() {
                 labelText: 'Repeat',
                 value: 'Every day',
                 items: const [
-                  ClaySelectItem(value: 'Every day', label: 'Every day'),
-                  ClaySelectItem(value: 'Weekdays', label: 'Weekdays'),
-                  ClaySelectItem(value: 'Once a week', label: 'Once a week'),
+                  ClaySelectItem(value: 'Every day', label: Text('Every day')),
+                  ClaySelectItem(value: 'Weekdays', label: Text('Weekdays')),
+                  ClaySelectItem(
+                    value: 'Once a week',
+                    label: Text('Once a week'),
+                  ),
                 ],
                 onChanged: (_) {},
               ),

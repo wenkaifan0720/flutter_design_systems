@@ -9,10 +9,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'feedback.dart' show ClayProgressBar;
+import 'shared/glyph_slot.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart' show ClayOnFocus;
 import 'localizations.dart';
@@ -170,6 +170,8 @@ class ClaySlider extends StatefulWidget {
 
   /// This slider's own style, over [ClayThemeData.sliderStyle]: `fill` the
   /// run, `foreground` the ball.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -379,6 +381,8 @@ class ClayRangeSlider extends StatelessWidget {
   final String? endLabel;
 
   /// This slider's own style, over [ClayThemeData.sliderStyle].
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -498,6 +502,8 @@ class ClayRating extends StatefulWidget {
 
   /// This rating's own style, over [ClayThemeData.ratingStyle]: `fill` the
   /// stars given.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -749,6 +755,8 @@ class ClayFileDrop extends StatelessWidget {
   final String? chooseLabel;
 
   /// This tray's own style, over [ClayThemeData.fileDropStyle].
+  ///
+  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -778,18 +786,24 @@ class ClayFileDrop extends StatelessWidget {
             ),
           ),
         ClaySurface(
-          face: ClayFace.well(
-            c,
-            color: layered.fill,
-            radius: clayCornerRadius(theme, layered, RawCorner.large),
+          face: clayStyledFace(
+            ClayFace.well(
+              c,
+              color: layered.fill,
+              radius: clayCornerRadius(theme, layered, RawCorner.large),
+            ),
+            theme,
+            layered,
+            RawCorner.large,
           ),
           child: Padding(
             padding: const EdgeInsets.all(ClaySpacing.large),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  LucideIcons.upload,
+                clayGlyph(
+                  context,
+                  RawGlyph.upload,
                   size: 28,
                   color: enabled ? c.inkSecondary : c.inkDisabled,
                 ),
@@ -803,9 +817,12 @@ class ClayFileDrop extends StatelessWidget {
                 ],
                 const SizedBox(height: ClaySpacing.regular),
                 ClayButton(
-                  chooseLabel ?? ClayLocalizations.of(context).chooseFilesLabel,
                   onPressed: onChoose,
-                  icon: const Icon(LucideIcons.paperclip),
+                  icon: clayGlyph(context, ClayGlyph.attach),
+                  child: Text(
+                    chooseLabel ??
+                        ClayLocalizations.of(context).chooseFilesLabel,
+                  ),
                 ),
               ],
             ),
@@ -818,7 +835,12 @@ class ClayFileDrop extends StatelessWidget {
               container: true,
               child: Row(
                 children: [
-                  Icon(LucideIcons.file, size: 20, color: c.inkSecondary),
+                  clayGlyph(
+                    context,
+                    ClayGlyph.file,
+                    size: 20,
+                    color: c.inkSecondary,
+                  ),
                   const SizedBox(width: ClaySpacing.medium),
                   Expanded(
                     child: Column(
@@ -861,7 +883,7 @@ class ClayFileDrop extends StatelessWidget {
                     ClayIconButton.plain(
                       onPressed: () => onRemove!(file),
                       tooltip: '${words.deleteButtonTooltip} ${file.name}',
-                      icon: const Icon(LucideIcons.x),
+                      icon: clayGlyph(context, RawGlyph.clear),
                     ),
                 ],
               ),

@@ -200,7 +200,7 @@ void main() {
         direction: direction,
         const Align(
           alignment: AlignmentDirectional.topStart,
-          child: ClayTag('Morning', icon: Icon(LucideIcons.sunrise)),
+          child: ClayTag(Text('Morning'), icon: Icon(LucideIcons.sunrise)),
         ),
       );
       final words = find.text('Morning');
@@ -458,15 +458,18 @@ void main() {
         direction: direction,
         ClayNavigationBar(
           destinations: const [
-            ClayDestination(icon: Icon(LucideIcons.sparkles), label: 'Clay'),
-            ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+            ClayDestination(
+              icon: Icon(LucideIcons.sparkles),
+              label: Text('Clay'),
+            ),
+            ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')),
             ClayDestination(
               icon: Icon(LucideIcons.listChecks),
-              label: 'Habits',
+              label: Text('Habits'),
             ),
             ClayDestination(
               icon: Icon(LucideIcons.settings),
-              label: 'Settings',
+              label: Text('Settings'),
             ),
           ],
           selectedIndex: 3,

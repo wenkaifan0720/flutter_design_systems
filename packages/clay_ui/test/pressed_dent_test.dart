@@ -85,7 +85,11 @@ Future<(Rect, ClayColors)> _key(
                 key: _part,
                 width: 200,
                 height: 48,
-                child: ClayButtonFace(label: 'OK', states: states, kind: kind),
+                child: ClayButtonFace(
+                  states: states,
+                  kind: kind,
+                  child: const Text('OK'),
+                ),
               ),
             ),
           ),

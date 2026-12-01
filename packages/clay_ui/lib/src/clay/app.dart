@@ -145,7 +145,7 @@ class ClayHost extends StatelessWidget {
 /// `builder: (context, child) => ClayHost(child: child!)` hosts Clay too.
 ///
 /// ```dart
-/// ClayApp(home: const ClayScreen(topBar: ClayTopBar(title: 'Books'), body: ClayGroup(children: [ClayListTile(title: 'Stoner')])))
+/// ClayApp(home: const ClayScreen(topBar: ClayTopBar(title: Text('Books')), body: ClayGroup(children: [ClayListTile(title: Text('Stoner'))])))
 /// ```
 class ClayApp extends StatefulWidget {
   /// An app whose navigator opens on [home] or [initialRoute] and builds
@@ -543,7 +543,7 @@ class _ClayAppState extends State<ClayApp> {
 /// bar, a large step down.
 ///
 /// ```dart
-/// ClayScreen(topBar: ClayTopBar(title: 'Drink water', leading: ClayTopBar.autoLeading(context)), body: const Text('Eight glasses a day.'))
+/// ClayScreen(topBar: ClayTopBar(title: const Text('Drink water'), leading: ClayTopBar.autoLeading(context)), body: const Text('Eight glasses a day.'))
 /// ```
 class ClayScreen extends StatelessWidget {
   /// A page of [body].
@@ -592,7 +592,7 @@ class ClayScreen extends StatelessWidget {
   /// whole width, and the bar and the footer the page's column.
   ///
   /// ```dart
-  /// ClayScreen(maxWidth: ClayMetrics.readingWidth, topBar: const ClayTopBar(title: 'Add a book'), body: const Text('Title, author, format.'))
+  /// ClayScreen(maxWidth: ClayMetrics.readingWidth, topBar: const ClayTopBar(title: Text('Add a book')), body: const Text('Title, author, format.'))
   /// ```
   final double? maxWidth;
 
@@ -803,7 +803,7 @@ class ClayPage<T> extends Page<T> {
 /// list.
 ///
 /// ```dart
-/// Navigator.of(context).push(ClayPageRoute<void>(builder: (context) => const ClayScreen(topBar: ClayTopBar(title: 'Stoner'), body: Text('John Williams'))))
+/// Navigator.of(context).push(ClayPageRoute<void>(builder: (context) => const ClayScreen(topBar: ClayTopBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
 class ClayPageRoute<T> extends PageRoute<T> {
   /// A route whose page [builder] builds.

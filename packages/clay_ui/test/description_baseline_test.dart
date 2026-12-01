@@ -17,8 +17,8 @@ void main() {
               width: 640,
               child: ClayDescriptionList(
                 entries: [
-                  ClayDescription('Favourite', 'No'),
-                  ClayDescription('Status', 'Reading'),
+                  ClayDescription(Text('Favourite'), Text('No')),
+                  ClayDescription(Text('Status'), Text('Reading')),
                 ],
               ),
             ),

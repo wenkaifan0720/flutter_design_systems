@@ -10,10 +10,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'fonts.dart';
+import 'shared/glyph_slot.dart';
 import 'shared/corners.dart';
 import 'shared/entry_parts.dart';
 import 'shared/menu.dart';
@@ -21,6 +21,7 @@ import 'shared/words_fit.dart';
 import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
@@ -169,6 +170,8 @@ class ClayCalendar extends StatefulWidget {
 
   /// Its own style, over [ClayThemeData.calendarStyle]: `fill` the chosen
   /// day's ball.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   final bool _range;
@@ -185,11 +188,6 @@ class ClayCalendar extends StatefulWidget {
       ..add(FlagProperty('range', value: _range, ifTrue: 'range'));
   }
 }
-
-// How far a neighbouring month's day stands from the calendar's face: about
-// Apple's other-month grey (3.3:1), clear of a faint figure, and less than
-// half the month's own days.
-const double _outsideDayContrast = 3;
 
 class _ClayCalendarState extends State<ClayCalendar> {
   late RawCalendarController _controller = _make();
@@ -251,7 +249,6 @@ class _ClayCalendarState extends State<ClayCalendar> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final layers = [widget.style, theme.calendarStyle];
     // The days' figures grow to twice their size and no further, as
     // Material's day grid caps them on a phone.
@@ -282,14 +279,9 @@ class _ClayCalendarState extends State<ClayCalendar> {
       iconSize: WidgetStatePropertyAll(18),
     );
     final band = Color.lerp(c.well, c.accent, 0.22)!;
-    // A neighbouring month's day: a quiet tone of its own, lifted from the
-    // disabled ink to [_outsideDayContrast] on the clay and the ground a
-    // calendar sits on, well below the month's own days.
-    final outside = RawPalette.readableTone(
-      c.inkDisabled,
-      on: [c.clay, c.ground],
-      ratio: _outsideDayContrast,
-    );
+    // A neighbouring month's day: a quiet tone, well below the month's own
+    // days ([ClayColors.inkQuiet]).
+    final outside = c.inkQuiet;
     // A month is at most 420 wide (its days at 60).
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -321,18 +313,14 @@ class _ClayCalendarState extends State<ClayCalendar> {
                 onPressed: header.previous,
                 tooltip: words.previousMonthTooltip,
                 style: turnStyle,
-                icon: Icon(
-                  rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
-                ),
+                icon: clayGlyph(context, RawGlyph.chevronStart),
               ),
               const SizedBox(width: ClaySpacing.small),
               ClayIconButton(
                 onPressed: header.next,
                 tooltip: words.nextMonthTooltip,
                 style: turnStyle,
-                icon: Icon(
-                  rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
-                ),
+                icon: clayGlyph(context, RawGlyph.chevronEnd),
               ),
             ],
           ),
@@ -538,7 +526,7 @@ class _PickerField extends StatelessWidget {
   /// What a screen reader hears for [text]; null: [text].
   final String? spoken;
   final String? hint;
-  final IconData icon;
+  final RawGlyph icon;
   final bool enabled;
   final bool error;
   final String? semanticLabel;
@@ -559,16 +547,21 @@ class _PickerField extends StatelessWidget {
         final open = anchor.isOpen;
         final pressed = states.contains(WidgetState.pressed);
         final layered = RawStyleOf(styles, states);
-        final well = clayEntryFace(
+        final well = clayStyledFace(
+          clayEntryFace(
+            theme,
+            {
+              ...states,
+              if (open) WidgetState.focused,
+              if (error) WidgetState.error,
+            },
+            fill: layered.fill,
+            edge: layered.edge,
+            radius: clayCornerRadius(theme, layered, RawCorner.medium),
+          ),
           theme,
-          {
-            ...states,
-            if (open) WidgetState.focused,
-            if (error) WidgetState.error,
-          },
-          fill: layered.fill,
-          edge: layered.edge,
-          radius: clayCornerRadius(theme, layered, RawCorner.medium),
+          layered,
+          RawCorner.medium,
         );
         final ball = height - 12;
         // Its height is a floor: a date on two lines makes the well taller.
@@ -624,7 +617,8 @@ class _PickerField extends StatelessWidget {
                             )
                           : ClayFace.flat(c, radius: ball / 2),
                       child: Center(
-                        child: Icon(
+                        child: clayGlyph(
+                          context,
                           icon,
                           size: 18,
                           color: !enabled
@@ -652,10 +646,16 @@ Widget _fieldColumn({
   required Widget box,
   required String? helper,
   required String? error,
+  Widget? labelWidget,
+  Widget? helperWidget,
+  Widget? errorWidget,
 }) => ClayFieldDecorator(
   labelText: label,
+  label: labelWidget,
   helperText: helper,
+  helper: helperWidget,
   errorText: error,
+  error: errorWidget,
   enabled: enabled,
   child: box,
 );
@@ -684,9 +684,13 @@ class ClayDatePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.currentDate,
     this.style,
   });
@@ -706,14 +710,26 @@ class ClayDatePicker extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  final Widget? label;
+
   /// What the empty well says.
   final String? hintText;
+
+  /// The hint in the empty field, as a widget. Used over [hintText].
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Help under the field, as a widget. Used over [helperText].
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
@@ -721,6 +737,9 @@ class ClayDatePicker extends StatelessWidget {
   /// This field's own style, over [ClayThemeData.datePickerStyle]: `fill`
   /// the well, `edge` its focus rim, `foreground` the date, `shape` its
   /// corners.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `corners`,
+  /// `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -730,9 +749,12 @@ class ClayDatePicker extends StatelessWidget {
     final theme = ClayTheme.of(context);
     return _fieldColumn(
       label: labelText,
+      labelWidget: label,
       enabled: enabled,
       helper: helperText,
+      helperWidget: helper,
       error: errorText,
+      errorWidget: error,
       box: RawPopover(
         // The open month is named for what it is, not with the field's
         // label: the field already says its label.
@@ -745,8 +767,8 @@ class ClayDatePicker extends StatelessWidget {
           fit: RawPopoverFit.whole,
           matchAnchorWidth: false,
         ),
-        dampingRatio: ClayMotion.panelDamping,
-        stiffness: ClayMotion.panelStiffness,
+        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           // The day as the app's locale writes it ("Oct 2, 2026" in English),
@@ -754,9 +776,9 @@ class ClayDatePicker extends StatelessWidget {
           text: value == null ? null : words.formatMediumDate(value!),
           spoken: value == null ? null : words.formatFullDate(value!),
           hint: hintText,
-          icon: LucideIcons.calendar,
+          icon: RawGlyph.calendar,
           enabled: enabled,
-          error: errorText != null,
+          error: (errorText != null || error != null),
           // The field names it by its label; with none, its hint names it.
           semanticLabel: labelText == null ? hintText : null,
           styles: [style, theme.datePickerStyle],
@@ -787,7 +809,8 @@ class ClayDatePicker extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<DateTime>('value', value))
-      ..add(StringProperty('labelText', labelText, defaultValue: null));
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null));
   }
 }
 
@@ -807,9 +830,13 @@ class ClayDateRangePicker extends StatelessWidget {
     required this.firstDate,
     required this.lastDate,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.currentDate,
     this.style,
   });
@@ -829,14 +856,26 @@ class ClayDateRangePicker extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  final Widget? label;
+
   /// What the empty well says.
   final String? hintText;
+
+  /// The hint in the empty field, as a widget. Used over [hintText].
+  final Widget? hint;
 
   /// Help under the well.
   final String? helperText;
 
+  /// Help under the field, as a widget. Used over [helperText].
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  final Widget? error;
 
   /// Today; null: the clock's.
   final DateTime? currentDate;
@@ -844,6 +883,9 @@ class ClayDateRangePicker extends StatelessWidget {
   /// This field's own style, over [ClayThemeData.dateRangePickerStyle]:
   /// `fill` the well, `edge` its focus rim, `foreground` the span, `shape`
   /// its corners.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `corners`,
+  /// `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -854,9 +896,12 @@ class ClayDateRangePicker extends StatelessWidget {
     final wide = MediaQuery.sizeOf(context).width >= 760;
     return _fieldColumn(
       label: labelText,
+      labelWidget: label,
       enabled: enabled,
       helper: helperText,
+      helperWidget: helper,
       error: errorText,
+      errorWidget: error,
       box: RawPopover(
         // The open month is named for what it is, not with the field's
         // label: the field already says its label.
@@ -869,17 +914,17 @@ class ClayDateRangePicker extends StatelessWidget {
           fit: RawPopoverFit.whole,
           matchAnchorWidth: false,
         ),
-        dampingRatio: ClayMotion.panelDamping,
-        stiffness: ClayMotion.panelStiffness,
+        dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
         anchorBuilder: (context, anchor) => _PickerField(
           anchor: anchor,
           text: value == null
               ? null
               : _rangeWords(words, value!, currentDate ?? DateTime.now()),
           hint: hintText,
-          icon: LucideIcons.calendarRange,
+          icon: ClayGlyph.dateRange,
           enabled: enabled,
-          error: errorText != null,
+          error: (errorText != null || error != null),
           // The field names it by its label; with none, its hint names it.
           semanticLabel: labelText == null ? hintText : null,
           styles: [style, theme.dateRangePickerStyle],
@@ -1030,8 +1075,8 @@ Widget _drumWell(ClayThemeData theme, Widget child) => ClaySurface(
   face: ClayFace.well(theme.colors, radius: theme.shapeScheme.corners.large),
   child: Padding(
     padding: const EdgeInsets.all(ClaySpacing.tight),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(theme.shapeScheme.corners.large - 4),
+    child: ClayCornerClip(
+      radius: theme.shapeScheme.corners.large - 4,
       // The drums keep their width; in a box narrower than that they draw
       // smaller, whole, rather than run past the well's edge.
       child: Center(
@@ -1087,6 +1132,8 @@ class ClayWheelPicker<T> extends StatelessWidget {
 
   /// This wheel's own style, over [ClayThemeData.wheelPickerStyle]: `fill`
   /// the pill the chosen row stands on, `foreground` its words.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1157,6 +1204,8 @@ class ClayTimePicker extends StatelessWidget {
 
   /// This picker's own style, over [ClayThemeData.timePickerStyle]: `fill`
   /// the pill the time stands on, `foreground` its figures.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1168,17 +1217,11 @@ class ClayTimePicker extends StatelessWidget {
     final minutes = [for (var m = 0; m < 60; m += minuteInterval) m];
     final minuteAt = math.max(0, minutes.indexWhere((m) => m >= value.minute));
     final pill = _pill(c, const {}, layered.fill);
-    // The colon is read with the time: secondary words, as dark (or as light)
-    // as reading on the pill takes, with a little to spare for the light the
-    // pill's face catches round it.
+    // The colon is read with the time: secondary words on the risen pill.
     final colon = Text(
       ':',
       style: theme.textTheme.title.copyWith(
-        color: RawPalette.readableTone(
-          c.inkSecondary,
-          on: [pill.color],
-          ratio: 4.6,
-        ),
+        color: layered.fill == null ? c.risenInkSecondary : c.inkSecondary,
       ),
     );
     final words = RawWidgetsLocalizations.of(context);
@@ -1308,8 +1351,11 @@ class ClayTimeField extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.showSeconds = false,
     this.autofocus = false,
     this.style,
@@ -1324,11 +1370,20 @@ class ClayTimeField extends StatelessWidget {
   /// The words above the well.
   final String? labelText;
 
+  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  final Widget? label;
+
   /// Help under the well.
   final String? helperText;
 
+  /// Help under the field, as a widget. Used over [helperText].
+  final Widget? helper;
+
   /// What is wrong, under the well.
   final String? errorText;
+
+  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  final Widget? error;
 
   /// Whether it takes seconds too.
   final bool showSeconds;
@@ -1337,6 +1392,8 @@ class ClayTimeField extends StatelessWidget {
   final bool autofocus;
 
   /// This field's own style, over [ClayThemeData.timeFieldStyle].
+  ///
+  /// Reads only `fill` and `edge`.
   final ClayStyle? style;
 
   @override
@@ -1366,9 +1423,12 @@ class ClayTimeField extends StatelessWidget {
     final height = theme.controlHeight + grown;
     return _fieldColumn(
       label: labelText,
+      labelWidget: label,
       enabled: enabled,
       helper: helperText,
+      helperWidget: helper,
       error: errorText,
+      errorWidget: error,
       // The well fills its column as every field's does; the time sits at
       // its start and the clock at its end.
       box: RawTimeField(
@@ -1376,7 +1436,7 @@ class ClayTimeField extends StatelessWidget {
         onChanged: onChanged,
         showSeconds: showSeconds,
         autofocus: autofocus,
-        semanticLabel: labelText,
+        semanticLabel: labelText ?? clayWordsOf(label),
         frameBuilder: (context, states, segments) {
           final layered = RawStyleOf([style, theme.timeFieldStyle], states);
           return SizedBox(
@@ -1384,7 +1444,10 @@ class ClayTimeField extends StatelessWidget {
             child: AnimatedClaySurface(
               face: clayEntryFace(
                 theme,
-                {...states, if (errorText != null) WidgetState.error},
+                {
+                  ...states,
+                  if ((errorText != null || error != null)) WidgetState.error,
+                },
                 fill: layered.fill,
                 edge: layered.edge,
               ),
@@ -1401,8 +1464,9 @@ class ClayTimeField extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: ClaySpacing.small),
-                    Icon(
-                      LucideIcons.clock,
+                    clayGlyph(
+                      context,
+                      RawGlyph.clock,
                       size: 18,
                       color: enabled ? c.inkSecondary : c.inkDisabled,
                     ),
@@ -1510,6 +1574,8 @@ class ClayColorPicker extends StatefulWidget {
 
   /// This picker's own style, over [ClayThemeData.colorPickerStyle]: `fill`
   /// the clay its balls are moulded in, `foreground` the hex words.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1611,10 +1677,8 @@ class _ClayColorPickerState extends State<ClayColorPicker> {
         face: ClayFace.well(c, radius: theme.shapeScheme.corners.medium),
         child: Padding(
           padding: const EdgeInsets.all(ClaySpacing.tight),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-              theme.shapeScheme.corners.medium - 4,
-            ),
+          child: ClayCornerClip(
+            radius: theme.shapeScheme.corners.medium - 4,
             child: CustomPaint(
               painter: _AreaPainter(area.color.hue),
               size: Size.infinite,

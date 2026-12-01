@@ -42,6 +42,8 @@ bool clayIsRound(Size size, double radius) =>
 /// [path]: a stadium or a circle when [radius] reaches half the shorter
 /// side, a rounded superellipse otherwise.
 void clayAddShape(Path path, Rect rect, double radius) {
+  // A part's corner less one inset can fall below zero on a square scheme.
+  radius = math.max(0, radius);
   if (clayIsRound(rect.size, radius)) {
     path.addRRect(
       RRect.fromRectAndRadius(
@@ -58,6 +60,7 @@ void clayAddShape(Path path, Rect rect, double radius) {
 
 /// Fills the outline of a part filling [rect] with corners of [radius].
 void clayDrawShape(Canvas canvas, Rect rect, double radius, Paint paint) {
+  radius = math.max(0, radius);
   if (clayIsRound(rect.size, radius)) {
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -76,6 +79,7 @@ void clayDrawShape(Canvas canvas, Rect rect, double radius, Paint paint) {
 
 /// Clips [canvas] to the outline of a part filling [rect].
 void clayClipShape(Canvas canvas, Rect rect, double radius) {
+  radius = math.max(0, radius);
   if (clayIsRound(rect.size, radius)) {
     canvas.clipRRect(
       RRect.fromRectAndRadius(
@@ -103,6 +107,9 @@ class _Key {
     this.width,
     this.height,
     this.scale,
+    this.leanX,
+    this.leanY,
+    this.shape,
   );
 
   final ClaySpriteKind kind;
@@ -114,6 +121,12 @@ class _Key {
   final double width;
   final double height;
   final int scale;
+  // Which way an inner band leans: its offset's share on each axis.
+  final double leanX;
+  final double leanY;
+  // An outline of the app's own (any OutlinedBorder), drawn at its exact
+  // size; null for Clay's own corner of [radius].
+  final _Laid? shape;
 
   @override
   bool operator ==(Object other) =>
@@ -125,11 +138,41 @@ class _Key {
       other.offset == offset &&
       other.width == width &&
       other.height == height &&
-      other.scale == scale;
+      other.scale == scale &&
+      other.leanX == leanX &&
+      other.leanY == leanY &&
+      other.shape == shape;
 
   @override
-  int get hashCode =>
-      Object.hash(kind, radius, round, blur, offset, width, height, scale);
+  int get hashCode => Object.hash(
+    kind,
+    radius,
+    round,
+    blur,
+    offset,
+    width,
+    height,
+    scale,
+    leanX,
+    leanY,
+    shape,
+  );
+}
+
+// An outline with the direction it is laid out in, compared as a pair.
+@immutable
+class _Laid {
+  const _Laid(this.shape, this.direction);
+
+  final ShapeBorder shape;
+  final TextDirection? direction;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Laid && other.shape == shape && other.direction == direction;
+
+  @override
+  int get hashCode => Object.hash(shape, direction);
 }
 
 class _Sprite {
@@ -183,7 +226,13 @@ void claySpritesClear() {
 /// Paints one soft band of [kind] for the shape filling [rect] (corners of
 /// [radius]), tinted [color]: [blur] its softness (a Gaussian sigma) and
 /// [offset] how far it is cast (down for a drop shadow, inwards for an inner
-/// band). [mirrored] flips it for right to left. [pixelRatio] is the screen's.
+/// band). [mirrored] flips it for right to left; [lean] is which way an
+/// inner band is cast, as a share of [offset] on each axis: (1, 1) from a
+/// top corner (Clay's own light), (0, 1.4) straight down (light from the
+/// top). [shape], when given, is the outline instead of Clay's own corner
+/// of [radius] (any [OutlinedBorder], laid out in [textDirection]): its
+/// masks are drawn at the part's size, unsliced, and never mirrored.
+/// [pixelRatio] is the screen's.
 void clayPaintSprite(
   Canvas canvas, {
   required ClaySpriteKind kind,
@@ -194,10 +243,16 @@ void clayPaintSprite(
   required Color color,
   required double pixelRatio,
   bool mirrored = false,
+  Offset lean = const Offset(1, 1),
+  ShapeBorder? shape,
+  TextDirection? textDirection,
 }) {
   if (color.a <= 0 || rect.isEmpty) return;
+  if (shape != null) mirrored = false;
   final round = clayIsRound(rect.size, radius);
-  final r = round ? math.min(rect.width, rect.height) / 2 : _q(radius, 0.5);
+  final r = round
+      ? math.min(rect.width, rect.height) / 2
+      : _q(math.max(0, radius), 0.5);
   final b = math.max(0.5, _q(blur, 0.5));
   final o = _q(offset, 0.5);
   final scale = pixelRatio.round().clamp(1, 3);
@@ -205,8 +260,8 @@ void clayPaintSprite(
   final corner =
       (clayCornerExtent(r, round: round) + 3 * b + o.abs()).ceilToDouble() + 1;
   final slice = 2 * corner + 2;
-  final sliceX = rect.width >= slice;
-  final sliceY = rect.height >= slice;
+  final sliceX = shape == null && rect.width >= slice;
+  final sliceY = shape == null && rect.height >= slice;
   final width = sliceX ? 0.0 : _q(rect.width, 1);
   final height = sliceY ? 0.0 : _q(rect.height, 1);
   // A stadium's radius is half its exact side; sliced, the radius is its own.
@@ -219,6 +274,9 @@ void clayPaintSprite(
     width,
     height,
     scale,
+    kind == ClaySpriteKind.drop ? 0 : lean.dx,
+    kind == ClaySpriteKind.drop ? 0 : lean.dy,
+    shape == null ? null : _Laid(shape, textDirection),
   );
   var sprite = _cache.remove(key);
   sprite ??= _draw(
@@ -233,6 +291,9 @@ void clayPaintSprite(
     sliceY,
     corner,
     scale,
+    lean,
+    shape,
+    textDirection,
   );
   _cache[key] = sprite;
   while (_cache.length > _capacity) {
@@ -278,6 +339,9 @@ _Sprite _draw(
   bool sliceY,
   double corner,
   int scale,
+  Offset lean,
+  ShapeBorder? outline,
+  TextDirection? textDirection,
 ) {
   final drop = kind == ClaySpriteKind.drop;
   final pad = drop ? (3 * blur + offset.abs()).ceilToDouble() + 1 : 0.0;
@@ -290,22 +354,42 @@ _Sprite _draw(
   final paint = Paint()
     ..color = const Color(0xFFFFFFFF)
     ..maskFilter = MaskFilter.blur(BlurStyle.normal, blur);
+  Path pathOf(Rect box) {
+    if (outline != null) {
+      return outline.getOuterPath(box, textDirection: textDirection);
+    }
+    final path = Path();
+    clayAddShape(path, box, r);
+    return path;
+  }
+
   switch (kind) {
     case ClaySpriteKind.drop:
-      clayDrawShape(canvas, shape.translate(0, offset), r, paint);
+      if (outline == null) {
+        clayDrawShape(canvas, shape.translate(0, offset), r, paint);
+      } else {
+        canvas.drawPath(pathOf(shape.translate(0, offset)), paint);
+      }
     case ClaySpriteKind.insetStart:
     case ClaySpriteKind.insetEnd:
-      // The band is the ground round the shape moved away from that edge,
-      // blurred and kept inside the shape.
+      // The band is the ground round the shape moved away from the lit (or
+      // the shaded) edges, blurred and kept inside the shape. From the top,
+      // it runs along the top (or bottom) edge alone, cast a little further
+      // so it carries the same light.
       final away = kind == ClaySpriteKind.insetStart ? offset : -offset;
+      final (dx, dy) = (away * lean.dx, away * lean.dy);
       canvas
         ..save()
         ..clipRect(Offset.zero & Size(w, h));
-      clayClipShape(canvas, shape, r);
+      if (outline == null) {
+        clayClipShape(canvas, shape, r);
+      } else {
+        canvas.clipPath(pathOf(shape));
+      }
       final band = Path()
         ..fillType = PathFillType.evenOdd
-        ..addRect(shape.inflate(4 * blur + offset.abs() + 4));
-      clayAddShape(band, shape.translate(away, away), r);
+        ..addRect(shape.inflate(4 * blur + offset.abs() + 4))
+        ..addPath(pathOf(shape.translate(dx, dy)), Offset.zero);
       canvas
         ..drawPath(band, paint)
         ..restore();

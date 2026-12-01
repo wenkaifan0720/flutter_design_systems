@@ -7,15 +7,15 @@ import 'package:flutter/physics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  for (final (name, damping, stiffness) in [
-    ('a press', ClayMotion.pressDamping, ClayMotion.pressStiffness),
-    ("a check's fill", 1.0, ClayMotion.colorStiffness),
-    ("a thumb's slide", ClayMotion.slideDamping, ClayMotion.slideStiffness),
+  for (final (name, token) in [
+    ('a press', ClayMotion.standard.pressSpring),
+    ("a check's fill", ClayMotion.standard.colorSpring),
+    ("a thumb's slide", ClayMotion.standard.slideSpring),
   ]) {
     test('$name settles within 150 ms', () {
       final spring = const RawMotionPolicy().spatial(
-        dampingRatio: damping,
-        stiffness: stiffness,
+        dampingRatio: token.dampingRatio,
+        stiffness: token.stiffness,
       );
       final s = SpringSimulation(spring, 0, 1, 0);
       for (var ms = 150; ms <= 600; ms += 10) {

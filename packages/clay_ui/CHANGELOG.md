@@ -1,3 +1,107 @@
+## 2.0.0
+
+- **2.0: make Clay yours.** Every value Clay draws is open, and a widget goes wherever words did. An app that sets
+  nothing draws exactly as on 1.0.
+- **The look's signature, as options on the theme.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`; `sheen:
+  ClaySheen.satin`, `.matte` or `.gloss` (`ClaySheen(kind:, strength:)`); `shadowTint: ClayShadowTint.ofFill`,
+  `.neutral` or `.color(color)`; `light:` from any direction, a `ClayLight(alignment)` or `ClayLight.angle(radians)`,
+  with `ClayLight.topStart`, `.top` and `.topEnd` kept; `press: ClayPress.sink`, `.squash` or `.none`; and `edge:`, a
+  line round every piece of clay. Each lerps and takes part in `copyWith` and equality, and `ClaySurface` draws every
+  part, and parts of an app's own, under them. The README's Make it yours shows them.
+- **Words as widgets.** Every label, title and message takes a widget: a `Text` is drawn in Clay's type, centred on its
+  pill; any other widget as given, in the part's text style and icon colour. A button's words are its `child:`
+  (`ClayButton`, `.filled`, `.text`, `ClayButtonFace`); `ClayTabBar.tabs` is a `List<Widget>`; the labels, titles,
+  subtitles and messages of the button group, toggle, split button, link, segment, chip, swipe action, disclosure,
+  description list, timeline, tag, meter, banner, state view, section header, group, list tile, top bar, destination,
+  dialog and its actions, sheet action, menu item, select item, field label and crumb are widgets.
+- **Field words as widgets.** The text field, text area, password field, input group, combobox, tag input, form
+  field, search field, select, date pickers, time field, field decorator and field message add `label:`, `hint:`,
+  `helper:` and `error:` widgets beside their strings, and pass them on.
+- **Cells and items as widgets.** `ClayDataTable(cellBuilder:)`, `ClayTable(cellBuilder:)` and
+  `ClayTree(itemBuilder:)` draw a cell or an item as any widget, in the row's words and ink.
+- **Nothing is held to a band.** `ClayThemeData.shapeScheme` is drawn as given: any corner steps (square ones
+  included), any corner style and any depth (1.x held them to bands and to continuous corners). A style's `corners`
+  may be square. `ClayThemeData.from` keeps the accent it is given for the key, with Clay's ink or its light on it,
+  whichever stands further; its text ink and focus rim are the accent's hue at the tone of Clay's own accent ink (1.x
+  moved the key and walked both until they read at set ratios). The look's laws live in its defaults and presets.
+- **Colours as given.** A colour an app sets is drawn as it is; nothing walks a tone at draw time. The few tones Clay's
+  own palettes set for what they sit on are now `ClayColors` roles: `chosenInkSecondary` (a chosen row's second
+  words), `risenInkSecondary` (a time's colon), `inkQuiet` (a calendar's days of the months beside),
+  `wellAccentInk` (a menu's chosen words on its well) and `tagInks` (a tag's words by tone). Each falls back to its
+  base colour in a palette of an app's own.
+- **Tap targets on the theme.** `ClayThemeData(tapTargets:)`, 40 by 40 for a finger and 24 by 24 for a pointer
+  unless given, reaches every part.
+- **Any outline.** `ClayFace(shape:)` takes any `OutlinedBorder`, its light, shade and shadow following it, and
+  `ClayFace(side:)` a line of its own (the theme's `edge` stays the default). A part's `style:` reaches it: a
+  `shape` one radius can't draw (a bevel, a circular corner, a continuous rectangle) is drawn as given, `corners`
+  that differ corner to corner draw a continuous corner of each step, and `side` (or the shape's own side) is the
+  part's line.
+- **Typeface, glyphs, motion and your own values on the theme.** `ClayThemeData(typeface:)` (and `from`, `clay`,
+  `light`, `dark`) takes ui_core's `RawTypeface(family:, package:, fallback:, capHeight:)`, Rubik
+  (`ClayThemeData.rubik`) unless given. `glyphs:` draws every part's glyph by role, Lucide (`ClayThemeData.lucide`)
+  unless given, with Clay's own roles in `ClayGlyph`. `motion: ClayMotion(press:, lift:, slide:, color:, panel:)` holds
+  Clay's springs as `RawMotion`s, `ClayMotion.off` none; Reduce Motion still wins. `extensions:` carries an app's own
+  `RawThemeExtension`s, lerped with the theme and read with `ClayTheme.of(context).extension<T>()`.
+- **The theme's corner style reaches every face.** `shapeScheme.corners.style` (round, bevel, notch, step, concave;
+  continuous is Clay's own) cuts every piece of clay that doesn't outline itself, its light, shade and shadow following;
+  a face round end to end (a ball, a pill, the dock) stays round. `ClayCornerClip` cuts what stands to a slab's edge or
+  sits in a well the same way, so a framed group's first and last fills keep inside its outline, left to right and right
+  to left.
+- **A style's depth, shadows, cursor and sizes.** Every part that takes its clay from its style reads `depth` (0 lies
+  flat, 1 as drawn, below 0 a well; `clayAtDepth`) and `shadows` (cast in place of the clay's own;
+  `ClayFace(shadows:)`). The keys and the icon button read `mouseCursor`, `maximumSize`, `fixedSize`, `alignment` and
+  `tapTargetSize` too, and the icon button its style's `shape`, `side`, `depth` and `shadows`.
+  `ClayButton.styleFrom(fill:, foreground:, depth:, shadows:, shape:, ...)` makes a style from single values; its
+  colours hold in every state, as Clay answers a press with its relief.
+- **Five presets as code**, each a style and its own colours by day and by night: Matte stone (warm grey stone, low and
+  matte), Puffy toy (royal blue on sky, the deepest and roundest), Studio lavender, Glossy candy (sugar pink on pale
+  pink, glazed) and Paper cut (white card on cream paper, crisp dark shadows). `preset.theme(brightness)` draws one in
+  its own colours and `preset.style(colors)` in any others, a brand's included; they live in the example
+  (`example/lib/presets/clay_presets.dart`) and the README.
+- **Each part says what its style reads.** Every `style` doc ends with the slots that part reads, and no other slot is
+  read. A menu's `style` and `ClayThemeData.menuStyle` now reach the panel: `fill` tints it, as on a context menu
+  (1.x read neither), and a select's open list takes `menuStyle` too.
+
+### Moving from 1.x
+
+Most of these change a type, which the analyzer points to. `dart fix --apply` makes the one move it can
+(`ClayTheme.tapTargets`) and still makes the earlier releases' renames, but for 0.3.0's `label` to `labelText` (and
+`hint`, `helper`, `error`) on the fields: those names are now the widget slots.
+
+- **Words are widgets.** Wrap a string in `Text`: `ClayButton('Save', onPressed: save)` becomes
+  `ClayButton(onPressed: save, child: const Text('Save'))`, `ClayListTile(title: 'Stoner')` becomes
+  `ClayListTile(title: const Text('Stoner'))`, `ClayTabBar(tabs: ['Day', 'Week'])` becomes
+  `ClayTabBar(tabs: const [Text('Day'), Text('Week')])`, and `ClaySectionHeader('Today')` becomes
+  `ClaySectionHeader(Text('Today'))`, its words now read as `label` (was `text`), as `ClayFieldLabel`'s are. A
+  field's `label:` string from before 0.3.0 is `labelText:` (`hintText:`, `helperText:`, `errorText:`).
+- **`ClayLight` is a direction, not an enum.** `ClayLight.topStart`, `.top` and `.topEnd` read as before; a `switch`
+  over them, `ClayLight.values` or `.name` go: compare with `==` or read `light.direction`.
+- **A style's `shape` is drawn as given.** 1.x drew a `RoundedRectangleBorder` or a `ContinuousRectangleBorder` as
+  Clay's continuous corner of its top radius, and any other outline as Clay's own; give a
+  `RoundedSuperellipseBorder` (or a radius alone) for Clay's corner.
+- **`ClayTheme.tapTargets` is gone:** read `ClayTheme.of(context).tapTargets`, or set `ClayThemeData(tapTargets:)`.
+  `dart fix --apply` moves a read of the constant to `RawTapTargets.fallback`, its value.
+- **`ClayThemeData.shapeLimits` is gone**, with the bands it held: a scheme is drawn as given. A scheme past 1.x's
+  bands, or a style's square corners, now draws as written; take out what you relied on being held.
+- **`ClayThemeData.from` keeps the accent.** A brand colour that 1.x moved (a brick, say) now fills the key as it is,
+  and its text ink and focus rim take Clay's ink tone in its hue. Give `ClayColors`'s `copyWith(accent:, onAccent:,
+  accentInk:, focus:)` for other tones.
+- **An app's own colours are drawn as given.** 1.x lifted some of them where they sat (a chosen row's second words, a
+  tag's words, a calendar's days of the months beside, a time's colon, a menu's chosen words, a night chart's lines
+  and the chosen glyph of a sidebar) until they read at set ratios; set the new roles, or the colours themselves, to
+  the tones you want.
+- **A focused part's rim.** On the palette's strong colours (the accent, the danger, the success, the inverse) and
+  the night ball, a focused part takes its words' ink as its rim; elsewhere the focus colour. Clay's own palettes draw
+  as 1.0; 1.x chose by a contrast ratio for an app's own.
+- **Typeface.** `ClayThemeData.from(fontFamily:, fontPackage:, fontFamilyFallback:, capHeightFactor:)`, the
+  `fontFamilyFallback:` of `ClayThemeData.light`, `.dark` and `.clay`, and `ClayTextTheme.from(family:, package:,
+  fontFamilyFallback:)` take one `typeface: RawTypeface(family:, package:, fallback:, capHeight:)`.
+  `ClayThemeData.capHeightFactor` stays, read from it.
+- **`ClayMotion` is the theme's.** Its constants (`pressStiffness`, `liftDamping` and the rest) go: read
+  `ClayTheme.of(context).motion.press` (a `RawMotion`; `pressSpring` gives its damping and stiffness), or set
+  `ClayThemeData(motion:)`.
+- **A disabled key keeps its style's fill**, lying flat; 1.x drew it in plain clay whatever its style.
+
 ## 1.0.0
 
 - **1.0.** Clay's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This release

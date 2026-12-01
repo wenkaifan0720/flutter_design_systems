@@ -15,7 +15,7 @@ class _LabelledPart extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const ClayFieldLabel('Glasses a day'),
+      const ClayFieldLabel(Text('Glasses a day')),
       KitLive<double>(
         8,
         (context, n, set) => ClaySlider(
@@ -130,11 +130,15 @@ class _SelectsState extends State<_Selects> {
         labelText: 'Repeat',
         value: _repeat,
         items: const [
-          ClaySelectItem(value: 'daily', label: 'Every day'),
-          ClaySelectItem(value: 'weekdays', label: 'Weekdays'),
-          ClaySelectItem(value: 'weekends', label: 'Weekends'),
-          ClaySelectItem(value: 'three', label: '3 times a week'),
-          ClaySelectItem(value: 'custom', label: 'Custom', enabled: false),
+          ClaySelectItem(value: 'daily', label: Text('Every day')),
+          ClaySelectItem(value: 'weekdays', label: Text('Weekdays')),
+          ClaySelectItem(value: 'weekends', label: Text('Weekends')),
+          ClaySelectItem(value: 'three', label: Text('3 times a week')),
+          ClaySelectItem(
+            value: 'custom',
+            label: Text('Custom'),
+            enabled: false,
+          ),
         ],
         onChanged: (v) => setState(() => _repeat = v),
       ),
@@ -146,17 +150,17 @@ class _SelectsState extends State<_Selects> {
         items: const [
           ClaySelectItem(
             value: 'morning',
-            label: 'Morning',
+            label: Text('Morning'),
             leading: Icon(LucideIcons.sunrise),
           ),
           ClaySelectItem(
             value: 'afternoon',
-            label: 'Afternoon',
+            label: Text('Afternoon'),
             leading: Icon(LucideIcons.sun),
           ),
           ClaySelectItem(
             value: 'evening',
-            label: 'Evening',
+            label: Text('Evening'),
             leading: Icon(LucideIcons.moon),
           ),
         ],
@@ -166,7 +170,7 @@ class _SelectsState extends State<_Selects> {
       const ClaySelect<String>(
         labelText: 'Week starts on',
         value: 'mon',
-        items: [ClaySelectItem(value: 'mon', label: 'Monday')],
+        items: [ClaySelectItem(value: 'mon', label: Text('Monday'))],
         onChanged: null,
       ),
     ],
@@ -210,7 +214,7 @@ class _Numbers extends StatelessWidget {
         keyboardType: TextInputType.number,
       ),
       const SizedBox(height: ClaySpacing.regular),
-      const ClayFieldLabel('Glasses a day'),
+      const ClayFieldLabel(Text('Glasses a day')),
       KitLive<double>(
         8,
         (context, n, set) => ClayNumberField(
@@ -222,7 +226,7 @@ class _Numbers extends StatelessWidget {
         ),
       ),
       const SizedBox(height: ClaySpacing.regular),
-      const ClayFieldLabel('The code we sent you'),
+      const ClayFieldLabel(Text('The code we sent you')),
       ClayOtpField(semanticLabel: 'Code', onCompleted: (_) {}),
     ],
   );

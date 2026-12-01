@@ -74,8 +74,8 @@ void main() {
       (h, e) => ClaySelect<int>(
         labelText: 'Repeat',
         items: const [
-          ClaySelectItem(value: 1, label: 'Daily'),
-          ClaySelectItem(value: 7, label: 'Weekly'),
+          ClaySelectItem(value: 1, label: Text('Daily')),
+          ClaySelectItem(value: 7, label: Text('Weekly')),
         ],
         value: 1,
         onChanged: (_) {},

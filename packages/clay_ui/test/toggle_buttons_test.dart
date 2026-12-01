@@ -73,7 +73,7 @@ void main() {
         ClayApp(
           home: Center(
             child: ClayChip(
-              label: 'Walks',
+              label: const Text('Walks'),
               selected: selected,
               onSelected: (_) {},
             ),

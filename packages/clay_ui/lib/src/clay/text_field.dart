@@ -11,19 +11,20 @@ import 'shared/corners.dart';
 import 'shared/entry_parts.dart' show ClayFieldDecorator;
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
-/// A field's label: [text] in the label face, 8 px above its field, its
+/// A field's label: [label] in the label face, 8 px above its field, its
 /// words over the field's own ([ClayMetrics.fieldInset] in). Over parts
 /// that start at their own edge (a row of swatches, chips, a slider), set
 /// [inset] false and it starts there too.
 ///
 /// ```dart
-/// const ClayFieldLabel('Habit name')
+/// const ClayFieldLabel(Text('Habit name'))
 /// ```
 class ClayFieldLabel extends StatelessWidget {
-  /// The label [text].
+  /// The label [label].
   const ClayFieldLabel(
-    this.text, {
+    this.label, {
     super.key,
     this.enabled = true,
     this.inset = true,
@@ -31,7 +32,7 @@ class ClayFieldLabel extends StatelessWidget {
   });
 
   /// The words.
-  final String text;
+  final Widget label;
 
   /// Whether its words start where a field's do; false starts them at the
   /// edge.
@@ -42,6 +43,8 @@ class ClayFieldLabel extends StatelessWidget {
 
   /// Its own style, over [ClayThemeData.fieldLabelStyle]: `foreground` the
   /// words, `textStyle` their face.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -58,9 +61,9 @@ class ClayFieldLabel extends StatelessWidget {
         end: side,
         bottom: ClaySpacing.small,
       ),
-      child: Text(
-        text,
-        style: theme.textTheme.label
+      child: claySlot(
+        label,
+        theme.textTheme.label
             .copyWith(fontSize: 14, height: 20 / 14)
             .merge(layered.textStyle)
             .copyWith(
@@ -68,6 +71,7 @@ class ClayFieldLabel extends StatelessWidget {
                   ? layered.foreground ?? theme.colors.ink
                   : theme.colors.inkDisabled,
             ),
+        (w, s) => Text(w, style: s),
       ),
     );
   }
@@ -76,7 +80,7 @@ class ClayFieldLabel extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('inset', value: inset, ifFalse: 'at the edge'));
   }
@@ -95,7 +99,9 @@ class ClayFieldMessage extends StatelessWidget {
   const ClayFieldMessage({
     super.key,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.inset = true,
     this.style,
   });
@@ -107,11 +113,19 @@ class ClayFieldMessage extends StatelessWidget {
   /// Help under the field.
   final String? helperText;
 
+  /// Help under the field, as a widget. Used over [helperText].
+  final Widget? helper;
+
   /// What is wrong; it replaces [helperText].
   final String? errorText;
 
+  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  final Widget? error;
+
   /// Its own style, over [ClayThemeData.fieldMessageStyle]: `foreground`
   /// the help (an error keeps the danger ink), `textStyle` the words' face.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -120,11 +134,12 @@ class ClayFieldMessage extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf(
       [this.style, theme.fieldMessageStyle],
-      {if (errorText != null) WidgetState.error},
+      {if (errorText != null || error != null) WidgetState.error},
     );
     final style = theme.textTheme.secondary.merge(layered.textStyle);
     final side = inset ? ClayMetrics.fieldInset : 0.0;
-    if (errorText != null) {
+    if (error ?? (errorText == null ? null : Text(errorText!))
+        case final shown?) {
       return Padding(
         padding: EdgeInsetsDirectional.only(
           top: ClaySpacing.small,
@@ -133,22 +148,28 @@ class ClayFieldMessage extends StatelessWidget {
         ),
         child: Semantics(
           liveRegion: true,
-          child: Text(errorText!, style: style.copyWith(color: c.dangerInk)),
+          child: claySlot(
+            shown,
+            style.copyWith(color: c.dangerInk),
+            (w, s) => Text(w, style: s),
+          ),
         ),
       );
     }
-    if (helperText != null) {
+    if (helper ?? (helperText == null ? null : Text(helperText!))
+        case final shown?) {
       return Padding(
         padding: EdgeInsetsDirectional.only(
           top: ClaySpacing.small,
           start: side,
           end: side,
         ),
-        child: Text(
-          helperText!,
-          style: layered.foreground == null
+        child: claySlot(
+          shown,
+          layered.foreground == null
               ? style
               : style.copyWith(color: layered.foreground),
+          (w, s) => Text(w, style: s),
         ),
       );
     }
@@ -160,7 +181,9 @@ class ClayFieldMessage extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(FlagProperty('inset', value: inset, ifFalse: 'at the edge'));
   }
 }
@@ -204,9 +227,13 @@ class ClayTextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.labelText,
+    this.label,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.prefixIcon,
     this.suffix,
     this.obscureText = false,
@@ -236,14 +263,26 @@ class ClayTextField extends StatefulWidget {
   /// The label above the field.
   final String? labelText;
 
+  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  final Widget? label;
+
   /// A format or an example in the empty field; never the label.
   final String? hintText;
+
+  /// The hint in the empty field, as a widget. Used over [hintText].
+  final Widget? hint;
 
   /// Help under the field.
   final String? helperText;
 
+  /// Help under the field, as a widget. Used over [helperText].
+  final Widget? helper;
+
   /// What is wrong with the words, under the field in the danger ink.
   final String? errorText;
+
+  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  final Widget? error;
 
   /// A glyph at the field's start (a search's lens).
   final Widget? prefixIcon;
@@ -299,6 +338,9 @@ class ClayTextField extends StatefulWidget {
   final String? semanticLabel;
 
   /// This field's own style, over [ClayThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `corners`, `padding`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -309,8 +351,11 @@ class ClayTextField extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscured'))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
@@ -371,7 +416,7 @@ class _ClayTextFieldState extends State<ClayTextField> {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final focused = _focus.hasFocus;
-    final errorText = widget.errorText != null;
+    final errorText = (widget.errorText != null || widget.error != null);
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
@@ -384,7 +429,12 @@ class _ClayTextFieldState extends State<ClayTextField> {
         .copyWith(color: widget.enabled ? c.ink : c.inkDisabled);
     final oneLine = widget.maxLines == 1;
     final radius = clayCornerRadius(theme, layered, RawCorner.medium);
-    var face = ClayFace.well(c, color: layered.fill, radius: radius);
+    var face = clayStyledFace(
+      ClayFace.well(c, color: layered.fill, radius: radius),
+      theme,
+      layered,
+      RawCorner.medium,
+    );
     face = face.copyWith(
       // Off, the well fills nearly level with the ground.
       shadeOpacity: widget.enabled ? null : face.shadeOpacity * 0.4,
@@ -395,22 +445,33 @@ class _ClayTextFieldState extends State<ClayTextField> {
       minHeight: theme.controlHeight,
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
-          ? null
-          : Text(
-              widget.hintText!,
-              maxLines: oneLine ? 1 : null,
-              overflow: oneLine ? TextOverflow.ellipsis : null,
-              style: words.copyWith(
-                color: widget.enabled ? c.inkSecondary : c.inkDisabled,
-              ),
-            ),
+      hint: switch (widget.hint ??
+          (widget.hintText == null ? null : Text(widget.hintText!))) {
+        final shown? => claySlot(
+          shown,
+          words.copyWith(
+            color: widget.enabled ? c.inkSecondary : c.inkDisabled,
+          ),
+          (w, s) => Text(
+            w,
+            maxLines: oneLine ? 1 : null,
+            overflow: oneLine ? TextOverflow.ellipsis : null,
+            style: s,
+          ),
+          maxLines: oneLine ? 1 : null,
+          overflow: oneLine ? TextOverflow.ellipsis : null,
+        ),
+        null => null,
+      },
       // One node, the field's own size: its name and its text together,
       // never spread onto what holds it.
       child: MergeSemantics(
         child: Semantics(
-          label: widget.semanticLabel ?? widget.labelText,
-          hint: widget.hintText,
+          label:
+              widget.semanticLabel ??
+              widget.labelText ??
+              clayWordsOf(widget.label),
+          hint: widget.hintText ?? clayWordsOf(widget.hint),
           child: Material(
             type: MaterialType.transparency,
             child: TextField(
@@ -520,8 +581,11 @@ class _ClayTextFieldState extends State<ClayTextField> {
         : '${_controller.text.characters.length}/${widget.maxLength}';
     return ClayFieldDecorator(
       labelText: widget.labelText,
+      label: widget.label,
       helperText: widget.helperText,
+      helper: widget.helper,
       errorText: widget.errorText,
+      error: widget.error,
       enabled: widget.enabled,
       focusNode: _focus,
       end: count == null

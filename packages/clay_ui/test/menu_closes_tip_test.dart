@@ -22,10 +22,10 @@ Widget _app() => MaterialApp(
       alignEnd: true,
       semanticLabel: 'Task actions',
       items: [
-        ClayMenuItem(label: 'Complete', onPressed: () {}),
-        ClayMenuItem(label: 'Move', onPressed: () {}),
+        ClayMenuItem(label: const Text('Complete'), onPressed: () {}),
+        ClayMenuItem(label: const Text('Move'), onPressed: () {}),
         ClayMenuItem(
-          label: 'Delete',
+          label: const Text('Delete'),
           isDestructiveAction: true,
           onPressed: () {},
         ),

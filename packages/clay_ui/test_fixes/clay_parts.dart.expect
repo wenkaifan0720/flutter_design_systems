@@ -3,12 +3,6 @@
 import 'package:clay_ui/clay_parts.dart';
 
 void calls() {
-  final v1 = ClayEntryText(
-    controller: TextEditingController(),
-    focusNode: FocusNode(),
-    hintText: 'Text',
-  );
-  print(v1.hintText);
   final v2 = const ClayMenuEntry<String>(
     value: 'Text',
     label: 'Text',

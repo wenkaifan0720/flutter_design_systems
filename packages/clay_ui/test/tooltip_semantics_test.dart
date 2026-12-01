@@ -23,7 +23,10 @@ void main() {
         home: Center(
           child: ClayTooltip(
             message: 'Save to your recipes',
-            child: ClayButton.filled('Save', onPressed: () {}),
+            child: ClayButton.filled(
+              onPressed: () {},
+              child: const Text('Save'),
+            ),
           ),
         ),
       ),

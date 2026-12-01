@@ -20,35 +20,35 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
       children: [
         KitRow(
           children: [
-            ClayButton.filled('Add habit', onPressed: () {}),
-            ClayButton('Log water', onPressed: () {}),
-            ClayButton.text('Skip today', onPressed: () {}),
+            ClayButton.filled(onPressed: () {}, child: Text('Add habit')),
+            ClayButton(onPressed: () {}, child: Text('Log water')),
+            ClayButton.text(onPressed: () {}, child: Text('Skip today')),
           ],
         ),
         KitRow(
           children: [
             ClayButton.filled(
-              'New habit',
               icon: const Icon(LucideIcons.plus),
               onPressed: () {},
+              child: Text('New habit'),
             ),
             ClayButton(
-              'Share week',
               icon: const Icon(LucideIcons.share2),
               onPressed: () {},
+              child: Text('Share week'),
             ),
             ClayButton.text(
-              'Export',
               icon: const Icon(LucideIcons.download),
               onPressed: () {},
+              child: Text('Export'),
             ),
           ],
         ),
         const KitRow(
           children: [
-            ClayButton.filled('Save habit', onPressed: null),
-            ClayButton('Pause', onPressed: null),
-            ClayButton.text('Undo', onPressed: null),
+            ClayButton.filled(onPressed: null, child: Text('Save habit')),
+            ClayButton(onPressed: null, child: Text('Pause')),
+            ClayButton.text(onPressed: null, child: Text('Undo')),
           ],
         ),
       ],
@@ -59,19 +59,19 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         KitRow(
           children: [
             ClayButton.filled(
-              'Delete habit',
               isDestructiveAction: true,
               onPressed: () {},
+              child: Text('Delete habit'),
             ),
             ClayButton(
-              'Reset streak',
               isDestructiveAction: true,
               onPressed: () {},
+              child: Text('Reset streak'),
             ),
             ClayButton.text(
-              'Sign out',
               isDestructiveAction: true,
               onPressed: () {},
+              child: Text('Sign out'),
             ),
           ],
         ),
@@ -117,11 +117,14 @@ Widget kitButtonsDemo(Brightness brightness) => kitScreen(
         const KitRow(
           children: [
             ClayButtonFace(
-              label: 'Pressed',
               states: {WidgetState.pressed},
               kind: ClayButtonKind.filled,
+              child: Text('Pressed'),
             ),
-            ClayButtonFace(label: 'Focused', states: {WidgetState.focused}),
+            ClayButtonFace(
+              states: {WidgetState.focused},
+              child: Text('Focused'),
+            ),
           ],
         ),
         ClayPressDepth(
@@ -174,17 +177,17 @@ class _Groups extends StatelessWidget {
       ClayButtonGroup(
         items: [
           ClayButtonGroupItem(
-            label: 'Skip',
+            label: Text('Skip'),
             icon: const Icon(LucideIcons.skipForward),
             onPressed: () {},
           ),
           ClayButtonGroupItem(
-            label: 'Snooze',
+            label: Text('Snooze'),
             icon: const Icon(LucideIcons.alarmClock),
             onPressed: () {},
           ),
           ClayButtonGroupItem(
-            label: 'Note',
+            label: Text('Note'),
             icon: const Icon(LucideIcons.notebookPen),
             onPressed: () {},
           ),
@@ -195,9 +198,9 @@ class _Groups extends StatelessWidget {
         const {'morning'},
         (context, on, set) => ClayToggleGroup<String>(
           toggles: const [
-            ClayToggle(value: 'morning', label: 'Morning'),
-            ClayToggle(value: 'afternoon', label: 'Afternoon'),
-            ClayToggle(value: 'evening', label: 'Evening'),
+            ClayToggle(value: 'morning', label: Text('Morning')),
+            ClayToggle(value: 'afternoon', label: Text('Afternoon')),
+            ClayToggle(value: 'evening', label: Text('Evening')),
           ],
           selected: on,
           onSelectionChanged: set,
@@ -205,7 +208,7 @@ class _Groups extends StatelessWidget {
       ),
       const SizedBox(height: ClaySpacing.regular),
       ClaySplitButton(
-        label: 'Log it',
+        label: Text('Log it'),
         onPressed: () => showClayToast(context, 'Logged for today'),
         actions: [
           ClaySplitAction(
@@ -225,8 +228,8 @@ class _Links extends StatelessWidget {
   @override
   Widget build(BuildContext context) => KitRow(
     children: [
-      ClayLink('See all habits', onPressed: () {}),
-      const ClayLink('Archived', onPressed: null),
+      ClayLink(Text('See all habits'), onPressed: () {}),
+      const ClayLink(Text('Archived'), onPressed: null),
       const Row(
         mainAxisSize: MainAxisSize.min,
         children: [ClayKbd('Ctrl'), SizedBox(width: 4), ClayKbd('K')],

@@ -12,8 +12,8 @@ import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute;
 
 const _places = [
-  ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
-  ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
+  ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')),
+  ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits')),
 ];
 
 class _Root extends StatelessWidget {
@@ -23,20 +23,20 @@ class _Root extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClayScreen(
-    topBar: ClayTopBar(title: name),
+    topBar: ClayTopBar(title: Text(name)),
     body: ClayButton(
-      'Open $name',
       onPressed: () => Navigator.of(context).push(
         MaterialPageRoute<void>(
           builder: (context) => ClayScreen(
             topBar: ClayTopBar(
-              title: '$name detail',
+              title: Text('$name detail'),
               leading: ClayTopBar.autoLeading(context),
             ),
             body: const SizedBox(height: 40),
           ),
         ),
       ),
+      child: Text('Open $name'),
     ),
   );
 }

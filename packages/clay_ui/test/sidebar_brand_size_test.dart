@@ -30,17 +30,20 @@ void main() {
                     destinations: const [
                       ClayDestination(
                         icon: Icon(IconData(0xe000)),
-                        label: 'Books',
+                        label: Text('Books'),
                       ),
                       ClayDestination(
                         icon: Icon(IconData(0xe001)),
-                        label: 'Settings',
+                        label: Text('Settings'),
                       ),
                     ],
                     onDestinationSelected: (_) {},
                     brand: const SizedBox.square(key: mark, dimension: 40),
                     action: withAction
-                        ? ClayButton.filled('New', onPressed: () {})
+                        ? ClayButton.filled(
+                            onPressed: () {},
+                            child: const Text('New'),
+                          )
                         : null,
                     body: const ClayScreen(body: SizedBox()),
                   ),

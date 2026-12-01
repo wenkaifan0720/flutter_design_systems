@@ -16,7 +16,7 @@ final _fields = <String, (String, Widget Function())>{
       labelText: 'Repeat',
       helperText: 'Optional',
       value: 'daily',
-      items: const [ClaySelectItem(value: 'daily', label: 'Every day')],
+      items: const [ClaySelectItem(value: 'daily', label: Text('Every day'))],
       onChanged: (_) {},
     ),
   ),

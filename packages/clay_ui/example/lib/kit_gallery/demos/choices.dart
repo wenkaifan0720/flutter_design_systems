@@ -188,9 +188,9 @@ class _SegmentsState extends State<_Segments> {
     children: [
       ClaySegmentedButton<String>(
         segments: const [
-          ClaySegment(value: 'week', label: 'Week'),
-          ClaySegment(value: 'month', label: 'Month'),
-          ClaySegment(value: 'year', label: 'Year'),
+          ClaySegment(value: 'week', label: Text('Week')),
+          ClaySegment(value: 'month', label: Text('Month')),
+          ClaySegment(value: 'year', label: Text('Year')),
         ],
         selected: _range,
         onChanged: (v) => setState(() => _range = v),
@@ -201,12 +201,12 @@ class _SegmentsState extends State<_Segments> {
         segments: [
           ClaySegment(
             value: 'am',
-            label: 'Morning',
+            label: Text('Morning'),
             icon: Icon(LucideIcons.sunrise),
           ),
           ClaySegment(
             value: 'pm',
-            label: 'Evening',
+            label: Text('Evening'),
             icon: Icon(LucideIcons.moon),
           ),
         ],
@@ -236,7 +236,7 @@ class _ChipsState extends State<_Chips> {
         children: [
           for (final f in const ['Morning', 'Afternoon', 'Evening', 'Paused'])
             ClayChip(
-              label: f,
+              label: Text(f),
               selected: _on.contains(f),
               onSelected: (v) => setState(() => v ? _on.add(f) : _on.remove(f)),
             ),
@@ -246,17 +246,17 @@ class _ChipsState extends State<_Chips> {
       KitRow(
         children: [
           ClayChip(
-            label: 'Add tag',
+            label: Text('Add tag'),
             icon: const Icon(LucideIcons.plus),
             onPressed: () {},
           ),
           for (final t in _tags)
             ClayChip(
-              label: t,
+              label: Text(t),
               onPressed: () {},
               onDeleted: () => setState(() => _tags.remove(t)),
             ),
-          const ClayChip(label: 'Archived'),
+          const ClayChip(label: Text('Archived')),
         ],
       ),
     ],
@@ -272,14 +272,14 @@ class _Sliders extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const ClayFieldLabel('Energy'),
+        const ClayFieldLabel(Text('Energy')),
         KitLive<double>(
           0.6,
           (context, v, set) =>
               ClaySlider(value: v, onChanged: set, semanticLabel: 'Energy'),
         ),
         const SizedBox(height: ClaySpacing.regular),
-        const ClayFieldLabel('Quiet hours'),
+        const ClayFieldLabel(Text('Quiet hours')),
         KitLive<ClayRangeValues>(
           const ClayRangeValues(21, 23),
           (context, v, set) => Column(

@@ -29,17 +29,23 @@ void main() {
               textDirection: direction,
               child: ClayScaffold(
                 destinations: const [
-                  ClayDestination(icon: Icon(IconData(0xe000)), label: 'Books'),
-                  ClayDestination(icon: Icon(IconData(0xe001)), label: 'Add'),
+                  ClayDestination(
+                    icon: Icon(IconData(0xe000)),
+                    label: Text('Books'),
+                  ),
+                  ClayDestination(
+                    icon: Icon(IconData(0xe001)),
+                    label: Text('Add'),
+                  ),
                   ClayDestination(
                     icon: Icon(IconData(0xe002)),
-                    label: 'Settings',
+                    label: Text('Settings'),
                   ),
                 ],
                 onDestinationSelected: (_) {},
                 body: ClayScreen(
                   topBar: ClayTopBar(
-                    title: 'Middlemarch',
+                    title: const Text('Middlemarch'),
                     onBack: () {},
                     actions: [
                       ClayIconButton.plain(
@@ -50,14 +56,17 @@ void main() {
                     ],
                   ),
                   body: const ClayGroup(
-                    children: [ClayListTile(title: 'George Eliot')],
+                    children: [ClayListTile(title: Text('George Eliot'))],
                   ),
                   footer: Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      ClayButton('Delete', onPressed: () {}),
+                      ClayButton(onPressed: () {}, child: const Text('Delete')),
                       const SizedBox(width: 12),
-                      ClayButton.filled('Edit', onPressed: () {}),
+                      ClayButton.filled(
+                        onPressed: () {},
+                        child: const Text('Edit'),
+                      ),
                     ],
                   ),
                 ),

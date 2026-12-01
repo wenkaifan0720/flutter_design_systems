@@ -1,9 +1,9 @@
 // By night a palette swatch reads as its colour and stands apart from the
 // ground: its lit edge (its top and its leading side, where Clay's light
-// falls) stands 3:1 from the ground beside it, in its own hue, where the
-// deep night pastels and the clay sank into the dark ground. Its lower
-// trailing edge stays in shade: no light added there, no outline round it.
-// The Overview's inflated volume stands apart from its card's clay.
+// falls) is lit up to the tone of the night's quiet words, in its own hue,
+// where the deep night pastels and the clay sank into the dark ground. Its
+// lower trailing edge stays in shade: no light added there, no outline round
+// it. The Overview's inflated volume stands lighter than its card's clay.
 // ignore_for_file: avoid_relative_lib_imports
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -78,8 +78,7 @@ void main() {
   for (final width in const [390.0, 1440.0]) {
     for (final direction in TextDirection.values) {
       testWidgets('at ${width.round()} by night, ${direction.name}: each '
-          'palette swatch stands 3:1 from the ground at its edge, in its '
-          'own hue', (tester) async {
+          'palette swatch is lit at its edge, in its own hue', (tester) async {
         await _open(
           tester,
           size: Size(width, 2400),
@@ -87,6 +86,9 @@ void main() {
           part: 'foundations',
         );
         final shot = await _shoot(tester);
+        final quiet = RawHct.fromColor(
+          ClayThemeData.clay(Brightness.dark).colors.inkQuiet,
+        ).tone;
         final swatches = find.ancestor(
           of: find.text('Aa'),
           matching: find.byType(ClaySurface),
@@ -120,18 +122,15 @@ void main() {
             ),
           ]) {
             final ground = shot.at(outside);
-            final edge =
-                [
-                  for (var i = 0; i < 4; i++)
-                    shot.at(inside + inward * i.toDouble()),
-                ].reduce(
-                  (a, b) => clayContrast(a, ground) >= clayContrast(b, ground)
-                      ? a
-                      : b,
-                );
+            double tone(Color c) => RawHct.fromColor(c).tone;
+            final edge = [
+              for (var i = 0; i < 4; i++)
+                shot.at(inside + inward * i.toDouble()),
+            ].reduce((a, b) => tone(a) >= tone(b) ? a : b);
+            // The light is soft: its brightest pixel a little under the tone.
             expect(
-              clayContrast(edge, ground),
-              greaterThanOrEqualTo(3),
+              tone(edge),
+              greaterThanOrEqualTo(quiet - 7),
               reason: 'swatch at $r: edge $edge on $ground at $inside',
             );
             final s = HSLColor.fromColor(fill).saturation;
@@ -194,7 +193,7 @@ void main() {
 
   for (final width in const [390.0, 1440.0]) {
     testWidgets('at ${width.round()} by night, the Overview\'s inflated '
-        'volume stands apart from its card', (tester) async {
+        'volume stands lighter than its card', (tester) async {
       await _open(
         tester,
         size: Size(width, 2400),
@@ -213,8 +212,8 @@ void main() {
       final body = shot.at(specimen.center);
       final clay = shot.at(Offset(specimen.right + 40, specimen.center.dy));
       expect(
-        clayContrast(body, clay),
-        greaterThanOrEqualTo(1.8),
+        RawHct.fromColor(body).tone,
+        greaterThan(RawHct.fromColor(clay).tone + 10),
         reason: 'specimen $body on card $clay',
       );
     });

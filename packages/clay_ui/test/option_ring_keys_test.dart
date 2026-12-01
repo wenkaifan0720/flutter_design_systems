@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart' show MaterialApp;
 List<String> _ringed(WidgetTester tester) => [
   for (final e in find.byWidgetPredicate((w) => w is ClayMenuRow).evaluate())
     if ((e.widget as ClayMenuRow).states.contains(WidgetState.focused))
-      (e.widget as ClayMenuRow).label,
+      ((e.widget as ClayMenuRow).label as Text).data!,
 ];
 
 void main() {

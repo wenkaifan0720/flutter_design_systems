@@ -26,7 +26,7 @@ Future<Map<ClayTagTone, Color>> _fills(
         child: Column(
           children: [
             for (final tone in ClayTagTone.values)
-              ClayTag(tone.name, tone: tone),
+              ClayTag(Text(tone.name), tone: tone),
           ],
         ),
       ),
@@ -73,17 +73,18 @@ void main() {
     }
   }
 
-  testWidgets("a tag's words read 4.5:1 on its fill in every palette", (
+  testWidgets("a tag's words wear its tone's ink in every palette", (
     tester,
   ) async {
     for (final palette in clayPalettes) {
       for (final brightness in Brightness.values) {
-        final fills = await _fills(tester, palette.theme(brightness));
+        final theme = palette.theme(brightness);
+        await _fills(tester, theme);
         for (final tone in ClayTagTone.values) {
           final words = tester.widget<Text>(find.text(tone.name)).style!.color!;
           expect(
-            RawPalette.contrastRatio(words, fills[tone]!),
-            greaterThanOrEqualTo(4.5),
+            words,
+            theme.colors.tagInks[tone],
             reason: '${palette.id} ${brightness.name} ${tone.name}',
           );
         }

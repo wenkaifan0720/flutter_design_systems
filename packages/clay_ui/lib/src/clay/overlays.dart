@@ -5,13 +5,13 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'shared/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/slot.dart';
 
 /// One key of a [ClayDialog].
 @immutable
@@ -25,7 +25,7 @@ class ClayDialogAction {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Called on a press.
   final VoidCallback? onPressed;
@@ -44,7 +44,7 @@ class ClayDialogAction {
 /// the focus as it opens.
 ///
 /// ```dart
-/// ClayDialog(title: 'Delete this habit?', content: const Text('Its 42-day streak goes with it.'), actions: [ClayDialogAction(label: 'Keep', onPressed: () {}), ClayDialogAction(label: 'Delete', onPressed: () {}, isDefaultAction: true, isDestructiveAction: true)])
+/// ClayDialog(title: const Text('Delete this habit?'), content: const Text('Its 42-day streak goes with it.'), actions: [ClayDialogAction(label: const Text('Keep'), onPressed: () {}), ClayDialogAction(label: const Text('Delete'), onPressed: () {}, isDefaultAction: true, isDestructiveAction: true)])
 /// ```
 class ClayDialog extends StatelessWidget {
   /// A dialog titled [title].
@@ -58,7 +58,7 @@ class ClayDialog extends StatelessWidget {
   });
 
   /// What the dialog asks or says.
-  final String title;
+  final Widget title;
 
   /// A glyph over the title (an [Icon] or any widget), in the accent's ink
   /// at 24, as Material's `AlertDialog.icon` stands; null, none.
@@ -72,6 +72,8 @@ class ClayDialog extends StatelessWidget {
 
   /// This dialog's own style, over [ClayThemeData.dialogStyle]: `fill` the
   /// slab.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
   final ClayStyle? style;
 
   /// The widest a dialog stands.
@@ -84,7 +86,7 @@ class ClayDialog extends StatelessWidget {
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final routed = ModalRoute.of(context) is RawModalDialogRoute;
     final dialog = RawAlertDialog(
-      title: title,
+      title: clayWordsOf(title) ?? '',
       content: content == null
           ? null
           : Padding(
@@ -97,7 +99,7 @@ class ClayDialog extends StatelessWidget {
       actions: [
         for (final a in actions)
           RawDialogAction(
-            label: a.label,
+            label: clayWordsOf(a.label) ?? '',
             onPressed: a.onPressed,
             isDefaultAction: a.isDefaultAction,
             isDestructiveAction: a.isDestructiveAction,
@@ -109,14 +111,15 @@ class ClayDialog extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: maxWidth),
       actionSpacing: ClaySpacing.medium,
       stackedActionSpacing: ClaySpacing.medium,
-      titleBuilder: (context, title) {
-        final words = Text(
+      titleBuilder: (context, _) {
+        final words = claySlot(
           title,
-          style: theme.textTheme.headline.copyWith(
+          theme.textTheme.headline.copyWith(
             fontSize: 22,
             height: 28 / 22,
             color: c.ink,
           ),
+          (w, s) => Text(w, style: s),
         );
         final glyph = icon;
         if (glyph == null) return words;
@@ -137,10 +140,15 @@ class ClayDialog extends StatelessWidget {
         child: child,
       ),
       frameBuilder: (context, details, child) => ClaySurface(
-        face: ClayFace.floating(
-          c,
-          color: layered.fill,
-          radius: clayCornerRadius(theme, layered, RawCorner.extraLarge),
+        face: clayStyledFace(
+          ClayFace.floating(
+            c,
+            color: layered.fill,
+            radius: clayCornerRadius(theme, layered, RawCorner.extraLarge),
+          ),
+          theme,
+          layered,
+          RawCorner.extraLarge,
         ),
         child: RawKeylineRegion(
           label: 'Dialog',
@@ -152,12 +160,12 @@ class ClayDialog extends StatelessWidget {
       ),
       actionBuilder: (context, action, details) {
         final key = ClayButtonFace(
-          label: action.label,
           states: details.states,
           kind: action.isDefaultAction
               ? ClayButtonKind.filled
               : ClayButtonKind.clay,
           isDestructiveAction: action.isDestructiveAction,
+          child: actions[details.index].label,
         );
         return details.stacked
             ? SizedBox(width: double.infinity, child: key)
@@ -180,7 +188,7 @@ class ClayDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(FlagProperty('icon', value: icon != null, ifTrue: 'icon'))
       ..add(IntProperty('actions', actions.length));
   }
@@ -249,7 +257,7 @@ class _Inflate extends StatelessWidget {
 /// it (true unless it is an alert).
 ///
 /// ```dart
-/// showClayDialog<bool>(context: context, isAlert: true, builder: (context) => const ClayDialog(title: 'Delete this habit?'))
+/// showClayDialog<bool>(context: context, isAlert: true, builder: (context) => const ClayDialog(title: Text('Delete this habit?')))
 /// ```
 Future<T?> showClayDialog<T>({
   required BuildContext context,
@@ -265,8 +273,8 @@ Future<T?> showClayDialog<T>({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
-      dampingRatio: ClayMotion.panelDamping,
-      stiffness: ClayMotion.panelStiffness,
+      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
       closeDampingRatio: 1,
       closeStiffness: 900,
       builder: (context, details) => ClayTheme(
@@ -287,6 +295,9 @@ Future<T?> showClayDialog<T>({
 /// foot. A drag down or a tap beside it closes it; Escape and Android's back do
 /// too.
 ///
+/// [style] is this sheet's own, over [ClayThemeData.sheetStyle]: `fill` the
+/// slab. Reads only `fill`.
+///
 /// ```dart
 /// showClayBottomSheet<void>(context: context, title: 'Reminder time', builder: (context) => const Text('8:00'))
 /// ```
@@ -301,6 +312,7 @@ Future<T?> showClayBottomSheet<T>({
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      spring: ClayTheme.of(context).motion.panelSpring,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
       semanticLabel: title,
@@ -329,9 +341,10 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required super.barrierBuilder,
     super.semanticLabel,
     super.snapSizes,
+    required ({double dampingRatio, double stiffness}) spring,
   }) : super(
-         dampingRatio: ClayMotion.panelDamping,
-         stiffness: ClayMotion.panelStiffness,
+         dampingRatio: spring.dampingRatio,
+         stiffness: spring.stiffness,
          closeDampingRatio: 1,
          closeStiffness: 900,
        );
@@ -437,7 +450,7 @@ class _Sheet extends StatelessWidget {
                 child: ClayIconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                   tooltip: words.closeButtonLabel,
-                  icon: const Icon(LucideIcons.x, size: 18),
+                  icon: clayGlyph(context, RawGlyph.close, size: 18),
                   style: const ClayStyle(
                     minimumSize: WidgetStatePropertyAll(Size(36, 36)),
                   ),
@@ -585,6 +598,7 @@ class ClaySheetPage<T> extends Page<T> {
     // A drawer stands at its content's height; a sheet rests at 88% of the
     // screen, its screen scrolling in it.
     return _SheetRoute<T>(
+      spring: ClayTheme.of(context).motion.panelSpring,
       settings: this,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
@@ -687,6 +701,9 @@ class _PageSheet extends StatelessWidget {
 /// foot. A tap beside it, a drag toward its edge, Escape and Android's back
 /// close it.
 ///
+/// [style] is this sheet's own, over [ClayThemeData.sheetStyle]: `fill` the
+/// slab. Reads only `fill`.
+///
 /// ```dart
 /// showClaySideSheet<void>(context: context, title: 'Filters', builder: (context) => const Text('Every habit'))
 /// ```
@@ -704,6 +721,7 @@ Future<T?> showClaySideSheet<T>({
   // Over the whole window (a sidebar included), as a sheet and a dialog are.
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SideSheetRoute<T>(
+      spring: ClayTheme.of(context).motion.panelSpring,
       edge: edge,
       width: width,
       barrierBuilder: _scrim(theme.colors.scrim),
@@ -731,9 +749,10 @@ class _SideSheetRoute<T> extends RawSideSheetRoute<T> {
     super.barrierBuilder,
     super.barrierLabel,
     super.semanticLabel,
+    required ({double dampingRatio, double stiffness}) spring,
   }) : super(
-         dampingRatio: ClayMotion.panelDamping,
-         stiffness: ClayMotion.panelStiffness,
+         dampingRatio: spring.dampingRatio,
+         stiffness: spring.stiffness,
          closeDampingRatio: 1,
          closeStiffness: 900,
        );
@@ -812,7 +831,7 @@ class _SidePanel extends StatelessWidget {
                     child: ClayIconButton(
                       onPressed: info.close,
                       tooltip: words.closeButtonLabel,
-                      icon: const Icon(LucideIcons.x, size: 18),
+                      icon: clayGlyph(context, RawGlyph.close, size: 18),
                       style: const ClayStyle(
                         minimumSize: WidgetStatePropertyAll(Size(36, 36)),
                       ),
@@ -868,7 +887,7 @@ class ClaySheetAction<T> {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What choosing it gives back.
   final T value;
@@ -889,7 +908,7 @@ class ClaySheetAction<T> {
 /// null.
 ///
 /// ```dart
-/// showClayActionSheet<String>(context: context, title: 'Drink water', actions: const [ClaySheetAction(label: 'Pause', value: 'pause'), ClaySheetAction(label: 'Delete', value: 'delete', isDestructiveAction: true)])
+/// showClayActionSheet<String>(context: context, title: 'Drink water', actions: const [ClaySheetAction(label: Text('Pause'), value: 'pause'), ClaySheetAction(label: Text('Delete'), value: 'delete', isDestructiveAction: true)])
 /// ```
 Future<T?> showClayActionSheet<T>({
   required BuildContext context,
@@ -902,6 +921,7 @@ Future<T?> showClayActionSheet<T>({
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      spring: ClayTheme.of(context).motion.panelSpring,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim),
       semanticLabel: title,
@@ -992,12 +1012,12 @@ class _ActionSheet<T> extends StatelessWidget {
                       for (final (i, a) in actions.indexed) ...[
                         if (i > 0) const SizedBox(height: ClaySpacing.small),
                         ClayButton(
-                          a.label,
                           icon: a.icon,
                           isDestructiveAction: a.isDestructiveAction,
                           onPressed: a.enabled
                               ? () => navigator.pop<T>(a.value)
                               : null,
+                          child: a.label,
                         ),
                       ],
                     ],
@@ -1010,8 +1030,8 @@ class _ActionSheet<T> extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(ClaySpacing.small),
                   child: ClayButton.text(
-                    cancelLabel,
                     onPressed: () => navigator.pop(),
+                    child: Text(cancelLabel),
                   ),
                 ),
               ),
@@ -1040,12 +1060,14 @@ class ClayToaster extends StatelessWidget {
 
   /// The toasts' own style, over [ClayThemeData.toastStyle]: `fill` the
   /// slab.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: ClayMotion.panelDamping,
-    stiffness: ClayMotion.panelStiffness,
+    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     constraints: const BoxConstraints(maxWidth: 480),
     padding: const EdgeInsets.fromLTRB(
       ClaySpacing.regular,
@@ -1132,15 +1154,15 @@ class _Toast extends StatelessWidget {
                   if (t.actionLabel != null && details.runAction != null) ...[
                     const SizedBox(width: ClaySpacing.small),
                     ClayButton.text(
-                      t.actionLabel!,
                       onPressed: details.runAction,
+                      child: Text(t.actionLabel!),
                     ),
                     const SizedBox(width: ClaySpacing.small),
                   ],
                   ClayIconButton.plain(
                     onPressed: details.dismiss,
                     tooltip: words.closeButtonLabel,
-                    icon: const Icon(LucideIcons.x, size: 18),
+                    icon: clayGlyph(context, RawGlyph.close, size: 18),
                   ),
                 ],
               ),

@@ -3,6 +3,8 @@
 /// key, the link and the keycap that names a key.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -15,6 +17,7 @@ import 'shared/radio.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/slot.dart';
 
 /// The inset between a slab or a groove and the keys in it, all round.
 const double _inset = 4;
@@ -31,7 +34,7 @@ class ClayButtonGroupItem {
 
   /// What the key says; with [ClayButtonGroup.iconsOnly], what a screen
   /// reader and the tooltip say.
-  final String label;
+  final Widget label;
 
   /// What the key does; null disables it.
   final VoidCallback? onPressed;
@@ -48,7 +51,7 @@ class ClayButtonGroupItem {
 /// fields and keys beside it.
 ///
 /// ```dart
-/// ClayButtonGroup(items: [ClayButtonGroupItem(label: 'Copy', onPressed: () {}), ClayButtonGroupItem(label: 'Share', onPressed: () {})])
+/// ClayButtonGroup(items: [ClayButtonGroupItem(label: const Text('Copy'), onPressed: () {}), ClayButtonGroupItem(label: const Text('Share'), onPressed: () {})])
 /// ```
 class ClayButtonGroup extends StatelessWidget {
   /// A slab of [items].
@@ -67,6 +70,9 @@ class ClayButtonGroup extends StatelessWidget {
 
   /// This group's own style, over [ClayThemeData.buttonGroupStyle]: `fill`
   /// the slab, `foreground` the words.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -81,7 +87,12 @@ class ClayButtonGroup extends StatelessWidget {
       child: SizedBox(
         height: theme.controlHeight,
         child: ClaySurface(
-          face: ClayFace.raised(c, color: layered.fill, radius: radius),
+          face: clayStyledFace(
+            ClayFace.raised(c, color: layered.fill, radius: radius),
+            theme,
+            layered,
+            RawCorner.medium,
+          ),
           child: Padding(
             // Inset at the ends only: each key takes a tap over the slab's
             // whole height and draws its dent inset from it.
@@ -100,7 +111,7 @@ class ClayButtonGroup extends StatelessWidget {
                       icon: item.icon,
                       onPressed: item.onPressed,
                       iconOnly: iconsOnly && item.icon != null,
-                      radius: radius - _inset,
+                      radius: math.max(0, radius - _inset),
                       style: style,
                       themeStyle: theme.buttonGroupStyle,
                     ),
@@ -182,7 +193,7 @@ class _DentKey extends StatelessWidget {
     required this.themeStyle,
   });
 
-  final String label;
+  final Widget label;
   final Widget? icon;
   final VoidCallback? onPressed;
   final bool iconOnly;
@@ -196,7 +207,7 @@ class _DentKey extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: onPressed,
-      semanticLabel: iconOnly ? label : null,
+      semanticLabel: iconOnly ? clayWordsOf(label) : null,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, themeStyle], states);
         final disabled = states.contains(WidgetState.disabled);
@@ -244,7 +255,7 @@ class _KeyLabel extends StatelessWidget {
     this.weight = FontWeight.w600,
   });
 
-  final String label;
+  final Widget label;
   final Widget? icon;
   final bool iconOnly;
   final Color color;
@@ -276,19 +287,20 @@ class _KeyLabel extends StatelessWidget {
               if (icon != null && !iconOnly)
                 const SizedBox(width: ClaySpacing.small),
               if (!iconOnly)
-                RawCapCenter(
-                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    style: theme.textTheme.label
-                        .copyWith(
-                          color: color,
-                          fontWeight: weight,
-                          fontVariations: clayWeight(weight),
-                        )
-                        .merge(layered.textStyle),
+                claySlot(
+                  label,
+                  theme.textTheme.label
+                      .copyWith(
+                        color: color,
+                        fontWeight: weight,
+                        fontVariations: clayWeight(weight),
+                      )
+                      .merge(layered.textStyle),
+                  (w, s) => RawCapCenter(
+                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                    child: Text(w, maxLines: 1, style: s),
                   ),
+                  maxLines: 1,
                 ),
             ],
           ),
@@ -314,7 +326,7 @@ class ClayToggle<T> {
 
   /// What it says; with [ClayToggleGroup.iconsOnly], what a screen reader
   /// says.
-  final String label;
+  final Widget label;
 
   /// Its glyph: an [Icon] or any widget, drawn at the toggle's icon size in
   /// its ink.
@@ -331,7 +343,7 @@ class ClayToggle<T> {
 /// choice, and arrows that choose as they move.
 ///
 /// ```dart
-/// ClayToggleGroup<String>(toggles: const [ClayToggle(value: 'b', label: 'Bold'), ClayToggle(value: 'i', label: 'Italic')], selected: const {'b'}, onSelectionChanged: (next) {})
+/// ClayToggleGroup<String>(toggles: const [ClayToggle(value: 'b', label: Text('Bold')), ClayToggle(value: 'i', label: Text('Italic'))], selected: const {'b'}, onSelectionChanged: (next) {})
 /// ```
 class ClayToggleGroup<T> extends StatelessWidget {
   /// A groove of [toggles], [selected] on.
@@ -370,6 +382,8 @@ class ClayToggleGroup<T> extends StatelessWidget {
 
   /// This group's own style, over [ClayThemeData.toggleGroupStyle]: `fill`
   /// what is on.
+  ///
+  /// Reads only `fill`, `foreground`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -400,7 +414,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
       final layered = RawStyleOf([style, theme.toggleGroupStyle], states);
       final on = states.contains(WidgetState.selected);
       final disabled = states.contains(WidgetState.disabled);
-      final inner = radius - _inset;
+      final inner = math.max(0.0, radius - _inset);
       final rest = ClayFace.raised(
         c,
         color: c.risen.withValues(alpha: 0),
@@ -452,7 +466,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
         onSelectionChanged: change,
         emptySelectionAllowed: emptySelectionAllowed,
         isEnabled: enabled,
-        labelOf: (v) => byValue[v]?.label ?? '$v',
+        labelOf: (v) => clayWordsOf(byValue[v]?.label) ?? '$v',
         semanticLabel: semanticLabel,
         minimumSize: Size(0, theme.controlHeight),
         layoutBuilder: layout,
@@ -466,7 +480,7 @@ class ClayToggleGroup<T> extends StatelessWidget {
         for (final value in values)
           ClayGroupRadio<T>(
             value: value,
-            label: byValue[value]!.label,
+            label: clayWordsOf(byValue[value]!.label) ?? '',
             enabled: enabled(value),
             toggleable: emptySelectionAllowed,
             builder: (context, states) => ConstrainedBox(
@@ -521,7 +535,7 @@ typedef ClaySplitAction = RawSplitAction;
 /// ([ClaySplitButton.filled]), white clay otherwise.
 ///
 /// ```dart
-/// ClaySplitButton(label: 'Save', onPressed: () {}, actions: [ClaySplitAction(label: 'Save as copy', onPressed: () {})])
+/// ClaySplitButton(label: const Text('Save'), onPressed: () {}, actions: [ClaySplitAction(label: 'Save as copy', onPressed: () {})])
 /// ```
 class ClaySplitButton extends StatelessWidget {
   /// A clay split key.
@@ -545,7 +559,7 @@ class ClaySplitButton extends StatelessWidget {
   }) : filled = true;
 
   /// The main action's words.
-  final String label;
+  final Widget label;
 
   /// The main action; null disables the main part (the menu stays).
   final VoidCallback? onPressed;
@@ -561,6 +575,9 @@ class ClaySplitButton extends StatelessWidget {
 
   /// This key's own style, over [ClayThemeData.splitButtonStyle]: `fill`
   /// the slab, `foreground` the words.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -575,11 +592,16 @@ class ClaySplitButton extends StatelessWidget {
     return SizedBox(
       height: height,
       child: ClaySurface(
-        face: ClayFace.raised(c, color: fill, radius: radius),
+        face: clayStyledFace(
+          ClayFace.raised(c, color: fill, radius: radius),
+          theme,
+          layered,
+          RawCorner.medium,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: _inset),
           child: RawSplitButton(
-            label: label,
+            label: clayWordsOf(label) ?? '',
             onPressed: onPressed,
             actions: actions,
             menuLabel: menuLabel,
@@ -603,7 +625,7 @@ class ClaySplitButton extends StatelessWidget {
                     face: _dent(
                       c,
                       shown,
-                      radius - _inset,
+                      math.max(0, radius - _inset),
                       filled ? fill : null,
                     ),
                     child: main
@@ -636,7 +658,7 @@ class ClaySplitButton extends StatelessWidget {
               );
             },
             itemBuilder: (context, action, states) =>
-                ClayMenuRow(label: action.label, states: states),
+                ClayMenuRow(label: Text(action.label), states: states),
             surfaceBuilder: (context, info, items) =>
                 clayMenuPanel(context, items),
           ),
@@ -649,7 +671,7 @@ class ClaySplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('filled', value: filled, ifTrue: 'coral'))
       ..add(IntProperty('actions', actions.length));
   }
@@ -660,7 +682,7 @@ class ClaySplitButton extends StatelessWidget {
 /// a little and fills the line; focus puts the quiet rim round them.
 ///
 /// ```dart
-/// ClayLink('Forgot your password?', onPressed: () {})
+/// ClayLink(const Text('Forgot your password?'), onPressed: () {})
 /// ```
 class ClayLink extends StatelessWidget {
   /// A link named [label] that does [onPressed]; null disables it.
@@ -673,7 +695,7 @@ class ClayLink extends StatelessWidget {
   });
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
@@ -682,6 +704,8 @@ class ClayLink extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// This link's own style, over [ClayThemeData.linkStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -723,9 +747,9 @@ class ClayLink extends StatelessWidget {
                     horizontal: ClaySpacing.tight,
                     vertical: 2,
                   ),
-                  child: Text(
+                  child: claySlot(
                     label,
-                    style: theme.textTheme.body
+                    theme.textTheme.body
                         .copyWith(
                           color: ink,
                           decoration: disabled
@@ -737,6 +761,7 @@ class ClayLink extends StatelessWidget {
                           decorationThickness: pressed || hovered ? 2 : 1.4,
                         )
                         .merge(layered.textStyle),
+                    (w, s) => Text(w, style: s),
                   ),
                 ),
               ),
@@ -751,7 +776,7 @@ class ClayLink extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       );
@@ -775,6 +800,8 @@ class ClayKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// This cap's own style, over [ClayThemeData.kbdStyle].
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override

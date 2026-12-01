@@ -62,7 +62,7 @@ class _Disclosures extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       ClayDisclosure(
-        title: 'Why a glass first thing',
+        title: Text('Why a glass first thing'),
         initiallyExpanded: true,
         child: Text(
           'A night without water leaves you a little dry; a glass before '
@@ -73,15 +73,15 @@ class _Disclosures extends StatelessWidget {
       ClayDisclosureGroup(
         children: [
           ClayDisclosure(
-            title: 'Reminders',
+            title: Text('Reminders'),
             child: Text('Each habit sets its own time and days.'),
           ),
           ClayDisclosure(
-            title: 'Streaks',
+            title: Text('Streaks'),
             child: Text('A missed day pauses a streak; two end it.'),
           ),
           ClayDisclosure(
-            title: 'Your data',
+            title: Text('Your data'),
             child: Text('Everything stays on this phone until you sync.'),
           ),
         ],
@@ -114,10 +114,10 @@ class _Tables extends StatelessWidget {
       ClayCard(
         child: ClayDescriptionList(
           entries: [
-            ClayDescription('Started', '2 November'),
-            ClayDescription('Goal', '8 glasses a day'),
-            ClayDescription('Best streak', '21 days'),
-            ClayDescription('Reminder', 'Every day at 8:00'),
+            ClayDescription(Text('Started'), Text('2 November')),
+            ClayDescription(Text('Goal'), Text('8 glasses a day')),
+            ClayDescription(Text('Best streak'), Text('21 days')),
+            ClayDescription(Text('Reminder'), Text('Every day at 8:00')),
           ],
         ),
       ),
@@ -133,13 +133,20 @@ class _Timeline extends StatelessWidget {
     child: ClayTimeline(
       entries: [
         ClayTimelineEntry(
-          title: 'Started Drink water',
-          time: '2 Nov',
-          body: 'Eight glasses a day.',
+          title: Text('Started Drink water'),
+          time: Text('2 Nov'),
+          body: Text('Eight glasses a day.'),
         ),
-        ClayTimelineEntry(title: 'First week kept', time: '9 Nov'),
-        ClayTimelineEntry(title: 'Twelve days running', time: 'Today'),
-        ClayTimelineEntry(title: 'Thirty days', time: '2 Dec', done: false),
+        ClayTimelineEntry(title: Text('First week kept'), time: Text('9 Nov')),
+        ClayTimelineEntry(
+          title: Text('Twelve days running'),
+          time: Text('Today'),
+        ),
+        ClayTimelineEntry(
+          title: Text('Thirty days'),
+          time: Text('2 Dec'),
+          done: false,
+        ),
       ],
     ),
   );
@@ -183,14 +190,14 @@ class _Faces extends StatelessWidget {
       SizedBox(height: ClaySpacing.large),
       KitRow(
         children: [
-          ClayTag('Morning'),
+          ClayTag(Text('Morning')),
           ClayTag(
-            'Kept',
+            Text('Kept'),
             tone: ClayTagTone.success,
             icon: Icon(LucideIcons.check),
           ),
-          ClayTag('New', tone: ClayTagTone.accent),
-          ClayTag('Missed', tone: ClayTagTone.danger),
+          ClayTag(Text('New'), tone: ClayTagTone.accent),
+          ClayTag(Text('Missed'), tone: ClayTagTone.danger),
         ],
       ),
     ],
@@ -263,17 +270,17 @@ class _Meters extends StatelessWidget {
         ClayMeter(
           value: 6,
           max: 8,
-          label: 'Glasses today',
+          label: Text('Glasses today'),
           valueText: '6 of 8',
         ),
         SizedBox(height: ClaySpacing.large),
-        ClayMeter(value: 0.42, label: 'Storage used', valueText: '42%'),
+        ClayMeter(value: 0.42, label: Text('Storage used'), valueText: '42%'),
         SizedBox(height: ClaySpacing.large),
         ClayMeter(
           value: 3.4,
           max: 4,
           high: 3,
-          label: 'Coffee today',
+          label: Text('Coffee today'),
           valueText: '3.4 cups',
         ),
       ],

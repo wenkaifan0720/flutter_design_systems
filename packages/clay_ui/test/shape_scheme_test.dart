@@ -1,5 +1,5 @@
 // Clay's shapes an app can change: its corner steps and the depth of its
-// relief, each held to a band where it still reads as soft clay.
+// relief, drawn as given.
 
 import 'package:clay_ui/clay_ui.dart';
 import 'package:clay_ui/src/clay/shared/corners.dart' show clayCornerBetween;
@@ -53,7 +53,7 @@ void main() {
     },
   );
 
-  test('a scheme past the bands is held to them', () {
+  test('a scheme is kept as given, past where Clay would go', () {
     final low = ClayThemeData.clay(Brightness.light)
         .copyWith(
           shapeScheme: _scheme(
@@ -75,7 +75,7 @@ void main() {
         low.corners.extraLarge,
         low.depth,
       ],
-      [4, 6, 12, 18, 24, 0.75],
+      [0, 0, 0, 0, 0, 0],
     );
     final high = ClayThemeData(
       shapeScheme: _scheme(
@@ -85,6 +85,8 @@ void main() {
         large: 99,
         extraLarge: 99,
         depth: 9,
+        style: RawCornerStyle.bevel,
+        stroke: 2,
       ),
     ).shapeScheme;
     expect(
@@ -96,16 +98,48 @@ void main() {
         high.corners.extraLarge,
         high.depth,
       ],
-      [8, 12, 20, 30, 40, 1.5],
+      [99, 99, 99, 99, 99, 9],
     );
+    expect(high.corners.style, RawCornerStyle.bevel);
+    expect(high.stroke, 2);
   });
 
-  test('corners stay continuous and Clay draws no line', () {
-    final s = ClayThemeData(
-      shapeScheme: _scheme(style: RawCornerStyle.bevel, stroke: 2),
-    ).shapeScheme;
-    expect(s.corners.style, RawCornerStyle.continuous);
-    expect(s.stroke, isNull);
+  testWidgets('a square scheme draws every part, rows and keys inside slabs '
+      'too', (tester) async {
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: ClayTheme(
+          data: ClayThemeData(
+            shapeScheme: _scheme(
+              extraSmall: 0,
+              small: 0,
+              medium: 0,
+              large: 0,
+              extraLarge: 0,
+            ),
+          ),
+          child: Column(
+            children: [
+              const ClayGroup(children: [ClayListTile(title: Text('Read'))]),
+              ClayButtonGroup(
+                items: [
+                  ClayButtonGroupItem(
+                    label: const Text('Day'),
+                    onPressed: () {},
+                  ),
+                  ClayButtonGroupItem(
+                    label: const Text('Week'),
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   test('a scheme inside the bands is kept as given', () {
@@ -146,7 +180,7 @@ void main() {
 
     expect(await wellRadius(null), 16);
     expect(await wellRadius(_scheme(medium: 12)), 12);
-    expect(await wellRadius(_scheme(medium: 99)), 20);
+    expect(await wellRadius(_scheme(medium: 99)), 99);
   });
 
   testWidgets('depth deepens a press: the face sinks further', (tester) async {

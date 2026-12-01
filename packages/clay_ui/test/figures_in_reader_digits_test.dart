@@ -59,7 +59,7 @@ void main() {
   });
 
   testWidgets('a meter writes its percentage in Arabic digits', (tester) async {
-    await _show(tester, const ClayMeter(value: 0.72, label: 'Storage'));
+    await _show(tester, const ClayMeter(value: 0.72, label: Text('Storage')));
     final words = _painted(tester, find.byType(ClayMeter)).join(' ');
     expect(words, contains('٧٢'));
     expect(words, isNot(contains(_latin)));

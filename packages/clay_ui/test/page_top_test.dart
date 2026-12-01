@@ -18,11 +18,11 @@ Future<void> _pump(WidgetTester tester, {required bool bar}) async {
       builder: (context, app) =>
           ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
       home: ClayScreen(
-        topBar: bar ? const ClayTopBar(title: 'Books') : null,
+        topBar: bar ? const ClayTopBar(title: Text('Books')) : null,
         body: const ClayGroup(
           key: _body,
-          header: '12 books',
-          children: [ClayListTile(title: 'Middlemarch')],
+          header: Text('12 books'),
+          children: [ClayListTile(title: Text('Middlemarch'))],
         ),
       ),
     ),

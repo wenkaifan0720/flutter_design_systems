@@ -123,7 +123,9 @@ void main() {
       testWidgets('a disclosure, shut and open', (tester) async {
         await _app(
           tester,
-          _page(const ClayDisclosure(title: 'Pantry', child: Text('Jars'))),
+          _page(
+            const ClayDisclosure(title: Text('Pantry'), child: Text('Jars')),
+          ),
           direction: dir,
         );
         final shut = await _wayBy(
@@ -146,7 +148,9 @@ void main() {
           tester,
           _page(
             ClayGroup(
-              children: [ClayListTile(title: 'Settings', onTap: () {})],
+              children: [
+                ClayListTile(title: const Text('Settings'), onTap: () {}),
+              ],
             ),
           ),
           direction: dir,
@@ -168,8 +172,8 @@ void main() {
             labelText: 'Sort',
             value: 'Newest',
             items: const [
-              ClaySelectItem(value: 'Newest', label: 'Newest'),
-              ClaySelectItem(value: 'Oldest', label: 'Oldest'),
+              ClaySelectItem(value: 'Newest', label: Text('Newest')),
+              ClaySelectItem(value: 'Oldest', label: Text('Oldest')),
             ],
             onChanged: (_) {},
           ),

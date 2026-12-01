@@ -14,13 +14,13 @@ const _body = 'Three habits left today';
 Widget _words() => const Column(
   crossAxisAlignment: CrossAxisAlignment.start,
   mainAxisSize: MainAxisSize.min,
-  children: [ClaySectionHeader(_heading), Text(_body)],
+  children: [ClaySectionHeader(Text(_heading)), Text(_body)],
 );
 
 Widget _frame() => ClayScaffold(
   destinations: const [
-    ClayDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-    ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+    ClayDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+    ClayDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
   ],
   selectedIndex: 0,
   onDestinationSelected: (_) {},

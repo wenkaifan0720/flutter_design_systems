@@ -28,10 +28,10 @@ void main() {
               child: ClayMenu(
                 semanticLabel: 'Habit',
                 items: [
-                  ClayMenuItem(label: 'Edit', onPressed: () {}),
-                  ClayMenuItem(label: 'Pause', onPressed: () {}),
+                  ClayMenuItem(label: const Text('Edit'), onPressed: () {}),
+                  ClayMenuItem(label: const Text('Pause'), onPressed: () {}),
                   ClayMenuItem(
-                    label: 'Delete',
+                    label: const Text('Delete'),
                     onPressed: () {},
                     isDestructiveAction: true,
                   ),

@@ -186,12 +186,12 @@ void main() {
               ClaySwipeRow(
                 endActions: [
                   ClaySwipeAction(
-                    label: 'Delete',
+                    label: Text('Delete'),
                     isDestructiveAction: true,
                     onPressed: _none,
                   ),
                 ],
-                child: ClayListTile(title: 'Drink water'),
+                child: ClayListTile(title: Text('Drink water')),
               ),
             ],
           ),
@@ -303,9 +303,9 @@ void main() {
               selected: v,
               onChanged: change,
               segments: const [
-                ClaySegment(value: 0, label: 'Day'),
-                ClaySegment(value: 1, label: 'Week'),
-                ClaySegment(value: 2, label: 'Month'),
+                ClaySegment(value: 0, label: Text('Day')),
+                ClaySegment(value: 1, label: Text('Week')),
+                ClaySegment(value: 2, label: Text('Month')),
               ],
             ),
           ),
@@ -317,7 +317,7 @@ void main() {
           _Held<int>(
             0,
             (context, v, change) => ClayTabBar(
-              tabs: const ['Week', 'Month', 'Year'],
+              tabs: const [Text('Week'), Text('Month'), Text('Year')],
               selectedIndex: v,
               onTap: change,
             ),
@@ -341,7 +341,7 @@ void main() {
         await show(
           tester,
           const ClayDisclosure(
-            title: 'Why it matters',
+            title: Text('Why it matters'),
             child: Text(
               'A glass before coffee wakes you gently. Keep the bottle on the '
               'desk where you see it, and fill it again at lunch.',
@@ -426,8 +426,8 @@ void main() {
               onRefresh: () async {},
               child: ListView(
                 children: const [
-                  ClayListTile(title: 'Drink water'),
-                  ClayListTile(title: 'Read'),
+                  ClayListTile(title: Text('Drink water')),
+                  ClayListTile(title: Text('Read')),
                 ],
               ),
             ),
@@ -493,25 +493,25 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClayButton(
-                  'Open a sheet',
                   onPressed: () => showClayBottomSheet<void>(
                     context: context,
                     title: 'Reminder time',
                     builder: (context) => const Text('8:00'),
                   ),
+                  child: const Text('Open a sheet'),
                 ),
                 const SizedBox(height: ClaySpacing.regular),
                 ClayButton(
-                  'Ask',
                   onPressed: () => showClayDialog<void>(
                     context: context,
                     builder: (context) => const ClayDialog(
-                      title: 'Delete this habit?',
+                      title: Text('Delete this habit?'),
                       actions: [
-                        ClayDialogAction(label: 'Keep', onPressed: _none),
+                        ClayDialogAction(label: Text('Keep'), onPressed: _none),
                       ],
                     ),
                   ),
+                  child: const Text('Ask'),
                 ),
               ],
             ),
@@ -561,8 +561,8 @@ void main() {
           tester,
           Builder(
             builder: (context) => ClayButton(
-              'Open',
               onPressed: () => Navigator.of(context).push(page()),
+              child: const Text('Open'),
             ),
           ),
         );

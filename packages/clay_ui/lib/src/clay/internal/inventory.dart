@@ -28,9 +28,9 @@ import '../wayfinding.dart';
 void _none() {}
 
 const _places = [
-  ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
-  ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
-  ClayDestination(icon: Icon(LucideIcons.chartColumn), label: 'Progress'),
+  ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')),
+  ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits')),
+  ClayDestination(icon: Icon(LucideIcons.chartColumn), label: Text('Progress')),
 ];
 
 final _first = DateTime(2026);
@@ -71,7 +71,8 @@ RawInventory _registry() => RawInventory(
     // Actions.
     _row(
       'Button',
-      (_) => const ClayButton.filled('Add habit', onPressed: _none),
+      (_) =>
+          const ClayButton.filled(onPressed: _none, child: Text('Add habit')),
     ),
     _row(
       'IconButton',
@@ -89,8 +90,8 @@ RawInventory _registry() => RawInventory(
       'ButtonGroup',
       (_) => const ClayButtonGroup(
         items: [
-          ClayButtonGroupItem(label: 'Skip', onPressed: _none),
-          ClayButtonGroupItem(label: 'Snooze', onPressed: _none),
+          ClayButtonGroupItem(label: Text('Skip'), onPressed: _none),
+          ClayButtonGroupItem(label: Text('Snooze'), onPressed: _none),
         ],
       ),
     ),
@@ -100,9 +101,9 @@ RawInventory _registry() => RawInventory(
         const {'m'},
         (context, on, set) => ClayToggleGroup<String>(
           toggles: const [
-            ClayToggle(value: 'm', label: 'Morning'),
-            ClayToggle(value: 'a', label: 'Afternoon'),
-            ClayToggle(value: 'e', label: 'Evening'),
+            ClayToggle(value: 'm', label: Text('Morning')),
+            ClayToggle(value: 'a', label: Text('Afternoon')),
+            ClayToggle(value: 'e', label: Text('Evening')),
           ],
           selected: on,
           onSelectionChanged: set,
@@ -112,14 +113,17 @@ RawInventory _registry() => RawInventory(
     _row(
       'SplitButton',
       (_) => const ClaySplitButton(
-        label: 'Log it',
+        label: Text('Log it'),
         onPressed: _none,
         actions: [
           ClaySplitAction(label: 'Log for yesterday', onPressed: _none),
         ],
       ),
     ),
-    _row('Link', (_) => const ClayLink('See all habits', onPressed: _none)),
+    _row(
+      'Link',
+      (_) => const ClayLink(Text('See all habits'), onPressed: _none),
+    ),
     _row(
       'Kbd',
       (_) => const Row(
@@ -168,9 +172,9 @@ RawInventory _registry() => RawInventory(
           labelText: 'Repeat',
           value: v,
           items: const [
-            ClaySelectItem(value: 'daily', label: 'Every day'),
-            ClaySelectItem(value: 'weekdays', label: 'Weekdays'),
-            ClaySelectItem(value: 'weekly', label: 'Once a week'),
+            ClaySelectItem(value: 'daily', label: Text('Every day')),
+            ClaySelectItem(value: 'weekdays', label: Text('Weekdays')),
+            ClaySelectItem(value: 'weekly', label: Text('Once a week')),
           ],
           onChanged: set,
         ),
@@ -250,9 +254,9 @@ RawInventory _registry() => RawInventory(
         'week',
         (context, v, set) => ClaySegmentedButton<String>(
           segments: const [
-            ClaySegment(value: 'week', label: 'Week'),
-            ClaySegment(value: 'month', label: 'Month'),
-            ClaySegment(value: 'year', label: 'Year'),
+            ClaySegment(value: 'week', label: Text('Week')),
+            ClaySegment(value: 'month', label: Text('Month')),
+            ClaySegment(value: 'year', label: Text('Year')),
           ],
           selected: v,
           onChanged: set,
@@ -263,8 +267,11 @@ RawInventory _registry() => RawInventory(
       'Chip',
       (_) => _Live<bool>(
         true,
-        (context, v, set) =>
-            ClayChip(label: 'Morning', selected: v, onSelected: set),
+        (context, v, set) => ClayChip(
+          label: const Text('Morning'),
+          selected: v,
+          onSelected: set,
+        ),
       ),
     ),
     _row(
@@ -365,7 +372,7 @@ RawInventory _registry() => RawInventory(
       ),
     ),
     // Navigation.
-    _row('AppBar', (_) => const ClayTopBar(title: 'Habits')),
+    _row('AppBar', (_) => const ClayTopBar(title: Text('Habits'))),
     _row(
       'NavigationBar',
       (_) => _Live<int>(
@@ -410,7 +417,7 @@ RawInventory _registry() => RawInventory(
       (_) => _Live<int>(
         0,
         (context, i, set) => ClayTabBar(
-          tabs: const ['Week', 'Month', 'Year'],
+          tabs: const [Text('Week'), Text('Month'), Text('Year')],
           selectedIndex: i,
           onTap: set,
         ),
@@ -420,8 +427,8 @@ RawInventory _registry() => RawInventory(
       'Breadcrumb',
       (_) => const ClayBreadcrumb(
         crumbs: [
-          ClayCrumb(label: 'Habits', onPressed: _none),
-          ClayCrumb(label: 'Drink water'),
+          ClayCrumb(label: Text('Habits'), onPressed: _none),
+          ClayCrumb(label: Text('Drink water')),
         ],
       ),
     ),
@@ -455,13 +462,15 @@ RawInventory _registry() => RawInventory(
           ClayMenuBarMenu(
             label: 'Habit',
             items: [
-              ClayMenuItem(label: 'New habit', onPressed: _none),
-              ClayMenuItem(label: 'Archive', onPressed: _none),
+              ClayMenuItem(label: Text('New habit'), onPressed: _none),
+              ClayMenuItem(label: Text('Archive'), onPressed: _none),
             ],
           ),
           ClayMenuBarMenu(
             label: 'View',
-            items: [ClayMenuItem(label: 'Show archived', onPressed: _none)],
+            items: [
+              ClayMenuItem(label: Text('Show archived'), onPressed: _none),
+            ],
           ),
         ],
       ),
@@ -498,7 +507,7 @@ RawInventory _registry() => RawInventory(
         child: _Live<int>(
           0,
           (context, i, set) => ClayScaffold(
-            topBar: const ClayTopBar(title: 'Today'),
+            topBar: const ClayTopBar(title: Text('Today')),
             destinations: _places,
             selectedIndex: i,
             onDestinationSelected: set,
@@ -512,26 +521,26 @@ RawInventory _registry() => RawInventory(
     _row(
       'ListTile',
       (_) => const ClayListTile(
-        title: 'Reminders',
-        subtitle: 'Every day at 8:00',
+        title: Text('Reminders'),
+        subtitle: Text('Every day at 8:00'),
         onTap: _none,
       ),
     ),
     _row(
       'ListSection',
       (_) => const ClayGroup(
-        header: 'Reminders',
+        header: Text('Reminders'),
         children: [
-          ClayListTile(title: 'Morning check-in', trailingText: '8:00'),
-          ClayListTile(title: 'Evening review', trailingText: '21:00'),
+          ClayListTile(title: Text('Morning check-in'), trailingText: '8:00'),
+          ClayListTile(title: Text('Evening review'), trailingText: '21:00'),
         ],
       ),
     ),
-    _row('SectionHeader', (_) => const ClaySectionHeader('Morning')),
+    _row('SectionHeader', (_) => const ClaySectionHeader(Text('Morning'))),
     _row(
       'Disclosure',
       (_) => const ClayDisclosure(
-        title: 'Why it matters',
+        title: Text('Why it matters'),
         child: Text('A glass before coffee sets the day.'),
       ),
     ),
@@ -574,12 +583,12 @@ RawInventory _registry() => RawInventory(
       (_) => const ClaySwipeRow(
         endActions: [
           ClaySwipeAction(
-            label: 'Delete',
+            label: Text('Delete'),
             onPressed: _none,
             isDestructiveAction: true,
           ),
         ],
-        child: ClayListTile(title: 'Drink water'),
+        child: ClayListTile(title: Text('Drink water')),
       ),
     ),
     _row(
@@ -590,8 +599,8 @@ RawInventory _registry() => RawInventory(
           onRefresh: () async {},
           child: ListView(
             children: const [
-              ClayListTile(title: 'Drink water'),
-              ClayListTile(title: 'Read'),
+              ClayListTile(title: Text('Drink water')),
+              ClayListTile(title: Text('Read')),
             ],
           ),
         ),
@@ -602,9 +611,19 @@ RawInventory _registry() => RawInventory(
       'Timeline',
       (_) => const ClayTimeline(
         entries: [
-          ClayTimelineEntry(title: 'Started Drink water', time: '2 Nov'),
-          ClayTimelineEntry(title: 'First week kept', time: '9 Nov'),
-          ClayTimelineEntry(title: 'Thirty days', time: '2 Dec', done: false),
+          ClayTimelineEntry(
+            title: Text('Started Drink water'),
+            time: Text('2 Nov'),
+          ),
+          ClayTimelineEntry(
+            title: Text('First week kept'),
+            time: Text('9 Nov'),
+          ),
+          ClayTimelineEntry(
+            title: Text('Thirty days'),
+            time: Text('2 Dec'),
+            done: false,
+          ),
         ],
       ),
     ),
@@ -625,7 +644,10 @@ RawInventory _registry() => RawInventory(
       'Badge',
       (_) => const ClayBadge(count: 3, child: Icon(LucideIcons.bell, size: 24)),
     ),
-    _row('Tag', (_) => const ClayTag('Morning', tone: ClayTagTone.accent)),
+    _row(
+      'Tag',
+      (_) => const ClayTag(Text('Morning'), tone: ClayTagTone.accent),
+    ),
     _row(
       'Media',
       (_) => const SizedBox(
@@ -637,16 +659,16 @@ RawInventory _registry() => RawInventory(
       'EmptyState',
       (_) => const ClayStateView(
         state: ClayState.empty,
-        title: 'No habits yet',
-        message: 'Start with one small thing.',
+        title: Text('No habits yet'),
+        message: Text('Start with one small thing.'),
       ),
     ),
     _row(
       'DescriptionList',
       (_) => const ClayDescriptionList(
         entries: [
-          ClayDescription('Started', '2 November'),
-          ClayDescription('Best streak', '21 days'),
+          ClayDescription(Text('Started'), Text('2 November')),
+          ClayDescription(Text('Best streak'), Text('21 days')),
         ],
       ),
     ),
@@ -656,12 +678,12 @@ RawInventory _registry() => RawInventory(
       // At rest, a picture: its keys take no focus from the page.
       (_) => const ExcludeFocus(
         child: ClayDialog(
-          title: 'Delete this habit?',
+          title: Text('Delete this habit?'),
           content: Text('Its 42-day streak goes with it.'),
           actions: [
-            ClayDialogAction(label: 'Keep', onPressed: _none),
+            ClayDialogAction(label: Text('Keep'), onPressed: _none),
             ClayDialogAction(
-              label: 'Delete',
+              label: Text('Delete'),
               onPressed: _none,
               isDefaultAction: true,
               isDestructiveAction: true,
@@ -673,48 +695,48 @@ RawInventory _registry() => RawInventory(
     _row(
       'BottomSheet',
       (context) => ClayButton(
-        'Reminder time',
         onPressed: () => showClayBottomSheet<void>(
           context: context,
           title: 'Reminder time',
           builder: (context) => const Text('8:00'),
         ),
+        child: const Text('Reminder time'),
       ),
     ),
     _row(
       'Sheet',
       (context) => ClayButton(
-        'Filters',
         onPressed: () => showClaySideSheet<void>(
           context: context,
           title: 'Filters',
           builder: (context) => const Text('Every habit'),
         ),
+        child: const Text('Filters'),
       ),
     ),
     _row(
       'ActionSheet',
       (context) => ClayButton(
-        'Habit actions',
         onPressed: () => showClayActionSheet<String>(
           context: context,
           title: 'Drink water',
           actions: const [
-            ClaySheetAction(label: 'Pause', value: 'pause'),
+            ClaySheetAction(label: Text('Pause'), value: 'pause'),
             ClaySheetAction(
-              label: 'Delete',
+              label: Text('Delete'),
               value: 'delete',
               isDestructiveAction: true,
             ),
           ],
         ),
+        child: const Text('Habit actions'),
       ),
     ),
     _row(
       'Popover',
       (_) => ClayPopover(
         builder: (context, toggle, open) =>
-            ClayButton('Streak', onPressed: toggle),
+            ClayButton(onPressed: toggle, child: const Text('Streak')),
         content: (context, close) => const Text('Twelve days running'),
       ),
     ),
@@ -722,7 +744,7 @@ RawInventory _registry() => RawInventory(
       'HoverCard',
       (_) => ClayHoverCard(
         content: (context) => const Text('Mia, a 41-day streak'),
-        child: const ClayLink('Mia', onPressed: _none),
+        child: const ClayLink(Text('Mia'), onPressed: _none),
       ),
     ),
     _row(
@@ -740,30 +762,30 @@ RawInventory _registry() => RawInventory(
       'Menu',
       (_) => ClayMenu(
         items: const [
-          ClayMenuItem(label: 'Edit', onPressed: _none),
+          ClayMenuItem(label: Text('Edit'), onPressed: _none),
           ClayMenuItem(
-            label: 'Delete',
+            label: Text('Delete'),
             onPressed: _none,
             isDestructiveAction: true,
           ),
         ],
         builder: (context, toggle, open) =>
-            ClayButton('More', onPressed: toggle),
+            ClayButton(onPressed: toggle, child: const Text('More')),
       ),
     ),
     _row(
       'SnackBar',
       (context) => ClayButton(
-        'Archive',
         onPressed: () =>
             showClayToast(context, 'Habit archived', actionLabel: 'Undo'),
+        child: const Text('Archive'),
       ),
     ),
     _row(
       'Banner',
       (_) => const ClayBanner(
-        title: 'Reminders are off',
-        message: 'Turn them on in Settings to be nudged.',
+        title: Text('Reminders are off'),
+        message: Text('Turn them on in Settings to be nudged.'),
         tone: ClayBannerTone.warning,
       ),
     ),
@@ -781,9 +803,9 @@ RawInventory _registry() => RawInventory(
       'StatusView',
       (_) => const ClayStateView(
         state: ClayState.error,
-        title: 'Sync failed',
-        message: 'Your habits are safe on this phone.',
-        actions: [ClayButton('Try again', onPressed: _none)],
+        title: Text('Sync failed'),
+        message: Text('Your habits are safe on this phone.'),
+        actions: [ClayButton(onPressed: _none, child: Text('Try again'))],
       ),
     ),
     _row(
@@ -791,7 +813,7 @@ RawInventory _registry() => RawInventory(
       (_) => const ClayMeter(
         value: 6,
         max: 8,
-        label: 'Glasses today',
+        label: Text('Glasses today'),
         valueText: '6 of 8',
       ),
     ),
@@ -947,7 +969,9 @@ class _ScrollSpecimenState extends State<_ScrollSpecimen> {
       controller: _scroll,
       child: ListView(
         controller: _scroll,
-        children: [for (var i = 1; i <= 12; i++) ClayListTile(title: 'Day $i')],
+        children: [
+          for (var i = 1; i <= 12; i++) ClayListTile(title: Text('Day $i')),
+        ],
       ),
     ),
   );

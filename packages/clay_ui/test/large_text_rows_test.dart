@@ -63,17 +63,17 @@ void _expectWordsWhole(WidgetTester tester, String text) {
 Widget _slab() => ClayGroup(
   children: [
     ClayListTile(
-      title: 'Morning walk round the park',
+      title: const Text('Morning walk round the park'),
       trailingText: '12 days',
       onTap: () {},
     ),
     ClayListTile(
-      title: 'Remind me in the evening',
+      title: const Text('Remind me in the evening'),
       trailing: ClaySwitch(value: true, onChanged: (_) {}),
     ),
     ClayListTile(
-      title: 'Drink water',
-      subtitle: 'Eight glasses',
+      title: const Text('Drink water'),
+      subtitle: const Text('Eight glasses'),
       trailing: ClayCheckbox(value: true, onChanged: (_) {}),
     ),
   ],
@@ -158,12 +158,12 @@ void main() {
             child: ClayGroup(
               children: [
                 ClayListTile(
-                  title: 'Week starts on',
+                  title: const Text('Week starts on'),
                   trailing: ClaySegmentedButton<String>(
                     segments: const [
-                      ClaySegment(value: 'mon', label: 'Mon'),
-                      ClaySegment(value: 'sat', label: 'Sat'),
-                      ClaySegment(value: 'sun', label: 'Sun'),
+                      ClaySegment(value: 'mon', label: Text('Mon')),
+                      ClaySegment(value: 'sat', label: Text('Sat')),
+                      ClaySegment(value: 'sun', label: Text('Sun')),
                     ],
                     selected: 'mon',
                     expanded: false,

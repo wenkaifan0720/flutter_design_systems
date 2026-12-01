@@ -24,8 +24,8 @@ void main() {
               errorText: 'Pick one',
               child: ClaySegmentedButton<String>(
                 segments: const [
-                  ClaySegment(value: 'read', label: 'Read'),
-                  ClaySegment(value: 'done', label: 'Done'),
+                  ClaySegment(value: 'read', label: Text('Read')),
+                  ClaySegment(value: 'done', label: Text('Done')),
                 ],
                 selected: 'read',
                 onChanged: (_) {},

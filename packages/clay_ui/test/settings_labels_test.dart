@@ -45,7 +45,7 @@ void main() {
               ),
               home: ClayScreen(
                 maxWidth: ClayMetrics.readingWidth,
-                topBar: const ClayTopBar(title: 'Settings'),
+                topBar: const ClayTopBar(title: Text('Settings')),
                 body: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: ClaySpacing.large,
@@ -55,8 +55,8 @@ void main() {
                       inset: false,
                       child: ClaySegmentedButton<_Look>(
                         segments: const [
-                          ClaySegment(value: _Look.light, label: 'Light'),
-                          ClaySegment(value: _Look.dark, label: 'Dark'),
+                          ClaySegment(value: _Look.light, label: Text('Light')),
+                          ClaySegment(value: _Look.dark, label: Text('Dark')),
                         ],
                         selected: _Look.light,
                         onChanged: (_) {},

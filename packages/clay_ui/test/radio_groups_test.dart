@@ -54,14 +54,18 @@ Future<void> _check(
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ClayButton('Before', focusNode: before, onPressed: () {}),
+              ClayButton(
+                focusNode: before,
+                onPressed: () {},
+                child: const Text('Before'),
+              ),
               StatefulBuilder(
                 builder: (context, setState) => KeyedSubtree(
                   key: const ValueKey('radios'),
                   child: choice(value, (v) => setState(() => value = v)),
                 ),
               ),
-              ClayButton('After', onPressed: () {}),
+              ClayButton(onPressed: () {}, child: const Text('After')),
             ],
           ),
         ),
@@ -103,7 +107,7 @@ void main() {
         ClayToggleGroup<String>(
           toggles: [
             for (final o in _options)
-              ClayToggle(value: o, label: o, enabled: o != 'B'),
+              ClayToggle(value: o, label: Text(o), enabled: o != 'B'),
           ],
           selected: {?value},
           onSelectionChanged: (next) {
@@ -134,7 +138,9 @@ void main() {
       await _check(
         tester,
         (value, choose) => ClaySegmentedButton<String>(
-          segments: [for (final o in _options) ClaySegment(value: o, label: o)],
+          segments: [
+            for (final o in _options) ClaySegment(value: o, label: Text(o)),
+          ],
           selected: value ?? 'A',
           onChanged: choose,
           semanticLabel: 'Letters',

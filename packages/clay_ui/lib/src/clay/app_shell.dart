@@ -68,7 +68,11 @@ class ClayAppShell extends StatelessWidget {
     return ClayScaffold(
       destinations: [
         for (final tab in tabs)
-          ClayDestination(icon: Icon(tab.icon), label: tab.label, key: tab.key),
+          ClayDestination(
+            icon: Icon(tab.icon),
+            label: Text(tab.label),
+            key: tab.key,
+          ),
       ],
       selectedIndex: selectedIndex,
       onDestinationSelected: tabs.isNotEmpty ? onDestinationSelected : null,
@@ -151,8 +155,12 @@ class _ActKey extends StatelessWidget {
       return KeyedSubtree(
         key: action.key,
         child: action.accent
-            ? ClayButton.filled(words, onPressed: press, icon: glyph)
-            : ClayButton(words, onPressed: press, icon: glyph),
+            ? ClayButton.filled(
+                onPressed: press,
+                icon: glyph,
+                child: Text(words),
+              )
+            : ClayButton(onPressed: press, icon: glyph, child: Text(words)),
       );
     }
     return KeyedSubtree(

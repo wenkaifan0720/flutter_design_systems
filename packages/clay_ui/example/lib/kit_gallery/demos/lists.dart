@@ -72,9 +72,9 @@ class _RowsState extends State<_Rows> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       ClayGroup(
-        header: 'Morning',
-        headerTrailing: ClayButton.text('Edit', onPressed: () {}),
-        footer: 'Tap a habit to see its streak.',
+        header: Text('Morning'),
+        headerTrailing: ClayButton.text(onPressed: () {}, child: Text('Edit')),
+        footer: Text('Tap a habit to see its streak.'),
         children: [
           for (final (i, h) in const [
             (
@@ -98,8 +98,8 @@ class _RowsState extends State<_Rows> {
           ].indexed)
             ClayListTile(
               leading: ClayIconTile(tint: h.$3, child: Icon(h.$4)),
-              title: h.$1,
-              subtitle: h.$2,
+              title: Text(h.$1),
+              subtitle: Text(h.$2),
               selected: i == _chosen,
               onTap: () => setState(() => _chosen = i),
             ),
@@ -109,7 +109,7 @@ class _RowsState extends State<_Rows> {
       ClayGroup(
         children: [
           ClayListTile(
-            title: 'Reminders',
+            title: Text('Reminders'),
             trailing: ClaySwitch(
               value: _reminders,
               onChanged: (v) => setState(() => _reminders = v),
@@ -117,25 +117,25 @@ class _RowsState extends State<_Rows> {
             ),
           ),
           ClayListTile(
-            title: 'Week starts on',
+            title: Text('Week starts on'),
             trailingText: 'Monday',
             onTap: () {},
           ),
-          const ClayListTile(title: 'Version', trailingText: '2.4.0'),
+          const ClayListTile(title: Text('Version'), trailingText: '2.4.0'),
           ClayListTile(
-            title: 'Delete all data',
+            title: Text('Delete all data'),
             isDestructiveAction: true,
             onTap: () {},
           ),
           const ClayListTile(
-            title: 'Sync (off)',
+            title: Text('Sync (off)'),
             enabled: false,
             trailingText: 'Off',
           ),
         ],
       ),
       const SizedBox(height: ClaySpacing.regular),
-      const ClaySectionHeader('A header alone'),
+      const ClaySectionHeader(Text('A header alone')),
       const ClayGroove(indent: ClayListTile.inset),
     ],
   );
@@ -301,27 +301,27 @@ class _ReorderState extends State<_Reorder> {
           ClaySwipeRow(
             startActions: [
               ClaySwipeAction(
-                label: 'Done',
+                label: Text('Done'),
                 icon: const Icon(LucideIcons.check),
                 onPressed: () => showClayToast(context, 'Marked done'),
               ),
             ],
             endActions: [
               ClaySwipeAction(
-                label: 'Pause',
+                label: Text('Pause'),
                 icon: const Icon(LucideIcons.pause),
                 onPressed: () => showClayToast(context, 'Paused'),
               ),
               ClaySwipeAction(
-                label: 'Delete',
+                label: Text('Delete'),
                 icon: const Icon(LucideIcons.trash2),
                 isDestructiveAction: true,
                 onPressed: () => showClayToast(context, 'Deleted'),
               ),
             ],
             child: const ClayListTile(
-              title: 'Drink water',
-              subtitle: 'Swipe either way',
+              title: Text('Drink water'),
+              subtitle: Text('Swipe either way'),
             ),
           ),
         ],
@@ -400,7 +400,7 @@ class _PanesState extends State<_Panes> {
               children: [
                 for (var i = 1; i <= 14; i++)
                   ClayListTile(
-                    title: 'Day $i',
+                    title: Text('Day $i'),
                     trailingText: '${4 + i % 4} of 8',
                   ),
               ],
@@ -451,10 +451,13 @@ class _PanesState extends State<_Panes> {
               ),
               children: const [
                 ClayGroup(
-                  header: 'Pull down to sync',
+                  header: Text('Pull down to sync'),
                   children: [
-                    ClayListTile(title: 'Drink water', trailingText: '6 of 8'),
-                    ClayListTile(title: 'Read', trailingText: '20 min'),
+                    ClayListTile(
+                      title: Text('Drink water'),
+                      trailingText: '6 of 8',
+                    ),
+                    ClayListTile(title: Text('Read'), trailingText: '20 min'),
                   ],
                 ),
               ],

@@ -86,7 +86,7 @@ class _KitPage extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: column + 2 * margin),
             child: ClayTopBar(
-              title: title,
+              title: Text(title),
               onBack: route?.canPop ?? false
                   ? () => Navigator.of(context).maybePop()
                   : null,

@@ -47,20 +47,20 @@ Widget _app(Brightness brightness, TextDirection direction, {Widget? only}) =>
                             ClaySwipeRow(
                               startActions: [
                                 ClaySwipeAction(
-                                  label: 'Done',
+                                  label: const Text('Done'),
                                   onPressed: () {},
                                 ),
                               ],
                               endActions: [
                                 ClaySwipeAction(
-                                  label: 'Delete',
+                                  label: const Text('Delete'),
                                   isDestructiveAction: true,
                                   onPressed: () {},
                                 ),
                               ],
                               child: ClayListTile(
-                                title: title,
-                                subtitle: author,
+                                title: Text(title),
+                                subtitle: Text(author),
                                 onTap: () {},
                               ),
                             ),
@@ -202,12 +202,12 @@ void main() {
         only: ClaySwipeRow(
           endActions: [
             ClaySwipeAction(
-              label: 'Delete',
+              label: const Text('Delete'),
               isDestructiveAction: true,
               onPressed: () {},
             ),
           ],
-          child: const ClayListTile(title: 'Pride and Prejudice'),
+          child: const ClayListTile(title: Text('Pride and Prejudice')),
         ),
       ),
     );

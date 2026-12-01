@@ -13,25 +13,28 @@ import 'fonts.dart';
 import 'shared/corners.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
-/// A section's header over a group: its [text] in the label face, the
+/// A section's header over a group: its [label] in the label face, the
 /// secondary ink, on the rows' keyline; a [trailing] action (a text button)
 /// at its end.
 ///
 /// ```dart
-/// const ClaySectionHeader('Morning')
+/// const ClaySectionHeader(Text('Morning'))
 /// ```
 class ClaySectionHeader extends StatelessWidget {
-  /// A header reading [text].
-  const ClaySectionHeader(this.text, {super.key, this.trailing, this.style});
+  /// A header reading [label].
+  const ClaySectionHeader(this.label, {super.key, this.trailing, this.style});
 
   /// The words.
-  final String text;
+  final Widget label;
 
   /// An action at its end.
   final Widget? trailing;
 
   /// This header's own style, over [ClayThemeData.sectionHeaderStyle].
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -59,10 +62,12 @@ class ClaySectionHeader extends StatelessWidget {
               bottom: ClaySpacing.small,
             ),
         child: trailing == null
-            ? Text(text, style: words)
+            ? claySlot(label, words, (w, s) => Text(w, style: s))
             : Row(
                 children: [
-                  Expanded(child: Text(text, style: words)),
+                  Expanded(
+                    child: claySlot(label, words, (w, s) => Text(w, style: s)),
+                  ),
                   trailing!,
                 ],
               ),
@@ -73,7 +78,7 @@ class ClaySectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Widget>('label', label));
   }
 }
 
@@ -81,7 +86,7 @@ class ClaySectionHeader extends StatelessWidget {
 /// groove between rows, with an optional [header] above and [footer] under.
 ///
 /// ```dart
-/// ClayGroup(header: 'Reminders', children: [ClayListTile(title: 'Morning check-in', trailingText: '8:00')])
+/// ClayGroup(header: const Text('Reminders'), children: [ClayListTile(title: const Text('Morning check-in'), trailingText: '8:00')])
 /// ```
 class ClayGroup extends StatelessWidget {
   /// A slab holding [children].
@@ -99,13 +104,13 @@ class ClayGroup extends StatelessWidget {
   final List<Widget> children;
 
   /// A header over the slab.
-  final String? header;
+  final Widget? header;
 
   /// An action at the header's end.
   final Widget? headerTrailing;
 
   /// A note under the slab.
-  final String? footer;
+  final Widget? footer;
 
   /// Where the grooves between rows start; by default the first row's words.
   final double? dividerIndent;
@@ -115,6 +120,8 @@ class ClayGroup extends StatelessWidget {
   /// them). The rows stand to the slab's edge and are clipped at its round
   /// outline, so a row with a fill of its own, or an open [ClaySwipeRow],
   /// keeps to its corners.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -130,7 +137,7 @@ class ClayGroup extends StatelessWidget {
             : ClayListTile.inset);
     final radius = clayCornerRadius(theme, layered, RawCorner.large);
     return RawKeylineRegion(
-      label: header ?? 'Group',
+      label: clayWordsOf(header) ?? 'Group',
       indents: [indent],
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -139,13 +146,19 @@ class ClayGroup extends StatelessWidget {
           if (header != null)
             ClaySectionHeader(header!, trailing: headerTrailing),
           ClaySurface(
-            face: ClayFace.raised(c, color: layered.fill, radius: radius),
+            face: clayStyledFace(
+              ClayFace.raised(c, color: layered.fill, radius: radius),
+              theme,
+              layered,
+              RawCorner.large,
+            ),
             // The rows stand to the slab's edge and are clipped at its round
             // outline: an open swipe row's words and actions stay on it.
             child: ClaySlabCorner(
               radius: radius,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(radius),
+              child: ClayCornerClip(
+                radius: radius,
+                shape: clayCornerShape(theme, layered, RawCorner.large),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,7 +185,11 @@ class ClayGroup extends StatelessWidget {
                 end: ClayListTile.inset,
                 top: ClaySpacing.small,
               ),
-              child: Text(footer!, style: theme.textTheme.secondary),
+              child: claySlot(
+                footer!,
+                theme.textTheme.secondary,
+                (w, s) => Text(w, style: s),
+              ),
             ),
         ],
       ),
@@ -183,8 +200,8 @@ class ClayGroup extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('header', header, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('header', header, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('footer', footer, defaultValue: null))
       ..add(IntProperty('rows', children.length));
   }
 }
@@ -215,6 +232,8 @@ class ClayGroove extends StatelessWidget {
 
   /// Its own style, over [ClayThemeData.grooveStyle]: `side` its colour
   /// and thickness (or `edge` its colour alone).
+  ///
+  /// Reads only `edge` and `side`.
   final ClayStyle? style;
 
   @override
@@ -264,7 +283,7 @@ class ClayGroove extends StatelessWidget {
 /// round; [selected] warms that plate toward the accent and keeps it.
 ///
 /// ```dart
-/// ClayListTile(title: 'Reminders', subtitle: 'Every day at 8:00', onTap: () {})
+/// ClayListTile(title: const Text('Reminders'), subtitle: const Text('Every day at 8:00'), onTap: () {})
 /// ```
 class ClayListTile extends StatelessWidget {
   /// A row titled [title].
@@ -287,10 +306,10 @@ class ClayListTile extends StatelessWidget {
   });
 
   /// The row's words.
-  final String title;
+  final Widget title;
 
   /// A second line under them.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// A glyph, an avatar or a swatch before the words. It is decoration and
   /// stays out of what a screen reader hears for the row (an avatar's
@@ -339,6 +358,8 @@ class ClayListTile extends StatelessWidget {
   final String? semanticLabel;
 
   /// This row's own style, over [ClayThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final ClayStyle? style;
 
   /// Where a row's contents start and end inside it: what else shares a
@@ -373,21 +394,22 @@ class ClayListTile extends StatelessWidget {
               ? c.dangerInk
               : c.ink);
       final chosen = selected && !disabled;
-      // A chosen row's second words stand on its warm plate: the secondary
-      // ink, as dark (or as light) as reading on the plate takes.
+      // A chosen row's second words stand on its warm plate.
       final muted = disabled
           ? c.inkDisabled
           : chosen
-          ? RawPalette.readableTone(c.inkSecondary, on: [clayChosenFill(c)])
+          ? c.chosenInkSecondary
           : c.inkSecondary;
       final chevron = showChevron ?? (onTap != null && trailing == null);
       final rowHeight = subtitle == null
           ? theme.rowHeight
           : theme.rowHeight + 12;
       final largeText = MediaQuery.textScalerOf(context).scale(10) >= 15;
-      final plateRadius =
-          (ClaySlabCorner.of(context) ?? theme.shapeScheme.corners.large) -
-          plateInset;
+      final plateRadius = math.max(
+        0.0,
+        (ClaySlabCorner.of(context) ?? theme.shapeScheme.corners.large) -
+            plateInset,
+      );
       final well = ClayFace.well(c, radius: plateRadius);
       final ClayFace plate;
       if (pressed) {
@@ -399,7 +421,7 @@ class ClayListTile extends StatelessWidget {
             .copyWith(
               elevation: 0,
               shadowOpacity: 0,
-              // By night the light stays faint, so the ink keeps 4.5:1 beside
+              // By night the light stays faint, so the ink still reads beside
               // the plate's lit edge.
               lightOpacity: c.brightness == Brightness.dark ? 0.16 : 0.5,
             );
@@ -458,17 +480,22 @@ class ClayListTile extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            RawCapCenter(
-                              capHeightFactor: ClayTheme.of(context)
-                                  .capHeightFactor,
-                              child: Text(title, style: titleStyle),
+                            claySlot(
+                              title,
+                              titleStyle,
+                              (w, s) => RawCapCenter(
+                                capHeightFactor: ClayTheme.of(context)
+                                    .capHeightFactor,
+                                child: Text(w, style: s),
+                              ),
                             ),
                             if (subtitle != null)
-                              Text(
+                              claySlot(
                                 subtitle!,
-                                style: theme.textTheme.secondary.copyWith(
+                                theme.textTheme.secondary.copyWith(
                                   color: muted,
                                 ),
+                                (w, s) => Text(w, style: s),
                               ),
                           ],
                         ),
@@ -477,7 +504,10 @@ class ClayListTile extends StatelessWidget {
                   );
                   double titleFloorOf(double width) {
                     final painter = TextPainter(
-                      text: TextSpan(text: title, style: titleStyle),
+                      text: TextSpan(
+                        text: clayWordsOf(title) ?? '',
+                        style: titleStyle,
+                      ),
                       textDirection: Directionality.of(context),
                       textScaler: MediaQuery.textScalerOf(context),
                       maxLines: 1,
@@ -660,8 +690,10 @@ class ClayListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(StringProperty('trailingText', trailingText, defaultValue: null))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(DiagnosticsProperty<bool>('checked', checked, defaultValue: null))
@@ -742,6 +774,8 @@ class ClayIconTile extends StatelessWidget {
 
   /// This tile's own style, over [ClayThemeData.iconTileStyle]: `fill` the
   /// ball (over [tint] and [color]), `foreground` the glyph.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -810,6 +844,9 @@ class ClayCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// This card's own style, over [ClayThemeData.cardStyle].
+  ///
+  /// Reads only `fill`, `side`, `shape`, `corners`, `padding`, `depth` and
+  /// `shadows`.
   final ClayStyle? style;
 
   @override
@@ -821,11 +858,17 @@ class ClayCard extends StatelessWidget {
       final fill = color ?? layered.fill ?? c.clay;
       final radius = clayCornerRadius(theme, layered, RawCorner.large);
       return AnimatedClaySurface(
-        face: ClayFace.raised(c, color: fill, radius: radius).copyWith(
-          press: states.contains(WidgetState.pressed) ? 0.6 : 0,
-          lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-          focus: states.contains(WidgetState.focused) ? 1 : 0,
-        ),
+        face:
+            clayStyledFace(
+              ClayFace.raised(c, color: fill, radius: radius),
+              theme,
+              layered,
+              RawCorner.large,
+            ).copyWith(
+              press: states.contains(WidgetState.pressed) ? 0.6 : 0,
+              lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+              focus: states.contains(WidgetState.focused) ? 1 : 0,
+            ),
         child: Padding(
           padding: layered.padding(Directionality.of(context)) ?? padding,
           child: DefaultTextStyle.merge(

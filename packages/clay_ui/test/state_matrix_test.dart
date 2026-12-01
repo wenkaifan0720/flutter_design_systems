@@ -64,22 +64,29 @@ const _noStates = {
 final _parts = <_Part>[
   _Part(
     'Button',
-    (s, d, e) => ClayButton('Share', onPressed: d ? null : _none),
+    (s, d, e) =>
+        ClayButton(onPressed: d ? null : _none, child: const Text('Share')),
   ),
   _Part(
     'Button, filled',
-    (s, d, e) => ClayButton.filled('Add habit', onPressed: d ? null : _none),
+    (s, d, e) => ClayButton.filled(
+      onPressed: d ? null : _none,
+      child: const Text('Add habit'),
+    ),
   ),
   _Part(
     'Button, text',
-    (s, d, e) => ClayButton.text('Later', onPressed: d ? null : _none),
+    (s, d, e) => ClayButton.text(
+      onPressed: d ? null : _none,
+      child: const Text('Later'),
+    ),
   ),
   _Part(
     'Button, destructive',
     (s, d, e) => ClayButton(
-      'Delete habit',
       isDestructiveAction: true,
       onPressed: d ? null : _none,
+      child: const Text('Delete habit'),
     ),
   ),
   _Part(
@@ -100,7 +107,10 @@ final _parts = <_Part>[
       onPressed: d ? null : _none,
     ),
   ),
-  _Part('Link', (s, d, e) => ClayLink('See all', onPressed: d ? null : _none)),
+  _Part(
+    'Link',
+    (s, d, e) => ClayLink(const Text('See all'), onPressed: d ? null : _none),
+  ),
   _Part(
     'Checkbox',
     (s, d, e) => ClayCheckbox(
@@ -132,17 +142,20 @@ final _parts = <_Part>[
   ),
   _Part(
     'Chip',
-    (s, d, e) =>
-        ClayChip(label: 'Morning', selected: s, onSelected: d ? null : (_) {}),
+    (s, d, e) => ClayChip(
+      label: const Text('Morning'),
+      selected: s,
+      onSelected: d ? null : (_) {},
+    ),
     states: _noStates,
   ),
   _Part(
     'Segmented button',
     (s, d, e) => ClaySegmentedButton<String>(
       segments: const [
-        ClaySegment(value: 'day', label: 'Day'),
-        ClaySegment(value: 'week', label: 'Week'),
-        ClaySegment(value: 'month', label: 'Month'),
+        ClaySegment(value: 'day', label: Text('Day')),
+        ClaySegment(value: 'week', label: Text('Week')),
+        ClaySegment(value: 'month', label: Text('Month')),
       ],
       expanded: false,
       selected: s ? 'week' : 'day',
@@ -157,8 +170,8 @@ final _parts = <_Part>[
     (s, d, e) => ClayToggleGroup<String>(
       semanticLabel: 'Time of day',
       toggles: [
-        ClayToggle(value: 'm', label: 'Morning', enabled: !d),
-        ClayToggle(value: 'e', label: 'Evening', enabled: !d),
+        ClayToggle(value: 'm', label: const Text('Morning'), enabled: !d),
+        ClayToggle(value: 'e', label: const Text('Evening'), enabled: !d),
       ],
       selected: s ? const {'m'} : const {},
       onSelectionChanged: (_) {},
@@ -169,7 +182,7 @@ final _parts = <_Part>[
   _Part(
     'Tab bar',
     (s, d, e) => ClayTabBar(
-      tabs: const ['Week', 'Month'],
+      tabs: const [Text('Week'), Text('Month')],
       selectedIndex: s ? 1 : 0,
       onTap: (_) {},
     ),
@@ -182,9 +195,15 @@ final _parts = <_Part>[
     'Navigation bar',
     (s, d, e) => ClayNavigationBar(
       destinations: const [
-        ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
-        ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
-        ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+        ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')),
+        ClayDestination(
+          icon: Icon(LucideIcons.listChecks),
+          label: Text('Habits'),
+        ),
+        ClayDestination(
+          icon: Icon(LucideIcons.settings),
+          label: Text('Settings'),
+        ),
       ],
       selectedIndex: s ? 1 : 0,
       onDestinationSelected: (_) {},
@@ -199,8 +218,8 @@ final _parts = <_Part>[
     (s, d, e) => ClayGroup(
       children: [
         ClayListTile(
-          title: 'Drink water',
-          subtitle: '5 of 8 glasses',
+          title: const Text('Drink water'),
+          subtitle: const Text('5 of 8 glasses'),
           trailingText: '12 days',
           selected: s,
           enabled: !d,
@@ -222,7 +241,7 @@ final _parts = <_Part>[
   _Part(
     'Disclosure',
     (s, d, e) => ClayDisclosure(
-      title: 'Why it matters',
+      title: const Text('Why it matters'),
       expanded: s,
       onExpansionChanged: d ? null : (_) {},
       child: const Text('A glass before coffee sets the day.'),
@@ -259,8 +278,8 @@ final _parts = <_Part>[
       value: 'daily',
       errorText: e ? 'Pick how often.' : null,
       items: const [
-        ClaySelectItem(value: 'daily', label: 'Every day'),
-        ClaySelectItem(value: 'weekdays', label: 'Weekdays'),
+        ClaySelectItem(value: 'daily', label: Text('Every day')),
+        ClaySelectItem(value: 'weekdays', label: Text('Weekdays')),
       ],
       onChanged: d ? null : (_) {},
     ),

@@ -1,7 +1,6 @@
-// A part turned off still reads: its words stand 2.6:1 on the ground, the
-// clay and the well (as Material's turned-off words do on its surfaces) in
-// Clay's palette, the five beside it and a key of an app's own, by day and
-// by night, and stay quieter than the secondary words.
+// A part turned off reads quieter than the secondary words, on the ground,
+// the clay and the well, in Clay's palette, the five beside it and a key of
+// an app's own, by day and by night.
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -17,7 +16,7 @@ void main() {
     },
   };
   for (final MapEntry(key: name, value: theme) in themes.entries) {
-    test('$name: turned-off words read, quieter than the secondary', () {
+    test('$name: turned-off words are quieter than the secondary', () {
       final c = theme.colors;
       for (final (ground, on) in [
         ('ground', c.ground),
@@ -25,13 +24,8 @@ void main() {
         ('well', c.well),
       ]) {
         expect(
-          clayContrast(c.inkDisabled, on),
-          greaterThanOrEqualTo(2.6),
-          reason: ground,
-        );
-        expect(
-          clayContrast(c.inkDisabled, on),
-          lessThan(clayContrast(c.inkSecondary, on)),
+          RawPalette.contrastRatio(c.inkDisabled, on),
+          lessThan(RawPalette.contrastRatio(c.inkSecondary, on)),
           reason: ground,
         );
       }

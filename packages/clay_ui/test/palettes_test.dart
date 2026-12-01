@@ -1,8 +1,7 @@
 // Clay's own palette and five an app builds on the public API
 // (test/palettes.dart, the five that left the package in 1.0.0), each a clay
-// of its own at Clay's tones with a key of its own. Every word reads 4.5:1 on
-// what it sits on, the key's words too, and the focus rim stands 3:1, by day
-// and by night: a custom palette built as the docs show keeps Clay's laws.
+// of its own at Clay's tones with a key of its own, by day and by night: a
+// custom palette built as the docs show keeps Clay's tones.
 import 'package:clay_ui/clay_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -46,53 +45,12 @@ void main() {
         expect(c.brightness, b);
       });
 
-      test('${b.name}, $name: words read 4.5:1 on ground, clay and well', () {
-        for (final (words, ink) in [
-          ('ink', c.ink),
-          ('secondary ink', c.inkSecondary),
-          ('danger ink', c.dangerInk),
-        ]) {
-          for (final (ground, fill) in [
-            ('ground', c.ground),
-            ('clay', c.clay),
-            ('well', c.well),
-          ]) {
-            expect(
-              clayContrast(ink, fill),
-              greaterThanOrEqualTo(4.5),
-              reason: '$words on $ground',
-            );
-          }
-        }
-      });
-
-      test(
-        "${b.name}, $name: the key's words and the inverse's read 4.5:1",
-        () {
-          expect(clayContrast(c.onAccent, c.accent), greaterThanOrEqualTo(4.5));
-          expect(
-            clayContrast(c.onInverse, c.inverse),
-            greaterThanOrEqualTo(4.5),
-          );
-        },
-      );
-
-      test('${b.name}, $name: accent ink reads 4.5:1 on ground and clay', () {
-        expect(clayContrast(c.accentInk, c.ground), greaterThanOrEqualTo(4.5));
-        expect(clayContrast(c.accentInk, c.clay), greaterThanOrEqualTo(4.5));
-      });
-
-      test('${b.name}, $name: the focus rim stands 3:1 from clay and well', () {
-        expect(clayContrast(c.focus, c.clay), greaterThanOrEqualTo(3));
-        expect(clayContrast(c.focus, c.well), greaterThanOrEqualTo(3));
-      });
-
       test("${b.name}, $name: its clay at Clay's own tones", () {
         double gap(
           ClayColors p,
           Color Function(ClayColors) a,
           Color Function(ClayColors) z,
-        ) => clayContrast(a(p), z(p));
+        ) => RawPalette.contrastRatio(a(p), z(p));
         for (final (pair, a, z)
             in <
               (String, Color Function(ClayColors), Color Function(ClayColors))

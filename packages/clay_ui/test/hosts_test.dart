@@ -21,23 +21,26 @@ class _TodayPage extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ClayButton.filled(
-            'Add habit',
             onPressed: () => showClayDialog<void>(
               context: context,
               builder: (context) => ClayDialog(
-                title: 'Add a habit?',
+                title: const Text('Add a habit?'),
                 content: const Text('It starts today.'),
                 actions: [
                   ClayDialogAction(
-                    label: 'Add',
+                    label: const Text('Add'),
                     isDefaultAction: true,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ],
               ),
             ),
+            child: const Text('Add habit'),
           ),
-          ClayButton('Save', onPressed: () => showClayToast(context, 'Saved')),
+          ClayButton(
+            onPressed: () => showClayToast(context, 'Saved'),
+            child: const Text('Save'),
+          ),
         ],
       ),
     ),

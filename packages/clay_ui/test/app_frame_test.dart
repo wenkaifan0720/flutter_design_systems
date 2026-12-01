@@ -30,7 +30,7 @@ Widget _page(ClayPresentation presentation) => ClayPreview(
   child: Builder(
     builder: (context) => ClayScreen(
       topBar: ClayTopBar(
-        title: 'Drink water',
+        title: const Text('Drink water'),
         leading: ClayTopBar.autoLeading(context, key: _out),
       ),
       body: const Text('Eight glasses a day.'),
@@ -130,9 +130,14 @@ void main() {
             children: [
               ClayStateView(
                 state: ClayState.error,
-                title: 'Could not load',
-                message: 'Check your connection.',
-                actions: [ClayButton('Try again', onPressed: () => tries++)],
+                title: const Text('Could not load'),
+                message: const Text('Check your connection.'),
+                actions: [
+                  ClayButton(
+                    onPressed: () => tries++,
+                    child: const Text('Try again'),
+                  ),
+                ],
               ),
               const ClayTextField(labelText: 'Password', obscureText: true),
             ],

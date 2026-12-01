@@ -8,7 +8,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'feedback.dart' show ClaySpinner;
 import 'fonts.dart';
@@ -20,13 +19,14 @@ import 'lists.dart' show ClayGroove;
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/glyph_slot.dart';
+import 'shared/slot.dart';
 
 /// A section that opens and closes: its title and a chevron on a row that
 /// dents under a press; what it holds slides open under it on a spring.
 /// Alone it is a clay card; in a [ClayDisclosureGroup] the group is.
 ///
 /// ```dart
-/// ClayDisclosure(title: 'Why it matters', child: const Text('A glass before coffee.'))
+/// ClayDisclosure(title: const Text('Why it matters'), child: const Text('A glass before coffee.'))
 /// ```
 class ClayDisclosure extends StatefulWidget {
   /// A disclosure titled [title] holding [child].
@@ -42,13 +42,13 @@ class ClayDisclosure extends StatefulWidget {
   });
 
   /// Its title.
-  final String title;
+  final Widget title;
 
   /// What it holds.
   final Widget child;
 
   /// A line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Whether it is open, when the caller keeps it; null: it keeps its own.
   final bool? expanded;
@@ -61,6 +61,9 @@ class ClayDisclosure extends StatefulWidget {
 
   /// This disclosure's own style, over [ClayThemeData.disclosureStyle]:
   /// `fill` the card.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `depth` and
+  /// `shadows`.
   final ClayStyle? style;
 
   @override
@@ -70,7 +73,7 @@ class ClayDisclosure extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(FlagProperty('expanded', value: expanded, ifTrue: 'expanded'));
   }
 }
@@ -103,8 +106,8 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
         RawButton(
           onPressed: _toggle,
           expanded: open,
-          semanticLabel: widget.title,
-          semanticHint: widget.subtitle,
+          semanticLabel: clayWordsOf(widget.title),
+          semanticHint: clayWordsOf(widget.subtitle),
           builder: (context, states, _) {
             final pressed = states.contains(WidgetState.pressed);
             final hovered = states.contains(WidgetState.hovered);
@@ -139,16 +142,18 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              claySlot(
                                 widget.title,
-                                style: theme.textTheme.label.copyWith(
+                                theme.textTheme.label.copyWith(
                                   color: layered.foreground ?? c.ink,
                                 ),
+                                (w, s) => Text(w, style: s),
                               ),
                               if (widget.subtitle != null)
-                                Text(
+                                claySlot(
                                   widget.subtitle!,
-                                  style: theme.textTheme.secondary,
+                                  theme.textTheme.secondary,
+                                  (w, s) => Text(w, style: s),
                                 ),
                             ],
                           ),
@@ -177,8 +182,8 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
         ),
         ClaySpring(
           target: open ? 1 : 0,
-          damping: ClayMotion.panelDamping,
-          stiffness: ClayMotion.panelStiffness,
+          damping: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+          stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
           builder: (context, t) {
             final shown = t.clamp(0.0, 1.0);
             if (!open && shown < 0.002) return const SizedBox.shrink();
@@ -215,10 +220,15 @@ class _ClayDisclosureState extends State<ClayDisclosure> {
     );
     if (grouped) return body;
     return ClaySurface(
-      face: ClayFace.raised(
-        c,
-        color: layered.fill,
-        radius: clayCornerRadius(theme, layered, RawCorner.large),
+      face: clayStyledFace(
+        ClayFace.raised(
+          c,
+          color: layered.fill,
+          radius: clayCornerRadius(theme, layered, RawCorner.large),
+        ),
+        theme,
+        layered,
+        RawCorner.large,
       ),
       child: body,
     );
@@ -238,7 +248,7 @@ class _InGroup extends InheritedWidget {
 /// Disclosures on one clay card, a groove between each.
 ///
 /// ```dart
-/// ClayDisclosureGroup(children: [ClayDisclosure(title: 'Reminders', child: const Text('Each habit sets its own.'))])
+/// ClayDisclosureGroup(children: [ClayDisclosure(title: const Text('Reminders'), child: const Text('Each habit sets its own.'))])
 /// ```
 class ClayDisclosureGroup extends StatelessWidget {
   /// A card of [children].
@@ -249,6 +259,8 @@ class ClayDisclosureGroup extends StatelessWidget {
 
   /// This group's own style, over [ClayThemeData.disclosureStyle]: `fill`
   /// the card.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -256,10 +268,15 @@ class ClayDisclosureGroup extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final layered = RawStyleOf([style, theme.disclosureStyle], const {});
     return ClaySurface(
-      face: ClayFace.raised(
-        theme.colors,
-        color: layered.fill,
-        radius: clayCornerRadius(theme, layered, RawCorner.large),
+      face: clayStyledFace(
+        ClayFace.raised(
+          theme.colors,
+          color: layered.fill,
+          radius: clayCornerRadius(theme, layered, RawCorner.large),
+        ),
+        theme,
+        layered,
+        RawCorner.large,
       ),
       child: _InGroup(
         child: Column(
@@ -309,6 +326,7 @@ class ClayTable extends StatelessWidget {
     super.key,
     required this.columns,
     required this.rows,
+    this.cellBuilder,
     this.minColumnWidth = 96,
     this.style,
   });
@@ -319,11 +337,20 @@ class ClayTable extends StatelessWidget {
   /// The rows, a cell's words per column.
   final List<List<String>> rows;
 
+  /// A body cell as a widget, by its row and column (0 first), over its words
+  /// in [rows]; null keeps the words. It stands in the cell's words and ink (a
+  /// [Text] in it takes them), at the column's end when the column is
+  /// numeric. The words still set the column's width.
+  final Widget? Function(BuildContext context, int row, int column)?
+  cellBuilder;
+
   /// The narrowest a column may be before the table scrolls.
   final double minColumnWidth;
 
   /// This table's own style, over [ClayThemeData.tableStyle]: `fill` the
   /// card.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -340,7 +367,7 @@ class ClayTable extends StatelessWidget {
       color: c.ink,
       fontFeatures: col.numeric ? const [FontFeature.tabularFigures()] : null,
     );
-    Widget row(List<String> cells, {required bool head}) => Padding(
+    Widget row(List<String> cells, {required bool head, int? index}) => Padding(
       padding: const EdgeInsets.symmetric(horizontal: ClaySpacing.small),
       child: Row(
         children: [
@@ -352,11 +379,29 @@ class ClayTable extends StatelessWidget {
                   horizontal: ClaySpacing.small,
                   vertical: ClaySpacing.medium,
                 ),
-                child: Text(
-                  i < cells.length ? cells[i] : '',
-                  textAlign: col.numeric ? TextAlign.end : TextAlign.start,
-                  style: head ? headStyle : bodyStyle(col),
-                ),
+                child: switch (index == null
+                    ? null
+                    : cellBuilder?.call(context, index, i)) {
+                  final own? => DefaultTextStyle.merge(
+                    style: bodyStyle(col),
+                    textAlign: col.numeric ? TextAlign.end : TextAlign.start,
+                    child: IconTheme.merge(
+                      data: IconThemeData(color: bodyStyle(col).color),
+                      child: Align(
+                        alignment: col.numeric
+                            ? AlignmentDirectional.centerEnd
+                            : AlignmentDirectional.centerStart,
+                        widthFactor: 1,
+                        child: own,
+                      ),
+                    ),
+                  ),
+                  null => Text(
+                    i < cells.length ? cells[i] : '',
+                    textAlign: col.numeric ? TextAlign.end : TextAlign.start,
+                    style: head ? headStyle : bodyStyle(col),
+                  ),
+                },
               ),
             ),
         ],
@@ -370,20 +415,25 @@ class ClayTable extends StatelessWidget {
           container: true,
           child: row([for (final col in columns) col.label], head: true),
         ),
-        for (final cells in rows) ...[
+        for (final (r, cells) in rows.indexed) ...[
           const ClayGroove(
             indent: ClaySpacing.regular,
             endIndent: ClaySpacing.regular,
           ),
-          Semantics(container: true, child: row(cells, head: false)),
+          Semantics(container: true, child: row(cells, head: false, index: r)),
         ],
       ],
     );
     return ClaySurface(
-      face: ClayFace.raised(
-        c,
-        color: layered.fill,
-        radius: clayCornerRadius(theme, layered, RawCorner.large),
+      face: clayStyledFace(
+        ClayFace.raised(
+          c,
+          color: layered.fill,
+          radius: clayCornerRadius(theme, layered, RawCorner.large),
+        ),
+        theme,
+        layered,
+        RawCorner.large,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: ClaySpacing.small),
@@ -445,17 +495,17 @@ class ClayDescription {
   const ClayDescription(this.term, this.description);
 
   /// What is described.
-  final String term;
+  final Widget term;
 
   /// What it is.
-  final String description;
+  final Widget description;
 }
 
 /// Terms and what they are, between soft grooves: side by side where there
 /// is room, the term over its description where there is not.
 ///
 /// ```dart
-/// ClayDescriptionList(entries: const [ClayDescription('Started', '2 November'), ClayDescription('Best streak', '21 days')])
+/// ClayDescriptionList(entries: const [ClayDescription(Text('Started'), Text('2 November')), ClayDescription(Text('Best streak'), Text('21 days'))])
 /// ```
 class ClayDescriptionList extends StatelessWidget {
   /// A list of [entries].
@@ -466,6 +516,8 @@ class ClayDescriptionList extends StatelessWidget {
 
   /// This list's own style, over [ClayThemeData.descriptionListStyle]:
   /// `foreground` the descriptions, `textStyle` their words.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -498,24 +550,37 @@ class ClayDescriptionList extends StatelessWidget {
                           children: [
                             Expanded(
                               flex: 2,
-                              child: Text(
+                              child: claySlot(
                                 e.term,
-                                style: theme.textTheme.secondary,
+                                theme.textTheme.secondary,
+                                (w, s) => Text(w, style: s),
                               ),
                             ),
                             const SizedBox(width: ClaySpacing.regular),
                             Expanded(
                               flex: 3,
-                              child: Text(e.description, style: said),
+                              child: claySlot(
+                                e.description,
+                                said,
+                                (w, s) => Text(w, style: s),
+                              ),
                             ),
                           ],
                         )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(e.term, style: theme.textTheme.secondary),
+                            claySlot(
+                              e.term,
+                              theme.textTheme.secondary,
+                              (w, s) => Text(w, style: s),
+                            ),
                             const SizedBox(height: ClaySpacing.hairline),
-                            Text(e.description, style: said),
+                            claySlot(
+                              e.description,
+                              said,
+                              (w, s) => Text(w, style: s),
+                            ),
                           ],
                         ),
                 ),
@@ -546,13 +611,13 @@ class ClayTimelineEntry {
   });
 
   /// What happened.
-  final String title;
+  final Widget title;
 
   /// When, in the reader's words.
-  final String? time;
+  final Widget? time;
 
   /// More about it.
-  final String? body;
+  final Widget? body;
 
   /// Whether it has happened: a coral ball; else a cup still to fill.
   final bool done;
@@ -562,7 +627,7 @@ class ClayTimelineEntry {
 /// cup before), its title, time and words beside it.
 ///
 /// ```dart
-/// ClayTimeline(entries: const [ClayTimelineEntry(title: 'Started Drink water', time: '2 Nov'), ClayTimelineEntry(title: 'First week kept', time: '9 Nov')])
+/// ClayTimeline(entries: const [ClayTimelineEntry(title: Text('Started Drink water'), time: Text('2 Nov')), ClayTimelineEntry(title: Text('First week kept'), time: Text('9 Nov'))])
 /// ```
 class ClayTimeline extends StatelessWidget {
   /// A timeline of [entries], oldest first.
@@ -573,6 +638,8 @@ class ClayTimeline extends StatelessWidget {
 
   /// This timeline's own style, over [ClayThemeData.timelineStyle]: `fill`
   /// the balls of events done.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -631,8 +698,9 @@ class ClayTimeline extends StatelessWidget {
                                       radius: ball / 2,
                                     ),
                               child: e.done
-                                  ? Icon(
-                                      LucideIcons.check,
+                                  ? clayGlyph(
+                                      context,
+                                      RawGlyph.check,
                                       size: 12,
                                       color: c.onColor(fill),
                                     )
@@ -652,15 +720,24 @@ class ClayTimeline extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          claySlot(
                             e.title,
-                            style: theme.textTheme.label.copyWith(color: c.ink),
+                            theme.textTheme.label.copyWith(color: c.ink),
+                            (w, s) => Text(w, style: s),
                           ),
                           if (e.time != null)
-                            Text(e.time!, style: theme.textTheme.caption),
+                            claySlot(
+                              e.time!,
+                              theme.textTheme.caption,
+                              (w, s) => Text(w, style: s),
+                            ),
                           if (e.body != null) ...[
                             const SizedBox(height: ClaySpacing.tight),
-                            Text(e.body!, style: theme.textTheme.secondary),
+                            claySlot(
+                              e.body!,
+                              theme.textTheme.secondary,
+                              (w, s) => Text(w, style: s),
+                            ),
                           ],
                         ],
                       ),
@@ -719,6 +796,8 @@ class ClayAvatar extends StatelessWidget {
 
   /// This avatar's own style, over [ClayThemeData.avatarStyle]: `fill` the
   /// ball.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -809,6 +888,8 @@ class ClayAvatarGroup extends StatelessWidget {
   /// This group's own style, over [ClayThemeData.avatarGroupStyle]: `edge`
   /// the ring round each face (the ground's colour by default), `fill` the
   /// ball that counts the rest, `foreground` its words.
+  ///
+  /// Reads only `fill`, `foreground` and `edge`.
   final ClayStyle? style;
 
   @override
@@ -921,6 +1002,8 @@ class ClayBadge extends StatelessWidget {
 
   /// This badge's own style, over [ClayThemeData.badgeStyle]: `fill` the
   /// pill.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1045,9 +1128,9 @@ const double _tagTonesApart = 15;
 const double _keyHueFamily = 30;
 
 // The glyph a status's tag carries when its fill is in the key's hue family.
-const Map<ClayTagTone, IconData> _statusGlyphs = {
-  ClayTagTone.success: LucideIcons.circleCheck,
-  ClayTagTone.danger: LucideIcons.circleAlert,
+const Map<ClayTagTone, RawGlyph> _statusGlyphs = {
+  ClayTagTone.success: RawGlyph.success,
+  ClayTagTone.danger: RawGlyph.error,
 };
 
 // The gap between two colours' hues (CIELAB LCh), 0 to 180 degrees.
@@ -1193,7 +1276,7 @@ double _deltaE2000(Color p, Color q) {
 /// is. The glyph is not heard: the word says it.
 ///
 /// ```dart
-/// const ClayTag('Morning')
+/// const ClayTag(Text('Morning'))
 /// ```
 class ClayTag extends StatelessWidget {
   /// A tag reading [label].
@@ -1206,7 +1289,7 @@ class ClayTag extends StatelessWidget {
   });
 
   /// Its word.
-  final String label;
+  final Widget label;
 
   /// Its tint.
   final ClayTagTone tone;
@@ -1216,6 +1299,8 @@ class ClayTag extends StatelessWidget {
   final Widget? icon;
 
   /// This tag's own style, over [ClayThemeData.tagStyle].
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -1223,12 +1308,6 @@ class ClayTag extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
-    final ink = switch (tone) {
-      ClayTagTone.neutral => c.inkSecondary,
-      ClayTagTone.accent => c.accentInk,
-      ClayTagTone.success => c.ink,
-      ClayTagTone.danger => c.dangerInk,
-    };
     final fills = _tagFills(c);
     final fill = layered.fill ?? fills[tone]!;
     final glyph =
@@ -1236,14 +1315,10 @@ class ClayTag extends StatelessWidget {
         (_statusGlyphs.containsKey(tone) &&
                 _hueGap(fills[tone]!, fills[ClayTagTone.accent]!) <
                     _keyHueFamily
-            ? Icon(_statusGlyphs[tone])
+            ? clayGlyph(context, _statusGlyphs[tone]!)
             : null);
-    // The word is read: its tone's ink, as dark (or as light) as reading on
-    // the tag's fill takes, with a hair to spare for the well's inner shade,
-    // which darkens the ground under the word a little.
-    final words =
-        layered.foreground ??
-        RawPalette.readableTone(ink, on: [fill], ratio: 4.6);
+    // The word in its tone's ink ([ClayColors.tagInks]).
+    final words = layered.foreground ?? c.tagInks[tone]!;
     // 26 high, and taller with a large text size, as Material's chips grow:
     // the word is never cut. Any height is a pill.
     return ConstrainedBox(
@@ -1271,19 +1346,20 @@ class ClayTag extends StatelessWidget {
                 ),
                 const SizedBox(width: ClaySpacing.tight),
               ],
-              RawCapCenter(
-                capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: theme.textTheme.caption
-                      .copyWith(
-                        color: words,
-                        fontWeight: FontWeight.w600,
-                        fontVariations: clayWeight(FontWeight.w600),
-                      )
-                      .merge(layered.textStyle),
+              claySlot(
+                label,
+                theme.textTheme.caption
+                    .copyWith(
+                      color: words,
+                      fontWeight: FontWeight.w600,
+                      fontVariations: clayWeight(FontWeight.w600),
+                    )
+                    .merge(layered.textStyle),
+                (w, s) => RawCapCenter(
+                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                  child: Text(w, maxLines: 1, style: s),
                 ),
+                maxLines: 1,
               ),
             ],
           ),
@@ -1296,7 +1372,7 @@ class ClayTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(EnumProperty<ClayTagTone>('tone', tone));
   }
 }
@@ -1339,6 +1415,9 @@ class ClayMedia extends StatelessWidget {
   /// Its own style, over [ClayThemeData.mediaStyle]: `fill` the frame's
   /// well, `foreground` the glyph shown while there is no picture, `shape`
   /// its corners (over [radius]).
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `depth` and
+  /// `shadows`.
   final ClayStyle? style;
 
   @override
@@ -1353,8 +1432,9 @@ class ClayMedia extends StatelessWidget {
       own: this.radius,
     );
     final blank = Center(
-      child: Icon(
-        LucideIcons.image,
+      child: clayGlyph(
+        context,
+        ClayGlyph.image,
         size: 28,
         color: layered.foreground ?? c.inkDisabled,
       ),
@@ -1366,11 +1446,17 @@ class ClayMedia extends StatelessWidget {
       child: AspectRatio(
         aspectRatio: aspectRatio,
         child: ClaySurface(
-          face: ClayFace.well(c, color: layered.fill, radius: radius),
+          face: clayStyledFace(
+            ClayFace.well(c, color: layered.fill, radius: radius),
+            theme,
+            layered,
+            RawCorner.large,
+            own: this.radius,
+          ),
           child: Padding(
             padding: const EdgeInsets.all(ClaySpacing.tight),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(math.max(0, radius - 4)),
+            child: ClayCornerClip(
+              radius: radius - 4,
               child: image == null
                   ? blank
                   : Image(
@@ -1417,6 +1503,8 @@ class ClaySkeleton extends StatefulWidget {
 
   /// Its own style, over [ClayThemeData.skeletonStyle]: `fill` the deeper
   /// end of its breath.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -1481,7 +1569,7 @@ class _ClaySkeletonState extends State<ClaySkeleton>
 /// danger red past [high]), its name and value above it.
 ///
 /// ```dart
-/// const ClayMeter(value: 6, max: 8, label: 'Glasses today', valueText: '6 of 8')
+/// const ClayMeter(value: 6, max: 8, label: Text('Glasses today'), valueText: '6 of 8')
 /// ```
 class ClayMeter extends StatelessWidget {
   /// A meter at [value] of [max].
@@ -1499,7 +1587,7 @@ class ClayMeter extends StatelessWidget {
   final double value;
 
   /// What it measures.
-  final String label;
+  final Widget label;
 
   /// The whole.
   final double max;
@@ -1512,6 +1600,8 @@ class ClayMeter extends StatelessWidget {
 
   /// This meter's own style, over [ClayThemeData.meterStyle]: `fill` the
   /// run.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -1525,7 +1615,7 @@ class ClayMeter extends StatelessWidget {
     final said =
         valueText ?? RawWidgetsLocalizations.of(context).formatPercent(share);
     return Semantics(
-      label: label,
+      label: clayWordsOf(label),
       value: said,
       excludeSemantics: true,
       child: Column(
@@ -1535,9 +1625,10 @@ class ClayMeter extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: claySlot(
                   label,
-                  style: theme.textTheme.label.copyWith(color: c.ink),
+                  theme.textTheme.label.copyWith(color: c.ink),
+                  (w, s) => Text(w, style: s),
                 ),
               ),
               Text(
@@ -1561,8 +1652,8 @@ class ClayMeter extends StatelessWidget {
               ),
               child: ClaySpring(
                 target: share,
-                damping: 1,
-                stiffness: ClayMotion.liftStiffness,
+                damping: ClayTheme.of(context).motion.liftSpring.dampingRatio,
+                stiffness: ClayTheme.of(context).motion.liftSpring.stiffness,
                 builder: (context, t) => FractionallySizedBox(
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: t.clamp(0.0, 1.0),
@@ -1605,7 +1696,7 @@ enum ClayBannerTone {
 /// banner is said as it appears.
 ///
 /// ```dart
-/// const ClayBanner(title: 'Reminders are off', message: 'Turn them on in Settings to be nudged.', tone: ClayBannerTone.warning)
+/// const ClayBanner(title: Text('Reminders are off'), message: Text('Turn them on in Settings to be nudged.'), tone: ClayBannerTone.warning)
 /// ```
 class ClayBanner extends StatelessWidget {
   /// A banner titled [title].
@@ -1621,10 +1712,10 @@ class ClayBanner extends StatelessWidget {
   });
 
   /// What it says first.
-  final String title;
+  final Widget title;
 
   /// More.
-  final String? message;
+  final Widget? message;
 
   /// Its tint and glyph.
   final ClayBannerTone tone;
@@ -1640,6 +1731,8 @@ class ClayBanner extends StatelessWidget {
 
   /// This banner's own style, over [ClayThemeData.bannerStyle]: `fill` the
   /// card.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `corners`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -1648,22 +1741,24 @@ class ClayBanner extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.bannerStyle], const {});
     final (hue, glyph) = switch (tone) {
-      ClayBannerTone.info => (c.tint(ClayTint.sky), LucideIcons.info),
-      ClayBannerTone.success => (c.success, LucideIcons.circleCheck),
-      ClayBannerTone.warning => (
-        c.tint(ClayTint.butter),
-        LucideIcons.triangleAlert,
-      ),
-      ClayBannerTone.danger => (c.danger, LucideIcons.circleAlert),
+      ClayBannerTone.info => (c.tint(ClayTint.sky), RawGlyph.info),
+      ClayBannerTone.success => (c.success, RawGlyph.success),
+      ClayBannerTone.warning => (c.tint(ClayTint.butter), RawGlyph.warning),
+      ClayBannerTone.danger => (c.danger, RawGlyph.error),
     };
     return Semantics(
       liveRegion: live,
       container: true,
       child: ClaySurface(
-        face: ClayFace.raised(
-          c,
-          color: layered.fill ?? Color.lerp(c.clay, hue, 0.12),
-          radius: clayCornerRadius(theme, layered, RawCorner.large),
+        face: clayStyledFace(
+          ClayFace.raised(
+            c,
+            color: layered.fill ?? Color.lerp(c.clay, hue, 0.12),
+            radius: clayCornerRadius(theme, layered, RawCorner.large),
+          ),
+          theme,
+          layered,
+          RawCorner.large,
         ),
         child: Padding(
           padding: const EdgeInsets.all(ClaySpacing.regular),
@@ -1679,7 +1774,7 @@ class ClayBanner extends StatelessWidget {
                     radius: 18,
                   ).copyWith(elevation: 0.6),
                   child: ClayGlyphSlot(
-                    icon ?? Icon(glyph),
+                    icon ?? clayGlyph(context, glyph),
                     size: 18,
                     color: c.onColor(hue),
                   ),
@@ -1695,14 +1790,19 @@ class ClayBanner extends StatelessWidget {
                         // The title's cap height level with the ball.
                         top: ClaySpacing.tight + ClaySpacing.hairline,
                       ),
-                      child: Text(
+                      child: claySlot(
                         title,
-                        style: theme.textTheme.label.copyWith(color: c.ink),
+                        theme.textTheme.label.copyWith(color: c.ink),
+                        (w, s) => Text(w, style: s),
                       ),
                     ),
                     if (message != null) ...[
                       const SizedBox(height: ClaySpacing.hairline),
-                      Text(message!, style: theme.textTheme.secondary),
+                      claySlot(
+                        message!,
+                        theme.textTheme.secondary,
+                        (w, s) => Text(w, style: s),
+                      ),
                     ],
                     if (actions.isNotEmpty) ...[
                       const SizedBox(height: ClaySpacing.medium),
@@ -1726,7 +1826,7 @@ class ClayBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(EnumProperty<ClayBannerTone>('tone', tone));
   }
 }
@@ -1752,7 +1852,7 @@ enum ClayState {
 /// its words centred.
 ///
 /// ```dart
-/// ClayStateView(state: ClayState.empty, title: 'No habits yet', message: 'Start with one small thing.', actions: [ClayButton.filled('New habit', onPressed: () {})])
+/// ClayStateView(state: ClayState.empty, title: const Text('No habits yet'), message: const Text('Start with one small thing.'), actions: [ClayButton.filled(onPressed: () {}, child: const Text('New habit'))])
 /// ```
 class ClayStateView extends StatelessWidget {
   /// A [state] view titled [title].
@@ -1770,10 +1870,10 @@ class ClayStateView extends StatelessWidget {
   final ClayState state;
 
   /// What it says first.
-  final String title;
+  final Widget title;
 
   /// More.
-  final String? message;
+  final Widget? message;
 
   /// Its glyph; null: its state's.
   final Widget? icon;
@@ -1783,6 +1883,8 @@ class ClayStateView extends StatelessWidget {
 
   /// This view's own style, over [ClayThemeData.stateViewStyle]: `fill`
   /// the ball.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -1793,11 +1895,11 @@ class ClayStateView extends StatelessWidget {
     const ball = 72.0;
     final glyph =
         icon ??
-        Icon(switch (state) {
-          ClayState.empty => LucideIcons.inbox,
-          ClayState.error => LucideIcons.cloudOff,
-          ClayState.loading => LucideIcons.loader,
-          ClayState.success => LucideIcons.check,
+        clayGlyph(context, switch (state) {
+          ClayState.empty => ClayGlyph.empty,
+          ClayState.error => ClayGlyph.offline,
+          ClayState.loading => RawGlyph.busy,
+          ClayState.success => RawGlyph.check,
         });
     final face = switch (state) {
       ClayState.empty => ClayFace.well(
@@ -1854,10 +1956,10 @@ class ClayStateView extends StatelessWidget {
             const SizedBox(height: ClaySpacing.large),
             Semantics(
               header: true,
-              child: Text(
+              child: claySlot(
                 title,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.title.copyWith(color: c.ink),
+                theme.textTheme.title.copyWith(color: c.ink),
+                (w, s) => Text(w, textAlign: TextAlign.center, style: s),
               ),
             ),
             if (message != null) ...[
@@ -1865,10 +1967,10 @@ class ClayStateView extends StatelessWidget {
               Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 420),
-                  child: Text(
+                  child: claySlot(
                     message!,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.secondary,
+                    theme.textTheme.secondary,
+                    (w, s) => Text(w, textAlign: TextAlign.center, style: s),
                   ),
                 ),
               ),
@@ -1893,6 +1995,6 @@ class ClayStateView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<ClayState>('state', state))
-      ..add(StringProperty('title', title));
+      ..add(DiagnosticsProperty<Widget>('title', title));
   }
 }

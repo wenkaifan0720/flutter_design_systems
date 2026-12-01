@@ -50,13 +50,13 @@ class SteadyOverview extends StatelessWidget {
           runSpacing: ClaySpacing.medium,
           children: [
             ClayButton.filled(
-              'See Today',
               icon: const Icon(LucideIcons.sun),
               onPressed: () => SteadyFrame.of(context).go(SteadyPlace.today),
+              child: Text('See Today'),
             ),
             ClayButton(
-              'Habits',
               onPressed: () => SteadyFrame.of(context).go(SteadyPlace.habits),
+              child: Text('Habits'),
             ),
           ],
         ),
@@ -93,11 +93,11 @@ class SteadyOverview extends StatelessWidget {
         if (parts.isNotEmpty) ...[
           const SizedBox(height: ClaySpacing.huge),
           ClayGroup(
-            header: 'Every part',
+            header: Text('Every part'),
             children: [
               for (final p in parts)
                 ClayListTile(
-                  title: p.title,
+                  title: Text(p.title),
                   onTap: () =>
                       SteadyFrame.of(context).push(p.build(theme.brightness)),
                 ),
@@ -150,8 +150,8 @@ class _StillState extends State<_Still> {
                 Expanded(
                   child: ClaySegmentedButton<String>(
                     segments: const [
-                      ClaySegment(value: 'week', label: 'Week'),
-                      ClaySegment(value: 'month', label: 'Month'),
+                      ClaySegment(value: 'week', label: Text('Week')),
+                      ClaySegment(value: 'month', label: Text('Month')),
                     ],
                     selected: _range,
                     expanded: true,
@@ -168,8 +168,8 @@ class _StillState extends State<_Still> {
                 tint: ClayTint.sky,
                 child: Icon(LucideIcons.droplets),
               ),
-              title: 'Drink water',
-              subtitle: '5 of 8 glasses',
+              title: Text('Drink water'),
+              subtitle: Text('5 of 8 glasses'),
               showChevron: false,
               checked: _water,
               onTap: () => setState(() => _water = !_water),
@@ -187,8 +187,8 @@ class _StillState extends State<_Still> {
                 tint: ClayTint.mint,
                 child: Icon(LucideIcons.footprints),
               ),
-              title: 'Morning walk',
-              subtitle: '20 minutes',
+              title: Text('Morning walk'),
+              subtitle: Text('20 minutes'),
               showChevron: false,
               checked: _walk,
               onTap: () => setState(() => _walk = !_walk),
@@ -202,7 +202,7 @@ class _StillState extends State<_Still> {
           ),
           MergeSemantics(
             child: ClayListTile(
-              title: 'Remind me',
+              title: Text('Remind me'),
               showChevron: false,
               toggled: _remind,
               onTap: () => setState(() => _remind = !_remind),
@@ -368,11 +368,11 @@ class _OwnCorners extends StatelessWidget {
           ),
           const SizedBox(height: ClaySpacing.roomy),
           ClayButton(
-            'Start a habit',
             onPressed: () => SteadyFrame.of(context).go(SteadyPlace.habits),
             style: const ClayStyle(
               corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
             ),
+            child: Text('Start a habit'),
           ),
         ],
       ),

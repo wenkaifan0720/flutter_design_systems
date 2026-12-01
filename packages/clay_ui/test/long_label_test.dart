@@ -49,7 +49,7 @@ void main() {
         await _app(
           tester,
           ClayGroup(
-            children: [ClayListTile(title: label, onTap: () {})],
+            children: [ClayListTile(title: Text(label), onTap: () {})],
           ),
           direction: direction,
         );
@@ -89,11 +89,11 @@ void main() {
           tester,
           ClayMenu(
             items: [
-              ClayMenuItem(label: label, onPressed: () {}),
-              ClayMenuItem(label: 'Rename', onPressed: () {}),
+              ClayMenuItem(label: Text(label), onPressed: () {}),
+              ClayMenuItem(label: const Text('Rename'), onPressed: () {}),
             ],
             builder: (context, toggle, open) =>
-                ClayButton.filled('More', onPressed: toggle),
+                ClayButton.filled(onPressed: toggle, child: const Text('More')),
           ),
           direction: direction,
         );
@@ -116,8 +116,8 @@ void main() {
             labelText: 'Sort by',
             value: 'new',
             items: [
-              const ClaySelectItem(value: 'new', label: 'Newest'),
-              ClaySelectItem(value: 'long', label: label),
+              const ClaySelectItem(value: 'new', label: Text('Newest')),
+              ClaySelectItem(value: 'long', label: Text(label)),
             ],
             onChanged: (_) {},
           ),
@@ -138,7 +138,11 @@ void main() {
         final semantics = tester.ensureSemantics();
         await _app(
           tester,
-          ClayTabBar(tabs: ['Open', label], selectedIndex: 0, onTap: (_) {}),
+          ClayTabBar(
+            tabs: [const Text('Open'), Text(label)],
+            selectedIndex: 0,
+            onTap: (_) {},
+          ),
           direction: direction,
         );
         expectLabelWhole(tester, find.byKey(_key), label, state: 'tab, $way');

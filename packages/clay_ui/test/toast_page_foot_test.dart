@@ -40,9 +40,12 @@ Future<GlobalKey> _page(
       ),
       home: ClayScreen(
         key: page,
-        topBar: const ClayTopBar(title: 'Task details'),
+        topBar: const ClayTopBar(title: Text('Task details')),
         footer: footer
-            ? ClayButton.filled('Save changes', onPressed: () {})
+            ? ClayButton.filled(
+                onPressed: () {},
+                child: const Text('Save changes'),
+              )
             : null,
         body: long
             ? Column(

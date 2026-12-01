@@ -14,6 +14,7 @@ import 'shared/menu.dart';
 import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// One item of a [ClayMenu], a [ClayContextMenu] or a menu bar's menu.
 @immutable
@@ -28,7 +29,7 @@ class ClayMenuItem {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// What it does; null shows it off.
   final VoidCallback? onPressed;
@@ -56,7 +57,7 @@ const double _menuMaxWidth = 320;
 /// stays down while the menu is open.
 ///
 /// ```dart
-/// ClayMenu(items: [ClayMenuItem(label: 'Edit', onPressed: () {})], builder: (context, toggle, open) => ClayIconButton(onPressed: toggle, icon: const Icon(IconData(0x2026)), tooltip: 'More'))
+/// ClayMenu(items: [ClayMenuItem(label: const Text('Edit'), onPressed: () {})], builder: (context, toggle, open) => ClayIconButton(onPressed: toggle, icon: const Icon(IconData(0x2026)), tooltip: 'More'))
 /// ```
 class ClayMenu extends StatelessWidget {
   /// A menu of [items] under [builder]'s key.
@@ -82,7 +83,10 @@ class ClayMenu extends StatelessWidget {
   /// Whether it lines up with the key's end rather than its start.
   final bool alignEnd;
 
-  /// This menu's own style, over [ClayThemeData.menuStyle].
+  /// This menu's own style, over [ClayThemeData.menuStyle]: `fill` the slab
+  /// its rows float on.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -97,8 +101,8 @@ class ClayMenu extends StatelessWidget {
         margin: ClaySpacing.small,
         matchAnchorWidth: false,
       ),
-      dampingRatio: ClayMotion.panelDamping,
-      stiffness: ClayMotion.panelStiffness,
+      dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
       anchorBuilder: (context, anchor) => Focus(
         canRequestFocus: false,
         skipTraversal: true,
@@ -165,7 +169,7 @@ class ClayMenu extends StatelessWidget {
 /// menu key on [child] floats [items] there on a slab of clay.
 ///
 /// ```dart
-/// ClayContextMenu(items: [ClayMenuItem(label: 'Pause', onPressed: () {})], child: const Text('Drink water'))
+/// ClayContextMenu(items: [ClayMenuItem(label: const Text('Pause'), onPressed: () {})], child: const Text('Drink water'))
 /// ```
 class ClayContextMenu extends StatelessWidget {
   /// [items] for a menu at the pointer over [child].
@@ -188,17 +192,19 @@ class ClayContextMenu extends StatelessWidget {
 
   /// This menu's own style, over [ClayThemeData.contextMenuStyle]: `fill`
   /// the slab its rows float on.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
   Widget build(BuildContext context) => RawContextMenu(
     semanticLabel: semanticLabel,
-    dampingRatio: ClayMotion.panelDamping,
-    stiffness: ClayMotion.panelStiffness,
+    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     menuChildren: [
       for (final item in items)
         RawMenuEntry(
-          label: item.label,
+          label: clayWordsOf(item.label) ?? '',
           onPressed: item.onPressed,
           shortcut: item.shortcut,
           isDestructiveAction: item.isDestructiveAction,
@@ -208,7 +214,7 @@ class ClayContextMenu extends StatelessWidget {
     itemBuilder: (context, entry, level, states) {
       final item = entry.data as ClayMenuItem?;
       return ClayMenuRow(
-        label: entry.label,
+        label: item?.label ?? Text(entry.label),
         leading: item?.icon,
         isDestructiveAction: entry.isDestructiveAction,
         states: states,
@@ -253,9 +259,14 @@ class _Card extends StatelessWidget {
     return SizedBox(
       width: width,
       child: ClaySurface(
-        face: clayMenuFace(theme).copyWith(
-          color: layered.fill,
-          radius: clayCornerRadius(theme, layered, RawCorner.large),
+        face: clayStyledFace(
+          clayMenuFace(theme).copyWith(
+            color: layered.fill,
+            radius: clayCornerRadius(theme, layered, RawCorner.large),
+          ),
+          theme,
+          layered,
+          RawCorner.large,
         ),
         child: Padding(
           padding:
@@ -278,7 +289,7 @@ class _Card extends StatelessWidget {
 /// tooltip on the key stays down while the popover is open.
 ///
 /// ```dart
-/// ClayPopover(builder: (context, toggle, open) => ClayButton('Streak', onPressed: toggle), content: (context, close) => const Text('Twelve days running'))
+/// ClayPopover(builder: (context, toggle, open) => ClayButton(onPressed: toggle, child: const Text('Streak')), content: (context, close) => const Text('Twelve days running'))
 /// ```
 class ClayPopover extends StatelessWidget {
   /// A popover of [content] beside [builder]'s key.
@@ -309,6 +320,9 @@ class ClayPopover extends StatelessWidget {
   final String? semanticLabel;
 
   /// This popover's own style, over [ClayThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `padding`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -320,8 +334,8 @@ class ClayPopover extends StatelessWidget {
       margin: ClaySpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: ClayMotion.panelDamping,
-    stiffness: ClayMotion.panelStiffness,
+    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => _Opened(
       open: anchor.isOpen,
       child: builder(context, anchor.toggle, anchor.isOpen),
@@ -349,7 +363,7 @@ class ClayPopover extends StatelessWidget {
 /// rests on it (or the keys are on it), holding [content].
 ///
 /// ```dart
-/// ClayHoverCard(content: (context) => const Text('Mia, 41-day streak'), child: ClayLink('Mia', onPressed: () {}))
+/// ClayHoverCard(content: (context) => const Text('Mia, 41-day streak'), child: ClayLink(const Text('Mia'), onPressed: () {}))
 /// ```
 class ClayHoverCard extends StatelessWidget {
   /// A card of [content] over [child].
@@ -375,6 +389,9 @@ class ClayHoverCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// This card's own style, over [ClayThemeData.popoverStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `shape`, `corners`, `padding`,
+  /// `textStyle`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -387,8 +404,8 @@ class ClayHoverCard extends StatelessWidget {
       margin: ClaySpacing.small,
       matchAnchorWidth: false,
     ),
-    dampingRatio: ClayMotion.panelDamping,
-    stiffness: ClayMotion.panelStiffness,
+    dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     anchorBuilder: (context, anchor) => child,
     overlayBuilder: (context, info) => ClayMenuReveal(
       info: info,
@@ -433,6 +450,8 @@ class ClayTooltip extends StatelessWidget {
   final Widget child;
 
   /// This tooltip's own style, over [ClayThemeData.tooltipStyle].
+  ///
+  /// Reads only `fill`, `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override

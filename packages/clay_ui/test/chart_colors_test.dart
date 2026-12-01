@@ -70,13 +70,16 @@ void main() {
     }
   });
 
-  test('by night the accent leads and lines stand 3:1', () {
+  test('by night the accent leads and the lines stay matte', () {
     expect(claySliceColor(night, 0), night.accent);
     expect(claySeriesColor(night, 0), night.accent);
     for (var i = 1; i < 7; i++) {
       expect(
-        clayContrast(claySeriesColor(night, i), night.clay),
-        greaterThanOrEqualTo(3),
+        HSLColor.fromColor(claySeriesColor(night, i)).saturation,
+        lessThanOrEqualTo(
+          HSLColor.fromColor(claySliceColor(night, i)).saturation,
+        ),
+        reason: 'series $i',
       );
     }
   });

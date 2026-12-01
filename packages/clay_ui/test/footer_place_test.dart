@@ -33,8 +33,11 @@ Future<void> _pump(
       home: ClayScreen(
         maxWidth: maxWidth,
         scroll: scroll,
-        topBar: const ClayTopBar(title: 'Add a book'),
-        footer: ClayButton.filled('Save book', onPressed: () {}),
+        topBar: const ClayTopBar(title: Text('Add a book')),
+        footer: ClayButton.filled(
+          onPressed: () {},
+          child: const Text('Save book'),
+        ),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: ClaySpacing.large,

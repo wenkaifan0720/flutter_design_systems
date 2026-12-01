@@ -27,8 +27,8 @@ Future<void> _show(
     children: [
       for (final (title, subtitle) in _books)
         ClayListTile(
-          title: title,
-          subtitle: subtitle,
+          title: Text(title),
+          subtitle: Text(subtitle),
           leading: const Icon(IconData(0xe000)),
           trailing: ClayIconButton.plain(
             onPressed: () {},

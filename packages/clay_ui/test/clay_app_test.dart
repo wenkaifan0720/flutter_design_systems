@@ -12,31 +12,34 @@ class _Books extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClayScreen(
-    topBar: const ClayTopBar(title: 'Books'),
+    topBar: const ClayTopBar(title: Text('Books')),
     body: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ClayButton(
-          'Open',
           onPressed: () => Navigator.of(context).pushNamed('/book'),
+          child: const Text('Open'),
         ),
         ClayButton(
-          'Remove',
           onPressed: () => showClayDialog<void>(
             context: context,
             builder: (context) => ClayDialog(
-              title: 'Remove it?',
+              title: const Text('Remove it?'),
               content: const Text('It leaves the shelf.'),
               actions: [
                 ClayDialogAction(
-                  label: 'Keep',
+                  label: const Text('Keep'),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
           ),
+          child: const Text('Remove'),
         ),
-        ClayButton('Save', onPressed: () => showClayToast(context, 'Saved')),
+        ClayButton(
+          onPressed: () => showClayToast(context, 'Saved'),
+          child: const Text('Save'),
+        ),
         ClayTextField(labelText: 'Title', onChanged: (_) {}),
       ],
     ),
@@ -50,7 +53,7 @@ Widget _app({Brightness? brightness, Locale? locale}) => ClayApp(
   routes: {
     '/': (_) => const _Books(),
     '/book': (_) => const ClayScreen(
-      topBar: ClayTopBar(title: 'Stoner'),
+      topBar: ClayTopBar(title: Text('Stoner')),
       body: Text('John Williams'),
     ),
   },

@@ -59,7 +59,9 @@ void main() {
     await t.pumpWidget(
       _host(
         ClaySegmentedButton<String>(
-          segments: [for (final v in _options) ClaySegment(value: v, label: v)],
+          segments: [
+            for (final v in _options) ClaySegment(value: v, label: Text(v)),
+          ],
           selected: 'Day',
           onChanged: (_) {},
         ),
@@ -84,7 +86,9 @@ void main() {
       await t.pumpWidget(
         _host(
           ClayToggleGroup<String>(
-            toggles: [for (final v in _options) ClayToggle(value: v, label: v)],
+            toggles: [
+              for (final v in _options) ClayToggle(value: v, label: Text(v)),
+            ],
             selected: const {'Day'},
             onSelectionChanged: (_) {},
             multiSelectionEnabled: multi,
@@ -106,7 +110,9 @@ void main() {
     await t.pumpWidget(
       _host(
         ClayToggleGroup<String>(
-          toggles: [for (final v in _options) ClayToggle(value: v, label: v)],
+          toggles: [
+            for (final v in _options) ClayToggle(value: v, label: Text(v)),
+          ],
           selected: const {'Day'},
           onSelectionChanged: (next) => told = next,
         ),
@@ -130,7 +136,13 @@ void main() {
         selected: on ? const {'In stock'} : const {},
       );
       await t.pumpWidget(
-        _host(ClayChip(label: 'In stock', selected: on, onSelected: (_) {})),
+        _host(
+          ClayChip(
+            label: const Text('In stock'),
+            selected: on,
+            onSelected: (_) {},
+          ),
+        ),
       );
       expect(_said(t, 'In stock'), want['In stock']);
       semantics.dispose();

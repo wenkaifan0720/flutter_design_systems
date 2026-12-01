@@ -15,8 +15,8 @@ class ClaySpring extends StatefulWidget {
     super.key,
     required this.target,
     required this.builder,
-    this.damping = ClayMotion.slideDamping,
-    this.stiffness = ClayMotion.slideStiffness,
+    this.damping,
+    this.stiffness,
   });
 
   /// Where the value is going.
@@ -25,11 +25,12 @@ class ClaySpring extends StatefulWidget {
   /// Builds the part at the moment's value.
   final Widget Function(BuildContext context, double value) builder;
 
-  /// The spring's damping ratio.
-  final double damping;
+  /// The spring's damping ratio; null: the theme's slide
+  /// ([ClayMotion.slide]).
+  final double? damping;
 
-  /// The spring's stiffness.
-  final double stiffness;
+  /// The spring's stiffness; null: the theme's slide ([ClayMotion.slide]).
+  final double? stiffness;
 
   @override
   State<ClaySpring> createState() => _ClaySpringState();
@@ -46,10 +47,13 @@ class _ClaySpringState extends State<ClaySpring>
   void didUpdateWidget(ClaySpring old) {
     super.didUpdateWidget(old);
     if (old.target != widget.target) {
+      final slide = ClayTheme.of(context).motion.slideSpring;
       _value.springTo(
         widget.target,
-        RawMotionPolicy.of(context)
-            .spatial(dampingRatio: widget.damping, stiffness: widget.stiffness),
+        RawMotionPolicy.of(context).spatial(
+          dampingRatio: widget.damping ?? slide.dampingRatio,
+          stiffness: widget.stiffness ?? slide.stiffness,
+        ),
       );
     }
   }

@@ -72,7 +72,7 @@ class SteadySettings extends StatelessWidget {
     );
     final you = <Widget>[
       ClayGroup(
-        header: 'Appearance',
+        header: Text('Appearance'),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -85,15 +85,18 @@ class SteadySettings extends StatelessWidget {
               segments: const [
                 ClaySegment(
                   value: SteadyAppearance.light,
-                  label: 'Light',
+                  label: Text('Light'),
                   icon: Icon(LucideIcons.sun),
                 ),
                 ClaySegment(
                   value: SteadyAppearance.dark,
-                  label: 'Dark',
+                  label: Text('Dark'),
                   icon: Icon(LucideIcons.moon),
                 ),
-                ClaySegment(value: SteadyAppearance.system, label: 'Auto'),
+                ClaySegment(
+                  value: SteadyAppearance.system,
+                  label: Text('Auto'),
+                ),
               ],
               selected: prefs.appearance,
               expanded: true,
@@ -102,8 +105,8 @@ class SteadySettings extends StatelessWidget {
             ),
           ),
           ClayListTile(
-            title: 'Compact rows',
-            subtitle: 'More on screen at once',
+            title: Text('Compact rows'),
+            subtitle: Text('More on screen at once'),
             trailing: ClaySwitch(
               value: prefs.density == ClayDensity.compact,
               onChanged: (on) => prefs.update(
@@ -114,7 +117,7 @@ class SteadySettings extends StatelessWidget {
             ),
           ),
           ClayListTile(
-            title: 'Right to left',
+            title: Text('Right to left'),
             trailing: ClaySwitch(
               value: prefs.direction == TextDirection.rtl,
               onChanged: (on) => prefs.update(
@@ -127,15 +130,15 @@ class SteadySettings extends StatelessWidget {
       ),
       steadyGroupGap,
       ClayGroup(
-        header: 'Units',
+        header: Text('Units'),
         children: [
           ClayListTile(
-            title: 'Water',
+            title: Text('Water'),
             trailing: ClaySegmentedButton<String>(
               segments: const [
-                ClaySegment(value: 'glasses', label: 'Glasses'),
-                ClaySegment(value: 'ml', label: 'ml'),
-                ClaySegment(value: 'oz', label: 'oz'),
+                ClaySegment(value: 'glasses', label: Text('Glasses')),
+                ClaySegment(value: 'ml', label: Text('ml')),
+                ClaySegment(value: 'oz', label: Text('oz')),
               ],
               selected: prefs.water,
               expanded: false,
@@ -144,11 +147,11 @@ class SteadySettings extends StatelessWidget {
             ),
           ),
           ClayListTile(
-            title: 'Distance',
+            title: Text('Distance'),
             trailing: ClaySegmentedButton<String>(
               segments: const [
-                ClaySegment(value: 'km', label: 'km'),
-                ClaySegment(value: 'mi', label: 'mi'),
+                ClaySegment(value: 'km', label: Text('km')),
+                ClaySegment(value: 'mi', label: Text('mi')),
               ],
               selected: prefs.distance,
               expanded: false,
@@ -157,12 +160,12 @@ class SteadySettings extends StatelessWidget {
             ),
           ),
           ClayListTile(
-            title: 'Week starts on',
+            title: Text('Week starts on'),
             trailing: ClaySegmentedButton<String>(
               segments: const [
-                ClaySegment(value: 'mon', label: 'Mon'),
-                ClaySegment(value: 'sat', label: 'Sat'),
-                ClaySegment(value: 'sun', label: 'Sun'),
+                ClaySegment(value: 'mon', label: Text('Mon')),
+                ClaySegment(value: 'sat', label: Text('Sat')),
+                ClaySegment(value: 'sun', label: Text('Sun')),
               ],
               selected: prefs.weekStart,
               expanded: false,
@@ -175,12 +178,12 @@ class SteadySettings extends StatelessWidget {
     ];
     final rest = <Widget>[
       ClayGroup(
-        header: 'Reminders',
-        footer: 'Each habit can also remind you at its own time.',
+        header: Text('Reminders'),
+        footer: Text('Each habit can also remind you at its own time.'),
         children: [
           ClayListTile(
-            title: 'Morning check-in',
-            subtitle: 'At 8:00',
+            title: Text('Morning check-in'),
+            subtitle: Text('At 8:00'),
             trailing: ClaySwitch(
               value: prefs.checkIn,
               onChanged: (v) => prefs.update((p) => p.checkIn = v),
@@ -188,8 +191,8 @@ class SteadySettings extends StatelessWidget {
             ),
           ),
           ClayListTile(
-            title: 'Streak at risk',
-            subtitle: 'At 20:00 if a habit is open',
+            title: Text('Streak at risk'),
+            subtitle: Text('At 20:00 if a habit is open'),
             trailing: ClaySwitch(
               value: prefs.streakAtRisk,
               onChanged: (v) => prefs.update((p) => p.streakAtRisk = v),
@@ -197,7 +200,7 @@ class SteadySettings extends StatelessWidget {
             ),
           ),
           ClayListTile(
-            title: 'Weekly summary',
+            title: Text('Weekly summary'),
             trailing: ClaySwitch(
               value: prefs.weekly,
               onChanged: (v) => prefs.update((p) => p.weekly = v),
@@ -205,7 +208,7 @@ class SteadySettings extends StatelessWidget {
             ),
           ),
           ClayListTile(
-            title: 'Sounds',
+            title: Text('Sounds'),
             trailing: ClaySwitch(
               value: prefs.sounds,
               onChanged: (v) => prefs.update((p) => p.sounds = v),
@@ -216,22 +219,22 @@ class SteadySettings extends StatelessWidget {
       ),
       steadyGroupGap,
       ClayGroup(
-        header: 'Data',
+        header: Text('Data'),
         children: [
-          ClayListTile(title: 'Export history', onTap: () {}),
+          ClayListTile(title: Text('Export history'), onTap: () {}),
           ClayListTile(
-            title: 'Archived habits',
+            title: Text('Archived habits'),
             trailingText: '2',
             onTap: () {},
           ),
-          const ClayListTile(title: 'Version', trailingText: '2.4.0'),
+          const ClayListTile(title: Text('Version'), trailingText: '2.4.0'),
         ],
       ),
     ];
     final signOut = ClayGroup(
       children: [
         ClayListTile(
-          title: 'Sign out',
+          title: Text('Sign out'),
           leading: const Icon(LucideIcons.logOut),
           isDestructiveAction: true,
           showChevron: false,

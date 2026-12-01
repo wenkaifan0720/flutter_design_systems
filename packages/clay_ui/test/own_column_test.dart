@@ -33,14 +33,20 @@ void main() {
               textDirection: direction,
               child: ClayScaffold(
                 destinations: const [
-                  ClayDestination(icon: Icon(IconData(0xe000)), label: 'Books'),
-                  ClayDestination(icon: Icon(IconData(0xe001)), label: 'Add'),
+                  ClayDestination(
+                    icon: Icon(IconData(0xe000)),
+                    label: Text('Books'),
+                  ),
+                  ClayDestination(
+                    icon: Icon(IconData(0xe001)),
+                    label: Text('Add'),
+                  ),
                 ],
                 onDestinationSelected: (_) {},
                 body: ClayScreen(
                   maxWidth: ClayMetrics.readingWidth,
                   topBar: ClayTopBar(
-                    title: _title,
+                    title: const Text(_title),
                     large: true,
                     onBack: () {},
                     actions: [
@@ -53,9 +59,12 @@ void main() {
                     bottom: const SizedBox(key: _under, height: 8),
                   ),
                   body: const ClayGroup(
-                    children: [ClayListTile(title: 'George Eliot')],
+                    children: [ClayListTile(title: Text('George Eliot'))],
                   ),
-                  footer: ClayButton.filled('Save', onPressed: () {}),
+                  footer: ClayButton.filled(
+                    onPressed: () {},
+                    child: const Text('Save'),
+                  ),
                 ),
               ),
             ),
@@ -132,8 +141,8 @@ void main() {
         builder: (context, app) =>
             ClayTheme(data: ClayThemeData.clay(Brightness.light), child: app!),
         home: const ClayScreen(
-          topBar: ClayTopBar(title: 'Books'),
-          body: ClayGroup(children: [ClayListTile(title: 'Middlemarch')]),
+          topBar: ClayTopBar(title: Text('Books')),
+          body: ClayGroup(children: [ClayListTile(title: Text('Middlemarch'))]),
         ),
       ),
     );

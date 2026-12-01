@@ -9,23 +9,23 @@ import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute, PageTransitionsTheme, ThemeData;
 
 const _places = [
-  ClayDestination(icon: Icon(IconData(0xe000)), label: 'Books'),
-  ClayDestination(icon: Icon(IconData(0xe001)), label: 'Add'),
-  ClayDestination(icon: Icon(IconData(0xe002)), label: 'Settings'),
+  ClayDestination(icon: Icon(IconData(0xe000)), label: Text('Books')),
+  ClayDestination(icon: Icon(IconData(0xe001)), label: Text('Add')),
+  ClayDestination(icon: Icon(IconData(0xe002)), label: Text('Settings')),
 ];
 
 Widget _detail(BuildContext listContext) => Builder(
   builder: (context) => ClayScreen(
     topBar: ClayTopBar(
-      title: 'Middlemarch',
+      title: const Text('Middlemarch'),
       onBack: () => Navigator.of(context).pop(),
     ),
     body: ClayButton(
-      'Save',
       onPressed: () {
         Navigator.of(context).pop();
         showClayToast(listContext, 'Saved');
       },
+      child: const Text('Save'),
     ),
   ),
 );
@@ -47,18 +47,18 @@ Widget _app({Widget? body}) => MaterialApp(
         body ??
         Builder(
           builder: (context) => ClayScreen(
-            topBar: const ClayTopBar(title: 'Books'),
+            topBar: const ClayTopBar(title: Text('Books')),
             body: Column(
               children: [
                 ClayButton(
-                  'Open',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => _detail(context)),
                   ),
+                  child: const Text('Open'),
                 ),
                 ClayButton(
-                  'Delete',
                   onPressed: () => showClayToast(context, 'Deleted'),
+                  child: const Text('Delete'),
                 ),
               ],
             ),
@@ -149,7 +149,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         body: ClayScreen(
-          topBar: const ClayTopBar(title: 'Add'),
+          topBar: const ClayTopBar(title: Text('Add')),
           body: Column(children: [const SizedBox(height: 340), picker]),
         ),
       ),

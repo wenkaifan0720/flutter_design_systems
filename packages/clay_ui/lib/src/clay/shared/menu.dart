@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import '../fonts.dart';
 import '../surface.dart';
 import '../theme.dart';
+import 'slot.dart';
 
 /// The equal inset every row keeps from the panel's edges, all round: with
 /// a row's own inset, its words start where a field's do.
@@ -35,7 +36,7 @@ class ClayMenuEntry<T> {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// A glyph before the words.
   final Widget? leading;
@@ -83,7 +84,10 @@ class ClayMenuList<T> extends StatefulWidget {
   /// marks none.
   final bool hasChosen;
 
-  /// The panel's own style.
+  /// The panel's own style, over [ClayThemeData.menuStyle]: `fill` the slab
+  /// its rows float on.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -100,7 +104,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
 
   List<FocusNode> _make() => [
     for (final e in widget.entries)
-      FocusNode(debugLabel: 'ClayMenu ${e.label}'),
+      FocusNode(debugLabel: 'ClayMenu ${clayWordsOf(e.label)}'),
   ];
 
   @override
@@ -133,10 +137,11 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final night = c.brightness == Brightness.dark;
     // The menu floats a shade lighter than the clay at night, so it stands
-    // off the page it covers without a glow.
-    final panel = night ? Color.lerp(c.clay, c.light, 0.06)! : c.clay;
+    // off the page it covers without a glow ([clayMenuFace]); an app's fill
+    // tints it as a context menu's.
+    final face = clayMenuFace(theme);
+    final fill = RawStyleOf([widget.style, theme.menuStyle], const {}).fill;
     final rows = widget.entries.length;
     final fullHeight = rows * widget.rowHeight + 2 * clayMenuInset;
     final cap = math.max(
@@ -153,11 +158,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
         return KeyEventResult.ignored;
       },
       child: ClaySurface(
-        face: ClayFace.floating(
-          c,
-          color: panel,
-          radius: clayMenuRadius(ClayTheme.of(context)),
-        ),
+        face: fill == null ? face : face.tinted(c, fill),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: math.min(fullHeight, cap)),
           child: MouseRegion(
@@ -191,8 +192,8 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
         autofocus: isChosen,
         selected: isChosen,
         semanticSelected: widget.hasChosen ? isChosen : null,
-        semanticLabel: e.label,
-        excludeSemantics: true,
+        semanticLabel: clayWordsOf(e.label),
+        excludeSemantics: clayWordsOf(e.label) != null,
         builder: (context, states, _) {
           final focused = states.contains(WidgetState.focused);
           final lit =
@@ -204,16 +205,14 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
             radius: clayMenuRadius(ClayTheme.of(context)) - clayMenuInset,
           );
           final show = lit || pressed;
-          // The chosen row's accent words stay 4.5:1 on the well that comes
-          // up under the pointer or the keys.
+          // The chosen row's accent words, on the well that comes up under
+          // the pointer or the keys ([ClayColors.wellAccentInk]).
           final words = !e.enabled
               ? c.inkDisabled
               : e.isDestructiveAction
               ? c.dangerInk
               : isChosen
-              ? (show
-                    ? RawPalette.readableTone(c.accentInk, on: [well.color])
-                    : c.accentInk)
+              ? (show ? c.wellAccentInk : c.accentInk)
               : c.ink;
           final weight = isChosen ? FontWeight.w600 : FontWeight.w400;
           return SizedBox(
@@ -241,18 +240,25 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
                       const SizedBox(width: ClaySpacing.medium),
                     ],
                     Expanded(
-                      child: RawCapCenter(
-                        capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                        child: Text(
-                          e.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.body.copyWith(
-                            color: words,
-                            fontWeight: weight,
-                            fontVariations: clayWeight(weight),
+                      child: claySlot(
+                        e.label,
+                        theme.textTheme.body.copyWith(
+                          color: words,
+                          fontWeight: weight,
+                          fontVariations: clayWeight(weight),
+                        ),
+                        (w, s) => RawCapCenter(
+                          capHeightFactor: ClayTheme.of(context)
+                              .capHeightFactor,
+                          child: Text(
+                            w,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: s,
                           ),
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (isChosen) ...[
@@ -371,7 +377,7 @@ class ClayMenuRow extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// The row's states (lit when focused or hovered, pressed, disabled).
   final Set<WidgetState> states;
@@ -407,20 +413,20 @@ class ClayMenuRow extends StatelessWidget {
       c,
       radius: clayMenuRadius(ClayTheme.of(context)) - clayMenuInset,
     );
-    // Chosen words stay 4.5:1 on the well that comes up under the pointer
-    // or the keys.
+    // Chosen words on the well that comes up under the pointer or the keys
+    // ([ClayColors.wellAccentInk]).
     final words = disabled
         ? c.inkDisabled
         : isDestructiveAction
         ? c.dangerInk
         : chosen
-        ? (show
-              ? RawPalette.readableTone(c.accentInk, on: [well.color])
-              : c.accentInk)
+        ? (show ? c.wellAccentInk : c.accentInk)
         : c.ink;
     final weight = chosen ? FontWeight.w600 : FontWeight.w400;
     return SizedBox(
-      height: height ?? theme.density.height(ClayMetrics.controlHeight - 4),
+      height:
+          height ??
+          theme.density.height(ClayMetrics.controlHeight - 4, least: 16),
       child: AnimatedClaySurface(
         face: well.copyWith(
           color: show ? null : well.color.withValues(alpha: 0),
@@ -440,18 +446,24 @@ class ClayMenuRow extends StatelessWidget {
                 const SizedBox(width: ClaySpacing.medium),
               ],
               Expanded(
-                child: RawCapCenter(
-                  capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.body.copyWith(
-                      color: words,
-                      fontWeight: weight,
-                      fontVariations: clayWeight(weight),
+                child: claySlot(
+                  label,
+                  theme.textTheme.body.copyWith(
+                    color: words,
+                    fontWeight: weight,
+                    fontVariations: clayWeight(weight),
+                  ),
+                  (w, s) => RawCapCenter(
+                    capHeightFactor: ClayTheme.of(context).capHeightFactor,
+                    child: Text(
+                      w,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: s,
                     ),
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (trailing != null) ...[

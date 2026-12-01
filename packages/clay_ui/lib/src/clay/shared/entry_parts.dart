@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../text_field.dart' show ClayFieldLabel;
 import '../theme.dart';
+import 'slot.dart';
 
 /// The well a field is typed in, for its [states] (focused, disabled,
 /// error): the text field's own, coloured by [fill] and rimmed by [edge]
@@ -69,6 +70,7 @@ class ClayEntryText extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     this.hintText,
+    this.hint,
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
@@ -95,6 +97,9 @@ class ClayEntryText extends StatelessWidget {
 
   /// What the empty field says.
   final String? hintText;
+
+  /// The hint in the empty field, as a widget. Used over [hintText].
+  final Widget? hint;
 
   /// Each change of the words.
   final ValueChanged<String>? onChanged;
@@ -167,24 +172,29 @@ class ClayEntryText extends StatelessWidget {
       child: RawTextEntryBox(
         minHeight: minHeight ?? theme.controlHeight,
         controller: controller,
-        hint: hintText == null
-            ? null
-            : Text(
-                hintText!,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: textAlign,
-                style: words.copyWith(
-                  color: enabled ? c.inkSecondary : c.inkDisabled,
-                ),
-              ),
+        hint: switch (hint ?? (hintText == null ? null : Text(hintText!))) {
+          final shown? => claySlot(
+            shown,
+            words.copyWith(color: enabled ? c.inkSecondary : c.inkDisabled),
+            (w, s) => Text(
+              w,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: textAlign,
+              style: s,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          null => null,
+        },
         // One node, the field's own size, as the text field's: its name
         // and its text together, never spread onto what holds it (a list's
         // header below).
         child: _merged(
           Semantics(
             label: semanticLabel,
-            hint: hintText,
+            hint: hintText ?? clayWordsOf(hint),
             child: Material(
               type: MaterialType.transparency,
               child: TextField(
@@ -353,8 +363,11 @@ class ClayFieldDecorator extends StatelessWidget {
     super.key,
     required this.child,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.enabled = true,
     this.focusNode,
     this.end,
@@ -367,12 +380,21 @@ class ClayFieldDecorator extends StatelessWidget {
   /// The label above the field.
   final String? labelText;
 
+  /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
+  final Widget? label;
+
   /// Help under the field.
   final String? helperText;
+
+  /// Help under the field, as a widget. Used over [helperText].
+  final Widget? helper;
 
   /// What is wrong, under the field in the danger ink; it replaces
   /// [helperText].
   final String? errorText;
+
+  /// What is wrong, as a widget, in the danger ink; it replaces the help. Used over [errorText].
+  final Widget? error;
 
   /// Whether the field takes input.
   final bool enabled;
@@ -386,23 +408,32 @@ class ClayFieldDecorator extends StatelessWidget {
   /// The words' own style under the field, over
   /// [ClayThemeData.fieldMessageStyle]: `foreground` the help (an error keeps
   /// the danger ink), `textStyle` their face.
+  ///
+  /// Reads only `foreground` and `textStyle`.
   final ClayStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
+    final labelWords = labelText ?? clayWordsOf(label);
     return RawInputDecorator(
-      labelText: labelText,
-      helperText: helperText,
-      errorText: errorText,
+      labelText: labelWords,
+      helperText: helperText ?? clayWordsOf(helper),
+      errorText: errorText ?? clayWordsOf(error),
+      isError: error != null,
       enabled: enabled,
       focusNode: focusNode,
       builder: (context, parts) {
-        final words = parts.error ?? parts.helper;
+        // Words given as a Text go through the decorator (a screen reader
+        // hears them); any other widget is drawn as given.
+        final errorShown = clayFieldWords(error, parts.error);
+        final words =
+            errorShown ??
+            (errorText == null ? clayFieldWords(helper, parts.helper) : null);
         Widget? message;
         if (words != null) {
-          final error = parts.error != null;
+          final error = errorShown != null;
           final layered = RawStyleOf(
             [style, theme.fieldMessageStyle],
             {if (error) WidgetState.error},
@@ -428,10 +459,9 @@ class ClayFieldDecorator extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (labelText != null)
-              ExcludeSemantics(
-                child: ClayFieldLabel(labelText!, enabled: enabled),
-              ),
+            if (label ?? (labelText == null ? null : Text(labelText!))
+                case final shown?)
+              ExcludeSemantics(child: ClayFieldLabel(shown, enabled: enabled)),
             parts.control,
             if (end == null)
               ?message
@@ -455,8 +485,11 @@ class ClayFieldDecorator extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }

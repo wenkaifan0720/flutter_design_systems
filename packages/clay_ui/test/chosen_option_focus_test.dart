@@ -26,7 +26,7 @@ void main() {
     final select = ClaySelect<int>(
       items: [
         for (var i = 1; i <= 12; i++)
-          ClaySelectItem(value: i, label: 'Every $i days'),
+          ClaySelectItem(value: i, label: Text('Every $i days')),
       ],
       value: 9,
       onChanged: (_) {},

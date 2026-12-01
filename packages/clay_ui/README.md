@@ -31,8 +31,8 @@ import 'package:clay_ui/clay_ui.dart';
 void main() => runApp(
   const ClayApp(
     home: ClayScreen(
-      topBar: ClayTopBar(title: 'Books'),
-      body: ClayGroup(children: [ClayListTile(title: 'Stoner')]),
+      topBar: ClayTopBar(title: Text('Books')),
+      body: ClayGroup(children: [ClayListTile(title: Text('Stoner'))]),
     ),
   ),
 );
@@ -65,9 +65,10 @@ Clay ships one palette, its own, by day and by night: white clay on a pale lilac
 (`ClayColors.light`, `ClayColors.dark`, `ClayThemeData.clay(brightness)`). `ClayApp` and `ClayHost` take it when given
 no theme or palette.
 
-- **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds Clay round one colour: the key keeps the
-  brand's colour wherever Clay's dark or light words read on it at 4.5:1, its text ink and focus rim move to the
-  nearest tones that keep AA, and icon tiles take the pastel nearest its hue (`ClayColors.paletteTint`).
+- **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds Clay round one colour: the key is the
+  brand's colour as given, with Clay's dark or light words on it, whichever stands further; its text ink and focus rim
+  are its hue at the tone of Clay's own accent ink, and icon tiles take the pastel nearest its hue
+  (`ClayColors.paletteTint`).
 - **Every colour your own.** Start from `ClayColors.light()` or `ClayColors.dark()` (Clay's danger, success and
   pastels) and `copyWith` the ground, the clay, the well, the inks and the key; `ClayThemeData(colors:)` wears them.
 - **A palette menu.** `ClayThemeData.defaultPalette` is Clay's own as a `RawNamedPalette` (an `id` to store, a
@@ -90,13 +91,16 @@ final app = ClayApp(
 );
 ```
 
-**Checking it.** Pump a page in your palette, by day and by night, and run ui_core_test's checks over it:
-`meetsGuideline(contrastFloorGuideline)` for every word and icon against what it sits on, and `DesignToneCheck` for
-status tones that stand apart. clay_ui's own suite runs them over Clay's palette and five more built this way, which
-the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) gives as code to copy (mint,
-sky, butter, peach and lavender).
+**Checking it.** Pump a page in your palette, by day and by night, and look at it: the words, the chosen rows and the
+tags. ui_core_test's `DesignToneCheck` tells whether status tones stand apart; clay_ui's own suite runs it over Clay's
+palette and five more built this way, which the [docs
+site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) gives as code to copy (mint, sky, butter,
+peach and lavender).
 
 ## Make it yours
+
+Every value Clay draws is open. The theme carries the look's signature, each part's theme slot and `style:` carry
+the rest, and a widget goes wherever words do. Left alone, Clay draws as it always has.
 
 - **Light and dark.** `ClayApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
   pins it. A change of brightness or palette moves across, as a Material app's theme change does.
@@ -106,22 +110,274 @@ sky, butter, peach and lavender).
 - **Density.** `ClayDensity.standard` (the look's own, the tallest controls), `.comfortable` (one step in) and
   `.compact` (two steps in); left null, a palette's theme follows the platform, not the window's width: compact on
   macOS, Windows and Linux (a browser on one included), standard on Android and iOS.
-- **Corners and depth.** `ClayThemeData.shapeScheme` is the one source of Clay's corners and relief: bars the extra
-  small step (6, held to 4 to 8), a checkbox and a tag the small (9, 6 to 12), controls the medium (16, 12 to 20),
-  groups, cards and menus the large (24, 18 to 30), dialogs and sheets the extra large (32, 24 to 40); balls, pills
-  and the dock's destinations stay round. `depth` (1, held to 0.75 to 1.5) scales how far a part stands above the
-  ground and how far a press sinks it. A value past its band is held at its end (a debug build says so); the
-  continuous corner style is fixed, and there is no stroke. A style's `corners` takes one step on every corner
-  (`RawCorners.all`), never square; Clay rounds evenly, so corners that differ are set aside, and a style's `shape`
-  wins as given.
-- **Typeface.** `ClayThemeData.from(fontFamily:)` sets another face; give its cap height over its size in
-  `capHeightFactor:` (Rubik's is 0.70) so labels stay centred on their pills.
+- **Corners and depth.** `ClayThemeData.shapeScheme` is the one source of Clay's corners and relief, drawn as given:
+  bars take the extra small step (6), a checkbox and a tag the small (9), controls the medium (16), groups, cards and
+  menus the large (24), dialogs and sheets the extra large (32). Its corner `style` cuts every piece of clay: Clay's
+  continuous corner, or `RawCornerStyle.round`, `.bevel`, `.notch`, `.step` or `.concave`; balls, pills, the dock's
+  destinations and anything round end to end stay round whatever the style. `depth` (1) scales how far a part stands
+  above the ground and how far a press sinks it. A style's `corners` takes a step per corner (square included), its
+  `shape` is drawn as given, and `ClayCornerClip` cuts what you put inside a slab or a well to the same outline.
+- **Relief.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`, each a factor of Clay's own (1): the light
+  inside a part's lit edge, the shade inside its far edge, the shadow it casts and how soft all three fall.
+- **Sheen.** `sheen: ClaySheen.satin` (Clay's soft light, the default), `.matte` (chalky: the light spreads wide
+  and dim) or `.gloss` (glazed: a bright streak across the lit side; `ClaySheen(kind:, strength:)` sets how bright).
+- **Shadow tint.** `shadowTint: ClayShadowTint.ofFill` (each shadow in its part's own hue, the default), `.neutral`
+  (a grey as deep) or `ClayShadowTint.color(color)`.
+- **Light.** `light: ClayLight.topStart` (the default, mirrored right to left), `.top` (straight down: the lit band
+  runs along the top) or `.topEnd`.
+- **Press.** `press: ClayPress.sink` (a pressed part sinks into the ground and dents, the default), `.squash` (it
+  shrinks a little where it stands) or `.none` (only its colours answer).
+- **Edge.** `edge:` a `BorderSide` drawn inside every piece of clay; none by default, as Clay draws no lines.
+- **Colours.** Every colour is `ClayColors`'s, drawn as given. Clay's own palettes also set a few tones for what
+  they sit on (`chosenInkSecondary`, `risenInkSecondary`, `inkQuiet`, `wellAccentInk`, `tagInks`); a palette of
+  your own takes its base colours for them unless you give them, and a `copyWith` that changes what they sit on lets
+  them go.
+- **Typeface.** `typeface:` on `ClayThemeData` (and `ClayThemeData.from`, `.clay`, `.light` and `.dark`) takes ui_core's
+  `RawTypeface(family:, package:, fallback:, capHeight:)`; `ClayThemeData.rubik` is the look's own. Give the family's
+  `capHeight` (its capitals as a share of its size) so labels stay centred on their pills; left null, ui_core's table of
+  known families gives it, else Rubik's.
+- **Glyphs.** `glyphs:` holds every glyph the parts draw by role: back, close, the chevrons, check, search, clear,
+  calendar, the sort arrows, a notice's tone, and Clay's own `ClayGlyph` roles (pull, date range, attach, file, image,
+  empty, offline). `ClayThemeData.lucide` is the default; `ClayThemeData.lucide.merge(RawGlyphs.icons({RawGlyph.close:
+  myClose}))` swaps one.
+- **Motion.** `motion: ClayMotion(press:, lift:, slide:, color:, panel:)`: how a press, a lift, a thumb or selection, a
+  change of colour and a panel move, each a `RawMotion` (`RawMotion.spring`, `.timed` or `.none`). `ClayMotion.off`
+  stills every part. Reduce Motion is honoured either way.
+- **Your own values.** `extensions: RawThemeExtensions([BrandGlow(...)])` carries an app's own typed values (a
+  `RawThemeExtension` each) beside the theme, blended with it on a change of brightness; read one with
+  `ClayTheme.of(context).extension<BrandGlow>()`.
+
+- **Words as widgets.** Every label, title and message takes a widget. A `Text` is drawn in Clay's type, centred on
+  its pill; any other widget (a `Row` with an icon, a `Text.rich`) is laid out as given, in the part's text style and
+  icon colour. Fields take `label:`, `hint:`, `helper:` and `error:` widgets beside their `labelText:`-style
+  strings; a data table's `cellBuilder:`, a table's `cellBuilder:` and a tree's `itemBuilder:` draw cells and items
+  as any widget. A screen reader reads a `Text`'s words; give any other widget the part's `semanticLabel` where it
+  has one.
+- **Tap targets.** `ClayThemeData(tapTargets:)`, 40 by 40 for a finger and 24 by 24 for a pointer by default.
 - **One part, or one subtree.** Every part takes a `style:` (`ClayStyle`) over its part theme in `ClayThemeData`;
-  `ClayTheme.of(context)` reads the theme in scope. `ClaySurface` with `ClayFace` (and `AnimatedClaySurface`,
-  `ClayWell`) draws parts of your own in the same clay.
+  `ClayTheme.of(context)` reads the theme in scope. A part's style reaches its clay: `shape`, `corners`, `side`, `depth`
+  (0 lies flat, 1 as drawn, below 0 a well) and `shadows` (cast in place of the clay's own); the keys and the icon
+  button read `mouseCursor`, `minimumSize`, `maximumSize`, `fixedSize`, `alignment` and `tapTargetSize` too.
+  `ClayButton.styleFrom(fill:, foreground:, depth:, shadows:, shape:, ...)` makes a style from single values; its
+  colours hold in every state, as Clay answers a press with its relief. `ClaySurface` with `ClayFace` (and
+  `AnimatedClaySurface`, `ClayWell`) draws parts of your own in the same clay, under the theme's signature.
 - **Pages.** Under `ClayApp` every route takes Clay's page change, each platform's (the iOS swipe back included);
   push a page of your own with `ClayPageRoute(builder:)`. Under a `MaterialApp`, give it `theme:
   ThemeData(pageTransitionsTheme: PageTransitionsTheme(builders: clayPageTransitions))`.
+
+### Five presets
+
+Five starting points, written with the API above alone; the example app carries them in
+`example/lib/presets/clay_presets.dart`. Each is a style and its own colours by day and by night. The style is
+everything but the colours (corners, relief, sheen, light, press, type, density), so
+`toyStyle(ClayThemeData.from(accent: brand).colors)` puts Puffy toy in a brand's colours. Copy the one nearest your
+brand and change what you like.
+
+**Matte stone.** A calm tool: chalky matte pieces in a low relief with grey shadows, tighter corners, compact controls.
+
+```dart
+/// Matte stone: chalky matte pieces, a low relief with grey shadows,
+/// tighter corners and compact controls.
+ClayThemeData stoneStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  density: ClayDensity.compact,
+  shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(
+    depth: 0.6,
+    corners: ClayThemeData.defaultShapeScheme.corners.scaled(0.8),
+  ),
+  sheen: ClaySheen.matte,
+  shadowTint: ClayShadowTint.neutral,
+  relief: const ClayRelief(light: 0.7, shade: 0.8, shadow: 0.7),
+);
+
+/// Matte stone's colours: a slate key on a warm grey stone ground, pieces a
+/// shade lighter.
+ClayColors stoneColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: night ? const Color(0xFF8FA6BF) : const Color(0xFF4A6178),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF1E1C1A) : const Color(0xFFE4E0D9),
+    groundShade: night ? const Color(0xFF080706) : const Color(0xFF6E655A),
+    clay: night ? const Color(0xFF2F2C29) : const Color(0xFFF1EEE9),
+    clayShade: night ? const Color(0xFF0C0B0A) : const Color(0xFF746A5E),
+    well: night ? const Color(0xFF161513) : const Color(0xFFD9D4CC),
+    ink: night ? const Color(0xFFF1EDE7) : const Color(0xFF2B2722),
+    inkSecondary: night ? const Color(0xFFBDB5AA) : const Color(0xFF5F5850),
+  );
+}
+```
+
+**Puffy toy.** A toy box: the roundest, deepest clay, a strong light and a soft shadow, keys that squash under a finger.
+
+```dart
+/// Puffy toy: the roundest and deepest clay with a strong light and a soft
+/// shadow, and keys that squash under a finger.
+ClayThemeData toyStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(
+    depth: 1.6,
+    corners: ClayThemeData.defaultShapeScheme.corners.scaled(1.5),
+  ),
+  relief: const ClayRelief(light: 1.25, shadow: 1.2, softness: 1.3),
+  press: ClayPress.squash,
+);
+
+/// Puffy toy's colours: a royal blue key on a sky ground.
+ClayColors toyColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: night ? const Color(0xFF5C9BFF) : const Color(0xFF2A73F5),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF0F1A2E) : const Color(0xFFE2EEFF),
+    groundShade: night ? const Color(0xFF03070F) : const Color(0xFF3A5A9A),
+    clay: night ? const Color(0xFF1F2E4C) : const Color(0xFFFCFDFF),
+    clayShade: night ? const Color(0xFF050B18) : const Color(0xFF4A6CB0),
+    well: night ? const Color(0xFF0A1424) : const Color(0xFFD3E3FA),
+  );
+}
+```
+
+**Studio lavender.** A design tool: light straight from the top, a lighter shadow, wider filled keys with tracked words.
+
+```dart
+/// Studio lavender: light falling straight from the top, a lighter shadow,
+/// wider filled keys with tracked words.
+ClayThemeData studioStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  light: ClayLight.top,
+  relief: const ClayRelief(shadow: 0.85),
+  filledButtonStyle: const ClayStyle(
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)),
+    textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 0.6)),
+  ),
+  buttonStyle: const ClayStyle(
+    textStyle: WidgetStatePropertyAll(TextStyle(letterSpacing: 0.6)),
+  ),
+);
+
+/// Studio lavender's colours: a lavender key on Clay's own ground.
+ClayColors studioColors(Brightness brightness) => ClayThemeData.from(
+  accent: const Color(0xFF8E7CF0),
+  brightness: brightness,
+).colors;
+```
+
+**Glossy candy.** A sweet shop: glazed pieces with a bright streak, shadows in the key's own hue, pill keys, a deeper
+relief.
+
+```dart
+/// Glossy candy: pieces glazed with a bright streak, shadows in the key's
+/// own hue (deepened), pill keys and a deeper relief.
+ClayThemeData candyStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(depth: 1.2),
+  sheen: const ClaySheen(kind: ClaySheenKind.gloss, strength: 1),
+  shadowTint: ClayShadowTint.color(
+    RawHct.fromColor(colors.accent)
+        .withTone(colors.brightness == Brightness.dark ? 19 : 42)
+        .toColor(),
+  ),
+  filledButtonStyle: const ClayStyle(
+    shape: WidgetStatePropertyAll(StadiumBorder()),
+  ),
+  buttonStyle: const ClayStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
+);
+
+/// Glossy candy's colours: a strawberry key, sugar-pink pieces on a pale
+/// pink ground.
+ClayColors candyColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: const Color(0xFFFF4F8B),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF26101B) : const Color(0xFFFCEEF3),
+    groundShade: night ? const Color(0xFF0A0206) : const Color(0xFFA23A63),
+    clay: night ? const Color(0xFF45192E) : const Color(0xFFF8D3E1),
+    clayShade: night ? const Color(0xFF13040B) : const Color(0xFFB0436E),
+    well: night ? const Color(0xFF1D0913) : const Color(0xFFF5DCE6),
+  );
+}
+```
+
+**Paper cut.** Layers of card: a thin relief with crisp dark shadows, light from the top, small corners, a hairline
+round every piece, keys that stay put.
+
+```dart
+/// Paper cut: a thin relief with crisp dark shadows and light from the top,
+/// small even corners, a hairline round every piece in the ground's shade,
+/// and keys that stay put when pressed.
+ClayThemeData paperStyle(ClayColors colors) {
+  const own = ClayThemeData.defaultShapeScheme;
+  final night = colors.brightness == Brightness.dark;
+  return ClayThemeData(
+    colors: colors,
+    shapeScheme: own.copyWith(
+      depth: 0.4,
+      corners: own.corners.copyWith(
+        extraSmall: 4,
+        small: 6,
+        medium: 6,
+        large: 8,
+        extraLarge: 10,
+      ),
+    ),
+    light: ClayLight.top,
+    sheen: ClaySheen.matte,
+    shadowTint: ClayShadowTint.color(
+      Color.lerp(colors.groundShade, const Color(0xFF000000), 0.4)!,
+    ),
+    relief: const ClayRelief(softness: 0.45, shadow: 1.6),
+    press: ClayPress.none,
+    edge: BorderSide(
+      color: colors.groundShade.withValues(alpha: night ? 0.5 : 0.25),
+    ),
+  );
+}
+
+/// Paper cut's colours: a teal key, white card on a cream paper ground.
+ClayColors paperColors(Brightness brightness) {
+  final night = brightness == Brightness.dark;
+  return ClayThemeData.from(
+    accent: night ? const Color(0xFF4FC3B5) : const Color(0xFF1F8A7E),
+    brightness: brightness,
+  ).colors.copyWith(
+    ground: night ? const Color(0xFF1F1C17) : const Color(0xFFF4EEE1),
+    groundShade: night ? const Color(0xFF060504) : const Color(0xFF4A4234),
+    clay: night ? const Color(0xFF2D2922) : const Color(0xFFFFFEFA),
+    clayShade: night ? const Color(0xFF0A0907) : const Color(0xFF5E5546),
+    well: night ? const Color(0xFF18160F) : const Color(0xFFEAE2D1),
+    ink: night ? const Color(0xFFF4F0E8) : const Color(0xFF29251E),
+    inkSecondary: night ? const Color(0xFFBDB6A8) : const Color(0xFF5E574B),
+  );
+}
+```
+
+A preset in its own colours, and the same style in a brand's:
+
+```dart
+final toy = ClayApp(
+  theme: toyStyle(toyColors(Brightness.light)),
+  darkTheme: toyStyle(toyColors(Brightness.dark)),
+  home: const ClayScreen(body: Text('Shelf')),
+);
+
+final brand = ClayApp(
+  theme: toyStyle(
+    ClayThemeData.from(accent: const Color(0xFF2F9E8F)).colors,
+  ),
+  darkTheme: toyStyle(
+    ClayThemeData.from(
+      accent: const Color(0xFF3FB8A6),
+      brightness: Brightness.dark,
+    ).colors,
+  ),
+  home: const ClayScreen(body: Text('Shelf')),
+);
+```
 
 ## Good to know
 
@@ -197,7 +453,7 @@ sky, butter, peach and lavender).
 - **Touch and motion.** Every target is at least 40 dp, ui_core's floor, for a finger and a pointer. Dialogs, sheets,
   tabs, toasts and the navigation respect reduced motion. The soft shading is drawn from small masks blurred once and
   cached, so scrolling and pressing never blur anew.
-- **Contrast and text size.** Text meets WCAG AA on every surface by day and by night, and scales with the platform.
+- **Contrast and text size.** Words read clearly on every surface by day and by night, and scale with the platform's text size.
 - **Languages and right to left.** The light falls from the top start corner in either direction. Give `ClayApp`
   `supportedLocales: RawWidgetsLocalizations.supportedLocales`: the controls' own words come in ui_core's 30
   languages, a right-to-left language lays out from the right, and figures write the reader's digits, Arabic-Indic in

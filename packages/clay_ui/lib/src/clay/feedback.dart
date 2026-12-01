@@ -47,6 +47,8 @@ class ClayProgressBar extends StatelessWidget {
 
   /// This bar's own style, over [ClayThemeData.progressStyle]: `fill` the
   /// volume.
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -73,8 +75,8 @@ class ClayProgressBar extends StatelessWidget {
           ),
           child: ClaySpring(
             target: v,
-            damping: 1,
-            stiffness: ClayMotion.liftStiffness,
+            damping: ClayTheme.of(context).motion.liftSpring.dampingRatio,
+            stiffness: ClayTheme.of(context).motion.liftSpring.stiffness,
             builder: (context, t) => FractionallySizedBox(
               alignment: AlignmentDirectional.centerStart,
               widthFactor: t.clamp(0.0, 1.0),
@@ -143,6 +145,8 @@ class ClayProgressRing extends StatelessWidget {
   final String? semanticLabel;
 
   /// This ring's own style, over [ClayThemeData.progressStyle].
+  ///
+  /// Reads only `fill`.
   final ClayStyle? style;
 
   @override
@@ -164,8 +168,8 @@ class ClayProgressRing extends StatelessWidget {
           dimension: size,
           child: ClaySpring(
             target: v,
-            damping: 1,
-            stiffness: ClayMotion.liftStiffness,
+            damping: ClayTheme.of(context).motion.liftSpring.dampingRatio,
+            stiffness: ClayTheme.of(context).motion.liftSpring.stiffness,
             builder: (context, t) => CustomPaint(
               painter: _RingPainter(
                 colors: c,
@@ -324,6 +328,8 @@ class ClaySpinner extends StatefulWidget {
 
   /// Its own style, over [ClayThemeData.spinnerStyle]: `fill` the ball,
   /// `edge` the well it rolls round.
+  ///
+  /// Reads only `fill` and `edge`.
   final ClayStyle? style;
 
   @override

@@ -144,7 +144,9 @@ void main() {
           menus: [
             ClayMenuBarMenu(
               label: 'Habit',
-              items: [ClayMenuItem(label: 'New habit', onPressed: () {})],
+              items: [
+                ClayMenuItem(label: const Text('New habit'), onPressed: () {}),
+              ],
             ),
           ],
         ),
@@ -175,9 +177,9 @@ void main() {
         tester,
         ClaySegmentedButton<String>(
           segments: const [
-            ClaySegment(value: 'morning', label: 'Morning'),
-            ClaySegment(value: 'evening', label: 'Evening'),
-            ClaySegment(value: 'anytime', label: 'Anytime'),
+            ClaySegment(value: 'morning', label: Text('Morning')),
+            ClaySegment(value: 'evening', label: Text('Evening')),
+            ClaySegment(value: 'anytime', label: Text('Anytime')),
           ],
           selected: 'morning',
           onChanged: (_) {},

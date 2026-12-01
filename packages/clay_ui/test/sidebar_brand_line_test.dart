@@ -17,8 +17,11 @@ Widget _app(ClayDensity density) => MaterialApp(
   builder: (context, child) => ClayHost(density: density, child: child!),
   home: ClayScaffold.branches(
     destinations: const [
-      ClayDestination(icon: Icon(LucideIcons.bookOpen), label: 'Books'),
-      ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+      ClayDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')),
+      ClayDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
     ],
     selectedIndex: 1,
     onDestinationSelected: (_) {},
@@ -32,11 +35,11 @@ Widget _app(ClayDensity density) => MaterialApp(
     ),
     branches: [
       (context) => const ClayScreen(
-        topBar: ClayTopBar(title: 'Books'),
+        topBar: ClayTopBar(title: Text('Books')),
         body: Text('Your reading list'),
       ),
       (context) => const ClayScreen(
-        topBar: ClayTopBar(title: 'Settings'),
+        topBar: ClayTopBar(title: Text('Settings')),
         body: Text('Appearance'),
       ),
     ],

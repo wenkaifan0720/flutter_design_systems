@@ -25,5 +25,5 @@ export 'clay/select.dart' hide ClayMenuReveal;
 export 'clay/selection.dart';
 export 'clay/surface.dart' hide clayChosenFill, clayRadiusOf;
 export 'clay/text_field.dart';
-export 'clay/theme.dart' hide clayContrast;
+export 'clay/theme.dart';
 export 'clay/wayfinding.dart';

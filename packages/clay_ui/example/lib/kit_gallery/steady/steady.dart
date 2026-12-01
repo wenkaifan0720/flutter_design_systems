@@ -190,6 +190,7 @@ class SteadyApp extends StatefulWidget {
     this.textScale,
     this.parts = const [],
     this.initialPart,
+    this.theme,
   });
 
   /// The place it opens on.
@@ -197,6 +198,10 @@ class SteadyApp extends StatefulWidget {
 
   /// A screen it opens over that place.
   final SteadyScene? initialScene;
+
+  /// The app's own theme by day and by night (a preset's); Clay's own at
+  /// the chosen density when null.
+  final ClayThemeData Function(Brightness brightness)? theme;
 
   /// Light, dark or the system's, to start.
   final SteadyAppearance initialAppearance;
@@ -248,8 +253,12 @@ class _SteadyAppState extends State<SteadyApp> {
       return ClayApp(
         debugShowCheckedModeBanner: false,
         title: 'Steady',
-        theme: ClayThemeData.clay(Brightness.light, density: _prefs.density),
-        darkTheme: ClayThemeData.clay(Brightness.dark, density: _prefs.density),
+        theme:
+            widget.theme?.call(Brightness.light) ??
+            ClayThemeData.clay(Brightness.light, density: _prefs.density),
+        darkTheme:
+            widget.theme?.call(Brightness.dark) ??
+            ClayThemeData.clay(Brightness.dark, density: _prefs.density),
         brightness: switch (_prefs.appearance) {
           SteadyAppearance.light => Brightness.light,
           SteadyAppearance.dark => Brightness.dark,
@@ -455,10 +464,10 @@ class SteadyFrameState extends State<SteadyFrame> {
   });
 
   static const _places = [
-    ClayDestination(icon: Icon(LucideIcons.sparkles), label: 'Clay'),
-    ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
-    ClayDestination(icon: Icon(LucideIcons.listChecks), label: 'Habits'),
-    ClayDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+    ClayDestination(icon: Icon(LucideIcons.sparkles), label: Text('Clay')),
+    ClayDestination(icon: Icon(LucideIcons.sun), label: Text('Today')),
+    ClayDestination(icon: Icon(LucideIcons.listChecks), label: Text('Habits')),
+    ClayDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
   ];
 
   @override
@@ -485,20 +494,22 @@ class SteadyFrameState extends State<SteadyFrame> {
           : const SteadyMark(),
       action: width >= ClayMetrics.sidebarBreakpoint
           ? ClayButton.filled(
-              'New habit',
               icon: const Icon(LucideIcons.plus),
               onPressed: () => push(const SteadyEditor()),
+              child: Text('New habit'),
             )
           : add,
       sideFooter: ClayGroup(
         children: [
           ClayListTile(
             leading: const SteadyAvatar(size: 36),
-            title: steadyOwner.name,
-            subtitle: kitCount(
-              habits.where((h) => !h.paused).length,
-              one: '1 habit',
-              other: '${habits.where((h) => !h.paused).length} habits',
+            title: Text(steadyOwner.name),
+            subtitle: Text(
+              kitCount(
+                habits.where((h) => !h.paused).length,
+                one: '1 habit',
+                other: '${habits.where((h) => !h.paused).length} habits',
+              ),
             ),
             showChevron: false,
             semanticLabel: 'Account, ${steadyOwner.name}',
@@ -619,7 +630,7 @@ class SteadyPage extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: maxWidth + 2 * margin),
               child: ClayTopBar(
-                title: title,
+                title: Text(title),
                 large: large && !canPop,
                 onBack: canPop ? () => Navigator.of(context).maybePop() : null,
                 actions: [
@@ -807,8 +818,8 @@ class SteadyHabitRow extends StatelessWidget {
       child: ClayListTile(
         onTap: onTick,
         leading: ClayIconTile(tint: habit.tint, child: Icon(habit.icon)),
-        title: habit.name,
-        subtitle: habit.today,
+        title: Text(habit.name),
+        subtitle: Text(habit.today),
         // A yes-or-no habit's row is its checkbox; a counted one's logs one.
         checked: counted ? null : habit.done,
         semanticLabel: counted && !habit.done

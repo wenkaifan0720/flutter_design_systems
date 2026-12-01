@@ -30,22 +30,22 @@ void main() {
               home: Builder(
                 builder: (context) => Center(
                   child: ClayButton(
-                    'Open',
                     onPressed: () => showClayDialog<void>(
                       context: context,
                       builder: (context) => ClayDialog(
-                        title: 'Leave without saving?',
+                        title: const Text('Leave without saving?'),
                         content: const Text('Your changes to this habit go.'),
                         actions: [
                           for (final (i, a) in actions.indexed)
                             ClayDialogAction(
-                              label: a,
+                              label: Text(a),
                               onPressed: () {},
                               isDefaultAction: i == actions.length - 1,
                             ),
                         ],
                       ),
                     ),
+                    child: const Text('Open'),
                   ),
                 ),
               ),

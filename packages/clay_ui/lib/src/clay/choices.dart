@@ -17,6 +17,7 @@ import 'shared/radio.dart';
 import 'shared/spring.dart';
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/slot.dart';
 
 /// A Clay checkbox: a small square well pressed into the ground; checked, it
 /// puffs up into a coral volume with a dark check drawn across it. Mixed
@@ -56,6 +57,8 @@ class ClayCheckbox extends StatelessWidget {
 
   /// This checkbox's own style, over [ClayThemeData.checkboxStyle]: `fill`
   /// the checked clay, `foreground` the check, `minimumSize` its side.
+  ///
+  /// Reads only `fill`, `foreground` and `minimumSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -168,8 +171,8 @@ class ClayCheckMark extends StatelessWidget {
         face: face,
         child: ClaySpring(
           target: on ? 1 : 0,
-          damping: 1,
-          stiffness: ClayMotion.colorStiffness,
+          damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
+          stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
           builder: (context, t) => _Cup(
             show: disabled ? 0 : 1 - t,
             rim: side * 0.13,
@@ -198,8 +201,8 @@ class ClayCheckMark extends StatelessWidget {
   }
 }
 
-// An empty control's pale well inside its deep rim of track: the rim keeps
-// 3:1 at its edge, the well keeps it from reading as a filled block. [show]
+// An empty control's pale well inside its deep rim of track: the rim shows
+// its edge, the well keeps it from reading as a filled block. [show]
 // fades it as the control fills.
 class _Cup extends StatelessWidget {
   const _Cup({
@@ -305,6 +308,8 @@ class ClayRadio<T> extends StatefulWidget {
 
   /// This radio's own style, over [ClayThemeData.radioStyle]: `fill` the
   /// ball, `minimumSize` the cup.
+  ///
+  /// Reads only `fill` and `minimumSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -420,6 +425,8 @@ class ClayRadioMark extends StatelessWidget {
   final Set<WidgetState> states;
 
   /// The radio's own style, over [ClayThemeData.radioStyle].
+  ///
+  /// Reads only `fill` and `minimumSize`.
   final ClayStyle? style;
 
   @override
@@ -448,8 +455,8 @@ class ClayRadioMark extends StatelessWidget {
             ),
         child: ClaySpring(
           target: chosen ? 1 : 0,
-          damping: 1,
-          stiffness: ClayMotion.colorStiffness,
+          damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
+          stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
           builder: (context, t) {
             final ball = side * 0.58 * t.clamp(0.0, 1.0);
             if (ball < 1) {
@@ -547,6 +554,8 @@ class ClayRadioGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// The cups' style, over [ClayThemeData.radioStyle].
+  ///
+  /// Reads only `fill` and `minimumSize`.
   final ClayStyle? style;
 
   @override
@@ -666,6 +675,8 @@ class ClaySwitch extends StatefulWidget {
 
   /// This switch's own style, over [ClayThemeData.switchStyle]: `fill` the
   /// groove when on, `foreground` the ball.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -712,8 +723,8 @@ class _ClaySwitchState extends State<ClaySwitch>
     _position.springTo(
       on ? 1 : 0,
       RawMotionPolicy.of(context).spatial(
-        dampingRatio: ClayMotion.slideDamping,
-        stiffness: ClayMotion.slideStiffness,
+        dampingRatio: ClayTheme.of(context).motion.slideSpring.dampingRatio,
+        stiffness: ClayTheme.of(context).motion.slideSpring.stiffness,
       ),
     );
   }
@@ -852,7 +863,7 @@ class ClaySegment<T> {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// A glyph before its words; under large text the words stand alone.
   final Widget? icon;
@@ -867,7 +878,7 @@ class ClaySegment<T> {
 /// as a radio, checked or not.
 ///
 /// ```dart
-/// ClaySegmentedButton<String>(segments: const [ClaySegment(value: 'week', label: 'Week'), ClaySegment(value: 'month', label: 'Month')], selected: 'week', onChanged: (value) {})
+/// ClaySegmentedButton<String>(segments: const [ClaySegment(value: 'week', label: Text('Week')), ClaySegment(value: 'month', label: Text('Month'))], selected: 'week', onChanged: (value) {})
 /// ```
 class ClaySegmentedButton<T> extends StatelessWidget {
   /// A segmented button over [segments], [selected] chosen.
@@ -898,6 +909,8 @@ class ClaySegmentedButton<T> extends StatelessWidget {
 
   /// This button's own style, over [ClayThemeData.segmentedButtonStyle]:
   /// `fill` the thumb, `foreground` the chosen words.
+  ///
+  /// Reads only `fill` and `foreground`.
   final ClayStyle? style;
 
   @override
@@ -914,7 +927,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
     var widest = 0.0;
     for (final s in segments) {
       painter.text = TextSpan(
-        text: s.label,
+        text: clayWordsOf(s.label) ?? '',
         style: label.copyWith(
           fontWeight: FontWeight.w600,
           fontVariations: clayWeight(FontWeight.w600),
@@ -993,13 +1006,17 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                             ? ClayFace.raised(
                                 c,
                                 color: layered.fill ?? c.risen,
-                                radius:
-                                    theme.shapeScheme.corners.medium - inset,
+                                radius: math.max(
+                                  0,
+                                  theme.shapeScheme.corners.medium - inset,
+                                ),
                               )
                             : ClayFace.flat(
                                 c,
-                                radius:
-                                    theme.shapeScheme.corners.medium - inset,
+                                radius: math.max(
+                                  0,
+                                  theme.shapeScheme.corners.medium - inset,
+                                ),
                               ),
                       ),
                     );
@@ -1027,7 +1044,7 @@ class ClaySegmentedButton<T> extends StatelessWidget {
                             Expanded(
                               child: ClayGroupRadio<T>(
                                 value: s.value,
-                                label: s.label,
+                                label: clayWordsOf(s.label) ?? '',
                                 enabled: enabled,
                                 builder: (context, states) => _Segment<T>(
                                   segment: s,
@@ -1055,7 +1072,12 @@ class ClaySegmentedButton<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('segments', segments.map((s) => s.label)))
+      ..add(
+        IterableProperty<String?>(
+          'segments',
+          segments.map((s) => clayWordsOf(s.label)),
+        ),
+      )
       ..add(DiagnosticsProperty<T>('selected', selected))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
@@ -1098,7 +1120,11 @@ class _Segment<T> extends StatelessWidget {
           pressed: states.contains(WidgetState.pressed),
           builder: (depth) => CustomPaint(
             foregroundPainter: focused
-                ? _SegmentRim(c.focus, theme.shapeScheme.corners.medium - 4)
+                ? _SegmentRim(
+                    c.focus,
+                    theme.shapeScheme.corners.medium - 4,
+                    theme.shapeScheme.corners.style,
+                  )
                 : null,
             child: Transform.translate(
               offset: Offset(0, depth),
@@ -1119,19 +1145,25 @@ class _Segment<T> extends StatelessWidget {
                         const SizedBox(width: ClaySpacing.small),
                       ],
                       Flexible(
-                        child: RawCapCenter(
-                          capHeightFactor: ClayTheme.of(context)
-                              .capHeightFactor,
-                          child: Text(
-                            segment.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.label.copyWith(
-                              color: words,
-                              fontWeight: weight,
-                              fontVariations: clayWeight(weight),
+                        child: claySlot(
+                          segment.label,
+                          theme.textTheme.label.copyWith(
+                            color: words,
+                            fontWeight: weight,
+                            fontVariations: clayWeight(weight),
+                          ),
+                          (w, s) => RawCapCenter(
+                            capHeightFactor: ClayTheme.of(context)
+                                .capHeightFactor,
+                            child: Text(
+                              w,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: s,
                             ),
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -1148,26 +1180,33 @@ class _Segment<T> extends StatelessWidget {
 
 // A focused segment's 2 px rim, inside its slot, concentric with the thumb.
 class _SegmentRim extends CustomPainter {
-  _SegmentRim(this.color, this.radius);
+  _SegmentRim(this.color, this.radius, this.corners);
 
   final Color color;
   final double radius;
+  final RawCornerStyle corners;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(1);
+    final r = math.max(0.0, radius - 1);
+    final rim = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = color;
+    if (clayStyleOutline(corners, r, rect.size) case final outline?) {
+      canvas.drawPath(outline.getOuterPath(rect), rim);
+      return;
+    }
     canvas.drawRSuperellipse(
-      RSuperellipse.fromRectAndRadius(rect, Radius.circular(radius - 1)),
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2
-        ..color = color,
+      RSuperellipse.fromRectAndRadius(rect, Radius.circular(r)),
+      rim,
     );
   }
 
   @override
   bool shouldRepaint(_SegmentRim old) =>
-      old.color != color || old.radius != radius;
+      old.color != color || old.radius != radius || old.corners != corners;
 }
 
 /// A Clay chip: a small pill of white clay; on, it warms toward the accent
@@ -1176,7 +1215,7 @@ class _SegmentRim extends CustomPainter {
 /// a remove key at its end.
 ///
 /// ```dart
-/// ClayChip(label: 'Morning', selected: true, onSelected: (on) {})
+/// ClayChip(label: const Text('Morning'), selected: true, onSelected: (on) {})
 /// ```
 class ClayChip extends StatelessWidget {
   /// A chip reading [label].
@@ -1193,7 +1232,7 @@ class ClayChip extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Whether a filter chip is on.
   final bool selected;
@@ -1213,6 +1252,8 @@ class ClayChip extends StatelessWidget {
   final Widget? icon;
 
   /// This chip's own style, over [ClayThemeData.chipStyle].
+  ///
+  /// Reads only `fill`, `foreground` and `minimumSize`.
   final ClayStyle? style;
 
   /// {@macro design.focusNode}
@@ -1230,8 +1271,8 @@ class ClayChip extends StatelessWidget {
       focusNode: focusNode,
       selected: filter && selected,
       semanticSelected: filter ? selected : null,
-      semanticLabel: label,
-      excludeSemantics: true,
+      semanticLabel: clayWordsOf(label),
+      excludeSemantics: clayWordsOf(label) != null,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.chipStyle], states);
         final disabled = states.contains(WidgetState.disabled);
@@ -1278,23 +1319,30 @@ class ClayChip extends StatelessWidget {
                       const SizedBox(width: ClaySpacing.small),
                     ],
                     Flexible(
-                      child: RawCapCenter(
-                        capHeightFactor: ClayTheme.of(context).capHeightFactor,
-                        child: Text(
-                          label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.secondary.copyWith(
-                            color: words,
-                            fontWeight: weight,
-                            fontVariations: clayWeight(weight),
+                      child: claySlot(
+                        label,
+                        theme.textTheme.secondary.copyWith(
+                          color: words,
+                          fontWeight: weight,
+                          fontVariations: clayWeight(weight),
+                        ),
+                        (w, s) => RawCapCenter(
+                          capHeightFactor: ClayTheme.of(context)
+                              .capHeightFactor,
+                          child: Text(
+                            w,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: s,
                           ),
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (onDeleted != null)
                       _ChipRemove(
-                        label: label,
+                        label: clayWordsOf(label) ?? '',
                         onPressed: disabled ? null : onDeleted,
                         color: words,
                       ),
@@ -1312,7 +1360,7 @@ class ClayChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
   }
 }

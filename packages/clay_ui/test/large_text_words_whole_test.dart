@@ -192,15 +192,21 @@ void main() {
             width: 300,
             child: ClayNavigationBar(
               destinations: const [
-                ClayDestination(icon: Icon(LucideIcons.sun), label: 'Today'),
+                ClayDestination(
+                  icon: Icon(LucideIcons.sun),
+                  label: Text('Today'),
+                ),
                 ClayDestination(
                   icon: Icon(LucideIcons.listChecks),
-                  label: 'Habits',
+                  label: Text('Habits'),
                 ),
-                ClayDestination(icon: Icon(LucideIcons.smile), label: 'Mood'),
+                ClayDestination(
+                  icon: Icon(LucideIcons.smile),
+                  label: Text('Mood'),
+                ),
                 ClayDestination(
                   icon: Icon(LucideIcons.settings),
-                  label: 'Settings',
+                  label: Text('Settings'),
                 ),
               ],
               selectedIndex: 0,
@@ -314,9 +320,18 @@ void main() {
               alignment: AlignmentDirectional.topStart,
               child: ClayButtonGroup(
                 items: [
-                  ClayButtonGroupItem(label: 'Skip today', onPressed: () {}),
-                  ClayButtonGroupItem(label: 'Snooze', onPressed: () {}),
-                  ClayButtonGroupItem(label: 'Add a note', onPressed: () {}),
+                  ClayButtonGroupItem(
+                    label: const Text('Skip today'),
+                    onPressed: () {},
+                  ),
+                  ClayButtonGroupItem(
+                    label: const Text('Snooze'),
+                    onPressed: () {},
+                  ),
+                  ClayButtonGroupItem(
+                    label: const Text('Add a note'),
+                    onPressed: () {},
+                  ),
                 ],
               ),
             ),

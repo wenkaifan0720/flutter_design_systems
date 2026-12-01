@@ -37,7 +37,7 @@ Future<void> _tags(WidgetTester tester, ClayThemeData theme) =>
           child: Column(
             children: [
               for (final tone in ClayTagTone.values)
-                ClayTag(tone.name, tone: tone),
+                ClayTag(Text(tone.name), tone: tone),
             ],
           ),
         ),
@@ -126,7 +126,7 @@ void main() {
         child: ClayTheme(
           data: ClayThemeData.clay(Brightness.light),
           child: const ClayTag(
-            'Overdue',
+            Text('Overdue'),
             tone: ClayTagTone.danger,
             icon: Icon(LucideIcons.clock),
           ),

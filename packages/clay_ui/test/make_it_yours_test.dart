@@ -32,11 +32,11 @@ ClayNavigationBar _bar(int selected) => ClayNavigationBar(
     ClayDestination(
       icon: SizedBox(key: ValueKey('home')),
       selectedIcon: SizedBox(key: ValueKey('home, current')),
-      label: 'Home',
+      label: Text('Home'),
     ),
     ClayDestination(
       icon: SizedBox(key: ValueKey('basket')),
-      label: 'Basket',
+      label: Text('Basket'),
     ),
   ],
   selectedIndex: selected,
@@ -77,7 +77,7 @@ void main() {
       showClayDialog<void>(
         context: context,
         builder: (_) => const ClayDialog(
-          title: 'Archive the habit?',
+          title: Text('Archive the habit?'),
           icon: SizedBox(key: ValueKey('glyph')),
         ),
       ),
@@ -104,31 +104,36 @@ void main() {
     );
   });
 
-  test("another face's cap height is the theme's, and lerps", () {
-    final rubik = ClayThemeData.clay(Brightness.light);
-    expect(rubik.capHeightFactor, closeTo(0.70, 0.01));
-    final other = ClayThemeData.from(
-      accent: const Color(0xFFFF8A3D),
-      brightness: Brightness.light,
-      capHeightFactor: 0.66,
-    );
-    expect(other.capHeightFactor, 0.66);
-    expect(rubik.copyWith(capHeightFactor: 0.72).capHeightFactor, 0.72);
-    expect(
-      ClayThemeData.lerp(rubik, other, 0.5).capHeightFactor,
-      closeTo((rubik.capHeightFactor + 0.66) / 2, 1e-9),
-    );
-    expect(rubik.copyWith(capHeightFactor: 0.66), isNot(rubik));
-    expect(
-      rubik.copyWith(capHeightFactor: 0.66).hashCode,
-      isNot(rubik.hashCode),
-    );
-  });
+  test(
+    "another face sets the type and its cap height, stepping at half way",
+    () {
+      final rubik = ClayThemeData.clay(Brightness.light);
+      expect(rubik.capHeightFactor, closeTo(0.70, 0.01));
+      const nunito = RawTypeface(family: 'Nunito', capHeight: 0.66);
+      final other = ClayThemeData.from(
+        accent: const Color(0xFFFF8A3D),
+        brightness: Brightness.light,
+        typeface: nunito,
+      );
+      expect(other.capHeightFactor, 0.66);
+      expect(other.textTheme.body.fontFamily, 'Nunito');
+      final mine = rubik.copyWith(
+        typeface: const RawTypeface(family: 'Mine', capHeight: 0.72),
+      );
+      expect(mine.capHeightFactor, 0.72);
+      expect(mine.textTheme.label.fontFamily, 'Mine');
+      expect(mine.textTheme.label.fontSize, rubik.textTheme.label.fontSize);
+      expect(ClayThemeData.lerp(rubik, other, 0.4).typeface, rubik.typeface);
+      expect(ClayThemeData.lerp(rubik, other, 0.6).typeface, nunito);
+      expect(rubik.copyWith(typeface: nunito), isNot(rubik));
+      expect(rubik.copyWith(typeface: nunito).hashCode, isNot(rubik.hashCode));
+    },
+  );
 
   test('a press settles within 150 ms', () {
     final spring = const RawMotionPolicy().spatial(
-      dampingRatio: ClayMotion.pressDamping,
-      stiffness: ClayMotion.pressStiffness,
+      dampingRatio: ClayMotion.standard.pressSpring.dampingRatio,
+      stiffness: ClayMotion.standard.pressSpring.stiffness,
     );
     final s = SpringSimulation(spring, 0, 1, 0);
     for (var ms = 150; ms <= 600; ms += 10) {

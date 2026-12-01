@@ -24,11 +24,14 @@ void main() {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ClayGroup(
-                    header: 'Morning',
-                    footer: 'Two habits',
+                    header: const Text('Morning'),
+                    footer: const Text('Two habits'),
                     children: [
-                      ClayListTile(title: 'Drink water', onTap: () {}),
-                      ClayListTile(title: 'Stretch', onTap: () {}),
+                      ClayListTile(
+                        title: const Text('Drink water'),
+                        onTap: () {},
+                      ),
+                      ClayListTile(title: const Text('Stretch'), onTap: () {}),
                     ],
                   ),
                   const ClayTextField(labelText: 'Name'),

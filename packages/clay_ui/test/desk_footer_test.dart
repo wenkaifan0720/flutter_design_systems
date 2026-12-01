@@ -27,8 +27,11 @@ void main() {
             home: Directionality(
               textDirection: direction,
               child: ClayScreen(
-                topBar: const ClayTopBar(title: 'Add a book'),
-                footer: ClayButton.filled('Save book', onPressed: () {}),
+                topBar: const ClayTopBar(title: Text('Add a book')),
+                footer: ClayButton.filled(
+                  onPressed: () {},
+                  child: const Text('Save book'),
+                ),
                 body: Align(
                   alignment: AlignmentDirectional.topStart,
                   child: ConstrainedBox(
