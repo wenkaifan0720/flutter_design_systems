@@ -186,17 +186,17 @@ void main() {
             builder: (context) => ComicColumn(
               children: [
                 ComicButton.filled(
-                  'Snack',
                   onPressed: () => showComicSnackBar(
                     context,
                     'Saved to drafts',
                     actionLabel: 'Undo',
                     onAction: () {},
                   ),
+                  child: const Text('Snack'),
                 ),
                 ComicButton.filled(
-                  'Toast',
                   onPressed: () => showComicToast(context, 'Link copied'),
+                  child: const Text('Toast'),
                 ),
               ],
             ),

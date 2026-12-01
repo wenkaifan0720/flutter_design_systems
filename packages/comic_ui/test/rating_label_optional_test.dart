@@ -65,7 +65,10 @@ void main() {
     final handle = t.ensureSemantics();
     await _pump(
       t,
-      ComicFormField('Score', child: ComicRating(value: 3, onChanged: (_) {})),
+      ComicFormField(
+        const Text('Score'),
+        child: ComicRating(value: 3, onChanged: (_) {}),
+      ),
     );
     final heard = _heard(t);
     expect(_times(heard, 'Score'), 1, reason: '$heard');

@@ -10,8 +10,12 @@ import 'package:comic_ui/comic_ui.dart';
 import 'support.dart';
 
 Widget _opener(void Function(BuildContext context) open) => Builder(
-  builder: (context) =>
-      Center(child: ComicButton('Open', onPressed: () => open(context))),
+  builder: (context) => Center(
+    child: ComicButton(
+      onPressed: () => open(context),
+      child: const Text('Open'),
+    ),
+  ),
 );
 
 void main() {
@@ -25,7 +29,7 @@ void main() {
             showComicBottomSheet<void>(
               context,
               builder: (_) => const ComicBottomSheet(
-                title: 'Details',
+                title: Text('Details'),
                 child: Text('Issue 12'),
               ),
             ),
@@ -55,7 +59,7 @@ void main() {
               showComicBottomSheet<void>(
                 context,
                 builder: (_) => const ComicBottomSheet(
-                  title: 'Details',
+                  title: Text('Details'),
                   child: Text('Issue 12'),
                 ),
               ),

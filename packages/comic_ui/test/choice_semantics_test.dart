@@ -114,7 +114,7 @@ void main() {
         comicApp(
           Center(
             child: ComicChip.filter(
-              'In stock',
+              const Text('In stock'),
               selected: on,
               onSelected: (_) {},
             ),

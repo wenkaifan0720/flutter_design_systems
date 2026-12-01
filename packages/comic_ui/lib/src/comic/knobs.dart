@@ -6,11 +6,13 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
+import 'package:ui_core/ui_core.dart';
+
 import 'fonts.dart';
 
 /// How compact the controls stand, as Material's `VisualDensity`: each step of [vertical] takes 4 from a control's
 /// height and each step of [horizontal] 2 from its padding at either side, from -4 (tightest) to 4 (roomiest). The tap
-/// target does not move: the floor in force ([ComicTapTarget.targetOf]) whatever the density, so a compact face stands
+/// target does not move: the floor in force ([comicTargetOf]) whatever the density, so a compact face stands
 /// in the same target with room around it.
 ///
 /// The presets run from the roomiest to the tightest: [standard] (the look's own, no step), [comfortable] (one step in)
@@ -22,10 +24,8 @@ import 'fonts.dart';
 /// ```
 @immutable
 class ComicDensity with Diagnosticable {
-  /// Steps from the look's own, each between -4 and 4.
-  const ComicDensity({this.horizontal = 0, this.vertical = 0})
-    : assert(horizontal >= -4 && horizontal <= 4),
-      assert(vertical >= -4 && vertical <= 4);
+  /// Steps from the look's own: any number, as given (the presets stay between -2 and 0).
+  const ComicDensity({this.horizontal = 0, this.vertical = 0});
 
   /// The look's own, and the roomiest preset.
   static const ComicDensity standard = ComicDensity();
@@ -103,117 +103,73 @@ class ComicDensity with Diagnosticable {
   }
 }
 
-/// The two faces the type is set in: [display] for heads, numerals and the balance (the look's Bangers), [text] for
-/// everything read (the look's ShantellSans), each from [displayPackage] and [textPackage] (the package that bundles it,
-/// null for the app's own fonts). The look's faces are the default; an app's own fonts work when it declares them in
-/// its pubspec and loads them before the first frame. Each face's cap height ([displayCapHeight], [textCapHeight]) sets
-/// its capitals on a control's middle: name it with the face. Sizes follow the platform's text scaling.
+/// The two faces the type is set in, each a ui_core `RawTypeface`: [display] for heads, numerals and the balance (the
+/// look's Bangers), [text] for everything read (the look's Shantell Sans). A face names its family, the package that
+/// bundles it (null for the app's own fonts) and its cap height, which sets its capitals on a control's middle; the
+/// theme puts both in a `RawTypefaceScope`. An app's own fonts work when it declares them in its pubspec and loads them
+/// before the first frame (`RawTypeface.fromAsset` reads the cap height from the file). Sizes follow the platform's
+/// text scaling.
 ///
 /// ```dart
 /// final theme = ComicThemeData.offset().copyWith(
-///   typeface: const ComicTypeface(display: 'ShantellSans', text: 'ShantellSans', displayCapHeight: 0.700),
+///   typeface: const ComicTypeface(display: ComicTypeface.shantellSans, text: ComicTypeface.shantellSans),
 /// );
 /// ```
 @immutable
 class ComicTypeface with Diagnosticable {
-  /// The look's faces unless named.
-  const ComicTypeface({
-    this.display = 'Bangers',
-    this.text = 'ShantellSans',
-    this.displayPackage = comicFontPackage,
-    this.textPackage = comicFontPackage,
-    this.displayCapHeight = 0.721,
-    this.textCapHeight = 0.700,
-  });
+  /// The look's faces unless named: [display] letters titles, buttons and tabs, [text] sets the rest.
+  const ComicTypeface({this.display = bangers, this.text = shantellSans});
 
-  /// The app's own faces, from its own assets: no package.
-  const ComicTypeface.app({
-    required this.display,
-    required this.text,
-    this.displayCapHeight = 0.7,
-    this.textCapHeight = 0.7,
-  }) : displayPackage = null,
-       textPackage = null;
+  /// Bangers, bundled with Comic: capitals 0.721 of its size (its OS/2 `sCapHeight` over `unitsPerEm`).
+  static const RawTypeface bangers = RawTypeface(
+    family: 'Bangers',
+    package: comicFontPackage,
+    capHeight: 0.721,
+  );
 
-  /// The look's: Bangers over ShantellSans, at the look's sizes.
+  /// Shantell Sans, bundled with Comic: capitals 0.700 of its size.
+  static const RawTypeface shantellSans = RawTypeface(
+    family: 'ShantellSans',
+    package: comicFontPackage,
+    capHeight: 0.700,
+  );
+
+  /// The look's: Bangers over Shantell Sans.
   static const ComicTypeface look = ComicTypeface();
 
-  /// The display face's family.
-  final String display;
+  /// The display face: titles, buttons, tabs and lettering. Its cap height centres a control's one-line label.
+  final RawTypeface display;
 
-  /// The text face's family.
-  final String text;
+  /// The text face: body, fields and rows; a glyph the display face lacks comes from it when both share a package.
+  final RawTypeface text;
 
-  /// The package that bundles [display]; null for the app's own.
-  final String? displayPackage;
+  /// [display] and [text], for a `RawTypefaceScope`: every label below centres by its own face's capitals.
+  List<RawTypeface> get faces => [display, text];
 
-  /// The package that bundles [text]; null for the app's own.
-  final String? textPackage;
-
-  /// The height of [display]'s capitals as a fraction of its size: the font's OS/2 `sCapHeight` over its
-  /// `unitsPerEm` (Bangers 0.721). A control's one-line label is drawn with its capitals on its face's middle by it.
-  final double displayCapHeight;
-
-  /// The height of [text]'s capitals as a fraction of its size, as [displayCapHeight] (Shantell Sans 0.700).
-  final double textCapHeight;
-
-  /// This with the named parts changed.
-  ComicTypeface copyWith({
-    String? display,
-    String? text,
-    double? displayCapHeight,
-    double? textCapHeight,
-  }) => ComicTypeface(
-    display: display ?? this.display,
-    text: text ?? this.text,
-    displayPackage: displayPackage,
-    textPackage: textPackage,
-    displayCapHeight: displayCapHeight ?? this.displayCapHeight,
-    textCapHeight: textCapHeight ?? this.textCapHeight,
-  );
+  /// This with the named faces changed.
+  ComicTypeface copyWith({RawTypeface? display, RawTypeface? text}) =>
+      ComicTypeface(display: display ?? this.display, text: text ?? this.text);
 
   /// Between [a] and [b]: the faces change at the middle.
   static ComicTypeface lerp(ComicTypeface a, ComicTypeface b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
-    final faces = t < .5 ? a : b;
-    return ComicTypeface(
-      display: faces.display,
-      text: faces.text,
-      displayPackage: faces.displayPackage,
-      textPackage: faces.textPackage,
-      displayCapHeight: faces.displayCapHeight,
-      textCapHeight: faces.textCapHeight,
-    );
+    return t < .5 ? a : b;
   }
 
   @override
   bool operator ==(Object other) =>
-      other is ComicTypeface &&
-      other.display == display &&
-      other.text == text &&
-      other.displayPackage == displayPackage &&
-      other.textPackage == textPackage &&
-      other.displayCapHeight == displayCapHeight &&
-      other.textCapHeight == textCapHeight;
+      other is ComicTypeface && other.display == display && other.text == text;
 
   @override
-  int get hashCode => Object.hash(
-    display,
-    text,
-    displayPackage,
-    textPackage,
-    displayCapHeight,
-    textCapHeight,
-  );
+  int get hashCode => Object.hash(display, text);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('display', display));
-    properties.add(StringProperty('text', text));
-    properties.add(DoubleProperty('displayCapHeight', displayCapHeight));
-    properties.add(DoubleProperty('textCapHeight', textCapHeight));
+    properties
+      ..add(DiagnosticsProperty<RawTypeface>('display', display))
+      ..add(DiagnosticsProperty<RawTypeface>('text', text));
   }
 }
 

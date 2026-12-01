@@ -53,37 +53,45 @@ List<MatrixRow> matrixRows() {
     _plain(
       'Button',
       150,
-      (off) => ComicButton('Save', onPressed: off ? null : _tap),
+      (off) =>
+          ComicButton(onPressed: off ? null : _tap, child: const Text('Save')),
     ),
     _plain(
       'Act button',
       150,
-      (off) => ComicButton.filled('Save', onPressed: off ? null : _tap),
+      (off) => ComicButton.filled(
+        onPressed: off ? null : _tap,
+        child: const Text('Save'),
+      ),
     ),
     _plain(
       'Line button',
       150,
-      (off) => ComicButton('Later', onPressed: off ? null : _tap),
+      (off) =>
+          ComicButton(onPressed: off ? null : _tap, child: const Text('Later')),
     ),
     _plain(
       'Quiet button',
       150,
-      (off) => ComicButton.text('Skip', onPressed: off ? null : _tap),
+      (off) => ComicButton.text(
+        onPressed: off ? null : _tap,
+        child: const Text('Skip'),
+      ),
     ),
     _plain(
       'Danger button',
       150,
       (off) => ComicButton(
-        'Delete',
         isDestructiveAction: true,
         icon: const Icon(ComicGlyphs.trash2),
         onPressed: off ? null : _tap,
+        child: const Text('Delete'),
       ),
     ),
     _plain(
       'Link',
       150,
-      (off) => ComicLink('Read more', onPressed: off ? null : _tap),
+      (off) => ComicLink(const Text('Read more'), onPressed: off ? null : _tap),
     ),
     _row(
       'Icon button',
@@ -127,7 +135,7 @@ List<MatrixRow> matrixRows() {
       'Split button',
       200,
       (off) => ComicSplitButton(
-        'Save',
+        const Text('Save'),
         onPressed: off ? null : _tap,
         actions: [ComicSplitAction('Copy', onPressed: off ? null : _tap)],
       ),
@@ -138,7 +146,7 @@ List<MatrixRow> matrixRows() {
       (f) => f.error
           ? null
           : ComicChip(
-              'Saved',
+              const Text('Saved'),
               selected: f.selected,
               onPressed: f.disabled ? null : _tap,
             ),
@@ -370,7 +378,7 @@ List<MatrixRow> matrixRows() {
       (f) => f.selected
           ? null
           : ComicFormField(
-              'Your name',
+              const Text('Your name'),
               enabled: !f.disabled,
               errorText: f.error ? 'Required' : null,
               child: ComicTextField(hintText: 'Name', enabled: !f.disabled),
@@ -385,8 +393,8 @@ List<MatrixRow> matrixRows() {
           : ComicListSection(
               children: [
                 ComicListTile(
-                  title: 'Weekly summary',
-                  subtitle: 'Mondays',
+                  title: const Text('Weekly summary'),
+                  subtitle: const Text('Mondays'),
                   isFirst: true,
                   selected: f.selected,
                   enabled: !f.disabled,
@@ -401,7 +409,7 @@ List<MatrixRow> matrixRows() {
       (f) => f.error
           ? null
           : ComicSwitchRow(
-              label: 'New messages',
+              label: const Text('New messages'),
               value: f.selected,
               isFirst: true,
               onChanged: f.disabled ? null : _no,
@@ -530,7 +538,7 @@ List<MatrixRow> matrixRows() {
         gap: 8,
         children: [
           ComicDivider(),
-          ComicDivider(label: 'Or'),
+          ComicDivider(label: Text('Or')),
         ],
       ),
     ),
@@ -539,15 +547,15 @@ List<MatrixRow> matrixRows() {
       280,
       () => const ComicTimeline(
         entries: [
-          ComicTimelineEntry('Pencilled', time: 'Monday'),
+          ComicTimelineEntry(Text('Pencilled'), time: Text('Monday')),
           ComicTimelineEntry(
-            'Inked',
-            time: 'Today',
+            Text('Inked'),
+            time: Text('Today'),
             step: ComicTimelineStatus.current,
           ),
           ComicTimelineEntry(
-            'At the printer',
-            time: 'Friday',
+            Text('At the printer'),
+            time: Text('Friday'),
             step: ComicTimelineStatus.upcoming,
           ),
         ],
@@ -558,8 +566,8 @@ List<MatrixRow> matrixRows() {
       320,
       () => const ComicDescriptionList(
         entries: [
-          ComicDescriptionItem('Writer', 'Ana Ruiz'),
-          ComicDescriptionItem('Pages', '24'),
+          ComicDescriptionItem(Text('Writer'), Text('Ana Ruiz')),
+          ComicDescriptionItem(Text('Pages'), Text('24')),
         ],
       ),
     ),
@@ -569,8 +577,8 @@ List<MatrixRow> matrixRows() {
       () => const ComicColumn(
         gap: 16,
         children: [
-          ComicStatusView.empty(title: 'No issues on this shelf'),
-          ComicStatusView.error(title: 'It did not load', onRetry: _tap),
+          ComicStatusView.empty(title: Text('No issues on this shelf')),
+          ComicStatusView.error(title: Text('It did not load'), onRetry: _tap),
         ],
       ),
     ),
@@ -578,7 +586,7 @@ List<MatrixRow> matrixRows() {
       'Action sheet',
       340,
       (off) => ComicActionSheet<String>(
-        title: 'Issue 12',
+        title: const Text('Issue 12'),
         actions: [
           ComicSheetAction('Share', value: 'share', enabled: !off),
           ComicSheetAction('Duplicate', value: 'copy', enabled: !off),
@@ -653,9 +661,16 @@ List<MatrixRow> matrixRows() {
       () => const ComicSwipeActions(
         initiallyOpen: true,
         endActions: [
-          RawSwipeAction(label: 'Delete', destructive: true, onPressed: _tap),
+          RawSwipeAction(
+            label: 'Delete',
+            isDestructiveAction: true,
+            onPressed: _tap,
+          ),
         ],
-        child: ComicListTile(title: 'Issue 12', subtitle: 'Slide left'),
+        child: ComicListTile(
+          title: Text('Issue 12'),
+          subtitle: Text('Slide left'),
+        ),
       ),
     ),
     _idle(
@@ -701,7 +716,7 @@ List<MatrixRow> matrixRows() {
         child: ComicRefreshIndicator(
           onRefresh: () async {},
           child: ListView(
-            children: const [ComicListTile(title: 'Pull this list down')],
+            children: const [ComicListTile(title: Text('Pull this list down'))],
           ),
         ),
       ),
@@ -712,9 +727,9 @@ List<MatrixRow> matrixRows() {
       () => const SizedBox(
         height: 240,
         child: ComicSheet(
-          title: 'Filters',
+          title: Text('Filters'),
           onClose: _tap,
-          actions: [ComicButton('Apply', onPressed: _tap)],
+          actions: [ComicButton(onPressed: _tap, child: Text('Apply'))],
           child: Text('Only unread issues.'),
         ),
       ),
@@ -724,8 +739,10 @@ List<MatrixRow> matrixRows() {
       200,
       (off) => ComicPopover(
         semanticLabel: 'Filters',
-        anchorBuilder: (context, anchor) =>
-            ComicButton('Filter', onPressed: off ? null : anchor.toggle),
+        anchorBuilder: (context, anchor) => ComicButton(
+          onPressed: off ? null : anchor.toggle,
+          child: const Text('Filter'),
+        ),
         builder: (context, close) => const Text('Only unread'),
       ),
     ),
@@ -734,7 +751,10 @@ List<MatrixRow> matrixRows() {
       200,
       (off) => ComicHoverCard(
         card: const Text('Inks the run from issue 12 on.'),
-        child: ComicLink('Ada Okafor', onPressed: off ? null : _tap),
+        child: ComicLink(
+          const Text('Ada Okafor'),
+          onPressed: off ? null : _tap,
+        ),
       ),
     ),
     _idle(

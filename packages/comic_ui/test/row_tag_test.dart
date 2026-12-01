@@ -18,7 +18,7 @@ class _Status extends StatelessWidget {
   final String word;
   @override
   Widget build(BuildContext context) =>
-      ComicTag(word, tone: ComicSpeaker.narrator);
+      ComicTag(Text(word), tone: ComicSpeaker.narrator);
 }
 
 // An app's own control.
@@ -76,8 +76,8 @@ void main() {
             children: [
               ComicListTile(
                 isFirst: true,
-                title: 'Dune',
-                subtitle: 'Frank Herbert',
+                title: const Text('Dune'),
+                subtitle: const Text('Frank Herbert'),
                 trailing: const _Status('To read'),
                 onPressed: () {},
               ),
@@ -115,8 +115,8 @@ void main() {
         await _pump(
           tester,
           ComicListTile(
-            title: 'Dune',
-            subtitle: 'Frank Herbert',
+            title: const Text('Dune'),
+            subtitle: const Text('Frank Herbert'),
             trailing: _More(onPressed: () => menus++),
             onPressed: () => opened++,
           ),
@@ -141,7 +141,7 @@ void main() {
 
   testWidgets('a tag alone reads its word as written', (tester) async {
     final semantics = tester.ensureSemantics();
-    await _pump(tester, const ComicTag('To read'));
+    await _pump(tester, const ComicTag(Text('To read')));
     expect(find.bySemanticsLabel('To read'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('TO READ')), findsNothing);
     semantics.dispose();

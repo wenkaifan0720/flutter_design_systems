@@ -30,7 +30,7 @@ void main() {
       ),
     );
     expect(MediaQuery.disableAnimationsOf(context), isFalse);
-    expect(ComicMotion.of(context), ComicMotion.still);
+    expect(ComicMotion.of(context), ComicMotion.none);
     expect(
       ComicMotion.durationOf(context, const Duration(seconds: 1)),
       Duration.zero,
@@ -69,7 +69,14 @@ void main() {
         );
         _iosReduceMotion(tester, reduced);
         await tester.pumpWidget(
-          comicApp(Center(child: ComicButton.filled('Go', onPressed: () {}))),
+          comicApp(
+            Center(
+              child: ComicButton.filled(
+                onPressed: () {},
+                child: const Text('Go'),
+              ),
+            ),
+          ),
         );
         final press = await tester.startGesture(
           tester.getCenter(find.byType(ComicButton)),

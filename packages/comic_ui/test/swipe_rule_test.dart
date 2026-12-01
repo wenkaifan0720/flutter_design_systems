@@ -9,15 +9,22 @@ Widget _list({bool open = false}) => Padding(
   padding: const EdgeInsets.all(16),
   child: ComicListSection(
     children: [
-      const ComicListTile(isFirst: true, title: 'Piranesi'),
+      const ComicListTile(isFirst: true, title: Text('Piranesi')),
       ComicSwipeActions(
         initiallyOpen: open,
         endActions: [
-          RawSwipeAction(label: 'Remove', destructive: true, onPressed: () {}),
+          RawSwipeAction(
+            label: 'Remove',
+            isDestructiveAction: true,
+            onPressed: () {},
+          ),
         ],
-        child: ComicListTile(title: 'Middlemarch', onPressed: () {}),
+        child: ComicListTile(
+          title: const Text('Middlemarch'),
+          onPressed: () {},
+        ),
       ),
-      const ComicListTile(title: 'Gilead'),
+      const ComicListTile(title: Text('Gilead')),
     ],
   ),
 );

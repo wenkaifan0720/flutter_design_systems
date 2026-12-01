@@ -155,7 +155,7 @@ class _ShapeTween extends Tween<ShapeBorder?> {
 /// value for the states, or null, so the part goes on to the theme-wide knobs and its own default.
 ///
 /// ```dart
-/// final look = ComicStyleOf([style, ComicTheme.of(context).chipTheme], states);
+/// final look = ComicStyleOf([style, ComicTheme.of(context).components.chipStyle], states);
 /// final fill = look.fill ?? colors.card;
 /// ```
 ///
@@ -166,7 +166,7 @@ typedef ComicStyleOf = RawStyleOf;
 /// regular stroke.
 ///
 /// ```dart
-/// final look = ComicStyleOf([style, theme.cardTheme], const {});
+/// final look = ComicStyleOf([style, theme.components.cardStyle], const {});
 /// final rim = comicRim(theme, look, theme.colors.outline);
 /// ```
 BorderSide comicRim(

@@ -24,8 +24,8 @@ void main() {
                 child: Column(
                   children: [
                     ComicListTile(
-                      title: 'Proof the studio map',
-                      subtitle: 'Open studio',
+                      title: const Text('Proof the studio map'),
+                      subtitle: const Text('Open studio'),
                       selected: true,
                       onPressed: () {},
                       action: ComicIconButton(
@@ -35,8 +35,8 @@ void main() {
                       ),
                     ),
                     ComicListTile(
-                      title: 'Edit the walking route',
-                      subtitle: 'Field guide',
+                      title: const Text('Edit the walking route'),
+                      subtitle: const Text('Field guide'),
                       onPressed: () {},
                       action: ComicIconButton(
                         const Icon(ComicGlyphs.more),

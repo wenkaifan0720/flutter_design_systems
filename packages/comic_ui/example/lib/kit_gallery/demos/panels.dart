@@ -98,9 +98,9 @@ Widget kitSpecimenStepPanel() => Builder(
     sfx: kitSay(context, 'Sizzle!'),
     words: kitSay(context, 'Soften the onions in the oil over a medium heat.'),
     action: ComicButton(
-      kitSay(context, '8 min'),
       size: ComicButtonSize.small,
       onPressed: () => kitFeedback(context, 'Eight-minute timer started.'),
+      child: Text(kitSay(context, '8 min')),
     ),
   ),
 );
@@ -132,14 +132,14 @@ Widget kitSpecimenChapterPanel() => Builder(
     art: ComicArtBand(ground: 2, leading: ComicMark(ComicMarks.cabin)),
     children: [
       ComicTimedRow(
-        '16:00',
-        title: kitSay(context, 'Leave'),
+        Text('16:00'),
+        title: Text(kitSay(context, 'Leave')),
         isFirst: true,
         inset: 14,
       ),
       ComicTimedRow(
-        '18:40',
-        title: kitSay(context, 'Arrive'),
+        Text('18:40'),
+        title: Text(kitSay(context, 'Arrive')),
         selected: true,
         inset: 14,
       ),

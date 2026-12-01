@@ -20,6 +20,7 @@ export 'comic/layout.dart' hide comicWidestWord, comicOwnSize, ComicFill;
 export 'comic/people.dart';
 export 'comic/press.dart'
     hide
+        comicTargetOf,
         ComicStateDecoration,
         ComicStateLerp,
         comicStateCurve,
@@ -28,6 +29,7 @@ export 'comic/press.dart'
         ComicScreened;
 export 'comic/print.dart'
     hide ComicScreenGrid, ComicDotFade, RenderComicLettering;
+export 'comic/ink.dart' hide comicInked;
 export 'comic/rows.dart';
 export 'comic/signatures/charts.dart';
 export 'comic/signatures/cover.dart';
@@ -35,9 +37,9 @@ export 'comic/signatures/empty.dart';
 export 'comic/signatures/panels.dart';
 export 'comic/theme.dart'
     hide
-        comicThemeWith,
         ComicDarkPage,
         ComicDarkTheme,
+        comicOwnWords,
         comicLightTones,
         comicDarkTones,
         comicMaterialWords,
@@ -109,12 +111,18 @@ export 'package:ui_core/ui_core.dart'
     show
         RawBand,
         RawCorner,
-        RawCornerFreedom,
         RawCorners,
         RawCornerScale,
         RawCornerStyle,
-        RawShapeLimits,
         RawShapeScheme;
+export 'package:ui_core/ui_core.dart' show RawTypeface, RawTypefaceScope;
+export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
+export 'package:ui_core/ui_core.dart'
+    show RawThemeExtension, RawThemeExtensions;
+export 'package:ui_core/ui_core.dart'
+    show RawInput, RawTapTargets, RawTapTargetScope;
+export 'package:ui_core/ui_core.dart'
+    show RawMotion, RawMotionMode, RawMotionScope;
 export 'package:ui_core/ui_core.dart' show RawForm, RawFormState;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawScrollbarVisibility;

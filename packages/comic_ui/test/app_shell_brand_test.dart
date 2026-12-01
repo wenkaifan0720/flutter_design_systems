@@ -33,7 +33,7 @@ Future<void> _shell(WidgetTester tester, double width, {String? title}) async {
           selectedIndex: 0,
           onDestinationSelected: (_) {},
           body: ComicScaffold(
-            topBar: ComicAppBar(title: title),
+            topBar: ComicAppBar(title: title == null ? null : Text(title)),
             body: const Text('A page'),
           ),
         ),

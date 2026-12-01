@@ -18,7 +18,10 @@ Future<GlobalKey> _page(WidgetTester tester, Key foot) async {
       ComicScaffold(
         footer: KeyedSubtree(
           key: foot,
-          child: ComicButton.filled('Add to pull list', onPressed: () {}),
+          child: ComicButton.filled(
+            onPressed: () {},
+            child: const Text('Add to pull list'),
+          ),
         ),
         body: SizedBox(key: page, height: 200),
       ),

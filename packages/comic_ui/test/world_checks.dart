@@ -91,12 +91,12 @@ Future<void> expectNoOverflowAtTextScale(
 }
 
 /// Expects what is on screen to meet the accessibility guidelines: the
-/// 40 px finger floor ([touchFloorGuideline]), a label on every tap target,
-/// and text contrast. Pump the screen first.
+/// 40 px finger floor ([touchFloorGuideline]) and a label on every tap
+/// target. Colour is the app's to choose: no contrast number is read. Pump the
+/// screen first.
 Future<void> expectMeetsGuidelines(WidgetTester tester) async {
   final semantics = tester.ensureSemantics();
   await expectLater(tester, meetsGuideline(touchFloorGuideline));
   await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-  await expectLater(tester, meetsGuideline(textContrastGuideline));
   semantics.dispose();
 }

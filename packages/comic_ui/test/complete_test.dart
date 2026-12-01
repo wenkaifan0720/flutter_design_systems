@@ -274,13 +274,13 @@ void main() {
         _host(
           Builder(
             builder: (context) => ComicButton(
-              'Open',
               onPressed: () async {
                 result = await showComicDatePicker(
                   context,
                   value: DateTime(2026, 11, 6),
                 );
               },
+              child: const Text('Open'),
             ),
           ),
         ),
@@ -331,7 +331,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _host(const ComicDisclosure(title: 'Details', child: Text('Full story'))),
+      _host(
+        const ComicDisclosure(
+          title: Text('Details'),
+          child: Text('Full story'),
+        ),
+      ),
     );
     expect(find.text('Full story'), findsNothing);
     await tester.tap(find.text('Details'));
@@ -342,7 +347,7 @@ void main() {
       _host(
         ComicDisclosure(
           key: const ValueKey('controlled'),
-          title: 'Details',
+          title: const Text('Details'),
           expanded: false,
           onExpansionChanged: requested.add,
           child: const Text('Full story'),
@@ -358,10 +363,10 @@ void main() {
     tester,
   ) async {
     const table = ComicTable(
-      columns: ['Issue', 'Pages'],
+      columns: [Text('Issue'), Text('Pages')],
       rows: [
-        ['Twelve', '24'],
-        ['Thirteen', '32'],
+        [Text('Twelve'), Text('24')],
+        [Text('Thirteen'), Text('32')],
       ],
     );
     await tester.pumpWidget(_host(const SizedBox(width: 390, child: table)));
@@ -379,12 +384,12 @@ void main() {
       _host(
         StatefulBuilder(
           builder: (context, setState) => ComicButton.filled(
-            'Save',
             busy: busy,
             onPressed: () {
               hits++;
               setState(() => busy = true);
             },
+            child: const Text('Save'),
           ),
         ),
       ),
@@ -434,8 +439,8 @@ void main() {
       _host(
         Column(
           children: [
-            ComicBanner('Saved', onDismiss: () => dismissed++),
-            ComicChip('History', onDeleted: () => deleted++),
+            ComicBanner(const Text('Saved'), onDismiss: () => dismissed++),
+            ComicChip(const Text('History'), onDeleted: () => deleted++),
           ],
         ),
       ),
@@ -473,33 +478,36 @@ void main() {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      ComicButton.text(longLine, onPressed: () {}),
+                      ComicButton.text(
+                        onPressed: () {},
+                        child: const Text(longLine),
+                      ),
                       ComicButton(
-                        longLine,
                         isDestructiveAction: true,
                         icon: const Icon(ComicGlyphs.trash2),
                         onPressed: () {},
+                        child: const Text(longLine),
                       ),
-                      ComicChip(longLine, onDeleted: () {}),
+                      ComicChip(const Text(longLine), onDeleted: () {}),
                       ComicTabBar(tabs: const [long, 'Saved'], onTap: (_) {}),
                       const ComicStepProgress(
                         count: 6,
                         currentStep: 2,
-                        name: longLine,
+                        name: Text(longLine),
                       ),
                       const ComicCard(
-                        title: longLine,
+                        title: Text(longLine),
                         children: [Text(longLine)],
                       ),
                       const ComicTable(
-                        columns: ['Issue', 'Pages'],
+                        columns: [Text('Issue'), Text('Pages')],
                         rows: [
-                          [long, '24'],
+                          [Text(long), Text('24')],
                         ],
                       ),
                       const ComicBanner(
-                        longLine,
-                        title: longLine,
+                        Text(longLine),
+                        title: Text(longLine),
                         tone: ComicTone.warning,
                       ),
                       ComicDatePicker(
@@ -510,7 +518,7 @@ void main() {
                         value: const ComicTime(19, 30),
                         onChanged: (_) {},
                       ),
-                      const ComicMeter(label: longLine, value: .5),
+                      const ComicMeter(label: Text(longLine), value: .5),
                     ],
                   ),
                 ),

@@ -101,7 +101,7 @@ class HomePage extends StatelessWidget {
               ComicPanelStack(
                 children: [
                   ComicPanel(
-                    caption: 'Where you stand',
+                    caption: const Text('Where you stand'),
                     captionIcon: const Icon(LucideIcons.wallet),
                     captionTone: ComicSpeaker.currentUser,
                     ground: ComicPanelFill.currentUserDots,
@@ -122,22 +122,22 @@ class HomePage extends StatelessWidget {
                           ),
                         ),
                         ComicButton.filled(
-                          'Settle it',
                           icon: const Icon(LucideIcons.handCoins),
                           onPressed: () {},
+                          child: const Text('Settle it'),
                         ),
                       ],
                     ),
                   ),
                   ComicPanel(
-                    caption: 'Still to answer',
+                    caption: const Text('Still to answer'),
                     captionIcon: const Icon(LucideIcons.vote),
                     child: ComicColumn(
                       gap: 10,
                       children: [
                         const ComicGrow(
                           child: Center(
-                            child: ComicThought('Hmm', trailEnd: true),
+                            child: ComicThought(Text('Hmm'), trailEnd: true),
                           ),
                         ),
                         Text(
@@ -149,10 +149,10 @@ class HomePage extends StatelessWidget {
                           widthFactor: 1,
                           heightFactor: 1,
                           child: ComicButton(
-                            'Remind Kit',
                             icon: const Icon(LucideIcons.send),
                             size: ComicButtonSize.small,
                             onPressed: () {},
+                            child: const Text('Remind Kit'),
                           ),
                         ),
                       ],
@@ -162,7 +162,7 @@ class HomePage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('Coming up', note: '5 things'),
+          const ComicSectionHeader(Text('Coming up'), note: Text('5 things')),
           ComicTier(
             phone: ComicTierLayout.stack,
             children: [
@@ -212,7 +212,7 @@ class HomePage extends StatelessWidget {
                 ground: 4,
                 people: _group,
                 trailing: const ComicTag(
-                  'Open it',
+                  Text('Open it'),
                   tone: ComicSpeaker.narrator,
                   icon: Icon(LucideIcons.chevronRight),
                   iconEnd: true,
@@ -221,13 +221,16 @@ class HomePage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('Open question', note: '5 of 6 answered'),
+          const ComicSectionHeader(
+            Text('Open question'),
+            note: Text('5 of 6 answered'),
+          ),
           ComicTier(
             spans: const [7, 5],
             phone: ComicTierLayout.stack,
             children: [
               ComicPanel(
-                caption: 'Closes Friday, 20:00',
+                caption: const Text('Closes Friday, 20:00'),
                 child: ComicTally(
                   question: 'Which weekend works?',
                   subtitle: 'Pick every one you can do',
@@ -257,7 +260,7 @@ class HomePage extends StatelessWidget {
                 ),
               ),
               ComicPanel(
-                caption: 'Meanwhile',
+                caption: const Text('Meanwhile'),
                 child: ComicColumn(
                   gap: 12,
                   children: [
@@ -293,7 +296,7 @@ class HomePage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('Lately', note: '3 things'),
+          const ComicSectionHeader(Text('Lately'), note: Text('3 things')),
           const ComicTier(
             spans: [4, 5, 3],
             phone: ComicTierLayout.strip,

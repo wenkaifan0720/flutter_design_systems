@@ -281,13 +281,17 @@ List<_Part> _parts() {
   Widget group(bool first) => ComicListSection(
     children: [
       ComicListTile(
-        title: 'One',
+        title: const Text('One'),
         isFirst: true,
         selected: first,
         onPressed: () {},
       ),
-      const ComicListTile(title: 'Two'),
-      ComicListTile(title: 'Three', selected: !first, onPressed: () {}),
+      const ComicListTile(title: Text('Two')),
+      ComicListTile(
+        title: const Text('Three'),
+        selected: !first,
+        onPressed: () {},
+      ),
     ],
   );
   return [
@@ -322,12 +326,13 @@ List<_Part> _parts() {
     ),
     (
       name: 'act button',
-      build: () => ComicButton.filled('Save', onPressed: () {}),
+      build: () =>
+          ComicButton.filled(onPressed: () {}, child: const Text('Save')),
       focus: 0,
     ),
     (
       name: 'line button',
-      build: () => ComicButton('Later', onPressed: () {}),
+      build: () => ComicButton(onPressed: () {}, child: const Text('Later')),
       focus: 0,
     ),
     (
@@ -342,7 +347,8 @@ List<_Part> _parts() {
     ),
     (
       name: 'chip',
-      build: () => ComicChip('Saved', selected: true, onPressed: () {}),
+      build: () =>
+          ComicChip(const Text('Saved'), selected: true, onPressed: () {}),
       focus: 0,
     ),
     (
@@ -432,11 +438,11 @@ List<_Part> _parts() {
     (
       name: 'dialog',
       build: () => ComicDialog(
-        title: 'Keep it?',
-        message: 'It stays in your collection.',
+        title: const Text('Keep it?'),
+        message: const Text('It stays in your collection.'),
         actions: [
-          ComicButton.text('Later', onPressed: () {}),
-          ComicButton.filled('Keep', onPressed: () {}),
+          ComicButton.text(onPressed: () {}, child: const Text('Later')),
+          ComicButton.filled(onPressed: () {}, child: const Text('Keep')),
         ],
       ),
       focus: 1,
@@ -446,7 +452,7 @@ List<_Part> _parts() {
       build: () => SizedBox(
         height: 260,
         child: ComicBottomSheet(
-          title: 'Details',
+          title: const Text('Details'),
           onClose: () {},
           child: const Text('More to read.'),
         ),

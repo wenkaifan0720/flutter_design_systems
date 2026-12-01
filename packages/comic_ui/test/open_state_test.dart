@@ -136,13 +136,13 @@ void main() {
       tester,
       Builder(
         builder: (context) => ComicButton(
-          'Due',
           onPressed: () => showComicDatePicker(
             context,
             value: DateTime(2026, 11, 20),
             firstDate: DateTime(2026),
             lastDate: DateTime(2027, 12, 31),
           ),
+          child: const Text('Due'),
         ),
       ),
     );

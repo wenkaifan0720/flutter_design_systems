@@ -24,7 +24,7 @@ Widget _page({
   double maxWidth = ComicScaffold.readableWidth,
 }) => ComicScaffold(
   topBar: ComicAppBar(
-    title: 'Stoner',
+    title: const Text('Stoner'),
     actions: [
       ComicIconButton(
         const Icon(ComicGlyphs.edit),
@@ -44,11 +44,19 @@ Widget _page({
   scroll: scroll,
   maxWidth: maxWidth,
   footer: footer
-      ? ComicButton.filled('Save', key: _save, onPressed: () {})
+      ? ComicButton.filled(
+          key: _save,
+          onPressed: () {},
+          child: const Text('Save'),
+        )
       : null,
   body: const ComicSections(
     children: [
-      ComicPanel(key: _panel, caption: 'Details', child: Text('John Williams')),
+      ComicPanel(
+        key: _panel,
+        caption: Text('Details'),
+        child: Text('John Williams'),
+      ),
       ComicTextField(key: _field, labelText: 'Title'),
     ],
   ),
@@ -135,7 +143,11 @@ void main() {
       tester,
       _shell(
         const ComicScaffold(
-          body: ComicPanel(key: _panel, caption: 'Details', child: Text('x')),
+          body: ComicPanel(
+            key: _panel,
+            caption: Text('Details'),
+            child: Text('x'),
+          ),
         ),
       ),
     );

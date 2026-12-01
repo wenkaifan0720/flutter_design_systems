@@ -8,13 +8,15 @@ import 'tones.dart';
 import 'component_themes.dart';
 import 'shapes.dart';
 import 'knobs.dart';
+import 'ink.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoLocalizations;
 import 'package:ui_core/ui_core.dart';
 
-import 'press.dart' show ComicTapTarget;
+import 'glyphs.dart' show ComicGlyphs;
+import 'press.dart' show comicTapTargets;
 import 'parts/lettered.dart';
 import 'parts/platform_words.dart';
 
@@ -92,8 +94,9 @@ class ComicMotion {
   /// How something moves between two places.
   final Curve standard;
 
-  /// The same tokens with every duration a cut.
-  static const ComicMotion still = ComicMotion(
+  /// The same tokens with every duration a cut: Comic with its motion off. An app's `RawMotionScope` of
+  /// `RawMotionMode.off` or `reduced` gives it to every part, as Reduce Motion does.
+  static const ComicMotion none = ComicMotion(
     press: Duration.zero,
     state: Duration.zero,
     move: Duration.zero,
@@ -105,11 +108,12 @@ class ComicMotion {
     pulse: Duration.zero,
   );
 
-  /// The tokens in force at [context]: [still] under Reduce Motion, whichever platform asked (ui_core's
-  /// `rawReduceMotionOf`: Android's Remove animations, the web's prefers-reduced-motion, iOS's Reduce Motion).
+  /// The tokens in force at [context]: [none] under Reduce Motion, whichever platform asked (ui_core's
+  /// `rawReduceMotionOf`: Android's Remove animations, the web's prefers-reduced-motion, iOS's Reduce Motion), and under
+  /// an app's `RawMotionScope` of `RawMotionMode.reduced` or `RawMotionMode.off`.
   /// [context] builds again when it changes; iOS's change comes as a build, so read it in `build` or as you act.
   static ComicMotion of(BuildContext context) => rawReduceMotionOf(context)
-      ? still
+      ? none
       : ComicTheme.maybeOf(context)?.motion ?? const ComicMotion();
 
   /// This with the supplied timing or curves replaced.
@@ -207,7 +211,8 @@ class ComicFocusRing {
   /// Creates a [ComicFocusRing].
   const ComicFocusRing({required this.color, this.width = 3, this.gap = 3});
 
-  /// The focus ink, which reads 3:1 on the page, card and control grounds.
+  /// The focus ink, drawn as given: Comic's own is the most readable of its inks on the page, card and control
+  /// grounds.
   final Color color;
 
   /// How far a focused part's print stands down and to the end of it, in logical pixels.
@@ -311,16 +316,14 @@ class ComicColors with Diagnosticable {
   /// The ink of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots
   /// cover, a quarter. Denser, the dots run together into a checker.
   ///
-  /// By day it's the words' ink ([text]) let down toward newsprint until it stands 1.8:1 off [background], and
+  /// By day it's newsprint ([background]) with a little over a quarter of the words' ink ([text]) in it, and
   /// [ComicScreenScrim] prints it so it only darkens: a dot that lands on a letter leaves it whole. A quiet tone, as the
   /// night's is; dots in the words' full ink turned the page behind into noise. At night [ComicScreenScrim] first dims
-  /// the page under its own ground ([background]), and the dots are the panels' navy ([card]) brought to stand 1.3:1
-  /// off that ground: a quiet screen that keeps the page behind darker than the panel open over it. Cream dots made the
-  /// page behind glare brighter than the dialog, and black ones punched holes in its cream lettering.
+  /// the page under its own ground ([background]), and the dots are the panels' navy ([card]) lifted a thirtieth of the
+  /// way toward the lettering: a quiet screen that keeps the page behind darker than the panel open over it. Cream dots
+  /// made the page behind glare brighter than the dialog, and black ones punched holes in its cream lettering.
   Color get scrim =>
-      (dark
-              ? _nightScreen(background, card, text)
-              : _dayScreen(background, text))
+      (dark ? _nightScreen(card, text) : _dayScreen(background, text))
           .withValues(alpha: 0x40 / 0xFF);
 
   /// Semantic status inks on the current panel ground.
@@ -1470,12 +1473,14 @@ class ComicTextTheme {
     double tracking = .035,
   ]) => TextStyle(
     inherit: false,
-    fontFamily: typeface.display,
-    package: typeface.displayPackage,
+    fontFamily: typeface.display.family,
+    package: typeface.display.package,
     // A glyph the lettering face lacks (an accent, Cyrillic) comes from the text face, then from the platform's own
     // fonts (on the web, the engine's Noto fallbacks): never a box.
-    fontFamilyFallback: typeface.displayPackage == typeface.textPackage
-        ? [typeface.text]
+    fontFamilyFallback:
+        typeface.display.package == typeface.text.package &&
+            typeface.text.family != null
+        ? [typeface.text.family!]
         : null,
     fontSize: size,
     height: _lh(size, ratio),
@@ -1495,8 +1500,8 @@ class ComicTextTheme {
     double tracking = 0,
   ]) => TextStyle(
     inherit: false,
-    fontFamily: typeface.text,
-    package: typeface.textPackage,
+    fontFamily: typeface.text.family,
+    package: typeface.text.package,
     fontSize: size,
     height: _lh(size, ratio),
     letterSpacing: size * tracking,
@@ -1544,6 +1549,13 @@ class ComicThemeData with Diagnosticable {
     this.typeface = ComicTypeface.look,
     this.components = const ComicComponentThemes(),
     this.motion = const ComicMotion(),
+    this.pen = ComicPen.technical,
+    this.screen = const ComicDots(),
+    this.print = const ComicPrint(),
+    this.focusForm = ComicFocusForm.pop,
+    this.glyphs = ComicGlyphs.roles,
+    this.tapTargets,
+    this.extensions = RawThemeExtensions.empty,
   }) : shapes = shapes ?? ComicShapes.of(shapeScheme),
        type = ComicTextTheme._(colors, width >= comicDeskWidth, typeface);
 
@@ -1557,24 +1569,51 @@ class ComicThemeData with Diagnosticable {
     Brightness brightness = Brightness.light,
     RawNamedPalette? palette,
     RawShapeScheme? shapeScheme,
+    ComicShapes? shapes,
     ComicDensity? density,
     ComicTypeface? typeface,
     ComicComponentThemes? components,
+    ComicMotion? motion,
+    ComicPen? pen,
+    ComicScreen? screen,
+    ComicPrint? print,
+    ComicFocusForm? focusForm,
+    RawGlyphs? glyphs,
+    RawTapTargets? tapTargets,
+    RawThemeExtensions? extensions,
   }) {
     final theme = ComicThemeData.fromPalette(
       palette ?? defaultPalette,
       brightness,
     );
     return shapeScheme == null &&
+            shapes == null &&
             density == null &&
             typeface == null &&
-            components == null
+            components == null &&
+            motion == null &&
+            pen == null &&
+            screen == null &&
+            print == null &&
+            focusForm == null &&
+            glyphs == null &&
+            tapTargets == null &&
+            extensions == null
         ? theme
         : theme.copyWith(
             shapeScheme: shapeScheme,
+            shapes: shapes,
             density: density,
             typeface: typeface,
             components: components,
+            motion: motion,
+            pen: pen,
+            screen: screen,
+            print: print,
+            focusForm: focusForm,
+            glyphs: glyphs,
+            tapTargets: tapTargets,
+            extensions: extensions,
           );
   }
 
@@ -1582,8 +1621,8 @@ class ComicThemeData with Diagnosticable {
   factory ComicThemeData.offset([Brightness brightness = Brightness.light]) =>
       _run('offset', brightness);
 
-  /// Builds a complete print palette from app colours, adjusting derived ink until it reads on every ground it is
-  /// painted on. [primary] is the act (buttons, what is chosen). [caption] (the caption boxes) defaults to the look's
+  /// Builds a complete print palette from app colours, each printed as given: [primary] is the act (buttons, what is
+  /// chosen). [caption] (the caption boxes) defaults to the look's
   /// process yellow and [shade] (the group: tabs, covers, links) to its process blue, or, for an act near that blue,
   /// to whichever of the other runs' group inks stands farthest from it. By night the grounds are the night issue's
   /// in [shade]'s hue (a blue group prints an ink-blue night, a teal one a deep-sea one); by day a dark [background]
@@ -1598,12 +1637,13 @@ class ComicThemeData with Diagnosticable {
     Color? shade,
     Color background = const Color(0xfff3e8cf),
     Brightness brightness = Brightness.light,
+    ComicTones? tones,
   }) {
     final yellow = caption ?? _offset.day.caption;
     final group = shade ?? _groupInkFor(primary);
     final palette = _Palette.colors(
-      _comicFrom(primary, yellow, group, background, false),
-      _comicFrom(primary, yellow, group, background, true),
+      _comicFrom(primary, yellow, group, background, false, tones),
+      _comicFrom(primary, yellow, group, background, true, tones),
     );
     return ComicThemeData._(
       'custom',
@@ -1614,22 +1654,22 @@ class ComicThemeData with Diagnosticable {
     );
   }
 
-  /// The corners, the ink's weight and the print's depth an app may set, held to [shapeLimits] (a value past a band
-  /// stands at its end). Comic's own is [comicShapeScheme]: square corners, a 2.5 rim, the print as drawn. Start from
-  /// it (`comicShapeScheme.copyWith(stroke: 4)`): a bare `RawShapeScheme()` brings ui_core's rounded corners.
+  /// The corners, the ink's weight and the print's depth. Comic's own is [comicShapeScheme]: square corners, a 2.5 rim,
+  /// the print as drawn. Every value is drawn as given; the table is what Comic's own and its presets keep to, and why.
+  /// Start from it (`comicShapeScheme.copyWith(stroke: 4)`): a bare `RawShapeScheme()` brings ui_core's rounded corners.
   ///
-  /// | Value | Comic's | Band | What it moves |
+  /// | Value | Comic's | What it moves | What Comic's presets keep to |
   /// |---|---|---|---|
-  /// | corner style | round | round only | A pen cuts a panel square or rounds it; a bevel, a notch or a stair is another look's. |
-  /// | extraSmall | 0 | 0 to 8 | Chips, tags, badges, switches, segmented choices and tracks. |
-  /// | small | 0 | 0 to 8 | Buttons and fields: rounder than 8 a 40 px control reads as a pill. |
-  /// | medium | 0 | 0 to 12 | Cards, menus, snack bars and tooltips: past 12 a panel reads as a bubble. |
-  /// | large | 0 | 0 to 16 | Dialogs and sheets: past 16 a panel reads as a balloon, which Comic keeps for speech. |
-  /// | extraLarge | 0 | fixed 0 | Not drawn: Comic has no panel larger than a dialog. |
-  /// | full | a stadium | fixed | Round affordances (a radio, an avatar, a balloon's tail) stay round. |
-  /// | stroke | 2.5 | 2 to 4 | A part's rim, with its rules and the focus ring in proportion (at 4: a 4 rim, 3.2 rules, a 4.8 ring). Under 2 the ink stops reading as a pen line; over 4 it fills a 40 px control. |
-  /// | depth | 1 | 0.5 to 1.5 | The print under a control (3 at 1), a raised panel's plate (4) and a focused part's lift (2). Under half it stops reading as print; past 1.5 a part stands off its row. |
-  /// | a part's own corners | its own | per corner, none to large | A style's `corners` ([RawCorners]) sets each corner of one part to a step of this scale: a panel rounded at its top corners and square at its foot still reads as a pen-drawn panel on its print. Full and extra large are not offered: a round corner is kept for speech and round affordances. Start and end mirror right to left; a style's `shape` wins, as given. |
+  /// | extraSmall | 0 | Chips, tags, badges, switches, segmented choices and tracks. | 0 to 8 |
+  /// | small | 0 | Buttons and fields. | 0 to 8: rounder, a 40 px control reads as a pill |
+  /// | medium | 0 | Cards, menus, snack bars and tooltips. | 0 to 12: rounder, a panel reads as a bubble |
+  /// | large | 0 | Dialogs and sheets. | 0 to 16: rounder, a panel reads as a balloon, which Comic keeps for speech |
+  /// | extraLarge | 0 | A part's own corners at the extra large step. | 0 |
+  /// | stroke | 2.5 | A part's rim, with its rules and the focus print in proportion (at 4: a 4 rim, 3.2 rules, a 4.8 print). | 2 to 4 |
+  /// | depth | 1 | The print under a control (3 at 1), a raised panel's plate (4) and a focused part's lift (2); 0 prints none. | 0.5 to 1.5 |
+  ///
+  /// A style's `corners` ([RawCorners]) sets each corner of one part to a step of this scale, start and end mirrored right
+  /// to left; a style's `shape` wins, as given.
   ///
   /// ```dart
   /// final rounder = ComicThemeData(
@@ -1641,25 +1681,6 @@ class ComicThemeData with Diagnosticable {
   /// );
   /// ```
   final RawShapeScheme shapeScheme;
-
-  /// Comic's bands for [shapeScheme], the table above as code.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
-    extraSmall: RawBand(0, 8),
-    small: RawBand(0, 8),
-    medium: RawBand(0, 12),
-    large: RawBand(0, 16),
-    extraLarge: RawBand.fixed(0),
-    stroke: RawBand(2, 4),
-    depth: RawBand(.5, 1.5),
-    cornerFreedom: RawCornerFreedom.perCorner,
-    cornerSteps: {
-      RawCorner.none,
-      RawCorner.extraSmall,
-      RawCorner.small,
-      RawCorner.medium,
-      RawCorner.large,
-    },
-  );
 
   /// The outlines [shapeScheme]'s corners draw, part by part.
   final ComicShapes shapes;
@@ -1676,11 +1697,41 @@ class ComicThemeData with Diagnosticable {
   /// Timing and curves, cut under Reduce Motion by ComicMotion.of.
   final ComicMotion motion;
 
-  /// The ink's weight: [shapeScheme]'s stroke, 2.5 unless an app sets it.
-  double get stroke => shapeScheme.stroke ?? 2.5;
+  /// The pen every rim, balloon and burst is inked with: its kind and weight. Comic's own is [ComicPen.technical], an
+  /// even line at [shapeScheme]'s stroke.
+  ///
+  /// ```dart
+  /// final brushed = ComicThemeData(pen: const ComicPen(kind: ComicPenKind.brush, weight: 3));
+  /// ```
+  final ComicPen pen;
 
-  /// The print's depth: [shapeScheme]'s, 1 (the print as drawn) unless an app sets it.
-  double get depth => shapeScheme.depth ?? 1;
+  /// The screen a lighter shade is printed in: [ComicDots] (Comic's own Ben-Day dots), [ComicLines],
+  /// [ComicCrosshatch], [ComicStipple] or [ComicScreen.flat].
+  final ComicScreen screen;
+
+  /// The plate a part stands on: where it falls, how deep, in what ink, and how far a colour plate slips off its line.
+  final ComicPrint print;
+
+  /// How a part shows the keyboard's focus: it pops (Comic's own) or wears a ring.
+  final ComicFocusForm focusForm;
+
+  /// The glyphs parts draw by role: the close key, the chevrons, a check, the tones' marks. [ComicGlyphs.roles] unless
+  /// given; `copyWith(glyphs:)` draws an app's roles in place of those and keeps the rest.
+  final RawGlyphs glyphs;
+
+  /// The least area a tap reaches on a control, for a finger and a pointer. Null: Comic's [comicTapTargets] (40 for
+  /// both: its faces are drawn for a thumb on every platform), unless a `RawTapTargetScope` above the theme gives its
+  /// own.
+  final RawTapTargets? tapTargets;
+
+  /// An app's own tokens on the theme, found by type (`theme.extensions.get<BrandTokens>()`), lerped with it.
+  final RawThemeExtensions extensions;
+
+  /// The ink's weight: [pen]'s weight, else [shapeScheme]'s stroke, 2.5 unless an app sets it.
+  double get stroke => pen.weight ?? shapeScheme.stroke ?? 2.5;
+
+  /// The print's depth: [print]'s, else [shapeScheme]'s, 1 (the print as drawn) unless an app sets it.
+  double get depth => print.depth ?? shapeScheme.depth ?? 1;
 
   /// A contour's width: [own], the part's drawing at a 2.5 [stroke], in proportion to the stroke (a heavier pen draws
   /// every line heavier, each as much as the next).
@@ -1688,75 +1739,6 @@ class ComicThemeData with Diagnosticable {
 
   /// A rule's width inside a part: [own] at a 2.5 [stroke], in proportion to it, as [rim].
   double rule([double own = 2]) => own * stroke / 2.5;
-
-  /// The actButton component style.
-  ComicStyle get filledButtonTheme => components.actButton;
-
-  /// The lineButton component style.
-  ComicStyle get buttonTheme => components.lineButton;
-
-  /// The quietButton component style.
-  ComicStyle get textButtonTheme => components.quietButton;
-
-  /// The iconButton component style.
-  ComicStyle get iconButtonTheme => components.iconButton;
-
-  /// The checkbox component style.
-  ComicStyle get checkboxTheme => components.checkbox;
-
-  /// The radio component style.
-  ComicStyle get radioTheme => components.radio;
-
-  /// The switchTheme component style.
-  ComicStyle get switchTheme => components.switchTheme;
-
-  /// The textField component style.
-  ComicStyle get textFieldTheme => components.textField;
-
-  /// The chip component style.
-  ComicStyle get chipTheme => components.chip;
-
-  /// The slider component style.
-  ComicStyle get sliderTheme => components.slider;
-
-  /// The segmentedButton component style.
-  ComicStyle get segmentedButtonTheme => components.segmentedButton;
-
-  /// The card component style.
-  ComicStyle get cardTheme => components.card;
-
-  /// The dialog component style.
-  ComicStyle get dialogTheme => components.dialog;
-
-  /// The sheet component style.
-  ComicStyle get sheetTheme => components.sheet;
-
-  /// The menu component style.
-  ComicStyle get menuTheme => components.menu;
-
-  /// The snackBar component style.
-  ComicStyle get snackBarTheme => components.snackBar;
-
-  /// The tooltip component style.
-  ComicStyle get tooltipTheme => components.tooltip;
-
-  /// The badge component style.
-  ComicStyle get badgeTheme => components.badge;
-
-  /// The avatar component style.
-  ComicStyle get avatarTheme => components.avatar;
-
-  /// The option component style.
-  ComicStyle get optionTheme => components.option;
-
-  /// The stepper component style.
-  ComicStyle get stepperTheme => components.stepper;
-
-  /// The datePicker component style.
-  ComicStyle get datePickerTheme => components.datePicker;
-
-  /// The timePicker component style.
-  ComicStyle get timePickerTheme => components.timePicker;
 
   /// Which print run this is (`offset`, `reprint`, ...).
   final String id;
@@ -1824,9 +1806,10 @@ class ComicThemeData with Diagnosticable {
   }
 
   /// The theme of [palette] at [brightness]: [defaultPalette] gives Comic's own ([ComicThemeData.offset]); an app's
-  /// own gives [ComicThemeData.from] its swatches by day (its act, then its captions, its group ink and its page, as many
-  /// as it names), which make both appearances, the theme's [id] its id. For a palette whose every colour is the app's,
-  /// build its [ComicColors] and hand `copyWith(colors:)` to the host's `light` and `dark` instead.
+  /// own is printed as [ComicThemeData.from] prints its seeds (its act, then its captions, its group ink and its page,
+  /// as many as it names): the day from its swatches, the night from its dark swatches, both on its day page, the night
+  /// page in the night group ink's hue. The theme's [id] is the palette's. For a palette whose every colour is the
+  /// app's, build its [ComicColors] and hand `copyWith(colors:)` to the host's `light` and `dark` instead.
   ///
   /// ```dart
   /// ComicThemeData.fromPalette(ComicThemeData.defaultPalette, Brightness.dark)
@@ -1836,15 +1819,26 @@ class ComicThemeData with Diagnosticable {
     Brightness brightness,
   ) {
     if (palette == defaultPalette) return _run(defaultPalette.id, brightness);
+    Color? at(List<Color> swatches, int i) =>
+        swatches.length > i ? swatches[i] : null;
     final day = palette.swatches;
-    final made = ComicThemeData.from(
-      primary: day.first,
-      caption: day.length > 1 ? day[1] : null,
-      shade: day.length > 2 ? day[2] : null,
-      background: day.length > 3 ? day[3] : _offset.day.background,
-      brightness: brightness,
+    final night = palette.darkSwatches.isEmpty ? day : palette.darkSwatches;
+    final ground = at(day, 3) ?? _offset.day.background;
+    ComicColors inks(List<Color> seeds, bool dark) => _comicFrom(
+      seeds.first,
+      at(seeds, 1) ?? _offset.day.caption,
+      at(seeds, 2) ?? _groupInkFor(seeds.first),
+      ground,
+      dark,
     );
-    return ComicThemeData._(palette.id, made._palette, made.colors, 0, false);
+    final made = _Palette.colors(inks(day, false), inks(night, true));
+    return ComicThemeData._(
+      palette.id,
+      made,
+      brightness == Brightness.dark ? made.night : made.day,
+      0,
+      false,
+    );
   }
 
   /// The same preset and appearance, its type set for [width].
@@ -1866,7 +1860,7 @@ class ComicThemeData with Diagnosticable {
   RawWindowSizeClass get window => RawWindowSizeClass.fromWidth(width);
 
   late final ComicFocusRing _focus = ComicFocusRing(
-    color: _comicFocusColor(colors),
+    color: print.focusInk ?? _comicFocusColor(colors),
     width: 3 * stroke / 2.5,
   );
 
@@ -1887,78 +1881,52 @@ class ComicThemeData with Diagnosticable {
   ComicThemeData lettersOn(Color letters) =>
       copyWith(colors: _withInks(colors, letters, letters));
 
-  /// Copies supplied palette, typography, motion and component settings.
+  /// This theme with the named settings replaced, as `ThemeData.copyWith`. Every value is drawn as given: a
+  /// [shapeScheme] with round corners rounds Comic's panels, a heavier stroke inks every rim heavier, a depth of 0 prints
+  /// no plate. A [shapeScheme] without [shapes] makes the outlines from the scheme ([ComicShapes.of]); give [shapes] for
+  /// any [OutlinedBorder] of your own.
+  ///
+  /// ```dart
+  /// ComicThemeData.offset().copyWith(shapes: const ComicShapes(small: StadiumBorder()))
+  /// ```
   ComicThemeData copyWith({
     ComicColors? colors,
     double? width,
     bool? onDots,
     RawShapeScheme? shapeScheme,
+    ComicShapes? shapes,
     ComicDensity? density,
     ComicTypeface? typeface,
     ComicComponentThemes? components,
+    ComicMotion? motion,
     ComicTones? tones,
-    ComicStyle? filledButtonTheme,
-    ComicStyle? buttonTheme,
-    ComicStyle? textButtonTheme,
-    ComicStyle? iconButtonTheme,
-    ComicStyle? checkboxTheme,
-    ComicStyle? radioTheme,
-    ComicStyle? switchTheme,
-    ComicStyle? textFieldTheme,
-    ComicStyle? chipTheme,
-    ComicStyle? sliderTheme,
-    ComicStyle? segmentedButtonTheme,
-    ComicStyle? cardTheme,
-    ComicStyle? dialogTheme,
-    ComicStyle? sheetTheme,
-    ComicStyle? menuTheme,
-    ComicStyle? snackBarTheme,
-    ComicStyle? tooltipTheme,
-    ComicStyle? badgeTheme,
-    ComicStyle? avatarTheme,
-    ComicStyle? optionTheme,
-    ComicStyle? stepperTheme,
-    ComicStyle? datePickerTheme,
-    ComicStyle? timePickerTheme,
+    ComicPen? pen,
+    ComicScreen? screen,
+    ComicPrint? print,
+    ComicFocusForm? focusForm,
+    RawGlyphs? glyphs,
+    RawTapTargets? tapTargets,
+    RawThemeExtensions? extensions,
   }) => ComicThemeData._(
     id,
     _palette,
     (colors ?? this.colors).copyWith(status: tones),
     width ?? this.width,
     onDots ?? this.onDots,
-    // A scheme an app gives is held to Comic's bands; the outlines follow it.
-    shapeScheme: shapeScheme == null
-        ? this.shapeScheme
-        : shapeLimits.clamp(shapeScheme, look: 'Comic'),
-    shapes: shapeScheme == null ? shapes : null,
+    shapeScheme: shapeScheme ?? this.shapeScheme,
+    shapes: shapes ?? (shapeScheme == null ? this.shapes : null),
     density: density ?? this.density,
     typeface: typeface ?? this.typeface,
-    motion: motion,
-    components: (components ?? this.components).copyWith(
-      actButton: filledButtonTheme,
-      lineButton: buttonTheme,
-      quietButton: textButtonTheme,
-      iconButton: iconButtonTheme,
-      checkbox: checkboxTheme,
-      radio: radioTheme,
-      switchTheme: switchTheme,
-      textField: textFieldTheme,
-      chip: chipTheme,
-      slider: sliderTheme,
-      segmentedButton: segmentedButtonTheme,
-      card: cardTheme,
-      dialog: dialogTheme,
-      sheet: sheetTheme,
-      menu: menuTheme,
-      snackBar: snackBarTheme,
-      tooltip: tooltipTheme,
-      badge: badgeTheme,
-      avatar: avatarTheme,
-      option: optionTheme,
-      stepper: stepperTheme,
-      datePicker: datePickerTheme,
-      timePicker: timePickerTheme,
-    ),
+    motion: motion ?? this.motion,
+    components: components ?? this.components,
+    pen: pen ?? this.pen,
+    screen: screen ?? this.screen,
+    print: print ?? this.print,
+    focusForm: focusForm ?? this.focusForm,
+    // An app's roles over the theme's: the rest stay drawn as they were.
+    glyphs: this.glyphs.merge(glyphs),
+    tapTargets: tapTargets ?? this.tapTargets,
+    extensions: extensions ?? this.extensions,
   );
 
   /// Between [a] and [b], as `ThemeData.lerp` takes two themes: colours blend, the width eases, the preset and the
@@ -1979,6 +1947,16 @@ class ComicThemeData with Diagnosticable {
       typeface: ComicTypeface.lerp(a.typeface, b.typeface, t),
       components: ComicComponentThemes.lerp(a.components, b.components, t),
       motion: ComicMotion.lerp(a.motion, b.motion, t),
+      pen: ComicPen.lerp(a.pen, b.pen, t),
+      screen: ComicScreen.lerp(a.screen, b.screen, t),
+      print: ComicPrint.lerp(a.print, b.print, t),
+      focusForm: t < .5 ? a.focusForm : b.focusForm,
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      tapTargets: switch ((a.tapTargets, b.tapTargets)) {
+        (final from?, final to?) => RawTapTargets.lerp(from, to, t),
+        (final from, final to) => t < .5 ? from : to,
+      },
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
     );
   }
 
@@ -1995,7 +1973,14 @@ class ComicThemeData with Diagnosticable {
           other.density == density &&
           other.typeface == typeface &&
           other.components == components &&
-          other.motion == motion;
+          other.motion == motion &&
+          other.pen == pen &&
+          other.screen == screen &&
+          other.print == print &&
+          other.focusForm == focusForm &&
+          other.glyphs == glyphs &&
+          other.tapTargets == tapTargets &&
+          other.extensions == extensions;
 
   @override
   int get hashCode => Object.hash(
@@ -2009,6 +1994,13 @@ class ComicThemeData with Diagnosticable {
     typeface,
     components,
     motion,
+    pen,
+    screen,
+    print,
+    focusForm,
+    glyphs,
+    tapTargets,
+    extensions,
   );
 
   @override
@@ -2024,33 +2016,43 @@ class ComicThemeData with Diagnosticable {
     properties.add(DiagnosticsProperty('typeface', typeface));
     properties.add(DiagnosticsProperty('components', components));
     properties.add(DiagnosticsProperty('motion', motion));
+    properties.add(
+      DiagnosticsProperty('pen', pen, defaultValue: ComicPen.technical),
+    );
+    properties.add(
+      DiagnosticsProperty('screen', screen, defaultValue: const ComicDots()),
+    );
+    properties.add(
+      DiagnosticsProperty('print', print, defaultValue: const ComicPrint()),
+    );
+    properties.add(
+      EnumProperty('focusForm', focusForm, defaultValue: ComicFocusForm.pop),
+    );
+    properties.add(
+      DiagnosticsProperty<RawGlyphs>(
+        'glyphs',
+        glyphs,
+        defaultValue: ComicGlyphs.roles,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<RawTapTargets>(
+        'tapTargets',
+        tapTargets,
+        defaultValue: null,
+      ),
+    );
+    properties.add(
+      DiagnosticsProperty<RawThemeExtensions>(
+        'extensions',
+        extensions,
+        defaultValue: RawThemeExtensions.empty,
+      ),
+    );
 
     properties.add(DiagnosticsProperty<ComicColors>('colors', colors));
   }
 }
-
-/// [theme] in [shapes] or [motion]: Comic's own tests try its parts in outlines and timings an app does not set (any
-/// border, where an app's `shapeScheme` gives round corners within Comic's bands; its motion its own). The main library
-/// leaves it out; `comic_parts.dart` carries this file whole for a copied part, and the analyzer flags a call outside
-/// a test.
-@visibleForTesting
-ComicThemeData comicThemeWith(
-  ComicThemeData theme, {
-  ComicShapes? shapes,
-  ComicMotion? motion,
-}) => ComicThemeData._(
-  theme.id,
-  theme._palette,
-  theme.colors,
-  theme.width,
-  theme.onDots,
-  shapeScheme: theme.shapeScheme,
-  shapes: shapes ?? theme.shapes,
-  density: theme.density,
-  typeface: theme.typeface,
-  components: theme.components,
-  motion: motion ?? theme.motion,
-);
 
 ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
     ComicColors(
@@ -2238,10 +2240,18 @@ class _ComicInstall extends StatelessWidget {
             : Directionality(textDirection: direction, child: under),
       );
     }
-    // Comic's tap floors (40 for a finger and a pointer alike), unless the app declares its own above.
-    if (RawTapTargets.maybeOf(context) == null) {
-      under = RawTapTargetScope(targets: ComicTapTarget.targets, child: under);
+    // The theme's tap floors; with none given, Comic's (40 for a finger and a pointer alike) unless the app declares its
+    // own above.
+    if (data.tapTargets case final targets?) {
+      under = RawTapTargetScope(targets: targets, child: under);
+    } else if (RawTapTargets.maybeOf(context) == null) {
+      under = RawTapTargetScope(targets: comicTapTargets, child: under);
     }
+    // Comic's faces with their cap heights, over any an app scopes above: each label centres by its own capitals.
+    under = RawTypefaceScope.merge(
+      typefaces: data.typeface.faces,
+      child: under,
+    );
     final scoped = data.atWidth(MediaQuery.sizeOf(context).width);
     return Theme(
       data: _comicMaterialUnder(data.colors, data.typeface),
@@ -2279,8 +2289,8 @@ ThemeData _comicMaterialOf(ComicColors c, ComicTypeface face) => ThemeData(
   useMaterial3: true,
   brightness: c.brightness,
   visualDensity: VisualDensity.standard,
-  fontFamily: face.text,
-  package: face.textPackage,
+  fontFamily: face.text.family,
+  package: face.text.package,
   scaffoldBackgroundColor: c.background,
   canvasColor: c.background,
   colorScheme: ColorScheme(
@@ -2383,7 +2393,7 @@ class ComicPageTransitionsBuilder extends PageTransitionsBuilder {
 /// ComicPanelSwitcher(
 ///   child: ComicPanel(
 ///     key: ValueKey(issue.id),
-///     caption: issue.title,
+///     caption: Text(issue.title),
 ///     child: Text(issue.blurb),
 ///   ),
 /// )
@@ -2757,23 +2767,46 @@ const comicDarkTones = ComicTones(
   danger: Color(0xffffa7ab),
 );
 
-Color _comicFocusColor(ComicColors colors) {
-  final grounds = [colors.background, colors.card, colors.control];
-  if (grounds.every((g) => RawPalette.contrastRatio(colors.text, g) >= 3)) {
-    return colors.text;
-  }
-  // Dark pages keep light paper controls. Their text ink cannot also be the ring on both surfaces, so the ring is the
-  // grey that reads best on the ground it reads worst on.
-  return RawPalette.readableTone(
-    RawHct.fromColor(colors.text).withChroma(0).toColor(),
-    on: grounds,
-    ratio: 3,
-  );
-}
+// Comic's own disabled words on a muted fill, by the fill under them: the inks 1.0 printed there, by day and by night.
+const Map<int, Color> _ownDayWords = {
+  0xFFFFD83A: Color(0xFF737071),
+  0xFFFF3E92: Color(0xFF6A6769),
+  0xFFA02028: Color(0xFF656263),
+  0xFF15121C: Color(0xFF615E60),
+};
+const Map<int, Color> _ownNightWords = {
+  0xFFFF4FA0: Color(0xFF93939F),
+  0xFFFF4E9F: Color(0xFF93939F),
+  0xFFFFD83A: Color(0xFFA0A1AC),
+  0xFFFFA7AB: Color(0xFF9C9DA8),
+};
 
-/// [wanted], or the nearest tone of its hue that reads at [ratio] on every one of [grounds] (ui_core's walk).
-Color _comicRead(Color wanted, List<Color> grounds, [double ratio = 4.5]) =>
-    RawPalette.readableTone(wanted, on: grounds, ratio: ratio);
+/// The inks [colors] keeps for its disabled words by the fill under them, keyed by the fill's ARGB: Comic's own
+/// palette's, else none. Hidden from the barrel.
+Map<int, Color>? comicOwnWords(ComicColors colors) => colors == _offset.day
+    ? _ownDayWords
+    : colors == _offset.night
+    ? _ownNightWords
+    : null;
+
+// Comic's own night ring: the grey 1.0 drew on the night issue, whose paper controls stand lit on its dark page.
+const Color _offsetNightFocus = Color(0xFF878989);
+
+// The keyboard's ring: the mix of the page's two inks (its words' and the paper's) that reads best on the ground it
+// reads worst on (page, panel and control). By day that is the words' ink; a dark page with lit paper controls gets
+// the grey between them. Comic's own night keeps 1.0's grey.
+Color _comicFocusColor(ComicColors colors) {
+  if (colors == _offset.night) return _offsetNightFocus;
+  final grounds = [colors.background, colors.card, colors.control];
+  double worst(Color c) =>
+      grounds.map((g) => RawPalette.contrastRatio(c, g)).reduce(math.min);
+  var best = colors.text;
+  for (var i = 1; i <= 64; i++) {
+    final mix = Color.lerp(colors.text, colors.onPaper, i / 64)!;
+    if (worst(mix) > worst(best)) best = mix;
+  }
+  return best;
+}
 
 // The other print runs' group inks by day (reprint's teal, newsstand's green, pulp's bottle green, sunday's lilac,
 // cosmic's cyan): the choice for an act too near the process blue.
@@ -2839,8 +2872,9 @@ ComicColors _comicFrom(
   Color caption,
   Color shade,
   Color ground,
-  bool dark,
-) {
+  bool dark, [
+  ComicTones? given,
+]) {
   final base = dark ? _offset.night : _offset.day;
   const black = Color(0xff111111), white = Color(0xffffffff);
   Color blend(Color a, Color b, double amount) => Color.lerp(a, b, amount)!;
@@ -2858,34 +2892,18 @@ ComicColors _comicFrom(
   } else {
     // A dark neutral by day keeps its hue on light stock: the page stays in the light band, never a grey one.
     final neutral = RawNeutralTones.of(ground);
-    final stock = neutral.ownTone < 60 ? neutral.tone(92) : ground;
-    paperGround = blend(stock, anchor, .8);
+    paperGround = neutral.ownTone < 60 ? neutral.tone(92) : ground;
     card = blend(paperGround, anchor, .55);
     well = blend(paperGround, anchor, .2);
   }
-  final grounds = [paperGround, card, well];
-  final paper = blend(ground, white, .94), onPaper = _comicRead(black, [paper]);
-  // Words in a colour read on every ground they are painted on: by day a paper face too (a navy run's links stood
-  // 4.47:1 on it when read on the grounds alone).
-  final wordGrounds = dark ? grounds : [...grounds, paper];
-  final quiet = _comicRead(blend(ink, card, .3), grounds);
+  final paper = blend(ground, white, .94), onPaper = black;
+  final quiet = blend(ink, card, .3);
+  // The inks Comic derives (drama, the unlit lamp) stand apart from the app's own: the nearest of the candidates to
+  // the one wanted that no colour already printed sits beside.
   final choices = <Color>[];
-  Color choose(Color wanted, {bool light = false, double contrast = 0}) {
+  Color choose(Color wanted) {
     bool valid(Color color) =>
-        choices.every((other) => _comicDistance(color, other) >= 20) &&
-        (!light || RawPalette.contrastRatio(onPaper, color) >= 4.5) &&
-        RawPalette.contrastRatio(color, card) >= contrast &&
-        grounds.every(
-          (g) =>
-              math.max(
-                RawPalette.contrastRatio(color, g),
-                math.min(
-                  RawPalette.contrastRatio(ink, g),
-                  RawPalette.contrastRatio(ink, color),
-                ),
-              ) >=
-              3,
-        );
+        choices.every((other) => _comicDistance(color, other) >= 20);
     Color chosen = wanted;
     if (!valid(chosen)) {
       final candidates =
@@ -2908,39 +2926,27 @@ ComicColors _comicFrom(
     return chosen;
   }
 
-  final actFill = choose(act.withValues(alpha: 1));
-  final shadeFill = choose(
-    _comicRead(shade.withValues(alpha: 1), [card], 2.4),
-    contrast: 2.4,
-  );
-  final captionFill = choose(caption.withValues(alpha: 1));
-  final drama = choose(_comicRead(base.drama, [card], 3), contrast: 3);
-  final unlit = choose(base.unlit, light: true);
-  final onPrimary = _comicRead(black, [actFill]);
-  final onShade = _comicRead(white, [shadeFill]);
-  final onCaption = _comicRead(black, [captionFill]);
+  // The app's own colours are printed as given; the inks Comic derives (drama, the unlit lamp) stand apart from them.
+  final actFill = act, shadeFill = shade, captionFill = caption;
+  choices.addAll([actFill, shadeFill, captionFill]);
+  final drama = choose(base.drama);
+  final unlit = choose(base.unlit);
+  // Words on a fill: black or white, whichever stands farther from it.
+  Color on(Color fill) =>
+      RawPalette.contrastRatio(black, fill) >=
+          RawPalette.contrastRatio(white, fill)
+      ? black
+      : white;
+  final onPrimary = on(actFill);
+  final onShade = on(shadeFill);
+  final onCaption = on(captionFill);
   final you = blend(actFill, card, .88), tint = blend(shadeFill, card, .9);
-  Color dots(Color color, Color ground) {
-    var result = blend(color, ground, .75);
-    for (
-      var i = 0;
-      i < 32 && RawPalette.contrastRatio(ink, result) < 4.5;
-      i++
-    ) {
-      result = blend(result, ground, .15);
-    }
-    return result;
-  }
+  // A screen's tint: a quarter of its colour on its ground.
+  Color dots(Color color, Color ground) => blend(color, ground, .75);
 
-  final currentUserDot = dots(actFill, you), dotTint = dots(shadeFill, tint);
-  final tones = base.tones;
-  final settledTones = ComicTones(
-    info: _comicRead(tones.info, grounds),
-    success: _comicRead(tones.success, grounds),
-    warning: _comicRead(tones.warning, grounds),
-    danger: _comicRead(tones.danger, grounds),
-  );
-  final onPaperSecondary = _comicRead(blend(onPaper, paper, .3), [paper]);
+  final dotTint = dots(shadeFill, tint);
+  final settledTones = given ?? base.tones;
+  final onPaperSecondary = blend(onPaper, paper, .3);
   return base.copyWith(
     status: settledTones,
     background: paperGround,
@@ -2952,13 +2958,13 @@ ComicColors _comicFrom(
     divider: blend(ink, card, .65),
     primary: actFill,
     onPrimary: onPrimary,
-    primaryText: _comicRead(actFill, wordGrounds),
-    primaryLargeText: _comicRead(actFill, [you, currentUserDot], 3),
+    primaryText: actFill,
+    primaryLargeText: actFill,
     caption: captionFill,
     onCaption: onCaption,
     shade: shadeFill,
     onShade: onShade,
-    shadeText: _comicRead(shadeFill, wordGrounds),
+    shadeText: shadeFill,
     shadeTint: tint,
     currentUserTint: you,
     drama: drama,
@@ -2966,11 +2972,11 @@ ComicColors _comicFrom(
     onPaper: onPaper,
     onPaperSecondary: onPaperSecondary,
     control: paper,
-    hint: _comicRead(quiet, [paper]),
+    hint: quiet,
     track: well,
     unlit: unlit,
     dotTint: dotTint,
-    lampDot: _comicRead(drama, [captionFill], 1.8),
+    lampDot: drama,
     cover: shadeFill,
     coverRay: blend(shadeFill, onShade, .2),
     coverDot: blend(shadeFill, onShade, .15),
@@ -2992,36 +2998,14 @@ ComicColors _comicFrom(
   );
 }
 
-// The night screen's dot: [panel] moved toward [ground] or toward [lettering], whichever way it must go, until it stands
-// 1.3:1 off [ground]: low enough to recede, high enough to read as a screen.
-// The words' ink let down toward newsprint until it stands 1.8:1 off it: the day's screen ink.
-Color _dayScreen(Color ground, Color lettering) {
-  final want = (ground.computeLuminance() + .05) / 1.8 - .05;
-  var low = 0.0, high = 1.0;
-  for (var i = 0; i < 24; i++) {
-    final t = (low + high) / 2;
-    if (Color.lerp(ground, lettering, t)!.computeLuminance() > want) {
-      low = t;
-    } else {
-      high = t;
-    }
-  }
-  return Color.lerp(ground, lettering, high)!;
-}
+// The day screen's dot: newsprint with a little over a quarter of the words' ink in it (Comic's own dot).
+const double _dayScreenMix = 0.2699500322341919;
 
-Color _nightScreen(Color ground, Color panel, Color lettering) {
-  final want = 1.3 * (ground.computeLuminance() + .05) - .05;
-  final (from, to) = panel.computeLuminance() < want
-      ? (panel, lettering)
-      : (ground, panel);
-  var low = 0.0, high = 1.0;
-  for (var i = 0; i < 24; i++) {
-    final t = (low + high) / 2;
-    if (Color.lerp(from, to, t)!.computeLuminance() < want) {
-      low = t;
-    } else {
-      high = t;
-    }
-  }
-  return Color.lerp(from, to, high)!;
-}
+// The night screen's dot: the panels' navy lifted a thirtieth of the way toward the lettering (Comic's own dot).
+const double _nightScreenMix = 0.029076337814331055;
+
+Color _dayScreen(Color ground, Color lettering) =>
+    Color.lerp(ground, lettering, _dayScreenMix)!;
+
+Color _nightScreen(Color panel, Color lettering) =>
+    Color.lerp(panel, lettering, _nightScreenMix)!;

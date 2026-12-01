@@ -8,7 +8,6 @@ import 'package:ui_core/ui_core.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-import 'glyphs.dart';
 import 'parts/field_icon.dart';
 import 'parts/key_focus.dart';
 import 'parts/reach.dart';
@@ -27,7 +26,9 @@ import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/field_label.dart';
 import 'parts/corners.dart';
+import 'parts/content.dart';
 import 'parts/glyph_slot.dart';
+import 'parts/glyph.dart';
 
 /// A multiline field, using Flutter's editor and Comic's selection menu.
 ///
@@ -94,6 +95,9 @@ class ComicTextArea extends StatelessWidget {
   final bool autofocus;
 
   /// {@macro comic.style}
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) => ComicTextField(
@@ -219,6 +223,9 @@ class ComicSearchField extends StatefulWidget {
   final Widget Function(Widget input)? decorate;
 
   /// {@macro comic.style}
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSearchField> createState() => _ComicSearchFieldState();
@@ -335,11 +342,11 @@ class _ComicSearchFieldState extends State<ComicSearchField> {
     onChanged: widget.onChanged,
     onSubmitted: widget.onSubmitted,
     textInputAction: TextInputAction.search,
-    leading: const Icon(ComicGlyphs.search),
+    leading: const ComicGlyph(RawGlyph.search),
     trailing: _controller.text.isEmpty
         ? null
         : ComicIconButton(
-            const Icon(ComicGlyphs.x),
+            const ComicGlyph(RawGlyph.clear),
             style: comicInFieldIcon,
             semanticLabel:
                 widget.clearLabel ??
@@ -359,7 +366,15 @@ class _ComicSearchFieldState extends State<ComicSearchField> {
 @immutable
 class ComicSelectOption<T> {
   /// Creates an option.
-  const ComicSelectOption(this.value, this.label, {this.enabled = true});
+  const ComicSelectOption(
+    this.value,
+    this.label, {
+    this.labelWidget,
+    this.enabled = true,
+  });
+
+  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? labelWidget;
 
   /// Its returned value.
   final T value;
@@ -414,6 +429,10 @@ class ComicSelect<T> extends StatelessWidget {
   final String? errorText;
 
   /// {@macro comic.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle`,
+  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -443,6 +462,7 @@ class ComicSelect<T> extends StatelessWidget {
                 ComicMenuItem(
                   option.value,
                   option.label,
+                  labelWidget: option.labelWidget,
                   selected: option.value == value,
                   enabled: option.enabled,
                 ),
@@ -503,7 +523,7 @@ class ComicSelect<T> extends StatelessWidget {
 /// A labelled checkbox row with a full-width target.
 ///
 /// ```dart
-/// ComicCheckRow(label: 'Keep a copy', value: true, onChanged: change)
+/// ComicCheckRow(label: Text('Keep a copy'), value: true, onChanged: change)
 /// ```
 class ComicCheckRow extends StatelessWidget {
   /// Creates a checkbox row.
@@ -520,10 +540,10 @@ class ComicCheckRow extends StatelessWidget {
   });
 
   /// Its visible and spoken label.
-  final String label;
+  final Widget label;
 
   /// An optional explanation.
-  final String? note;
+  final Widget? note;
 
   /// Whether it is checked.
   final bool value;
@@ -538,6 +558,8 @@ class ComicCheckRow extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   /// {@macro comic.style}
+  ///
+  /// Reads only `overlay`.
   final ComicStyle? style;
 
   /// {@macro comic.autofocus}
@@ -546,16 +568,16 @@ class ComicCheckRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ComicPressable(
     autofocus: autofocus,
-    semanticLabel: label,
+    semanticLabel: comicWordsOf(label),
     checked: value,
-    hint: note,
+    hint: comicWordsOf(note),
     focusNode: focusNode,
     error: isError,
     button: false,
     onPressed: onChanged == null ? null : () => onChanged!(!value),
     overlay: comicStyleOf([
       style,
-      ComicTheme.of(context).checkboxTheme,
+      ComicTheme.of(context).components.checkboxStyle,
     ], const {}).overlay,
     builder: (context, states) => Padding(
       padding: const EdgeInsets.symmetric(vertical: ComicSpace.close),
@@ -566,11 +588,11 @@ class ComicCheckRow extends StatelessWidget {
               child: ExcludeSemantics(
                 child: ComicRowMark(
                   child: ComicCheckbox(
-                    semanticLabel: label,
+                    semanticLabel: (comicWordsOf(label) ?? ''),
                     isError: isError,
                     style: comicStyleOf([
                       style,
-                      ComicTheme.of(context).checkboxTheme,
+                      ComicTheme.of(context).components.checkboxStyle,
                     ], states).freeze(),
                     value: value,
                     onChanged: onChanged == null ? null : (_) {},
@@ -585,9 +607,9 @@ class ComicCheckRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(label, style: ComicTheme.of(context).type.title),
+                comicText(label, ComicTheme.of(context).type.title),
                 if (note != null)
-                  Text(note!, style: ComicTheme.of(context).type.small),
+                  comicText(note!, ComicTheme.of(context).type.small),
               ],
             ),
           ),
@@ -600,8 +622,8 @@ class ComicCheckRow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(
         FlagProperty(
           'value',
@@ -649,10 +671,18 @@ class ComicRadio<T> {
   const ComicRadio(
     this.value,
     this.label, {
+    this.noteWidget,
+    this.labelWidget,
     this.note,
     this.leading,
     this.enabled = true,
   });
+
+  /// The note as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? noteWidget;
+
+  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? labelWidget;
 
   /// Its returned value.
   final T value;
@@ -705,6 +735,9 @@ class ComicRadioGroup<T> extends StatefulWidget {
   final ValueChanged<T>? onChanged;
 
   /// {@macro comic.style}
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius` and `textStyle`.
   final ComicStyle? style;
   @override
   State<ComicRadioGroup<T>> createState() => _ComicRadioGroupState<T>();
@@ -781,7 +814,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
     final takes = widget.onChanged != null;
     final overlay = comicStyleOf([
       widget.style,
-      t.radioTheme,
+      t.components.radioStyle,
     ], const {}).overlay;
     return RadioGroup<T>(
       groupValue: widget.groupValue,
@@ -867,7 +900,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                   builder: (context, states) {
                     final look = comicStyleOf([
                       widget.style,
-                      t.radioTheme,
+                      t.components.radioStyle,
                     ], states);
                     return Padding(
                       padding: const EdgeInsets.symmetric(
@@ -879,7 +912,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                           // An empty ring on the ground; chosen, the same ring holds a dot in the ring's own ink, so
                           // the chosen one is the one with something in it, by day and by night.
                           AnimatedComicShape(
-                            shape: look.shape ?? const CircleBorder(),
+                            shape: comicShapeOr(look, const CircleBorder()),
                             builder: (context, shape) {
                               final rim = comicRim(t, look, t.colors.nightLine);
                               final outline =
@@ -919,14 +952,16 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  o.label,
-                                  style: t.type.body
+                                comicText(
+                                  o.labelWidget ?? Text(o.label),
+                                  t.type.body
                                       .merge(look.textStyle)
                                       .copyWith(color: look.foreground),
                                 ),
-                                if (o.note != null)
-                                  Text(o.note!, style: t.type.small),
+                                if (o.noteWidget ??
+                                        (o.note == null ? null : Text(o.note!))
+                                    case final note?)
+                                  comicText(note, t.type.small),
                               ],
                             ),
                           ),
@@ -988,7 +1023,16 @@ class _TapFocusState extends State<_TapFocus> {
 @immutable
 class ComicButtonSegment<T> {
   /// Creates a segment.
-  const ComicButtonSegment(this.value, this.label, {this.icon, this.name});
+  const ComicButtonSegment(
+    this.value,
+    this.label, {
+    this.labelWidget,
+    this.icon,
+    this.name,
+  });
+
+  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? labelWidget;
 
   /// Its returned value.
   final T value;
@@ -1058,6 +1102,9 @@ class ComicSegmentedButton<T> extends StatefulWidget {
   final EdgeInsetsGeometry? expandedInsets;
 
   /// {@macro comic.style}
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `textStyle` and `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSegmentedButton<T>> createState() => _ComicSegmentedState<T>();
@@ -1155,7 +1202,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
       _nodes[i].skipTraversal = i != (selected < 0 ? 0 : selected);
     }
     final t = ComicTheme.of(context), c = t.colors;
-    final layers = [widget.style, t.segmentedButtonTheme];
+    final layers = [widget.style, t.components.segmentedButtonStyle];
     final track = comicStyleOf(layers, const {});
     final rim = comicRim(t, track, c.nightLine);
     // One trough at a field's height and rim, the segments side by side in it with no dividers, one width each; the
@@ -1255,19 +1302,17 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
                 ComicGlyphSlot(
                   segment.icon!,
                   size: look.iconSize ?? 18,
-                  color: ink,
+                  color: look.iconColor ?? ink,
                   applyTextScaling: true,
                 ),
                 const SizedBox(width: ComicSpace.close),
               ],
               Flexible(
                 child: ComicCapLabel(
-                  child: Text(
-                    segment.label,
+                  child: comicText(
+                    segment.labelWidget ?? Text(segment.label),
+                    t.type.title.merge(look.textStyle).copyWith(color: ink),
                     textAlign: TextAlign.center,
-                    style: t.type.title
-                        .merge(look.textStyle)
-                        .copyWith(color: ink),
                   ),
                 ),
               ),
@@ -1314,6 +1359,7 @@ class ComicFileUpload extends StatefulWidget {
   /// Creates a file drop.
   const ComicFileUpload({
     super.key,
+    this.style,
     required this.labelText,
     this.hintText,
     this.files = const [],
@@ -1322,6 +1368,12 @@ class ComicFileUpload extends StatefulWidget {
     this.onRemove,
     this.errorText,
   });
+
+  /// This file upload's style, over [ComicComponentThemes.fileUploadStyle]: fill (the drop zone; at hovered, a file held over it), edge (its rim), shape, padding, foreground and textStyle (its title).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+  /// `padding` and `textStyle`.
+  final ComicStyle? style;
 
   /// What the files are for.
   final String labelText;
@@ -1351,6 +1403,7 @@ class ComicFileUpload extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
       ..add(
@@ -1373,12 +1426,16 @@ class _ComicFileDropState extends State<ComicFileUpload> {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      widget.style,
+      t.components.fileUploadStyle,
+    ], const {});
     final c = t.colors;
     final words = ComicLocalizations.of(context);
     final rim = BorderSide(
       color: widget.errorText != null || comicFieldInError(context)
           ? c.tones.danger
-          : c.nightLine,
+          : look.edge ?? c.nightLine,
       width: t.rim(2.5),
     );
     final corner = comicCornerInset(t.shapes.small, Directionality.of(context));
@@ -1395,25 +1452,29 @@ class _ComicFileDropState extends State<ComicFileUpload> {
       },
       builder: (context, _, _) => DecoratedBox(
         decoration: ShapeDecoration(
-          color: _over ? c.currentUserTint : c.inset,
-          shape: t.shapes.medium.copyWith(side: rim),
+          color: _over
+              ? look.at({WidgetState.hovered}).fill ?? c.currentUserTint
+              : look.fill ?? c.inset,
+          shape: (comicShapeOr(look, t.shapes.medium)).copyWith(side: rim),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: ComicSpace.gap,
-            vertical: ComicSpace.wide,
-          ),
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(
+                horizontal: ComicSpace.gap,
+                vertical: ComicSpace.wide,
+              ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               ExcludeSemantics(
-                child: Icon(ComicGlyphs.upload, size: 28, color: c.text),
+                child: ComicGlyph(RawGlyph.upload, size: 28, color: c.text),
               ),
               const SizedBox(height: ComicSpace.close),
               Text(
                 words.dropFiles,
                 textAlign: TextAlign.center,
-                style: t.type.title,
+                style: comicWordsStyle(t.type.title, look),
               ),
               if (widget.hintText != null) ...[
                 const SizedBox(height: ComicSpace.tight),
@@ -1424,7 +1485,10 @@ class _ComicFileDropState extends State<ComicFileUpload> {
                 ),
               ],
               const SizedBox(height: ComicSpace.near),
-              ComicButton(words.chooseFiles, onPressed: widget.onChoose),
+              ComicButton(
+                onPressed: widget.onChoose,
+                child: Text(words.chooseFiles),
+              ),
             ],
           ),
         ),
@@ -1513,7 +1577,7 @@ class _ComicFileDropState extends State<ComicFileUpload> {
                     if (widget.onRemove != null) ...[
                       const SizedBox(width: ComicSpace.close),
                       ComicIconButton(
-                        const Icon(ComicGlyphs.x),
+                        const ComicGlyph(RawGlyph.clear),
                         style: comicInFieldIcon,
                         semanticLabel: words.removeFile(file.name),
                         onPressed: () => widget.onRemove!(i),

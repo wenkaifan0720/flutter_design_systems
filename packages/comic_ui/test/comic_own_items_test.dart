@@ -72,8 +72,8 @@ void main() {
       tester,
       const ComicDescriptionList(
         entries: [
-          ComicDescriptionItem('Writer', 'Susanna Clarke'),
-          ComicDescriptionItem('Pages', '272'),
+          ComicDescriptionItem(Text('Writer'), Text('Susanna Clarke')),
+          ComicDescriptionItem(Text('Pages'), Text('272')),
         ],
       ),
       width: 1440,

@@ -1,30 +1,40 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import '../component_themes.dart';
+import '../parts/style_guard.dart';
+
 import '../heads.dart';
 import '../theme.dart';
+import '../parts/content.dart';
 import '../knobs.dart' show ComicSpace;
 
 /// A section with nothing in it yet: a drawing of your own if you like, a lettered title, a line, a way forward.
 ///
 /// ```dart
-/// ComicEmptyState(title: 'All caught up', body: 'No new messages.')
+/// ComicEmptyState(title: Text('All caught up'), body: Text('No new messages.'))
 /// ```
 class ComicEmptyState extends StatelessWidget {
   /// Creates a [ComicEmptyState].
   const ComicEmptyState({
     super.key,
+    this.style,
     required this.title,
     this.body,
     this.art,
     this.action,
   });
 
+  /// This empty state's style, over [ComicComponentThemes.emptyStateStyle]: padding, foreground and textStyle (the title and the body).
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final ComicStyle? style;
+
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// The main content of the page or section.
-  final String? body;
+  final Widget? body;
 
   /// An `Icon` or a `ComicThought`, for what is missing.
   final Widget? art;
@@ -35,23 +45,47 @@ class ComicEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.emptyStateStyle], const {});
+    final said = comicWordsOf(title);
     return Padding(
-      padding: const EdgeInsets.symmetric(
-        vertical: ComicSpace.gap,
-        horizontal: ComicSpace.near,
-      ),
+      padding:
+          look.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(
+            vertical: ComicSpace.gap,
+            horizontal: ComicSpace.near,
+          ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (art != null) ...[art!, const SizedBox(height: ComicSpace.close)],
-          Semantics(
-            label: title,
-            excludeSemantics: true,
-            child: ComicLetters(title, textAlign: TextAlign.center),
-          ),
+          // A Text title is lettered in Comic's display face; any other widget stands as given.
+          if (said == null)
+            DefaultTextStyle.merge(
+              style: comicWordsStyle(t.type.title, look),
+              textAlign: TextAlign.center,
+              child: title,
+            )
+          else
+            Semantics(
+              label: said,
+              excludeSemantics: true,
+              child: ComicLetters(
+                said,
+                style:
+                    look.textStyle?.copyWith(color: look.foreground) ??
+                    (look.foreground == null
+                        ? null
+                        : TextStyle(color: look.foreground)),
+                textAlign: TextAlign.center,
+              ),
+            ),
           if (body != null) ...[
             const SizedBox(height: ComicSpace.close),
-            Text(body!, textAlign: TextAlign.center, style: t.type.small),
+            comicText(
+              body!,
+              comicWordsStyle(t.type.small, look),
+              textAlign: TextAlign.center,
+            ),
           ],
           if (action != null) ...[
             const SizedBox(height: ComicSpace.gap),
@@ -66,7 +100,8 @@ class ComicEmptyState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body, defaultValue: null));
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body, defaultValue: null));
   }
 }

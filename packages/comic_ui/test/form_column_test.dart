@@ -17,7 +17,7 @@ Future<void> _pump(
   await tester.pumpWidget(
     comicApp(
       ComicScaffold(
-        topBar: const ComicAppBar(title: 'Add a book'),
+        topBar: const ComicAppBar(title: Text('Add a book')),
         body: ComicSections(
           children: [
             ComicTextField(

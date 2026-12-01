@@ -18,33 +18,33 @@ class _Books extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ComicScaffold(
-    topBar: const ComicAppBar(title: 'Books'),
+    topBar: const ComicAppBar(title: Text('Books')),
     body: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ComicButton(
-          'Open',
           onPressed: () => Navigator.of(context).pushNamed('/book'),
+          child: const Text('Open'),
         ),
         ComicButton(
-          'Remove',
           onPressed: () => showComicDialog<void>(
             context,
             builder: (context) => ComicDialog(
-              title: 'Remove it?',
-              message: 'It leaves the shelf.',
+              title: const Text('Remove it?'),
+              message: const Text('It leaves the shelf.'),
               actions: [
                 ComicButton(
-                  'Keep',
                   onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Keep'),
                 ),
               ],
             ),
           ),
+          child: const Text('Remove'),
         ),
         ComicButton(
-          'Save',
           onPressed: () => showComicSnackBar(context, 'Saved'),
+          child: const Text('Save'),
         ),
         ComicTextField(labelText: 'Title', onChanged: (_) {}),
       ],
@@ -59,7 +59,7 @@ Widget _app({Brightness? brightness, Locale? locale}) => ComicApp(
   routes: {
     '/': (_) => const _Books(),
     '/book': (_) => const ComicScaffold(
-      topBar: ComicAppBar(title: 'Stoner'),
+      topBar: ComicAppBar(title: Text('Stoner')),
       body: Text('John Williams'),
     ),
   },

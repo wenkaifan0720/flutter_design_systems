@@ -25,12 +25,9 @@ class ComicCapLabel extends StatelessWidget {
       final Text text => text.style?.fontFamily,
       _ => null,
     };
-    final lettered =
-        display ??
-        (family != null &&
-            (family == face.display || family.endsWith('/${face.display}')));
+    final lettered = display ?? (family != null && face.display.names(family));
     return RawCapCenter(
-      capHeightFactor: lettered ? face.displayCapHeight : face.textCapHeight,
+      capHeightFactor: lettered ? face.display.capHeight : face.text.capHeight,
       child: child,
     );
   }

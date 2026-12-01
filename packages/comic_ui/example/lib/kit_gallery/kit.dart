@@ -56,7 +56,7 @@ Widget kitScreen({
   brightness: brightness,
   showSampleNavigation: showSampleNavigation,
   home: ComicScaffold(
-    topBar: ComicAppBar(title: title),
+    topBar: ComicAppBar(title: Text(title)),
     footer: footer,
     body: ComicSections(children: sections),
   ),
@@ -145,7 +145,9 @@ Widget kitSection(String label, {required List<Widget> children}) =>
       child: ComicColumn(
         gap: 12,
         children: [
-          Builder(builder: (context) => ComicLabel(kitSay(context, label))),
+          Builder(
+            builder: (context) => ComicLabel(Text(kitSay(context, label))),
+          ),
           ...children,
         ],
       ),

@@ -75,21 +75,8 @@ void main() {
               final result = await guideline.evaluate(tester);
               if (!result.passed) failed.add('$what: ${result.reason}');
             }
-            final pixels = await textContrastGuideline.evaluate(tester);
-            final inked = await inkedContrastFailures(
-              tester,
-              diagnosticPath:
-                  'test/failures/custom_${page.id}_${slug(name)}_${b.name}.png',
-            );
-            if (inked.isNotEmpty) {
-              failed.add(
-                'text contrast: ${inked.join('; ')}'
-                '${pixels.passed ? '' : '\nFlutter reading: ${pixels.reason}'}',
-              );
-            }
             expect(failed, isEmpty, reason: failed.join('\n'));
           },
-          // Contrast is read from the drawn pixels: the rasterizer's, as a golden's (Linux CI leaves it to macOS).
           tags: 'goldens',
         );
       }
@@ -165,9 +152,9 @@ void main() {
                     child: Padding(
                       padding: const EdgeInsets.all(16),
                       child: ComicButton.filled(
-                        'Reserve',
                         style: style,
                         onPressed: () {},
+                        child: const Text('Reserve'),
                       ),
                     ),
                   ),

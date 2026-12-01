@@ -9,8 +9,6 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
 
-import 'package:comic_ui/src/comic/theme.dart' show comicThemeWith;
-
 /// Physical pixels at twice the logical resolution. Only solid pixels count,
 /// so a partially covered curve contributes at most half a logical pixel.
 class _Pixels {
@@ -70,8 +68,7 @@ void main() {
         t.view.devicePixelRatio = 1;
         t.view.physicalSize = Size(width, 900);
         addTearDown(t.view.reset);
-        final theme = comicThemeWith(
-          ComicThemeData.offset(),
+        final theme = ComicThemeData.offset().copyWith(
           shapes: comicRounded(18),
         );
         const shot = ValueKey('stacked segments');
@@ -141,8 +138,7 @@ void main() {
             t.view.physicalSize = Size(width, 900);
             addTearDown(t.view.reset);
             // The corner is large enough to resolve in the sampled pixels.
-            final theme = comicThemeWith(
-              ComicThemeData.offset(),
+            final theme = ComicThemeData.offset().copyWith(
               shapes: comicRounded(message ? 32 : 18),
             );
             const shot = ValueKey('print');
@@ -165,7 +161,7 @@ void main() {
                               width: 300,
                               child: message
                                   ? ComicSnackBar(
-                                      'Saved.',
+                                      const Text('Saved.'),
                                       actionLabel: 'Undo',
                                       onAction: () {},
                                     )

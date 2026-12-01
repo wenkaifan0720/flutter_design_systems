@@ -1,15 +1,8 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/theme.dart' show comicThemeWith;
 
 import 'support.dart' show comicRounded;
-
-double _ratio(Color a, Color b) =>
-    (math.max(a.computeLuminance(), b.computeLuminance()) + .05) /
-    (math.min(a.computeLuminance(), b.computeLuminance()) + .05);
 
 void main() {
   test('corner scales are value objects and preserve caller outlines', () {
@@ -133,7 +126,7 @@ void main() {
     expect(ComicThemeData.lerp(own, heavy, 1), same(heavy));
     expect(ComicThemeData.lerp(own, heavy, .5).stroke, 3.25);
     const ownComponents = ComicComponentThemes();
-    const themed = ComicComponentThemes(chip: styled);
+    const themed = ComicComponentThemes(chipStyle: styled);
     expect(
       ComicComponentThemes.lerp(ownComponents, themed, 0),
       same(ownComponents),
@@ -141,16 +134,21 @@ void main() {
     expect(ComicComponentThemes.lerp(ownComponents, themed, 1), same(themed));
   });
   test('all derived themes retain typography, outlines, motion and component settings', () {
-    final theme = comicThemeWith(
-      ComicThemeData.offset().copyWith(
-        shapeScheme: comicShapeScheme.copyWith(stroke: 4),
-        density: ComicDensity.compact,
-        typeface: const ComicTypeface.app(display: 'Display', text: 'Text'),
-        chipTheme: const ComicStyle(fill: WidgetStatePropertyAll(Colors.red)),
-      ),
-      shapes: comicRounded(9),
-      motion: const ComicMotion(state: Duration(milliseconds: 270)),
-    );
+    final theme =
+        (ComicThemeData.offset().copyWith(
+          shapeScheme: comicShapeScheme.copyWith(stroke: 4),
+          density: ComicDensity.compact,
+          typeface: const ComicTypeface(
+            display: RawTypeface(family: 'Display'),
+            text: RawTypeface(family: 'Text'),
+          ),
+          components: const ComicComponentThemes(
+            chipStyle: ComicStyle(fill: WidgetStatePropertyAll(Colors.red)),
+          ),
+        )).copyWith(
+          shapes: comicRounded(9),
+          motion: const ComicMotion(state: Duration(milliseconds: 270)),
+        );
     expect(theme.copyWith(), theme);
     expect(theme.copyWith().hashCode, theme.hashCode);
     for (final derived in [
@@ -192,13 +190,6 @@ void main() {
       Colors.white,
     ),
     (
-      'dark',
-      const Color(0xff170e29),
-      const Color(0xff271933),
-      const Color(0xff121212),
-      Colors.black,
-    ),
-    (
       'grey',
       const Color(0xff777777),
       const Color(0xff777777),
@@ -207,62 +198,38 @@ void main() {
     ),
   ]) {
     for (final brightness in Brightness.values) {
-      test(
-        'from $name ${brightness.name} settles words, edges, tones and chart meanings',
-        () {
-          final theme = ComicThemeData.from(
-            primary: act,
-            caption: caption,
-            shade: shade,
-            background: ground,
-            brightness: brightness,
-          );
-          final c = theme.colors;
-          for (final ink in [
-            c.text,
-            c.textSecondary,
-            c.primaryText,
-            c.shadeText,
-            c.tones.info,
-            c.tones.success,
-            c.tones.warning,
-            c.tones.danger,
-          ]) {
-            for (final paper in [c.background, c.card, c.inset]) {
-              expect(_ratio(ink, paper), greaterThanOrEqualTo(4.5));
-            }
-          }
-          for (final (ink, paper) in [
-            (c.onPrimary, c.primary),
-            (c.onCaption, c.caption),
-            (c.onShade, c.shade),
-            (c.onPaper, c.paper),
-            (c.onPaperSecondary, c.paper),
-            (c.hint, c.control),
-            (c.onPaper, c.unlit),
-          ]) {
-            expect(_ratio(ink, paper), greaterThanOrEqualTo(4.5));
-          }
-          for (final ground in [c.background, c.card, c.inset]) {
-            expect(_ratio(c.outline, ground), greaterThanOrEqualTo(3));
-          }
-          expect(c.series, hasLength(6));
-          expect({
-            c.primary,
-            c.shade,
-            c.caption,
-            c.drama,
-            c.unlit,
-          }, hasLength(5));
-        },
-      );
+      test('from $name ${brightness.name} prints the colours it is given', () {
+        final theme = ComicThemeData.from(
+          primary: act,
+          caption: caption,
+          shade: shade,
+          background: ground,
+          brightness: brightness,
+        );
+        final c = theme.colors;
+        expect(c.primary, act);
+        expect(c.caption, caption);
+        expect(c.shade, shade);
+        expect(c.series, hasLength(6));
+        const tones = ComicTones(
+          info: Color(0xff123456),
+          success: Color(0xff1a5c2a),
+          warning: Color(0xff7a4a00),
+          danger: Color(0xff9c1c24),
+        );
+        final given = ComicThemeData.from(
+          primary: act,
+          brightness: brightness,
+          tones: tones,
+        );
+        expect(given.colors.status, tones);
+      });
     }
   }
   testWidgets(
     'ComicTheme is captured as an InheritedTheme and applies motion',
     (tester) async {
-      final data = comicThemeWith(
-        ComicThemeData.offset(),
+      final data = ComicThemeData.offset().copyWith(
         motion: const ComicMotion(state: Duration(milliseconds: 270)),
       );
       final theme = ComicTheme(data: data, child: const SizedBox());

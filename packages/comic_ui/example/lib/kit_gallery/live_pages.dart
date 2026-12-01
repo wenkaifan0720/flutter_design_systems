@@ -509,7 +509,7 @@ List<Widget> _overview() => [
               children: [
                 for (final page in livePages.skip(1))
                   ComicCard(
-                    title: kitSay(context, page.title),
+                    title: Text(kitSay(context, page.title)),
                     // The summary takes the row's slack, so each card's Open stands on its foot, on one line across
                     // the row, even where a summary wraps.
                     children: [
@@ -517,15 +517,17 @@ List<Widget> _overview() => [
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: ComicButton.text(
-                          KitWords.arabicOf(context)
-                              ? 'افتح ${kitSay(context, page.title)}'
-                              : 'Open ${page.title.toLowerCase()}',
                           style: const ComicStyle(
                             padding: WidgetStatePropertyAll(
                               EdgeInsets.symmetric(vertical: 12),
                             ),
                           ),
                           onPressed: go == null ? null : () => go(page.id),
+                          child: Text(
+                            KitWords.arabicOf(context)
+                                ? 'افتح ${kitSay(context, page.title)}'
+                                : 'Open ${page.title.toLowerCase()}',
+                          ),
                         ),
                       ),
                     ],
@@ -564,7 +566,7 @@ class _OwnCorners extends StatelessWidget {
         child: ComicTheme(
           data: rounder,
           child: ComicCard(
-            title: kitSay(context, "A part's own corners"),
+            title: Text(kitSay(context, "A part's own corners")),
             style: const ComicStyle(
               corners: WidgetStatePropertyAll(
                 RawCorners(
@@ -585,7 +587,6 @@ class _OwnCorners extends StatelessWidget {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ComicButton.filled(
-                  kitSay(context, 'Send'),
                   style: const ComicStyle(
                     corners: WidgetStatePropertyAll(
                       RawCorners.only(
@@ -596,6 +597,7 @@ class _OwnCorners extends StatelessWidget {
                   ),
                   onPressed: () =>
                       kitFeedback(context, kitSay(context, 'Sent.')),
+                  child: Text(kitSay(context, 'Send')),
                 ),
               ),
             ],
@@ -625,9 +627,14 @@ Widget _sizes() => Builder(
     children: [
       for (final size in ComicButtonSize.values)
         ComicButton(
-          kitSay(context, size.name[0].toUpperCase() + size.name.substring(1)),
           size: size,
           onPressed: () => kitFeedback(context, 'The ${size.name} one.'),
+          child: Text(
+            kitSay(
+              context,
+              size.name[0].toUpperCase() + size.name.substring(1),
+            ),
+          ),
         ),
     ],
   ),
@@ -639,13 +646,13 @@ Widget _busy() => Builder(
     runSpacing: 12,
     children: [
       ComicButton.filled(
-        kitSay(context, 'Saving'),
         busy: true,
         onPressed: () {},
+        child: Text(kitSay(context, 'Saving')),
       ),
-      ComicButton.filled(kitSay(context, 'Unavailable')),
-      ComicButton(kitSay(context, 'Unavailable')),
-      ComicButton.text(kitSay(context, 'Unavailable')),
+      ComicButton.filled(child: Text(kitSay(context, 'Unavailable'))),
+      ComicButton(child: Text(kitSay(context, 'Unavailable'))),
+      ComicButton.text(child: Text(kitSay(context, 'Unavailable'))),
     ],
   ),
 );
@@ -706,7 +713,6 @@ Widget _drawer() => Builder(
     (context, value, change) => Align(
       alignment: AlignmentDirectional.centerStart,
       child: ComicButton(
-        kitSay(context, 'Open the drawer'),
         icon: Icon(LucideIcons.menu),
         onPressed: () async {
           final chosen = await showComicNavigationDrawer<int>(
@@ -723,6 +729,7 @@ Widget _drawer() => Builder(
             kitFeedback(context, '${kitTabs(context)[chosen].label} chosen.');
           }
         },
+        child: Text(kitSay(context, 'Open the drawer')),
       ),
     ),
   ),
@@ -742,39 +749,39 @@ Widget _frame() => Builder(
         spans: [7, 5],
         children: [
           ComicPanel(
-            caption: kitSay(context, 'Seven'),
+            caption: Text(kitSay(context, 'Seven')),
             child: ComicKvRow(
-              kitSay(context, 'Spans'),
-              kitSay(context, '7 of 12'),
+              Text(kitSay(context, 'Spans')),
+              Text(kitSay(context, '7 of 12')),
               isFirst: true,
             ),
           ),
           ComicPanel(
-            caption: kitSay(context, 'Five'),
+            caption: Text(kitSay(context, 'Five')),
             child: ComicKvRow(
-              kitSay(context, 'Spans'),
-              kitSay(context, '5 of 12'),
+              Text(kitSay(context, 'Spans')),
+              Text(kitSay(context, '5 of 12')),
               isFirst: true,
             ),
           ),
         ],
       ),
-      ComicSectionHeader(kitSay(context, 'Coming up')),
+      ComicSectionHeader(Text(kitSay(context, 'Coming up'))),
       // A third of the gallery's half-width column is about 110 wide: words
       // that wrap between themselves, not a label beside a value.
       ComicRow(
         spans: [4, 4, 4],
         children: [
           ComicPanel(
-            caption: kitSay(context, 'Four'),
+            caption: Text(kitSay(context, 'Four')),
             child: Text(kitSay(context, 'Four of twelve')),
           ),
           ComicPanel(
-            caption: kitSay(context, 'Four'),
+            caption: Text(kitSay(context, 'Four')),
             child: Text(kitSay(context, 'Four of twelve')),
           ),
           ComicPanel(
-            caption: kitSay(context, 'Four'),
+            caption: Text(kitSay(context, 'Four')),
             child: Text(kitSay(context, 'Four of twelve')),
           ),
         ],
@@ -798,7 +805,7 @@ Widget _masthead() => kitState<int>(
         ),
     ],
     active: active,
-    child: ComicAppBar(title: kitTabs(context)[active].label),
+    child: ComicAppBar(title: Text(kitTabs(context)[active].label)),
   ),
 );
 
@@ -816,7 +823,7 @@ Widget _pane() => kitState<int>(0, (context, chosen, change) {
       ComicPanelSwitcher(
         child: ComicPanel(
           key: ValueKey(chosen),
-          caption: tabs[chosen],
+          caption: Text(tabs[chosen]),
           child: Text(
             kitSay(context, _paneWords[chosen]),
             style: ComicTheme.of(context).type.body,
@@ -869,9 +876,9 @@ Widget _eased(bool night, Color pageLine) => Builder(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: ComicPanel(
-              caption: night
-                  ? kitSay(context, 'Night')
-                  : kitSay(context, 'Day'),
+              caption: Text(
+                night ? kitSay(context, 'Night') : kitSay(context, 'Day'),
+              ),
               child: Text(
                 kitSay(
                   context,
@@ -899,9 +906,9 @@ Widget _lines() => Builder(
         ),
         ComicAutoRow(
           children: [
-            ComicTag(kitSay(context, 'Weekly')),
-            ComicTag(kitSay(context, 'Twelve pages')),
-            ComicTag(kitSay(context, 'In colour')),
+            ComicTag(Text(kitSay(context, 'Weekly'))),
+            ComicTag(Text(kitSay(context, 'Twelve pages'))),
+            ComicTag(Text(kitSay(context, 'In colour'))),
           ],
         ),
         // The words stand on a dotted panel, as the scope says they do.

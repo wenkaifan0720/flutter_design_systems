@@ -75,16 +75,16 @@ Widget reviewCorners(Brightness brightness) => _screen(
           'Dialog and actions',
           children: [
             ComicDialog(
-              title: 'Keep your saved items?',
-              message: 'Keep this collection for another day.',
+              title: Text('Keep your saved items?'),
+              message: Text('Keep this collection for another day.'),
               actions: [
                 ComicButton.text(
-                  'Remove them',
                   onPressed: () => kitFeedback(context, 'Collection removed.'),
+                  child: Text('Remove them'),
                 ),
                 ComicButton.filled(
-                  'Keep them',
                   onPressed: () => kitFeedback(context, 'Collection kept.'),
+                  child: Text('Keep them'),
                 ),
               ],
             ),
@@ -112,7 +112,7 @@ Widget reviewCorners(Brightness brightness) => _screen(
                 kitState(
                   true,
                   (context, value, change) => ComicChip(
-                    'Saved',
+                    Text('Saved'),
                     selected: value,
                     onPressed: () => change(!value),
                   ),
@@ -123,7 +123,7 @@ Widget reviewCorners(Brightness brightness) => _screen(
             kitState(
               false,
               (context, value, change) => ComicSwitchRow(
-                label: 'Delivery updates',
+                label: Text('Delivery updates'),
                 value: value,
                 onChanged: change,
               ),
@@ -213,7 +213,7 @@ Widget reviewCorners(Brightness brightness) => _screen(
                     (2, 'The third issue'),
                   ])
                     ComicListTile(
-                      title: title,
+                      title: Text(title),
                       isFirst: i == 0,
                       selected: i == value,
                       trailing: const Icon(ComicGlyphs.forward),
@@ -278,7 +278,7 @@ Widget reviewFormBody() => kitState(
       kitState(
         true,
         (context, value, change) => ComicCheckRow(
-          label: 'Email me delivery updates',
+          label: Text('Email me delivery updates'),
           value: value,
           onChanged: change,
         ),
@@ -286,8 +286,8 @@ Widget reviewFormBody() => kitState(
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: ComicButton.filled(
-          'Save details',
           onPressed: () => kitFeedback(context, 'Delivery details saved.'),
+          child: Text('Save details'),
         ),
       ),
     ],
@@ -301,7 +301,7 @@ Widget reviewDialog(Brightness brightness) =>
 /// The screen's body alone, for the live example's page of the same name.
 Widget reviewDialogBody() => Builder(
   builder: (context) => ComicCard(
-    title: kitSay(context, 'Saved items'),
+    title: Text(kitSay(context, 'Saved items')),
     children: [
       Text(
         kitSay(
@@ -312,25 +312,26 @@ Widget reviewDialogBody() => Builder(
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: ComicButton(
-          kitSay(context, 'Review saved items'),
           key: const ValueKey('review/dialog-open'),
           onPressed: () async {
             final keep = await showComicDialog<bool>(
               context,
               builder: (context) => ComicDialog(
-                title: kitSay(context, 'Keep your saved items?'),
-                message: kitSay(
-                  context,
-                  'Keep the collection for another day, or remove these items from your list.',
+                title: Text(kitSay(context, 'Keep your saved items?')),
+                message: Text(
+                  kitSay(
+                    context,
+                    'Keep the collection for another day, or remove these items from your list.',
+                  ),
                 ),
                 actions: [
                   ComicButton.text(
-                    kitSay(context, 'Remove them'),
                     onPressed: () => Navigator.pop(context, false),
+                    child: Text(kitSay(context, 'Remove them')),
                   ),
                   ComicButton.filled(
-                    kitSay(context, 'Keep them'),
                     onPressed: () => Navigator.pop(context, true),
+                    child: Text(kitSay(context, 'Keep them')),
                   ),
                 ],
               ),
@@ -344,6 +345,7 @@ Widget reviewDialogBody() => Builder(
               );
             }
           },
+          child: Text(kitSay(context, 'Review saved items')),
         ),
       ),
     ],
@@ -366,8 +368,8 @@ Widget reviewListBody() => Builder(
         ('SR', 'Sam Rivera', 'Contributor'),
       ])
         ComicListTile(
-          title: name,
-          subtitle: role,
+          title: Text(name),
+          subtitle: Text(role),
           isFirst: initials == 'AM',
           leading: ComicAvatar(initials, name: name),
           action: ComicIconButton(
@@ -411,14 +413,16 @@ Widget reviewTabsBody() => kitState(
             _ => ['A small adventure', 'Making time', 'The everyday issue'],
           })
             ComicListTile(
-              title: title,
-              subtitle: value == 2 ? 'Finished yesterday' : 'Ready to read',
+              title: Text(title),
+              subtitle: Text(
+                value == 2 ? 'Finished yesterday' : 'Ready to read',
+              ),
               isFirst:
                   title ==
                   (value == 2 ? 'The everyday issue' : 'A small adventure'),
               action: ComicButton.text(
-                'Open',
                 onPressed: () => kitFeedback(context, '$title opened.'),
+                child: Text('Open'),
               ),
             ),
         ],
@@ -445,19 +449,19 @@ Widget reviewCardsBody() => LayoutBuilder(
         ('Shared ideas', 'A space for the whole team.'),
       ])
         ComicCard(
-          title: title,
+          title: Text(title),
           children: [
             Text(copy),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: ComicButton.text(
-                'Open project',
                 style: const ComicStyle(
                   padding: WidgetStatePropertyAll(
                     EdgeInsets.symmetric(vertical: 12),
                   ),
                 ),
                 onPressed: () => kitFeedback(context, '$title opened.'),
+                child: Text('Open project'),
               ),
             ),
           ],
@@ -486,8 +490,8 @@ Widget reviewSettingsBody() => ComicColumn(
           kitState(
             initial,
             (context, value, change) => ComicSwitchRow(
-              label: label,
-              note: note,
+              label: Text(label),
+              note: Text(note),
               value: value,
               isFirst: label == 'Weekly summary',
               onChanged: change,
@@ -496,7 +500,7 @@ Widget reviewSettingsBody() => ComicColumn(
       ],
     ),
     const ComicDisclosure(
-      title: 'About notifications',
+      title: Text('About notifications'),
       child: Text(
         'You can change these preferences at any time. Essential account messages are always sent.',
       ),

@@ -140,7 +140,10 @@ void main() {
       expect(first.title, isNot('Piranesi'));
       await tester.tap(
         find.byWidgetPredicate(
-          (w) => w is ComicListTile && w.title == 'Piranesi',
+          (w) =>
+              w is ComicListTile &&
+              w.title is Text &&
+              (w.title as Text).data == 'Piranesi',
         ),
       );
       await tester.pump();

@@ -20,7 +20,7 @@ class _FormPageState extends State<FormPage> {
   Widget build(BuildContext context) {
     return ComicScaffold(
       topBar: ComicAppBar(
-        title: 'Something new',
+        title: const Text('Something new'),
         leading: ComicAppBar.autoLeading(context),
       ),
       body: ComicSections(
@@ -30,18 +30,18 @@ class _FormPageState extends State<FormPage> {
             phone: ComicTierLayout.stack,
             children: [
               ComicPanel(
-                caption: 'The basics',
+                caption: const Text('The basics'),
                 child: ComicColumn(
                   gap: 14,
                   children: [
-                    const ComicBalloon("What's the plan?"),
+                    const ComicBalloon(Text("What's the plan?")),
                     const ComicFormField(
-                      'A name for it',
+                      Text('A name for it'),
                       helperText: 'The first thing people will read.',
                       child: ComicTextField(hintText: 'The long weekend'),
                     ),
                     ComicFormField(
-                      'When',
+                      const Text('When'),
                       child: ComicSelectField(
                         value: 'Fri 4 – Sun 6',
                         helperText: 'Two nights',
@@ -49,7 +49,7 @@ class _FormPageState extends State<FormPage> {
                       ),
                     ),
                     const ComicFormField(
-                      'A few words',
+                      Text('A few words'),
                       child: ComicTextField(
                         hintText: 'What should people bring?',
                         maxLines: 3,
@@ -59,12 +59,12 @@ class _FormPageState extends State<FormPage> {
                 ),
               ),
               ComicPanel(
-                caption: 'The details',
+                caption: const Text('The details'),
                 child: ComicColumn(
                   gap: 14,
                   children: [
                     ComicFormField(
-                      'What kind',
+                      const Text('What kind'),
                       child: ComicChoices(
                         options: const [
                           ComicChoice('Out', note: 'Somewhere else'),
@@ -76,7 +76,7 @@ class _FormPageState extends State<FormPage> {
                       ),
                     ),
                     ComicFormField(
-                      'How many',
+                      const Text('How many'),
                       child: ComicNumberField(
                         value: _people,
                         unit: 'people',
@@ -86,18 +86,21 @@ class _FormPageState extends State<FormPage> {
                     ),
                     ComicSwitchRow(
                       isFirst: true,
-                      label: 'Ask everyone',
-                      note: 'A vote goes out with it.',
+                      label: const Text('Ask everyone'),
+                      note: const Text('A vote goes out with it.'),
                       value: _ask,
                       onChanged: (on) => setState(() => _ask = on),
                     ),
                     ComicSwitchRow(
-                      label: 'Late answers',
-                      note: 'Leave it open after the day.',
+                      label: const Text('Late answers'),
+                      note: const Text('Leave it open after the day.'),
                       value: _late,
                       onChanged: (on) => setState(() => _late = on),
                     ),
-                    ComicButton.filled('Send it round', onPressed: () {}),
+                    ComicButton.filled(
+                      onPressed: () {},
+                      child: const Text('Send it round'),
+                    ),
                   ],
                 ),
               ),

@@ -27,16 +27,16 @@ Widget kitFramesDemo(Brightness brightness) => kitScreen(
 
 Widget kitSpecimenPanel() => Builder(
   builder: (context) => ComicPanel(
-    caption: kitSay(context, 'A caption'),
+    caption: Text(kitSay(context, 'A caption')),
     child: ComicColumn(
       children: [
-        ComicPanelHead(kitSay(context, 'A panel')),
+        ComicPanelHead(Text(kitSay(context, 'A panel'))),
         ComicKvRow(
-          kitSay(context, 'A label'),
-          kitSay(context, 'A value'),
+          Text(kitSay(context, 'A label')),
+          Text(kitSay(context, 'A value')),
           isFirst: true,
         ),
-        ComicKvRow(kitSay(context, 'Another'), '12'),
+        ComicKvRow(Text(kitSay(context, 'Another')), Text('12')),
       ],
     ),
   ),
@@ -50,7 +50,7 @@ Widget kitSpecimenTier() => Builder(
         spans: [8, 4],
         children: [
           ComicPanel(
-            caption: kitSay(context, 'Spans 8 and 4'),
+            caption: Text(kitSay(context, 'Spans 8 and 4')),
             child: Text(
               kitSay(context, 'Two thirds on a desktop, half on a phone'),
             ),
@@ -105,14 +105,17 @@ Widget kitSpecimenCaption() => Builder(
   builder: (context) => ComicColumn(
     gap: 8,
     children: [
-      ComicCaption(kitSay(context, 'Meanwhile, by the lake…')),
+      ComicCaption(Text(kitSay(context, 'Meanwhile, by the lake…'))),
       ComicCaption(
-        kitSay(context, 'A caption in the shade'),
+        Text(kitSay(context, 'A caption in the shade')),
         tone: ComicSpeaker.group,
       ),
-      ComicCaption(kitSay(context, 'For you'), tone: ComicSpeaker.currentUser),
       ComicCaption(
-        kitSay(context, 'Free in the page, under a line of its own'),
+        Text(kitSay(context, 'For you')),
+        tone: ComicSpeaker.currentUser,
+      ),
+      ComicCaption(
+        Text(kitSay(context, 'Free in the page, under a line of its own')),
         free: true,
       ),
     ],
@@ -134,16 +137,16 @@ Widget kitSpecimenWell() => Builder(
 
 Widget kitSpecimenSectionHead() => Builder(
   builder: (context) => ComicSectionHeader(
-    kitSay(context, 'A section'),
-    note: kitSay(context, 'its note'),
+    Text(kitSay(context, 'A section')),
+    note: Text(kitSay(context, 'its note')),
   ),
 );
 
 Widget kitSpecimenPanelHead() => Builder(
   builder: (context) => ComicPanelHead(
-    kitSay(context, 'A panel head'),
-    sub: kitSay(context, 'A line under it'),
-    more: kitSay(context, 'See all'),
+    Text(kitSay(context, 'A panel head')),
+    sub: Text(kitSay(context, 'A line under it')),
+    more: Text(kitSay(context, 'See all')),
     onMore: () => kitFeedback(context, 'Everything under this head.'),
   ),
 );
@@ -158,8 +161,8 @@ Widget kitSpecimenLabel() => Builder(
     gap: 6,
     // Its own words, so the section's head above it isn't printed twice.
     children: [
-      ComicLabel(kitSay(context, 'Delivery')),
-      ComicLabel(kitSay(context, 'Optional'), quiet: true),
+      ComicLabel(Text(kitSay(context, 'Delivery'))),
+      ComicLabel(Text(kitSay(context, 'Optional')), quiet: true),
     ],
   ),
 );
@@ -169,10 +172,10 @@ Widget kitSpecimenTag() => Builder(
     spacing: 8,
     runSpacing: 8,
     children: [
-      ComicTag(kitSay(context, 'New'), tone: ComicSpeaker.narrator),
-      ComicTag(kitSay(context, 'Plain')),
-      ComicTag(kitSay(context, 'Yours'), tone: ComicSpeaker.currentUser),
-      ComicTag(kitSay(context, 'Shade'), tone: ComicSpeaker.group),
+      ComicTag(Text(kitSay(context, 'New')), tone: ComicSpeaker.narrator),
+      ComicTag(Text(kitSay(context, 'Plain'))),
+      ComicTag(Text(kitSay(context, 'Yours')), tone: ComicSpeaker.currentUser),
+      ComicTag(Text(kitSay(context, 'Shade')), tone: ComicSpeaker.group),
     ],
   ),
 );
@@ -182,18 +185,20 @@ Widget kitSpecimenStars() => const ComicStars(4, size: 20);
 
 Widget kitSpecimenMore() => Builder(
   builder: (context) => ComicMoreLink(
-    kitSay(context, 'See all of it'),
+    Text(kitSay(context, 'See all of it')),
     onPressed: () => kitFeedback(context, kitSay(context, 'The whole list.')),
   ),
 );
 
 Widget kitSpecimenIndicia() => Builder(
   builder: (context) => ComicIndicia(
-    kitSay(
-      context,
-      'Every issue a neutral sample; nothing here is anyone real.',
+    Text(
+      kitSay(
+        context,
+        'Every issue a neutral sample; nothing here is anyone real.',
+      ),
     ),
-    lead: kitSay(context, 'No. 27, this month.'),
+    lead: Text(kitSay(context, 'No. 27, this month.')),
   ),
 );
 

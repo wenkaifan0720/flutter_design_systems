@@ -111,7 +111,7 @@ void main() {
                 kitState(
                   false,
                   (context, value, change) => ComicCheckRow(
-                    label: 'Remember selection',
+                    label: const Text('Remember selection'),
                     value: value,
                     onChanged: change,
                   ),
@@ -199,11 +199,12 @@ void main() {
               sections: [
                 Builder(
                   builder: (context) => ComicButton.filled(
-                    'Open details',
                     onPressed: () => result = showComicDialog<bool>(
                       context,
-                      builder: (_) => const ComicDialog(title: 'Page details'),
+                      builder: (_) =>
+                          const ComicDialog(title: Text('Page details')),
                     ),
+                    child: const Text('Open details'),
                   ),
                 ),
               ],

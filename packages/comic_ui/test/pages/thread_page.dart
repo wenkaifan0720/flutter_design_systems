@@ -39,7 +39,7 @@ class ThreadPage extends StatelessWidget {
     final t = ComicTheme.of(context);
     return ComicScaffold(
       topBar: ComicAppBar(
-        title: 'The long weekend',
+        title: const Text('The long weekend'),
         leading: ComicAppBar.autoLeading(context),
       ),
       body: ComicSections(
@@ -53,7 +53,7 @@ class ThreadPage extends StatelessWidget {
                   gap: 12,
                   children: [
                     const ComicCaption(
-                      'Last night, a little after nine',
+                      Text('Last night, a little after nine'),
                       free: true,
                     ),
                     const ComicSpeech(
@@ -66,7 +66,7 @@ class ThreadPage extends StatelessWidget {
                       text: "I'll do Friday's dinner.",
                       author: 'Lee · 21:20',
                     ),
-                    const ComicCaption('This morning', free: true),
+                    const ComicCaption(Text('This morning'), free: true),
                     const ComicSpeech(
                       person: _ola,
                       text: 'I can drive. Four seats, dibs on the music.',
@@ -84,14 +84,14 @@ class ThreadPage extends StatelessWidget {
               ComicPanelStack(
                 children: [
                   ComicPanel(
-                    caption: 'Thinking it over',
+                    caption: const Text('Thinking it over'),
                     captionIcon: const Icon(LucideIcons.messageCircle),
                     child: ComicColumn(
                       gap: 10,
                       children: [
                         const Center(
                           heightFactor: 1,
-                          child: ComicThought('Hmm', trailEnd: true),
+                          child: ComicThought(Text('Hmm'), trailEnd: true),
                         ),
                         Text(
                           'Kit hasn\'t said anything yet.',
@@ -101,7 +101,7 @@ class ThreadPage extends StatelessWidget {
                     ),
                   ),
                   ComicPanel(
-                    caption: 'In this thread',
+                    caption: const Text('In this thread'),
                     captionIcon: const Icon(LucideIcons.users),
                     child: ComicList(
                       children: [
@@ -137,7 +137,10 @@ class ThreadPage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('Worth keeping', note: '2 things said'),
+          const ComicSectionHeader(
+            Text('Worth keeping'),
+            note: Text('2 things said'),
+          ),
           const ComicTier(
             phone: ComicTierLayout.stack,
             children: [

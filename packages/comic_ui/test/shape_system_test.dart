@@ -277,7 +277,7 @@ void main() {
     tester,
   ) async {
     for (final shapes in [const ComicShapes(), comicRounded(8)]) {
-      final theme = comicThemeWith(ComicThemeData.offset(), shapes: shapes);
+      final theme = ComicThemeData.offset().copyWith(shapes: shapes);
       const shot = ValueKey('thumb-pixels');
       await tester.pumpWidget(
         MaterialApp(

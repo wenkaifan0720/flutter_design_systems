@@ -46,7 +46,7 @@ Widget _rows(void Function(BuildContext) seen) => Builder(
     return ComicListSection(
       children: [
         for (final (i, title) in ['Piranesi', 'Stoner'].indexed)
-          ComicListTile(isFirst: i == 0, title: title, onPressed: () {}),
+          ComicListTile(isFirst: i == 0, title: Text(title), onPressed: () {}),
       ],
     );
   },
@@ -107,7 +107,7 @@ void main() {
           _app(
             direction,
             (context) => ComicScaffold(
-              topBar: const ComicAppBar(title: 'Books'),
+              topBar: const ComicAppBar(title: Text('Books')),
               body: _rows((c) => comic = c),
             ),
           ),

@@ -25,7 +25,7 @@ Widget _scaled(Widget child, double scale) => Builder(
   ),
 );
 
-String _said(DesignAlignmentReport report) =>
+String _said(DesignReport report) =>
     report.problems.map((p) => '\n  - $p').join();
 
 final _day = DateTime(2026, 11, 20);
@@ -66,7 +66,8 @@ void main() {
               ComicMenuItem(words, words),
           ],
           onSelected: (_) {},
-          builder: (context, open) => ComicButton('More', onPressed: open),
+          builder: (context, open) =>
+              ComicButton(onPressed: open, child: const Text('More')),
         ),
         (tester) => tester.tap(find.byType(ComicButton)),
       ),
@@ -109,11 +110,14 @@ void main() {
         (context) => showComicDialog<void>(
           context,
           builder: (context) => ComicDialog(
-            title: 'Unsaved changes',
-            message: 'Keep the edits to this task?',
+            title: const Text('Unsaved changes'),
+            message: const Text('Keep the edits to this task?'),
             actions: [
-              ComicButton('Cancel', onPressed: () {}),
-              ComicButton.filled('Save changes', onPressed: () {}),
+              ComicButton(onPressed: () {}, child: const Text('Cancel')),
+              ComicButton.filled(
+                onPressed: () {},
+                child: const Text('Save changes'),
+              ),
             ],
           ),
         ),
@@ -207,14 +211,20 @@ void main() {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: ComicDialog(
-                      title: 'Unsaved changes',
-                      message: 'Keep the edits to this task?',
+                      title: const Text('Unsaved changes'),
+                      message: const Text('Keep the edits to this task?'),
                       actions: [
-                        ComicButton('Cancel', onPressed: () {}),
-                        ComicButton('Discard changes', onPressed: () {}),
-                        ComicButton.filled(
-                          'Save the changes',
+                        ComicButton(
                           onPressed: () {},
+                          child: const Text('Cancel'),
+                        ),
+                        ComicButton(
+                          onPressed: () {},
+                          child: const Text('Discard changes'),
+                        ),
+                        ComicButton.filled(
+                          onPressed: () {},
+                          child: const Text('Save the changes'),
                         ),
                       ],
                     ),
@@ -273,7 +283,7 @@ void main() {
           ),
           'form field': (
             (h, e) => ComicFormField(
-              'Email',
+              const Text('Email'),
               helperText: h,
               errorText: e,
               child: const ComicTextField(hintText: 'you@example.com'),

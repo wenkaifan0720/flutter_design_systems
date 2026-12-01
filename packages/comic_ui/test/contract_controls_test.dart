@@ -120,7 +120,7 @@ void main() {
             width: 320,
             height: 180,
             child: ComicPanel(
-              caption: caption,
+              caption: caption == null ? null : Text(caption),
               child: const SizedBox.expand(key: ValueKey('panel content')),
             ),
           ),
@@ -158,8 +158,8 @@ void main() {
               child: SizedBox(
                 width: width,
                 child: ComicListTile(
-                  title: 'Dropped pin',
-                  subtitle: 'A saved location',
+                  title: const Text('Dropped pin'),
+                  subtitle: const Text('A saved location'),
                   onPressed: () {},
                   trailing: const Row(
                     mainAxisSize: MainAxisSize.min,
@@ -264,8 +264,11 @@ void main() {
         await tester.pumpWidget(
           _host(
             ComicErrorState(
-              title: 'Could not load your plan',
-              action: ComicButton.filled('Try again', onPressed: () {}),
+              title: const Text('Could not load your plan'),
+              action: ComicButton.filled(
+                onPressed: () {},
+                child: const Text('Try again'),
+              ),
             ),
           ),
         );
@@ -288,7 +291,11 @@ void main() {
       var hits = 0;
       await tester.pumpWidget(
         _host(
-          ComicButton.filled('Save', focusNode: focus, onPressed: () => hits++),
+          ComicButton.filled(
+            focusNode: focus,
+            onPressed: () => hits++,
+            child: const Text('Save'),
+          ),
         ),
       );
       focus.requestFocus();
@@ -296,11 +303,11 @@ void main() {
       await tester.pumpWidget(
         _host(
           ComicButton.filled(
-            'Save',
             focusNode: focus,
             busy: true,
             showBusy: false,
             onPressed: () => hits++,
+            child: const Text('Save'),
           ),
         ),
       );
@@ -312,11 +319,11 @@ void main() {
       await tester.pumpWidget(
         _host(
           ComicButton.filled(
-            'Save',
             focusNode: focus,
             busy: true,
             showBusy: true,
             onPressed: () => hits++,
+            child: const Text('Save'),
           ),
         ),
       );
@@ -455,7 +462,7 @@ void main() {
     await tester.pumpWidget(
       _host(
         ComicSwitchRow(
-          label: 'Print notifications',
+          label: const Text('Print notifications'),
           value: false,
           onChanged: values.add,
         ),
@@ -497,9 +504,9 @@ void main() {
     await tester.pumpWidget(
       _host(
         ComicButton.filled(
-          'Send',
           leading: const SizedBox(key: ValueKey('mark'), width: 20, height: 20),
           onPressed: () {},
+          child: const Text('Send'),
         ),
       ),
     );
@@ -515,11 +522,11 @@ void main() {
         SizedBox(
           width: 320,
           child: ComicListTile(
-            title: 'Issue twelve',
+            title: const Text('Issue twelve'),
             onPressed: () => opened++,
             action: ComicButton.text(
-              'Remove issue',
               onPressed: () => removed++,
+              child: const Text('Remove issue'),
             ),
           ),
         ),
@@ -586,10 +593,12 @@ void main() {
         SizedBox(
           height: 360,
           child: ComicBottomSheet(
-            title: 'Issues',
+            title: const Text('Issues'),
             controller: controller,
             showClose: false,
-            actions: [ComicButton.filled('Done', onPressed: () {})],
+            actions: [
+              ComicButton.filled(onPressed: () {}, child: const Text('Done')),
+            ],
             child: Column(
               children: List.generate(
                 30,

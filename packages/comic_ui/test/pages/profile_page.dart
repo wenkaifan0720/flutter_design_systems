@@ -32,7 +32,7 @@ class _ProfilePageState extends State<ProfilePage> {
             phone: ComicTierLayout.stack,
             children: [
               ComicPanel(
-                caption: 'Your card',
+                caption: const Text('Your card'),
                 captionTone: ComicSpeaker.currentUser,
                 child: ComicColumn(
                   gap: 12,
@@ -62,36 +62,36 @@ class _ProfilePageState extends State<ProfilePage> {
                 ),
               ),
               ComicPanel(
-                caption: 'Settings',
+                caption: const Text('Settings'),
                 captionIcon: const Icon(LucideIcons.settings),
                 child: ComicColumn(
                   children: [
                     ComicSwitchRow(
                       isFirst: true,
-                      label: 'Reminders',
-                      note: 'The evening before a thing.',
+                      label: const Text('Reminders'),
+                      note: const Text('The evening before a thing.'),
                       value: _reminders,
                       onChanged: (on) => setState(() => _reminders = on),
                     ),
                     ComicSwitchRow(
-                      label: 'New questions',
-                      note: 'When a vote opens.',
+                      label: const Text('New questions'),
+                      note: const Text('When a vote opens.'),
                       value: _votes,
                       onChanged: (on) => setState(() => _votes = on),
                     ),
                     ComicSwitchRow(
-                      label: 'Quiet hours',
-                      note: 'Nothing after ten.',
+                      label: const Text('Quiet hours'),
+                      note: const Text('Nothing after ten.'),
                       value: _quiet,
                       onChanged: (on) => setState(() => _quiet = on),
                     ),
                     ComicListTile(
-                      title: 'Your email',
-                      subtitle: 'sam@example.com',
+                      title: const Text('Your email'),
+                      subtitle: const Text('sam@example.com'),
                       action: ComicButton(
-                        'Change',
                         size: ComicButtonSize.small,
                         onPressed: () {},
+                        child: const Text('Change'),
                       ),
                     ),
                   ],
@@ -99,10 +99,10 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ],
           ),
-          const ComicSectionHeader('Your people', note: '6 of you'),
+          const ComicSectionHeader(Text('Your people'), note: Text('6 of you')),
           const ComicPanel(
             bleed: true,
-            caption: 'Everyone',
+            caption: Text('Everyone'),
             captionIcon: Icon(LucideIcons.users),
             child: ComicCoverPrint(
               child: ComicLineup([
@@ -120,12 +120,12 @@ class _ProfilePageState extends State<ProfilePage> {
             ),
           ),
           ComicEmptyState(
-            title: 'Nothing else',
-            body: 'That\'s your whole account.',
+            title: const Text('Nothing else'),
+            body: const Text('That\'s your whole account.'),
             action: ComicButton(
-              'Sign out',
               icon: const Icon(LucideIcons.logOut),
               onPressed: () {},
+              child: const Text('Sign out'),
             ),
           ),
         ],

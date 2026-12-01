@@ -2,10 +2,51 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 /// The one icon set used by Comic and its kit adapters.
 abstract final class ComicGlyphs {
+  /// The glyphs Comic's parts draw by role (ui_core's `RawGlyph`): a close key, the chevrons, a check, the tones' marks.
+  /// [ComicThemeData.glyphs] starts from these; an app's roles given there are drawn in their place, and `RawGlyph.values`
+  /// lists every role.
+  ///
+  /// ```dart
+  /// final theme = ComicThemeData(glyphs: RawGlyphs({RawGlyph.close: (context) => const Text('×')}));
+  /// ```
+  static const RawGlyphs roles = RawGlyphs.icons({
+    RawGlyph.back: LucideIcons.arrowLeft,
+    RawGlyph.forward: LucideIcons.arrowRight,
+    RawGlyph.close: LucideIcons.x,
+    RawGlyph.menu: LucideIcons.menu,
+    RawGlyph.more: LucideIcons.ellipsis,
+    RawGlyph.expand: LucideIcons.chevronDown,
+    RawGlyph.collapse: LucideIcons.chevronUp,
+    RawGlyph.dropdown: LucideIcons.chevronDown,
+    RawGlyph.chevronStart: LucideIcons.chevronLeft,
+    RawGlyph.chevronEnd: LucideIcons.chevronRight,
+    RawGlyph.check: LucideIcons.check,
+    RawGlyph.indeterminate: LucideIcons.minus,
+    RawGlyph.search: LucideIcons.search,
+    RawGlyph.clear: LucideIcons.x,
+    RawGlyph.calendar: LucideIcons.calendar,
+    RawGlyph.clock: LucideIcons.clock,
+    RawGlyph.reveal: LucideIcons.eye,
+    RawGlyph.conceal: LucideIcons.eyeOff,
+    RawGlyph.sortAscending: LucideIcons.chevronUp,
+    RawGlyph.sortDescending: LucideIcons.chevronDown,
+    RawGlyph.sortable: LucideIcons.chevronsUpDown,
+    RawGlyph.dragHandle: LucideIcons.gripVertical,
+    RawGlyph.add: LucideIcons.plus,
+    RawGlyph.remove: LucideIcons.minus,
+    RawGlyph.upload: LucideIcons.upload,
+    RawGlyph.busy: LucideIcons.loaderCircle,
+    RawGlyph.info: LucideIcons.info,
+    RawGlyph.success: LucideIcons.circleCheck,
+    RawGlyph.warning: LucideIcons.triangleAlert,
+    RawGlyph.error: LucideIcons.octagonAlert,
+  });
+
   /// The add mark.
   static const IconData add = LucideIcons.plus;
 

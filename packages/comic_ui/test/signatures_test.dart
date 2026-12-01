@@ -22,7 +22,10 @@ void main() {
 
   group('ComicTier', () {
     const p = ComicPanel(child: Text('A few words in a panel'));
-    final longPanel = const ComicPanel(caption: long, child: Text(longLine));
+    final longPanel = const ComicPanel(
+      caption: Text(long),
+      child: Text(longLine),
+    );
     for (final reflow in ComicTierLayout.values) {
       for (final n in const [1, 2, 3, 4, 5, 7]) {
         check(
@@ -82,16 +85,16 @@ void main() {
         g.name,
         () => ComicPanel(
           ground: g,
-          caption: 'A caption',
+          caption: const Text('A caption'),
           child: const Text('Words'),
         ),
       );
     }
-    check('no child', () => const ComicPanel(caption: 'A caption'));
+    check('no child', () => const ComicPanel(caption: Text('A caption')));
     check('empty', () => const ComicPanel());
     check(
       'long',
-      () => const ComicPanel(caption: longLine, child: Text(longLine)),
+      () => const ComicPanel(caption: Text(longLine), child: Text(longLine)),
     );
     check(
       'bleed, pressable',
@@ -102,24 +105,40 @@ void main() {
 
   group('ComicCaption', () {
     for (final tone in ComicSpeaker.values) {
-      check(tone.name, () => ComicCaption('A caption', tone: tone));
+      check(tone.name, () => ComicCaption(const Text('A caption'), tone: tone));
     }
-    check('long', () => const ComicCaption(longLine));
-    check('free', () => const ComicCaption(longLine, free: true));
-    check('tight', () => const ComicCaption(long, tight: true));
+    check('long', () => const ComicCaption(Text(longLine)));
+    check('free', () => const ComicCaption(Text(longLine), free: true));
+    check('tight', () => const ComicCaption(Text(long), tight: true));
   });
 
   group('ComicBalloon', () {
     for (final tail in ComicTail.values) {
-      check('$tail one word', () => ComicBalloon('Hm.', tail: tail));
-      check('$tail long', () => ComicBalloon(longLine, tail: tail, by: long));
+      check(
+        '$tail one word',
+        () => ComicBalloon(const Text('Hm.'), tail: tail),
+      );
+      check(
+        '$tail long',
+        () => ComicBalloon(
+          const Text(longLine),
+          tail: tail,
+          by: const Text(long),
+        ),
+      );
     }
-    check('empty', () => const ComicBalloon(''));
+    check('empty', () => const ComicBalloon(Text('')));
     check('nothing', () => const ComicBalloon(null));
-    check('tail at the far end', () => const ComicBalloon('Words', tailAt: 1));
-    check('tail at the start', () => const ComicBalloon('Words', tailAt: 0));
-    check('small', () => const ComicBalloon(longLine, small: true));
-    check('fill', () => const ComicBalloon('Words', fill: true));
+    check(
+      'tail at the far end',
+      () => const ComicBalloon(Text('Words'), tailAt: 1),
+    );
+    check(
+      'tail at the start',
+      () => const ComicBalloon(Text('Words'), tailAt: 0),
+    );
+    check('small', () => const ComicBalloon(Text(longLine), small: true));
+    check('fill', () => const ComicBalloon(Text('Words'), fill: true));
     check(
       'with its own child',
       () => const ComicBalloon(null, child: Text(longLine)),
@@ -127,11 +146,14 @@ void main() {
   });
 
   group('ComicThought', () {
-    check('three dots', () => const ComicThought('...'));
-    check('long', () => const ComicThought(longLine));
-    check('empty', () => const ComicThought(''));
-    check('no trail', () => const ComicThought('Hm', trail: false));
-    check('trail at the end', () => const ComicThought('Hm', trailEnd: true));
+    check('three dots', () => const ComicThought(Text('...')));
+    check('long', () => const ComicThought(Text(longLine)));
+    check('empty', () => const ComicThought(Text('')));
+    check('no trail', () => const ComicThought(Text('Hm'), trail: false));
+    check(
+      'trail at the end',
+      () => const ComicThought(Text('Hm'), trailEnd: true),
+    );
   });
 
   group('ComicBurst', () {
@@ -601,7 +623,7 @@ void main() {
         leading: ComicMark(ComicMarks.cabin, onNight: true),
         ground: 4,
         people: [_head],
-        trailing: ComicTag('Open'),
+        trailing: ComicTag(Text('Open')),
       ),
     );
     check(
@@ -666,7 +688,7 @@ void main() {
         words: longLine,
         sfx: long,
         leading: ComicMark(ComicMarks.pan),
-        action: ComicButton(long, size: ComicButtonSize.small),
+        action: ComicButton(size: ComicButtonSize.small, child: Text(long)),
       ),
     );
     check(
@@ -721,9 +743,9 @@ void main() {
         children: [
           for (var i = 0; i < 8; i++)
             ComicTimedRow(
-              '09:00',
-              title: longLine,
-              subtitle: longLine,
+              const Text('09:00'),
+              title: const Text(longLine),
+              subtitle: const Text(longLine),
               isFirst: i == 0,
               selected: i == 3,
               inset: 14,
@@ -896,10 +918,13 @@ void main() {
     check(
       'whole',
       () => const ComicEmptyState(
-        title: 'Nothing here yet',
-        body: 'It will show up here',
+        title: Text('Nothing here yet'),
+        body: Text('It will show up here'),
       ),
     );
-    check('long', () => const ComicEmptyState(title: long, body: longLine));
+    check(
+      'long',
+      () => const ComicEmptyState(title: Text(long), body: Text(longLine)),
+    );
   });
 }

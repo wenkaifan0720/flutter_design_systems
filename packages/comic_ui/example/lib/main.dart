@@ -360,14 +360,14 @@ class BooksPage extends StatelessWidget {
   );
 
   Widget _list(BuildContext context, Book? open) => ComicScaffold(
-    topBar: const ComicAppBar(title: 'Books'),
+    topBar: const ComicAppBar(title: Text('Books')),
     body: ComicListSection(
       children: [
         for (final (index, book) in books.indexed)
           ComicListTile(
             isFirst: index == 0,
-            title: book.title,
-            subtitle: book.author,
+            title: Text(book.title),
+            subtitle: Text(book.author),
             // A row's name reads its tag: "Piranesi, Susanna Clarke, Read".
             trailing: statusTag(book),
             selected: book == open,
@@ -455,7 +455,7 @@ class _BookFormState extends State<BookForm> {
   @override
   Widget build(BuildContext context) => ComicScaffold(
     topBar: ComicAppBar(
-      title: widget.book.title,
+      title: Text(widget.book.title),
       // The open book's Remove stands in its bar; on a phone the book's own
       // page has it.
       actions: [
@@ -502,7 +502,7 @@ class _BookFormState extends State<BookForm> {
             onChanged: (day) => setState(() => started = day),
           ),
           ComicSwitchRow(
-            label: 'Favourite',
+            label: Text('Favourite'),
             isFirst: true,
             value: favourite,
             onChanged: (value) => setState(() => favourite = value),
@@ -512,10 +512,10 @@ class _BookFormState extends State<BookForm> {
             spacing: ComicSpace.gap,
             children: [
               ComicButton.filled(
-                'Save',
                 onPressed: () => form.currentState!.submit(),
+                child: Text('Save'),
               ),
-              ComicButton('Cancel', onPressed: _revert),
+              ComicButton(onPressed: _revert, child: Text('Cancel')),
             ],
           ),
         ],
@@ -536,14 +536,17 @@ Future<void> removeBook(
   final remove = await showComicDialog<bool>(
     context,
     builder: (context) => ComicDialog(
-      title: 'Remove ${book.title}?',
-      message: 'It leaves your shelf. You can add it again.',
+      title: Text('Remove ${book.title}?'),
+      message: Text('It leaves your shelf. You can add it again.'),
       actions: [
-        ComicButton('Keep', onPressed: () => Navigator.of(context).pop(false)),
+        ComicButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text('Keep'),
+        ),
         ComicButton.filled(
-          'Remove',
           isDestructiveAction: true,
           onPressed: () => Navigator.of(context).pop(true),
+          child: Text('Remove'),
         ),
       ],
     ),
@@ -569,12 +572,12 @@ class BookPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final started = book.started;
     return ComicScaffold(
-      topBar: ComicAppBar(title: book.title),
+      topBar: ComicAppBar(title: Text(book.title)),
       body: ComicColumn(
         gap: ComicSpace.wide,
         children: [
           ComicPanel(
-            caption: book.author,
+            caption: Text(book.author),
             // The status stands at the line's end, as it does in the book's row.
             child: Row(
               children: [
@@ -593,10 +596,10 @@ class BookPage extends StatelessWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ComicButton(
-              'Remove from the shelf',
               icon: Icon(ComicGlyphs.delete),
               isDestructiveAction: true,
               onPressed: () => removeBook(context, book, onRemove, leave: true),
+              child: Text('Remove from the shelf'),
             ),
           ),
         ],
@@ -631,7 +634,7 @@ class _AddBookPageState extends State<AddBookPage> {
 
   @override
   Widget build(BuildContext context) => ComicScaffold(
-    topBar: const ComicAppBar(title: 'Add a book'),
+    topBar: const ComicAppBar(title: Text('Add a book')),
     // A form reads in a narrower column on a desk than a list does.
     maxWidth: 640,
     body: RawForm(
@@ -682,8 +685,8 @@ class _AddBookPageState extends State<AddBookPage> {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: ComicButton.filled(
-              'Save',
               onPressed: () => form.currentState!.submit(),
+              child: Text('Save'),
             ),
           ),
         ],
@@ -717,12 +720,12 @@ class SettingsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ComicScaffold(
-    topBar: const ComicAppBar(title: 'Settings'),
+    topBar: const ComicAppBar(title: Text('Settings')),
     body: ComicColumn(
       gap: ComicSpace.wide,
       children: [
         ComicFormField(
-          'Appearance',
+          Text('Appearance'),
           child: ComicSegmentedButton<Appearance>(
             expandedInsets: EdgeInsets.zero,
             segments: const [
@@ -755,7 +758,7 @@ class SettingsPage extends StatelessWidget {
 
 /// Where a book stands: read, being read, or waiting. A row reads its word in the row's name.
 ComicTag statusTag(Book book) => book.status == Status.read
-    ? const ComicTag('Read', tone: ComicSpeaker.fact)
+    ? const ComicTag(Text('Read'), tone: ComicSpeaker.fact)
     : book.status == Status.reading
-    ? const ComicTag('Reading', tone: ComicSpeaker.currentUser)
-    : const ComicTag('To read');
+    ? const ComicTag(Text('Reading'), tone: ComicSpeaker.currentUser)
+    : const ComicTag(Text('To read'));

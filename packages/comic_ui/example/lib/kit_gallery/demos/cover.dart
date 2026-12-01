@@ -89,7 +89,7 @@ Widget kitSpecimenSplash() => Builder(
 
 Widget kitSpecimenEmpty() => Builder(
   builder: (context) => ComicEmptyState(
-    title: kitSay(context, 'Nothing here yet'),
-    body: kitSay(context, 'The first one will show up here.'),
+    title: Text(kitSay(context, 'Nothing here yet')),
+    body: Text(kitSay(context, 'The first one will show up here.')),
   ),
 );

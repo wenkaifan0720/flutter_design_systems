@@ -207,8 +207,8 @@ void main() {
             alignment: Alignment.topLeft,
             child: ComicColumn(
               children: [
-                ComicBalloon('Hm.', key: ValueKey('word')),
-                ComicBalloon(longLine, key: ValueKey('line')),
+                ComicBalloon(Text('Hm.'), key: ValueKey('word')),
+                ComicBalloon(Text(longLine), key: ValueKey('line')),
               ],
             ),
           ),
@@ -357,7 +357,7 @@ void main() {
     ) async {
       for (final typeface in [
         ComicTypeface.look,
-        const ComicTypeface(display: 'ShantellSans'),
+        const ComicTypeface(display: ComicTypeface.shantellSans),
       ]) {
         await tester.pumpWidget(
           comicApp(
@@ -373,8 +373,8 @@ void main() {
             text: 'ISSUE',
             style: TextStyle(
               inherit: false,
-              fontFamily: typeface.display,
-              package: typeface.displayPackage,
+              fontFamily: typeface.display.family,
+              package: typeface.display.package,
               fontSize: size,
               height: ((size * .95).roundToDouble() - .01) / size,
               letterSpacing: size * .035,

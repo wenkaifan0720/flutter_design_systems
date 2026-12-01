@@ -63,7 +63,7 @@ void main() {
     await _pump(
       t,
       ComicFormField(
-        'Score',
+        const Text('Score'),
         child: ComicRating(semanticLabel: 'Score', value: 3, onChanged: (_) {}),
       ),
     );
@@ -77,7 +77,7 @@ void main() {
     await _pump(
       t,
       ComicFormField(
-        'Score',
+        const Text('Score'),
         required: true,
         child: ComicRating(semanticLabel: 'Score', value: 3, onChanged: (_) {}),
       ),

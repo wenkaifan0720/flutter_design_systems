@@ -128,8 +128,8 @@ void main() {
                   onChanged: (value) => setState(() => day = value),
                 ),
                 ComicButton(
-                  'Set',
                   onPressed: () => setState(() => day = DateTime(2026, 3, 14)),
+                  child: const Text('Set'),
                 ),
               ],
             ),

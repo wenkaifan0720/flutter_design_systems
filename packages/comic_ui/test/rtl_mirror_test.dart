@@ -25,22 +25,26 @@ void main() {
   final parts = <String, (Widget, List<Finder>)>{
     'button with an icon': (
       ComicButton(
-        'Share',
         icon: const Icon(ComicGlyphs.share2),
         onPressed: () {},
+        child: const Text('Share'),
       ),
       [find.text('SHARE'), find.byIcon(ComicGlyphs.share2)],
     ),
     'filled button': (
       ComicButton.filled(
-        'New plan',
         icon: const Icon(ComicGlyphs.plus),
         onPressed: () {},
+        child: const Text('New plan'),
       ),
       [find.text('NEW PLAN'), find.byIcon(ComicGlyphs.plus)],
     ),
     'chip with an icon': (
-      ComicChip('Saved', icon: const Icon(ComicGlyphs.check), onPressed: () {}),
+      ComicChip(
+        const Text('Saved'),
+        icon: const Icon(ComicGlyphs.check),
+        onPressed: () {},
+      ),
       [find.text('Saved'), find.byIcon(ComicGlyphs.check)],
     ),
     'text field': (
@@ -55,8 +59,8 @@ void main() {
     ),
     'list tile': (
       ComicListTile(
-        title: 'Issue 12',
-        subtitle: 'Twelve pages',
+        title: const Text('Issue 12'),
+        subtitle: const Text('Twelve pages'),
         leading: const Icon(ComicGlyphs.house),
         trailing: const Text('New'),
         onPressed: () {},
@@ -65,8 +69,8 @@ void main() {
     ),
     'switch row': (
       ComicSwitchRow(
-        label: 'Reminders',
-        note: 'The evening before',
+        label: const Text('Reminders'),
+        note: const Text('The evening before'),
         value: true,
         onChanged: (_) {},
       ),

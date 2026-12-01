@@ -71,7 +71,7 @@ void main() {
         builder: (context, app) => ComicHost(child: app!),
         home: const ComicScaffold(
           topBar: ComicAppBar(
-            title: 'Dune',
+            title: Text('Dune'),
             leading: ComicTooltip(
               message: 'Back',
               child: ComicIconButton(

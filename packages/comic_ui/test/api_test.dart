@@ -166,7 +166,7 @@ void main() {
       try {
         var primary = 0, removed = 0;
         Widget chip(bool enabled) => ComicChip(
-          'Issue 12',
+          const Text('Issue 12'),
           icon: const Icon(ComicGlyphs.search),
           selected: true,
           onPressed: enabled ? () => primary++ : null,

@@ -11,8 +11,6 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart' show DateFormat;
 
-import 'glyphs.dart';
-
 import 'controls.dart';
 import 'entries.dart';
 import 'rows.dart' show ComicFormField;
@@ -29,6 +27,7 @@ import 'parts/lettering.dart' show comicCalendarScaleMost, comicTimeScaleMost;
 import 'knobs.dart' show ComicSpace;
 import 'parts/style_guard.dart';
 import 'parts/corners.dart';
+import 'parts/glyph.dart';
 
 DateTime _day(DateTime day) => DateTime(day.year, day.month, day.day);
 String _locale(BuildContext context) {
@@ -103,6 +102,10 @@ class ComicDatePicker extends StatefulWidget {
   final String? nextLabel;
 
   /// Appearance above the picker component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle`, `mouseCursor` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   /// A day's cell, wide and tall, above the tap floor. Every month Comic draws ([ComicCalendar], the range picker)
@@ -295,7 +298,10 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           DateTime(widget.lastDate!.year, widget.lastDate!.month),
         );
     // The month's rules, laid once where two days meet (see [_DayRules]).
-    final rest = comicStyleOf([widget.style, t.datePickerTheme], const {});
+    final rest = comicStyleOf([
+      widget.style,
+      t.components.datePickerStyle,
+    ], const {});
     final rule = comicRim(t, rest, t.colors.divider, 1);
     Widget cell(int day) {
       final date = DateTime(_month.year, _month.month, day),
@@ -303,6 +309,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
       final live = widget.onChanged != null && _can(date);
       _nodes[day - 1].skipTraversal = date != _cursor;
       return ComicPressable(
+        look: rest,
         semanticLabel: DateFormat.yMMMMd(locale).format(date),
         selected: selected,
         focusNode: _nodes[day - 1],
@@ -317,17 +324,20 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
         sink: false,
         overlay: comicStyleOf([
           widget.style,
-          t.datePickerTheme,
+          t.components.datePickerStyle,
         ], const {}).overlay,
         outline: comicPartShapes(
           t,
-          comicStyleOf([widget.style, t.datePickerTheme], const {}),
+          comicStyleOf([widget.style, t.components.datePickerStyle], const {}),
           RawCorner.small,
         ),
         builder: (context, states) {
-          final look = comicStyleOf([widget.style, t.datePickerTheme], states);
+          final look = comicStyleOf([
+            widget.style,
+            t.components.datePickerStyle,
+          ], states);
           // The chosen day's lamp keeps the ink contour every lit fill has: the night line's cream on the yellow
-          // stood 1.2:1, the day's edge gone. At night the night line is laid over the ink's outer edge, which the
+          // all but vanished, the day's edge gone. At night the night line is laid over the ink's outer edge, which the
           // page swallowed (comicLampNightLine).
           final rim = comicRim(
             t,
@@ -346,7 +356,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
             ])
               comicRim(
                 t,
-                comicStyleOf([widget.style, t.datePickerTheme], s),
+                comicStyleOf([widget.style, t.components.datePickerStyle], s),
                 t.colors.divider,
                 w,
               ).width,
@@ -449,9 +459,8 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
       );
     }
 
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final previous = ComicIconButton(
-      Icon(rtl ? ComicGlyphs.chevronRight : ComicGlyphs.chevronLeft),
+      const ComicGlyph(RawGlyph.chevronStart),
       semanticLabel:
           widget.previousLabel ??
           RawWidgetsLocalizations.of(context).previousMonthTooltip,
@@ -462,7 +471,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
           : null,
     );
     final next = ComicIconButton(
-      Icon(rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight),
+      const ComicGlyph(RawGlyph.chevronEnd),
       semanticLabel:
           widget.nextLabel ??
           RawWidgetsLocalizations.of(context).nextMonthTooltip,
@@ -702,6 +711,10 @@ class ComicTimePicker extends StatelessWidget {
   final String? periodLabel;
 
   /// Appearance above the picker component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
   final ComicStyle? style;
 
   @override
@@ -716,7 +729,7 @@ class ComicTimePicker extends StatelessWidget {
     }.toList()..sort();
     final layers = ComicStyle.layered([
       style,
-      ComicTheme.of(context).timePickerTheme,
+      ComicTheme.of(context).components.timePickerStyle,
     ]);
     final names = [
       hourLabel ?? shared.timePickerHourLabel,
@@ -912,6 +925,10 @@ class ComicDateField extends StatefulWidget {
   });
 
   /// Per-state field appearance.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`.
   final ComicStyle? style;
 
   /// The day shown; null: none yet, and [hintText] stands in the box.
@@ -1082,7 +1099,7 @@ class _ComicDateFieldState extends State<ComicDateField> {
         final label = widget.labelText;
         if (label == null) return box;
         return ComicFormField(
-          label,
+          Text(label),
           helperText: widget.helperText,
           errorText: widget.errorText ?? field.errorText,
           required: widget.required,
@@ -1130,7 +1147,7 @@ Future<DateTime?> showComicDatePicker(
         // widest the month left a strip of empty paper at its end.
         child: IntrinsicWidth(
           child: ComicDialog(
-            title: title ?? ComicLocalizations.of(context).chooseDate,
+            title: Text(title ?? ComicLocalizations.of(context).chooseDate),
             content: [
               _NaturalWidth(
                 width: 7 * _dayWidths(context, null).$1,
@@ -1147,16 +1164,20 @@ Future<DateTime?> showComicDatePicker(
             ],
             actions: [
               ComicButton(
-                cancelText ??
-                    RawWidgetsLocalizations.of(context).cancelButtonLabel,
                 onPressed: () => Navigator.pop(context),
+                child: Text(
+                  cancelText ??
+                      RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                ),
               ),
               ComicButton.filled(
-                confirmText ?? ComicLocalizations.of(context).choose,
                 size: ComicButtonSize.small,
                 onPressed: picked == null
                     ? null
                     : () => Navigator.pop(context, picked),
+                child: Text(
+                  confirmText ?? ComicLocalizations.of(context).choose,
+                ),
               ),
             ],
           ),
@@ -1185,7 +1206,7 @@ Future<ComicTime?> showComicTimePicker(
     context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => ComicDialog(
-        title: title ?? ComicLocalizations.of(context).chooseTime,
+        title: Text(title ?? ComicLocalizations.of(context).chooseTime),
         content: [
           ComicTimePicker(
             value: picked,
@@ -1196,15 +1217,18 @@ Future<ComicTime?> showComicTimePicker(
         ],
         actions: [
           ComicButton(
-            cancelText ?? RawWidgetsLocalizations.of(context).cancelButtonLabel,
             onPressed: () => Navigator.pop(context),
+            child: Text(
+              cancelText ??
+                  RawWidgetsLocalizations.of(context).cancelButtonLabel,
+            ),
           ),
           ComicButton.filled(
-            confirmText ?? ComicLocalizations.of(context).choose,
             size: ComicButtonSize.small,
             onPressed: picked == null
                 ? null
                 : () => Navigator.pop(context, picked),
+            child: Text(confirmText ?? ComicLocalizations.of(context).choose),
           ),
         ],
       ),
@@ -1239,7 +1263,7 @@ TextStyle _dayFigure(
     {WidgetState.selected},
     {WidgetState.disabled},
   ]) {
-    final look = comicStyleOf([style, t.datePickerTheme], states);
+    final look = comicStyleOf([style, t.components.datePickerStyle], states);
     final shape = comicPartShape(t, look, RawCorner.small);
     final rim = comicRim(
       t,

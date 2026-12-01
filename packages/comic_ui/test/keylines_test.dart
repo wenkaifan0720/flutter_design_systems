@@ -420,14 +420,15 @@ void main() {
   // dialog and a sheet, by day and by night. The quiet button draws no box, only its words, and is left out.
   // COMIC_PICTURES=<dir> also writes each surface's picture there, at 2x.
   final variants = <String, Widget Function(Key, String)>{
-    'act': (k, l) => ComicButton.filled(l, key: k, onPressed: () {}),
-    'line': (k, l) => ComicButton(l, key: k, onPressed: () {}),
+    'act': (k, l) =>
+        ComicButton.filled(key: k, onPressed: () {}, child: Text(l)),
+    'line': (k, l) => ComicButton(key: k, onPressed: () {}, child: Text(l)),
     'danger': (k, l) => ComicButton(
-      l,
       isDestructiveAction: true,
       icon: const Icon(ComicGlyphs.trash2),
       key: k,
       onPressed: () {},
+      child: Text(l),
     ),
   };
   const pairs = [('line', 'act'), ('act', 'danger'), ('line', 'danger')];
@@ -449,7 +450,7 @@ void main() {
       children: [for (final p in pairs) rowOf('page', p)],
     ),
     'panel': () => ComicPanel(
-      caption: 'Account',
+      caption: const Text('Account'),
       child: ComicColumn(
         gap: 16,
         children: [for (final p in pairs) rowOf('panel', p)],
@@ -462,8 +463,8 @@ void main() {
           SizedBox(
             width: 420,
             child: ComicDialog(
-              title: 'Sign out?',
-              message: 'You can sign in again any time.',
+              title: const Text('Sign out?'),
+              message: const Text('You can sign in again any time.'),
               actions: pair('dialog', p),
             ),
           ),
@@ -477,7 +478,7 @@ void main() {
             width: 420,
             height: 300,
             child: ComicBottomSheet(
-              title: 'Sign out',
+              title: const Text('Sign out'),
               actions: pair('sheet', p),
               child: const Text('On this device only.'),
             ),
@@ -662,8 +663,8 @@ void main() {
                       ComicPictureCard(
                         slotId: 'card-$i',
                         image: const ComicArtBand(),
-                        title: title,
-                        trailing: ComicTag('Tag $i'),
+                        title: Text(title),
+                        trailing: ComicTag(Text('Tag $i')),
                       ),
                   ],
                 ),
@@ -698,7 +699,7 @@ void main() {
 
   // The label sweep: every labelled control's label on the middle of its face, as laid out and as
   // drawn, under each density Comic ships.
-  final densities = <String, DesignAlignmentTheme>{
+  final densities = <String, DesignThemeWrap>{
     for (final (name, density) in [
       ('standard', ComicDensity.standard),
       ('compact', ComicDensity.compact),

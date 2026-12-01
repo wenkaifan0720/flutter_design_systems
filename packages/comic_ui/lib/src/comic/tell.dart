@@ -8,8 +8,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import 'glyphs.dart';
-
 import 'controls.dart';
 import 'frames.dart';
 import 'localizations.dart';
@@ -17,12 +15,14 @@ import 'theme.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'layout.dart';
-import 'print.dart' show ComicScreenGrid;
+import 'ink.dart' show ComicScreen;
 import 'tones.dart';
 import 'parts/cap_label.dart';
 import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
+import 'parts/content.dart';
 import 'parts/corners.dart';
+import 'parts/glyph.dart';
 
 /// A different mark for every meaning, so colour is never the only cue.
 ///
@@ -39,12 +39,12 @@ class ComicToneMark extends StatelessWidget {
   /// Mark size.
   final double size;
   @override
-  Widget build(BuildContext context) => Icon(
+  Widget build(BuildContext context) => ComicGlyph(
     switch (tone) {
-      ComicTone.info => ComicGlyphs.info,
-      ComicTone.success => ComicGlyphs.circleCheck,
-      ComicTone.warning => ComicGlyphs.triangleAlert,
-      ComicTone.danger => ComicGlyphs.octagonAlert,
+      ComicTone.info => RawGlyph.info,
+      ComicTone.success => RawGlyph.success,
+      ComicTone.warning => RawGlyph.warning,
+      ComicTone.danger => RawGlyph.error,
     },
     color: ComicTheme.of(context).colors.tones.of(tone),
     size: size,
@@ -62,13 +62,14 @@ class ComicToneMark extends StatelessWidget {
 /// A status panel with a mark, words and optional action.
 ///
 /// ```dart
-/// ComicBanner('Your issue is ready', tone: ComicTone.success)
+/// ComicBanner(Text('Your issue is ready'), tone: ComicTone.success)
 /// ```
 class ComicBanner extends StatelessWidget {
   /// Creates an in-page announcement.
   const ComicBanner(
     this.message, {
     super.key,
+    this.style,
     this.title,
     this.tone = ComicTone.info,
     this.action,
@@ -78,11 +79,17 @@ class ComicBanner extends StatelessWidget {
     this.leading,
   });
 
+  /// This banner's style, over [ComicComponentThemes.bannerStyle]: the panel (fill, side, shape, padding) and the words (foreground, textStyle).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  final ComicStyle? style;
+
   /// Message text.
-  final String message;
+  final Widget message;
 
   /// Optional heading.
-  final String? title;
+  final Widget? title;
 
   /// The meaning, expressed by ink and mark.
   final ComicTone tone;
@@ -104,10 +111,12 @@ class ComicBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.bannerStyle], const {});
     return Semantics(
       container: true,
       liveRegion: live,
       child: ComicPanel(
+        style: ComicStyle.layered([style, t.components.bannerStyle]),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -119,10 +128,10 @@ class ComicBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null) ...[
-                    Text(title!, style: t.type.title),
+                    comicText(title!, comicWordsStyle(t.type.title, look)),
                     const SizedBox(height: ComicSpace.tight),
                   ],
-                  Text(message, style: t.type.body),
+                  comicText(message, comicWordsStyle(t.type.body, look)),
                   if (action != null) ...[
                     const SizedBox(height: ComicSpace.close),
                     action!,
@@ -132,7 +141,7 @@ class ComicBanner extends StatelessWidget {
             ),
             if (onDismiss != null)
               ComicIconButton(
-                const Icon(ComicGlyphs.x),
+                const ComicGlyph(RawGlyph.close),
                 semanticLabel:
                     dismissLabel ?? ComicLocalizations.of(context).dismiss,
                 onPressed: onDismiss,
@@ -147,8 +156,9 @@ class ComicBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('message', message))
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(EnumProperty<ComicTone>('tone', tone, defaultValue: ComicTone.info))
       ..add(ObjectFlagProperty<VoidCallback>.has('onDismiss', onDismiss))
       ..add(StringProperty('dismissLabel', dismissLabel, defaultValue: null))
@@ -167,12 +177,18 @@ class ComicCircularProgressIndicator extends StatefulWidget {
   /// Creates a progress burst. Null value means indeterminate.
   const ComicCircularProgressIndicator({
     super.key,
+    this.style,
     this.value,
     this.size = 32,
     this.semanticLabel,
     this.color,
   }) : assert(value == null || value >= 0 && value <= 1),
        assert(size > 0);
+
+  /// This circular progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the ink), fill (the track), side or edge (the contour).
+  ///
+  /// Reads only `fill`, `foreground`, `edge` and `side`.
+  final ComicStyle? style;
 
   /// Completed fraction, or null while the end is unknown.
   final double? value;
@@ -193,6 +209,7 @@ class ComicCircularProgressIndicator extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(DoubleProperty('size', size, defaultValue: 32))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -230,6 +247,10 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
   Widget build(BuildContext context) {
     _sync();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      widget.style,
+      t.components.progressStyle,
+    ], const {});
     final c = t.colors;
     return Semantics(
       label:
@@ -248,11 +269,11 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
               painter: _BurstProgress(
                 widget.value,
                 _motion.value,
-                widget.color ?? c.primaryText,
-                c.track,
+                widget.color ?? look.foreground ?? c.primaryText,
+                look.fill ?? c.track,
                 // The line's colour, cream at night: the hero burst keeps black because its fill is lit, but this star's
                 // unlit track is navy, and a black contour would sink it into the night ground.
-                c.nightLine,
+                look.side?.color ?? look.edge ?? c.nightLine,
                 t.rim(1.5),
               ),
             ),
@@ -352,10 +373,17 @@ class ComicLinearProgressIndicator extends StatefulWidget {
   /// Creates a progress strip.
   const ComicLinearProgressIndicator({
     super.key,
+    this.style,
     this.value,
     this.semanticLabel,
     this.height = 12,
   }) : assert(value == null || value >= 0 && value <= 1);
+
+  /// This linear progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the bar), fill (the track), side or edge (its rim), shape.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape` and
+  /// `borderRadius`.
+  final ComicStyle? style;
 
   /// Completed fraction, or null while unknown.
   final double? value;
@@ -373,6 +401,7 @@ class ComicLinearProgressIndicator extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: 12));
@@ -410,6 +439,10 @@ class _ComicLinearProgressIndicatorState
   Widget build(BuildContext context) {
     _sync();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      widget.style,
+      t.components.progressStyle,
+    ], const {});
     final c = t.colors;
     return Semantics(
       label:
@@ -424,14 +457,22 @@ class _ComicLinearProgressIndicatorState
           builder: (context, _) => Container(
             height: widget.height,
             decoration: ShapeDecoration(
-              color: c.track,
-              shape: t.shapes.capsule.copyWith(
-                side: BorderSide(color: c.nightLine, width: t.rim(2)),
+              color: look.fill ?? c.track,
+              shape: (comicShapeOr(look, t.shapes.capsule)).copyWith(
+                side:
+                    look.side ??
+                    BorderSide(
+                      color: look.edge ?? c.nightLine,
+                      width: t.rim(2),
+                    ),
               ),
             ),
             child: ClipPath(
               clipper: ShapeBorderClipper(
-                shape: comicInsetShape(t.shapes.capsule, t.rim(2)),
+                shape: comicInsetShape(
+                  comicShapeOr(look, t.shapes.capsule),
+                  look.side?.width ?? t.rim(2),
+                ),
               ),
               child: Align(
                 alignment: AlignmentDirectional(
@@ -443,8 +484,11 @@ class _ComicLinearProgressIndicatorState
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
-                      color: c.primaryText,
-                      shape: comicInsetShape(t.shapes.capsule, t.rim(2)),
+                      color: look.foreground ?? c.primaryText,
+                      shape: comicInsetShape(
+                        comicShapeOr(look, t.shapes.capsule),
+                        look.side?.width ?? t.rim(2),
+                      ),
                     ),
                   ),
                 ),
@@ -466,10 +510,16 @@ class ComicSkeleton extends StatefulWidget {
   /// Creates a placeholder.
   const ComicSkeleton({
     super.key,
+    this.style,
     this.width,
     this.height = 20,
     this.semanticLabel,
   });
+
+  /// This skeleton's style, over [ComicComponentThemes.progressStyle]: fill (the blocks), foreground (their dots), shape.
+  ///
+  /// Reads only `fill`, `foreground`, `shape` and `borderRadius`.
+  final ComicStyle? style;
 
   /// Width, or the available width.
   final double? width;
@@ -486,6 +536,7 @@ class ComicSkeleton extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(DoubleProperty('width', width, defaultValue: null))
       ..add(DoubleProperty('height', height, defaultValue: 20))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -519,6 +570,10 @@ class _ComicSkeletonState extends State<ComicSkeleton>
 
   @override
   Widget build(BuildContext context) {
+    final look = comicStyleOf([
+      widget.style,
+      ComicTheme.of(context).components.progressStyle,
+    ], const {});
     _sync();
     return Semantics(
       label: widget.semanticLabel,
@@ -529,19 +584,23 @@ class _ComicSkeletonState extends State<ComicSkeleton>
             height: widget.height,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                color: ComicTheme.of(context).colors.track,
-                shape: ComicTheme.of(context).shapes.small,
+                color: look.fill ?? ComicTheme.of(context).colors.track,
+                shape: comicShapeOr(look, ComicTheme.of(context).shapes.small),
               ),
               child: ClipPath(
                 clipper: ShapeBorderClipper(
-                  shape: ComicTheme.of(context).shapes.small,
+                  shape: comicShapeOr(
+                    look,
+                    ComicTheme.of(context).shapes.small,
+                  ),
                   textDirection: Directionality.of(context),
                 ),
                 child: CustomPaint(
                   painter: _PulsePainter(
                     _motion,
-                    ComicTheme.of(context).colors.text,
+                    look.foreground ?? ComicTheme.of(context).colors.text,
                     MediaQuery.devicePixelRatioOf(context),
+                    ComicTheme.of(context).screen,
                   ),
                   child: const SizedBox.expand(),
                 ),
@@ -565,6 +624,10 @@ class ComicBadge extends StatelessWidget {
     : assert(count >= 0, 'a badge\'s count is never below nothing');
 
   /// Appearance above the badge component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
   /// Count displayed without clipping.
@@ -575,10 +638,10 @@ class ComicBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([style, t.badgeTheme], const {}),
+    final look = comicStyleOf([style, t.components.badgeStyle], const {}),
         rim = comicRim(
           t,
-          comicStyleOf([style, t.badgeTheme], const {}),
+          comicStyleOf([style, t.components.badgeStyle], const {}),
           t.colors.nightLine,
           2,
         );
@@ -589,9 +652,9 @@ class ComicBadge extends StatelessWidget {
         child: AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.extraSmall),
           builder: (context, shape) => Container(
-            constraints: BoxConstraints(
-              minWidth: look.minimumSize?.width ?? 0,
-              minHeight: look.minimumSize?.height ?? 0,
+            constraints: comicSizeBox(
+              look,
+              Size(look.minimumSize?.width ?? 0, look.minimumSize?.height ?? 0),
             ),
             padding:
                 (look.padding(Directionality.of(context)) ??
@@ -641,28 +704,39 @@ class ComicBadge extends StatelessWidget {
 /// A successful result with optional follow-up action.
 ///
 /// ```dart
-/// ComicSuccessState(title: 'All set', message: 'Your issue is saved')
+/// ComicSuccessState(title: Text('All set'), message: Text('Your issue is saved'))
 /// ```
 class ComicSuccessState extends StatelessWidget {
   /// Creates a success panel.
   const ComicSuccessState({
     super.key,
+    this.style,
     required this.title,
     required this.message,
     this.action,
   });
 
+  /// This success state's style, over [ComicComponentThemes.emptyStateStyle]: as [ComicBanner] reads it, over the banner style.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  final ComicStyle? style;
+
   /// Result heading.
-  final String title;
+  final Widget title;
 
   /// Supporting words.
-  final String message;
+  final Widget message;
 
   /// Optional next action.
   final Widget? action;
   @override
   Widget build(BuildContext context) => ComicBanner(
     message,
+    style: ComicStyle.layered([
+      style,
+      ComicTheme.of(context).components.emptyStateStyle,
+    ]),
     title: title,
     tone: ComicTone.success,
     action: action,
@@ -673,8 +747,9 @@ class ComicSuccessState extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message));
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message));
   }
 }
 
@@ -682,19 +757,27 @@ class ComicSuccessState extends StatelessWidget {
 const double _pulsePitch = 5, _pulseLow = .35, _pulseHigh = .9;
 
 class _PulsePainter extends CustomPainter {
-  _PulsePainter(this.pulse, this.ink, this.dpr) : super(repaint: pulse);
+  _PulsePainter(this.pulse, this.ink, this.dpr, this.screen)
+    : super(repaint: pulse);
   final Animation<double> pulse;
   final Color ink;
   final double dpr;
+  final ComicScreen screen;
 
   @override
-  void paint(Canvas canvas, Size size) => ComicScreenGrid(
-    _pulsePitch,
-    _pulseLow + (_pulseHigh - _pulseLow) * pulse.value,
-    dpr,
-  ).paint(canvas, Offset.zero & size, ink);
+  void paint(Canvas canvas, Size size) => screen.paint(
+    canvas,
+    Offset.zero & size,
+    ink,
+    dpr: dpr,
+    pitch: _pulsePitch,
+    radius: _pulseLow + (_pulseHigh - _pulseLow) * pulse.value,
+  );
 
   @override
   bool shouldRepaint(_PulsePainter old) =>
-      old.pulse != pulse || old.ink != ink || old.dpr != dpr;
+      old.pulse != pulse ||
+      old.ink != ink ||
+      old.dpr != dpr ||
+      old.screen != screen;
 }

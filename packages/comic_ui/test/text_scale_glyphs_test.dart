@@ -48,7 +48,7 @@ void main() {
           const ComicColumn(
             children: [
               ComicTag(
-                'Done',
+                Text('Done'),
                 key: ValueKey('tag'),
                 icon: Icon(ComicGlyphs.check),
               ),

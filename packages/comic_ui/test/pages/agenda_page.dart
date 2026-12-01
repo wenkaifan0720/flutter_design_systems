@@ -35,29 +35,29 @@ class AgendaPage extends StatelessWidget {
                 ],
               ),
               ComicPanel(
-                caption: 'Waiting on you',
+                caption: const Text('Waiting on you'),
                 captionIcon: const Icon(LucideIcons.bell),
                 captionTone: ComicSpeaker.currentUser,
                 child: ComicList(
                   children: [
                     ComicListTile(
                       isFirst: true,
-                      title: 'Say yes to the first thing',
-                      subtitle: 'Before 15:00, it needs a yes',
+                      title: const Text('Say yes to the first thing'),
+                      subtitle: const Text('Before 15:00, it needs a yes'),
                       action: ComicButton(
-                        'Confirm',
                         size: ComicButtonSize.small,
                         onPressed: () {},
+                        child: const Text('Confirm'),
                       ),
                     ),
                     ComicListTile(
-                      title: 'Sign the long form',
-                      subtitle: 'Two minutes',
+                      title: const Text('Sign the long form'),
+                      subtitle: const Text('Two minutes'),
                       leading: const ComicPerson(initials: 'AC'),
                       action: ComicButton(
-                        'Sign',
                         size: ComicButtonSize.small,
                         onPressed: () {},
+                        child: const Text('Sign'),
                       ),
                     ),
                   ],
@@ -65,7 +65,10 @@ class AgendaPage extends StatelessWidget {
               ),
             ],
           ),
-          const ComicSectionHeader('The rest of today', note: '3 more'),
+          const ComicSectionHeader(
+            Text('The rest of today'),
+            note: Text('3 more'),
+          ),
           const ComicTier(
             phone: ComicTierLayout.stack,
             children: [
@@ -78,16 +81,16 @@ class AgendaPage extends StatelessWidget {
                 ),
                 children: [
                   ComicTimedRow(
-                    '09:30',
-                    title: 'The early thing',
-                    subtitle: 'Room 2',
+                    Text('09:30'),
+                    title: Text('The early thing'),
+                    subtitle: Text('Room 2'),
                     isFirst: true,
                     inset: 14,
                   ),
                   ComicTimedRow(
-                    '11:00',
-                    title: 'A call',
-                    subtitle: 'Twenty minutes',
+                    Text('11:00'),
+                    title: Text('A call'),
+                    subtitle: Text('Twenty minutes'),
                     inset: 14,
                   ),
                 ],
@@ -102,14 +105,18 @@ class AgendaPage extends StatelessWidget {
                 ),
                 children: [
                   ComicTimedRow(
-                    '14:00',
-                    title: 'The one that matters',
-                    subtitle: 'Main room',
+                    Text('14:00'),
+                    title: Text('The one that matters'),
+                    subtitle: Text('Main room'),
                     isFirst: true,
                     selected: true,
                     inset: 14,
                   ),
-                  ComicTimedRow('16:30', title: 'Wrap up', inset: 14),
+                  ComicTimedRow(
+                    Text('16:30'),
+                    title: Text('Wrap up'),
+                    inset: 14,
+                  ),
                 ],
               ),
               ComicChapterPanel(
@@ -122,15 +129,15 @@ class AgendaPage extends StatelessWidget {
                 ),
                 children: [
                   ComicTimedRow(
-                    '19:00',
-                    title: 'Supper, with someone',
+                    Text('19:00'),
+                    title: Text('Supper, with someone'),
                     isFirst: true,
                     inset: 14,
                   ),
                   ComicTimedRow(
-                    '21:30',
-                    title: 'Nothing at all',
-                    subtitle: 'On purpose',
+                    Text('21:30'),
+                    title: Text('Nothing at all'),
+                    subtitle: Text('On purpose'),
                     inset: 14,
                   ),
                 ],

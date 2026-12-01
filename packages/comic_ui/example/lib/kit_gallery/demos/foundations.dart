@@ -18,12 +18,12 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
           spans: [7, 5],
           children: [
             const ComicPanel(
-              caption: 'Seven',
-              child: ComicKvRow('Spans', '7 of 12', isFirst: true),
+              caption: Text('Seven'),
+              child: ComicKvRow(Text('Spans'), Text('7 of 12'), isFirst: true),
             ),
             const ComicPanel(
-              caption: 'Five',
-              child: ComicKvRow('Spans', '5 of 12', isFirst: true),
+              caption: Text('Five'),
+              child: ComicKvRow(Text('Spans'), Text('5 of 12'), isFirst: true),
             ),
           ],
         ),
@@ -39,10 +39,10 @@ Widget kitSpecimenBeside() => Builder(
     child: ComicColumn(
       gap: 4,
       children: [
-        ComicLabel(kitSay(context, 'A label')),
+        ComicLabel(Text(kitSay(context, 'A label'))),
         ComicKvRow(
-          kitSay(context, 'A name'),
-          kitSay(context, 'A value'),
+          Text(kitSay(context, 'A name')),
+          Text(kitSay(context, 'A value')),
           isFirst: true,
         ),
       ],
@@ -117,7 +117,7 @@ class KitSwatches extends StatelessWidget {
                   ),
                 ),
               ),
-              ComicLabel(name),
+              ComicLabel(Text(name)),
             ],
           ),
       ],

@@ -75,7 +75,7 @@ void main() {
         isEmpty,
         reason: 'a row is lit by the focus',
       );
-      expect(faces.where((f) => f.checked).map((f) => f.label), [
+      expect(faces.where((f) => f.checked).map((f) => (f.label as Text).data), [
         'Cover',
       ], reason: 'the picked row is not the chosen one');
       tree.dispose();
@@ -117,12 +117,12 @@ void main() {
           child: Column(
             children: [
               ComicFormField(
-                'Your name',
+                const Text('Your name'),
                 errorText: error,
                 child: const ComicTextField(hintText: 'Name'),
               ),
               ComicFormField(
-                'Code',
+                const Text('Code'),
                 errorText: error,
                 child: const ComicInputGroup(hintText: 'Code'),
               ),

@@ -31,8 +31,8 @@ import 'package:comic_ui/comic_ui.dart';
 void main() => runApp(
   const ComicApp(
     home: ComicScaffold(
-      topBar: ComicAppBar(title: 'Books'),
-      body: ComicListSection(children: [ComicListTile(title: 'Stoner')]),
+      topBar: ComicAppBar(title: Text('Books')),
+      body: ComicListSection(children: [ComicListTile(title: Text('Stoner'))]),
     ),
   ),
 );
@@ -106,20 +106,257 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   night; a `theme` or `darkTheme` you give is used whole, `palette` and `density` don't change it.
 - **Density.** `ComicDensity.standard` (the look's own and the roomiest), `.comfortable` and `.compact`, set by
   `ComicApp(density:)`. The window's width sets the type and the window class under any theme.
-- **Corners, ink and depth.** Comic is square unless an app rounds it. `ComicThemeData.shapeScheme` sets the corners,
-  the ink's weight and the print's depth, each held to Comic's band (a value past one stands at its end, and a debug
-  build says so once): chips, tags and switches 0 to 8; buttons and fields 0 to 8; cards, menus and tooltips 0 to 12;
-  dialogs and sheets 0 to 16 (rounder reads as a balloon, kept for speech); `stroke` 2 to 4 (2.5), every rim, rule
-  and the focus ring; `depth` 0.5 to 1.5 (1), a control's print and a panel's plate. Corners are round only: a bevel
-  or a notch is another look's. Start from `comicShapeScheme`, Comic's own; a bare `RawShapeScheme()` brings ui_core's
-  rounded corners. One part takes corners of its own from its style's `corners` (`RawCorners`, none to large, start
-  and end mirrored right to left), and a style's `shape` takes any outline as given. Radios, avatars and a balloon's
-  tail stay round.
-- **Typeface.** `ComicTypeface` changes the type; Bangers letters titles, buttons and tabs, Shantell Sans the text.
-- **One part, or one subtree.** Buttons, fields, choice controls, panels, overlays and avatars take a `ComicStyle`,
-  each property resolved per `WidgetState`; a part's `style:` wins over its component theme in `ComicThemeData`. Give
-  fills and overlays opaque colours. `ComicTheme(data: ComicThemeData.offset(Brightness.dark))` restyles one
-  subtree, `AnimatedComicTheme` eases between themes, and `ComicTheme.of(context)` reads the theme in scope.
+- **Corners, ink and depth.** `ComicThemeData.shapeScheme` sets the corners, the ink's weight (`stroke`) and the
+  print's depth, each drawn as given. Start from `comicShapeScheme`, Comic's own (square, 2.5 ink, depth 1); a bare
+  `RawShapeScheme()` brings ui_core's rounded corners. One part takes corners of its own from its style's `corners`
+  (`RawCorners`, start and end mirrored right to left), and a style's `shape` takes any outline as given.
+- **The look's signature.** `pen` (`ComicPen`: technical, brush, marker or nib, and its weight), `screen` (Ben-Day
+  `ComicDots`, `ComicLines`, `ComicCrosshatch`, `ComicStipple` or `ComicScreen.flat`, each with its pitch),
+  `print` (`ComicPrint`: where the offset print falls, how deep, in which plate ink, misregistered or not, and a
+  focus ink) and `focusForm` (`ComicFocusForm.pop` or `.ring`) on `ComicThemeData`. A balloon takes a form
+  through its style's shape (`ComicBalloonBorder(form: ComicBalloonForm.cloud)`: rounded, oval, cloud or jagged).
+- **Typeface.** `ComicTypeface` takes two ui_core `RawTypeface`s: Bangers letters titles, buttons and tabs, Shantell
+  Sans sets the text. Give your own with its cap height (`RawTypeface(family: 'Mine', capHeight: .7)`, or
+  `RawTypeface.fromAsset` reads it from the file) and a label centres by its capitals.
+- **Glyphs, tap floors, motion, your own tokens.** `ComicThemeData.glyphs` draws the close key, the chevrons, checks,
+  steps and the tones' marks by role (`RawGlyphs({RawGlyph.close: (context) => ...})` over `ComicGlyphs.roles`);
+  `tapTargets` sets the least tap area for a finger and a pointer (`comicTapTargets`, 40 for both, unless given);
+  `motion: ComicMotion.none` (or an app's `RawMotionScope`) cuts every move; `extensions` carries your own
+  `RawThemeExtension`s, lerped with the theme.
+- **One part, or one subtree.** Every part takes a `ComicStyle`, each property resolved per `WidgetState`: fill,
+  foreground, edge or side, shape, corners or border radius, padding, minimum size, text style, icon size and colour,
+  mouse cursor, the print's depth or shadows and the tap target, where the part draws one; the buttons take a fixed
+  and a maximum size and an alignment too. A part's `style:` wins over its part theme in `ComicThemeData.components` (`filledButtonStyle`,
+  `listTileStyle`, `tabBarStyle`, `panelStyle`, `balloonStyle`...). `ComicButton.styleFrom(fill: ...)` builds
+  one from plain values, `ComicStyle.from(fill: ...)` its state tones from one colour. Colours are drawn as given. `ComicTheme(data: ComicThemeData.offset(Brightness.dark))`
+  restyles one subtree, `AnimatedComicTheme` eases between themes, and `ComicTheme.of(context)` reads the theme in
+  scope.
+- **Your own content.** Titles, labels, messages and cells are widgets: a `Text` is lettered in Comic's faces, any
+  other widget is laid out as given. Item classes (menu items, crumbs, options) take a `labelWidget` beside their
+  words.
+- **Presets.** Five from the example, each a style with no colours of its own over a theme in any palette, and its
+  own colours by day and by night. `dailyStrip(ComicThemeData.fromPalette(dailyStripColours, Brightness.dark))` is
+  the Daily strip in its own night colours; `dailyStrip(ComicThemeData.fromPalette(ComicThemeData.defaultPalette,
+  Brightness.light))` dresses Comic's own colours in its style. Give one to `ComicApp(theme:, darkTheme:)`:
+
+  **Daily strip.** A fine nib, line shading, a shallow print and a ring for focus, compact and small-cornered.
+
+  ```dart
+  const dailyStripColours = RawNamedPalette(
+    id: 'daily_strip',
+    label: 'Daily strip',
+    swatches: [
+      Color(0xFFD4261C),
+      Color(0xFFFFE066),
+      Color(0xFF2E5596),
+      Color(0xFFEDE8DA),
+    ],
+    darkSwatches: [
+      Color(0xFFFF5A4E),
+      Color(0xFFFFE066),
+      Color(0xFF7FA8E0),
+      Color(0xFF050F1C),
+    ],
+  );
+
+  ComicThemeData dailyStrip(ComicThemeData base) => base.copyWith(
+    shapeScheme: comicShapeScheme.copyWith(
+      corners: comicShapeScheme.corners.copyWith(
+        extraSmall: 2,
+        small: 2,
+        medium: 3,
+        large: 4,
+      ),
+      stroke: 2,
+    ),
+    density: ComicDensity.compact,
+    pen: const ComicPen(kind: ComicPenKind.nib),
+    screen: const ComicLines(pitch: 5),
+    print: const ComicPrint(depth: .6),
+    focusForm: ComicFocusForm.ring,
+  );
+  ```
+
+  **Saturday adventure.** A fat marker, flat colour, a deep print straight down, rounder corners, jagged balloons and hand-lettered titles.
+
+  ```dart
+  const saturdayAdventureColours = RawNamedPalette(
+    id: 'saturday_adventure',
+    label: 'Saturday adventure',
+    swatches: [
+      Color(0xFF0A6FB0),
+      Color(0xFFFFD23F),
+      Color(0xFF0E7C66),
+      Color(0xFFE3F1F6),
+    ],
+    darkSwatches: [
+      Color(0xFF3FB5F0),
+      Color(0xFFFFD23F),
+      Color(0xFF4FD1B5),
+      Color(0xFF00110D),
+    ],
+  );
+
+  ComicThemeData saturdayAdventure(ComicThemeData base) => base.copyWith(
+    shapeScheme: comicShapeScheme.copyWith(
+      corners: comicShapeScheme.corners.copyWith(
+        extraSmall: 6,
+        small: 8,
+        medium: 12,
+        large: 16,
+      ),
+      stroke: 3.5,
+    ),
+    typeface: const ComicTypeface(display: ComicTypeface.shantellSans),
+    pen: const ComicPen(kind: ComicPenKind.marker),
+    screen: ComicScreen.flat,
+    print: const ComicPrint(
+      toward: AlignmentDirectional.bottomCenter,
+      depth: 1.4,
+    ),
+    components: base.components.copyWith(
+      balloonStyle: const ComicStyle(
+        shape: WidgetStatePropertyAll(
+          ComicBalloonBorder(form: ComicBalloonForm.jagged),
+        ),
+      ),
+    ),
+  );
+  ```
+
+  **Studio press.** Stipple, a light pen, the act's plate printed a touch off register, cloud balloons and roomy rows.
+
+  ```dart
+  const studioPressColours = RawNamedPalette(
+    id: 'studio_press',
+    label: 'Studio press',
+    swatches: [
+      Color(0xFF6B3FD8),
+      Color(0xFFFFC94D),
+      Color(0xFFE0457B),
+      Color(0xFFF7F2E8),
+    ],
+    darkSwatches: [
+      Color(0xFFA98BFF),
+      Color(0xFFFFC94D),
+      Color(0xFFFF8FB8),
+      Color(0xFF1A080F),
+    ],
+  );
+
+  ComicThemeData studioPress(ComicThemeData base) => base.copyWith(
+    shapeScheme: comicShapeScheme.copyWith(
+      corners: comicShapeScheme.corners.copyWith(
+        extraSmall: 4,
+        small: 4,
+        medium: 6,
+        large: 8,
+      ),
+    ),
+    density: ComicDensity.comfortable,
+    pen: const ComicPen(weight: 2),
+    screen: const ComicStipple(radius: 1.3),
+    print: ComicPrint(
+      plate: base.colors.primary,
+      misregister: const Offset(-1, 1),
+      focusInk: base.colors.shade,
+    ),
+    components: base.components.copyWith(
+      filledButtonStyle: const ComicStyle(
+        padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 28)),
+      ),
+      cardStyle: const ComicStyle(
+        padding: WidgetStatePropertyAll(EdgeInsets.all(24)),
+      ),
+      balloonStyle: const ComicStyle(
+        shape: WidgetStatePropertyAll(
+          ComicBalloonBorder(form: ComicBalloonForm.cloud),
+        ),
+      ),
+    ),
+  );
+  ```
+
+  **Manga screentone.** Black ink on white paper (its colours are its identity), fine dots, a brush line, square panels and oval balloons.
+
+  ```dart
+  const mangaScreentoneColours = RawNamedPalette(
+    id: 'manga_screentone',
+    label: 'Manga screentone',
+    swatches: [
+      Color(0xFF161616),
+      Color(0xFFC8C8C8),
+      Color(0xFF6E6E6E),
+      Color(0xFFFFFFFF),
+    ],
+    darkSwatches: [
+      Color(0xFFF2F2F2),
+      Color(0xFFD9D9D9),
+      Color(0xFF6E6E6E),
+      Color(0xFF0E0E0E),
+    ],
+  );
+
+  ComicThemeData mangaScreentone(ComicThemeData base) => base.copyWith(
+    shapeScheme: comicShapeScheme.copyWith(
+      corners: comicShapeScheme.corners.copyWith(
+        extraSmall: 0,
+        small: 0,
+        medium: 0,
+        large: 0,
+      ),
+    ),
+    screen: const ComicDots(pitch: 5, radius: 1.2),
+    pen: const ComicPen(kind: ComicPenKind.brush),
+    print: const ComicPrint(depth: .5),
+    components: base.components.copyWith(
+      balloonStyle: const ComicStyle(
+        shape: WidgetStatePropertyAll(
+          ComicBalloonBorder(form: ComicBalloonForm.oval),
+        ),
+      ),
+    ),
+  );
+  ```
+
+  **Noir pulp.** Crosshatch, a heavy brush and a print thrown toward the start, off register, on aged paper.
+
+  ```dart
+  const noirPulpColours = RawNamedPalette(
+    id: 'noir_pulp',
+    label: 'Noir pulp',
+    swatches: [
+      Color(0xFFB3261E),
+      Color(0xFFE0B54A),
+      Color(0xFF24211D),
+      Color(0xFFE6DAC0),
+    ],
+    darkSwatches: [
+      Color(0xFFE5483B),
+      Color(0xFFE0B54A),
+      Color(0xFF9C9488),
+      Color(0xFF110E07),
+    ],
+  );
+
+  ComicThemeData noirPulp(ComicThemeData base) => base.copyWith(
+    shapeScheme: comicShapeScheme.copyWith(
+      corners: comicShapeScheme.corners.copyWith(
+        extraSmall: 1,
+        small: 1,
+        medium: 2,
+        large: 2,
+      ),
+    ),
+    screen: const ComicCrosshatch(),
+    pen: const ComicPen(kind: ComicPenKind.brush, weight: 3),
+    print: ComicPrint(
+      toward: AlignmentDirectional.bottomStart,
+      plate: base.colors.primary,
+      misregister: const Offset(1.5, -1),
+    ),
+  );
+  ```
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
   `package:comic_ui/comic_parts.dart`, the shared helpers; use `comic_ui.dart` everywhere else. The parts library
   serves copied parts and follows semantic versioning, as the main library does.
@@ -201,7 +438,7 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
           labelText: 'Title',
           validator: (v) => (v ?? '').trim().isEmpty ? 'Give the book a title' : null,
         ),
-        ComicButton.filled('Save', onPressed: () => form.currentState!.submit()),
+        ComicButton.filled(onPressed: () => form.currentState!.submit(), child: Text('Save')),
       ],
     ),
   );
@@ -224,10 +461,10 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   final ok = await showComicDialog<bool>(
     context,
     builder: (context) => ComicDialog(
-      title: 'Delete this book?',
+      title: const Text('Delete this book?'),
       actions: [
-        ComicButton('Cancel', onPressed: () => Navigator.pop(context, false)),
-        ComicButton.filled('Delete', isDestructiveAction: true, onPressed: () => Navigator.pop(context, true)),
+        ComicButton(onPressed: () => Navigator.pop(context, false), child: Text('Cancel')),
+        ComicButton.filled(isDestructiveAction: true, onPressed: () => Navigator.pop(context, true), child: Text('Delete')),
       ],
     ),
   );
@@ -236,9 +473,10 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   Focus goes back where it was. `showComicToast(context, …)` and `showComicSnackBar` work
   from any context under the host, a destination's page or the root: the toast stands in the host's toaster, stays in
   sight when the destination changes, and stands above the tab bar, a page's footer and the keyboard.
-- **Labels.** A part's `label` is the words it draws; `semanticLabel` is a name only a screen reader hears. Its words
-  are a `String`; its icon is a `Widget` (an `Icon`, an image, a mark of the app's own), as Flutter's own widgets take
-  one. Comic letters titles, buttons and tabs in capitals (write the words in plain case), so a widget test finds them
+- **Labels.** A part's `label`, `title` and other words are a `Widget`, as Flutter's own widgets take them; `semanticLabel`
+  is a name only a screen reader hears. A `Text` is lettered in Comic's faces (capitals where the part letters them:
+  write the words in plain case) and read aloud as written; any other widget is laid out as given under the part's text
+  style. Its icon is a `Widget` too (an `Icon`, an image, a mark of the app's own). A widget test finds lettered words
   as drawn, `find.text('READ ON')`, or with a finder that ignores case.
 - **Keyboard and focus.** Every control reports its role, label, value and state and leaves its decorative print out.
   Tab moves in reading order; Enter and Space press, arrows move within groups, Escape closes what is raised, and the

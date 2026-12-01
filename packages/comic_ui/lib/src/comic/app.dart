@@ -24,7 +24,7 @@ import 'theme.dart';
 /// Comic too.
 ///
 /// ```dart
-/// ComicApp(home: const ComicScaffold(topBar: ComicAppBar(title: 'Books'), body: Text('Stoner')))
+/// ComicApp(home: const ComicScaffold(topBar: ComicAppBar(title: Text('Books')), body: Text('Stoner')))
 /// ```
 class ComicApp extends StatefulWidget {
   /// An app whose navigator opens on [home] or [initialRoute] and builds
@@ -403,7 +403,7 @@ class _ComicAppState extends State<ComicApp> {
 /// its page in a router's list.
 ///
 /// ```dart
-/// Navigator.of(context).push(ComicPageRoute<void>(builder: (context) => const ComicScaffold(topBar: ComicAppBar(title: 'Stoner'), body: Text('John Williams'))))
+/// Navigator.of(context).push(ComicPageRoute<void>(builder: (context) => const ComicScaffold(topBar: ComicAppBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
 class ComicPageRoute<T> extends PageRoute<T> {
   /// A route whose page [builder] builds.

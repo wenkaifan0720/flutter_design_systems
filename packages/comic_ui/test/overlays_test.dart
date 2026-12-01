@@ -65,7 +65,11 @@ void main() {
         onPressed: () {},
       ),
     ),
-    ('ComicButton', 'Save', ComicButton('Save', onPressed: () {})),
+    (
+      'ComicButton',
+      'Save',
+      ComicButton(onPressed: () {}, child: const Text('Save')),
+    ),
   ]) {
     testWidgets(
       "a tipped $name's own node carries its label, its tip and that it is a button",

@@ -9,6 +9,8 @@ import 'localizations.dart';
 import 'press.dart';
 import 'theme.dart';
 import 'knobs.dart' show ComicSpace;
+import 'component_themes.dart';
+import 'parts/style_guard.dart';
 
 /// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
 bool comicTouchEditing(TargetPlatform platform) => switch (platform) {
@@ -96,9 +98,15 @@ class ComicTextContextMenu extends StatelessWidget {
   /// A menu of [buttonItems] at [anchors].
   const ComicTextContextMenu({
     super.key,
+    this.style,
     required this.anchors,
     required this.buttonItems,
   });
+
+  /// This text context menu's style, over [ComicComponentThemes.menuStyle]: fill (the bar and its overflow), side or edge (their rims).
+  ///
+  /// Reads only `fill`, `edge` and `side`.
+  final ComicStyle? style;
 
   /// Where the selection is: the menu stands above it, or below when there is no room.
   final TextSelectionToolbarAnchors anchors;
@@ -172,18 +180,20 @@ class ComicTextContextMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     if (buttonItems.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.menuStyle], const {});
     final c = t.colors;
     final touch = comicTouchEditing(defaultTargetPlatform);
     final items = [
       for (final item in buttonItems)
         ComicPressable(
+          look: look,
           onPressed: item.onPressed,
           semanticLabel: labelOf(context, item),
           washColor: touch ? c.onPaper : c.text,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: ComicTapTarget.targetOf(context),
-              minWidth: ComicTapTarget.targetOf(context),
+              minHeight: comicTargetOf(context),
+              minWidth: comicTargetOf(context),
             ),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
@@ -227,9 +237,12 @@ class ComicTextContextMenu extends StatelessWidget {
           ),
           child: ComicStateDecoration(
             decoration: ShapeDecoration(
-              color: c.dark ? c.card : c.control,
-              shape: ComicTheme.of(context).shapes.medium
-                  .copyWith(side: BorderSide(color: c.nightLine)),
+              color: look.fill ?? (c.dark ? c.card : c.control),
+              shape: ComicTheme.of(context).shapes.medium.copyWith(
+                side: BorderSide(
+                  color: look.edge ?? look.side?.color ?? c.nightLine,
+                ),
+              ),
             ),
             child: Wrap(children: items),
           ),
@@ -245,9 +258,12 @@ class ComicTextContextMenu extends StatelessWidget {
         ),
         child: ComicStateDecoration(
           decoration: ShapeDecoration(
-            color: c.card,
-            shape: ComicTheme.of(context).shapes.medium
-                .copyWith(side: BorderSide(color: c.nightLine)),
+            color: look.fill ?? c.card,
+            shape: ComicTheme.of(context).shapes.medium.copyWith(
+              side: BorderSide(
+                color: look.edge ?? look.side?.color ?? c.nightLine,
+              ),
+            ),
           ),
           child: IntrinsicWidth(
             child: Column(
@@ -265,6 +281,7 @@ class ComicTextContextMenu extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextSelectionToolbarAnchors>('anchors', anchors),
       )

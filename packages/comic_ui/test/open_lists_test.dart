@@ -141,7 +141,7 @@ Future<void> _type(WidgetTester tester, String letters) async {
 ({List<String> rows, String? lit}) _open(WidgetTester tester) {
   final rows = tester
       .widgetList<ComicMenuRowFace>(find.byType(ComicMenuRowFace))
-      .map((f) => f.label)
+      .map((f) => (f.label as Text).data!)
       .toList();
   final lit = [
     for (final words in rows)
@@ -848,16 +848,16 @@ void main() {
                   ],
                   onSelected: taken.add,
                   builder: (context, open) => ComicButton(
-                    'More',
                     key: const ValueKey('more'),
                     onPressed: open,
+                    child: const Text('More'),
                   ),
                 ),
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ComicSplitButton(
-                  'Keep',
+                  const Text('Keep'),
                   onPressed: () {},
                   menuLabel: 'Other ways to keep',
                   actions: [
@@ -1021,7 +1021,11 @@ void main() {
     "a menu row face: chosen is the caption's yellow and a check; keyboard and pointer use the same tint",
     (tester) async {
       Widget face(Set<WidgetState> states, {bool checked = false}) =>
-          ComicMenuRowFace(states: states, label: 'Row', checked: checked);
+          ComicMenuRowFace(
+            states: states,
+            label: const Text('Row'),
+            checked: checked,
+          );
       for (final (states, checked) in [
         (<WidgetState>{}, false),
         ({WidgetState.focused}, false),

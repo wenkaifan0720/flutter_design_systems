@@ -1,6 +1,9 @@
 // People: initials or a caller-supplied portrait, a compact row and a cast standing in a line.
 import 'package:flutter/foundation.dart';
 
+import 'component_themes.dart';
+import 'parts/style_guard.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -53,6 +56,7 @@ class ComicPerson extends StatelessWidget {
   /// Creates a [ComicPerson].
   const ComicPerson({
     super.key,
+    this.style,
     this.initials,
     this.portrait,
     this.slotId,
@@ -62,6 +66,11 @@ class ComicPerson extends StatelessWidget {
     this.semanticLabel,
     this.fillIndex = 0,
   });
+
+  /// This person's style, over [ComicComponentThemes.avatarStyle]: fill (the head), side or edge (the ring), text style and foreground (the initials).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// Uses the first letters of the name as a monogram.
   factory ComicPerson.seeded(
@@ -116,16 +125,19 @@ class ComicPerson extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.avatarStyle], const {});
     final c = t.colors;
     // The ring's weight goes by the size asked for; the head grows with the reader's text.
     final ring = this.size <= 30 ? t.rule(2) : t.rim(2.5);
     final size = sizeIn(context);
-    final fill = isCurrentUser ? c.currentUserHead : c.head;
-    final monoFill = switch (fillIndex % 3) {
-      0 => c.caption,
-      1 => c.monogramSecondary,
-      _ => c.monogramTertiary,
-    };
+    final fill = look.fill ?? (isCurrentUser ? c.currentUserHead : c.head);
+    final monoFill =
+        look.fill ??
+        switch (fillIndex % 3) {
+          0 => c.caption,
+          1 => c.monogramSecondary,
+          _ => c.monogramTertiary,
+        };
     // The letters keep inside the square the round head holds, so large text shrinks them there rather than over
     // the ring.
     final monogram = Center(
@@ -143,11 +155,14 @@ class ComicPerson extends StatelessWidget {
             maxLines: 1,
             // The head has grown with the reader's text already; its letters keep their share of it.
             textScaler: TextScaler.noScaling,
-            style: t.type.letter(
-              size * .44,
-              lineHeight: 1,
-              color: c.onCaption,
-              tracking: .04,
+            style: comicWordsStyle(
+              t.type.letter(
+                size * .44,
+                lineHeight: 1,
+                color: c.onCaption,
+                tracking: .04,
+              ),
+              look,
             ),
           ),
         ),
@@ -162,7 +177,10 @@ class ComicPerson extends StatelessWidget {
         : portrait != null
         ? ColoredBox(color: fill, child: portrait!)
         : ColoredBox(color: monoFill, child: monogram);
-    final ringInk = isCurrentUser ? c.currentUserHeadRing : c.headRing;
+    final ringInk =
+        look.edge ??
+        look.side?.color ??
+        (isCurrentUser ? c.currentUserHeadRing : c.headRing);
     final head = CustomPaint(
       foregroundPainter: _RingPainter(ringInk, ring, out),
       child: ClipOval(child: inside),
@@ -188,6 +206,7 @@ class ComicPerson extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('initials', initials, defaultValue: null))
       ..add(StringProperty('slotId', slotId, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -216,9 +235,15 @@ class ComicPeople extends StatelessWidget {
   const ComicPeople(
     this.people, {
     super.key,
+    this.style,
     this.max = 5,
     this.overlap = false,
   }) : assert(max > 0, 'a row of people shows at least one');
+
+  /// This people's style, over [ComicComponentThemes.avatarStyle]: text style and foreground (the count of the rest).
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final ComicStyle? style;
 
   /// People displayed beside this content.
   final List<ComicPerson> people;
@@ -232,6 +257,7 @@ class ComicPeople extends StatelessWidget {
   Widget build(BuildContext context) {
     if (people.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.avatarStyle], const {});
     final shown = people.take(max).toList();
     final more = people.length - shown.length;
     return FittedBox(
@@ -260,11 +286,9 @@ class ComicPeople extends StatelessWidget {
               ),
               child: Text(
                 '+$more',
-                style: t.type.text(
-                  12,
-                  1,
-                  weight: FontWeight.w800,
-                  tracking: .04,
+                style: comicWordsStyle(
+                  t.type.text(12, 1, weight: FontWeight.w800, tracking: .04),
+                  look,
                 ),
               ),
             ),
@@ -277,6 +301,7 @@ class ComicPeople extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicPerson>('people', people))
       ..add(IntProperty('max', max, defaultValue: 5))
       ..add(
@@ -345,7 +370,12 @@ class _Figure extends StatelessWidget {
 /// ```
 class ComicLineup extends StatelessWidget {
   /// Creates a [ComicLineup].
-  const ComicLineup(this.cast, {super.key});
+  const ComicLineup(this.cast, {super.key, this.style});
+
+  /// This part's style, over [ComicComponentThemes.cardStyle]: fill (each place but the reader's), side or edge (the rules), text style and foreground (the names).
+  ///
+  /// Reads only `fill`, `foreground`, `edge` and `textStyle`.
+  final ComicStyle? style;
 
   /// The people shown in the lineup, in order.
   final List<ComicCast> cast;
@@ -353,6 +383,7 @@ class ComicLineup extends StatelessWidget {
   Widget build(BuildContext context) {
     if (cast.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.cardStyle], const {});
     final c = t.colors;
     final sized = t.desk ? 20.0 : 16.0;
     final over = t.desk ? 1.0 : 1.16;
@@ -378,15 +409,26 @@ class ComicLineup extends StatelessWidget {
                   ),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: who.isCurrentUser ? c.primary : c.paper,
+                      color: who.isCurrentUser
+                          ? c.primary
+                          : (look.fill ?? c.paper),
                       border: BorderDirectional(
-                        top: BorderSide(color: c.outline, width: t.rim(3)),
+                        top: BorderSide(
+                          color: look.edge ?? c.outline,
+                          width: t.rim(3),
+                        ),
                         start: i == 0
                             ? BorderSide.none
-                            : BorderSide(color: c.outline, width: t.rule(1.5)),
+                            : BorderSide(
+                                color: look.edge ?? c.outline,
+                                width: t.rule(1.5),
+                              ),
                         end: i == cast.length - 1
                             ? BorderSide.none
-                            : BorderSide(color: c.outline, width: t.rule(1.5)),
+                            : BorderSide(
+                                color: look.edge ?? c.outline,
+                                width: t.rule(1.5),
+                              ),
                       ),
                     ),
                     child: Padding(
@@ -408,11 +450,16 @@ class ComicLineup extends StatelessWidget {
                         child: Text(
                           who.name.toUpperCase(),
                           maxLines: 1,
-                          style: t.type.letter(
-                            sized,
-                            lineHeight: 1,
-                            color: who.isCurrentUser ? c.onPrimary : c.onPaper,
-                            tracking: .06,
+                          style: comicWordsStyle(
+                            t.type.letter(
+                              sized,
+                              lineHeight: 1,
+                              color: who.isCurrentUser
+                                  ? c.onPrimary
+                                  : c.onPaper,
+                              tracking: .06,
+                            ),
+                            look,
                           ),
                         ),
                       ),
@@ -429,6 +476,9 @@ class ComicLineup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
+    );
     properties.add(IterableProperty<ComicCast>('cast', cast));
   }
 }

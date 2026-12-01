@@ -15,6 +15,7 @@ class ComicBrand {
 class ComicNavItem {
   /// Creates a [ComicNavItem].
   const ComicNavItem({
+    this.labelWidget,
     required this.label,
     required this.short,
     required this.icon,
@@ -24,6 +25,9 @@ class ComicNavItem {
     this.badge,
     this.badgeLabel,
   });
+
+  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? labelWidget;
 
   /// The destination's name in the masthead, the rail and the drawer.
   ///

@@ -61,19 +61,21 @@ void main() {
   });
 
   test('a button says what it is built with, its defaults hidden', () {
-    expect(_description(const ComicButton('Save')), ['label: "Save"']);
+    expect(_description(const ComicButton(child: Text('Save'))), [
+      'child: Text',
+    ]);
     expect(
       _description(
         ComicButton.filled(
-          'Delete',
           onPressed: () {},
           size: ComicButtonSize.large,
           busy: true,
           isDestructiveAction: true,
+          child: const Text('Delete'),
         ),
       ),
       [
-        'label: "Delete"',
+        'child: Text',
         'has onPressed',
         'size: large',
         'busy',

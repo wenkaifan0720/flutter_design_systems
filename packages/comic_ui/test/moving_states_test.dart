@@ -11,15 +11,17 @@ import 'moving_states.dart';
 
 void main() {
   final controls = <String, Widget Function()>{
-    'filled button': () => ComicButton.filled('Save', onPressed: () {}),
-    'button': () => ComicButton('Cancel', onPressed: () {}),
-    'text button': () => ComicButton.text('More', onPressed: () {}),
+    'filled button': () =>
+        ComicButton.filled(onPressed: () {}, child: const Text('Save')),
+    'button': () => ComicButton(onPressed: () {}, child: const Text('Cancel')),
+    'text button': () =>
+        ComicButton.text(onPressed: () {}, child: const Text('More')),
     'icon button': () => ComicIconButton(
       const Icon(ComicGlyphs.bell),
       semanticLabel: 'Alerts',
       onPressed: () {},
     ),
-    'chip': () => ComicChip('Fish', onPressed: () {}),
+    'chip': () => ComicChip(const Text('Fish'), onPressed: () {}),
     'checkbox': () => ComicCheckbox(
       semanticLabel: 'Keep issue',
       value: true,
@@ -27,7 +29,7 @@ void main() {
     ),
     'switch': () => ComicSwitch(value: true, onChanged: (_) {}),
     'field': () => const ComicTextField(hintText: 'Your name'),
-    'link': () => ComicLink('Read the issue', onPressed: () {}),
+    'link': () => ComicLink(const Text('Read the issue'), onPressed: () {}),
   };
 
   Widget app(Brightness brightness, Widget child) => MaterialApp(
@@ -63,7 +65,7 @@ void main() {
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                ComicButton('Before', onPressed: () {}),
+                ComicButton(onPressed: () {}, child: const Text('Before')),
                 const SizedBox(height: 16),
                 KeyedSubtree(key: const Key('control'), child: control()),
               ],
@@ -107,8 +109,10 @@ void main() {
         tester,
         () => showComicSheet<void>(
           context,
-          builder: (_) =>
-              const ComicSheet(title: 'Filters', child: Text('Only unread')),
+          builder: (_) => const ComicSheet(
+            title: Text('Filters'),
+            child: Text('Only unread'),
+          ),
         ).ignore(),
         (moment) async => problems.addAll([
           for (final p in await shadows(tester, null)) '$moment: $p',

@@ -6,7 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks [child] as drawn inside a row that takes the press; `ComicTapTarget.targetOf` reads it as no reach.
+/// Marks [child] as drawn inside a row that takes the press; `comicTargetOf` reads it as no reach.
 class ComicRowMark extends InheritedWidget {
   /// Creates a [ComicRowMark].
   const ComicRowMark({super.key, required super.child});

@@ -102,12 +102,12 @@ class ComicTrack extends StatelessWidget {
   static double fieldHeight(BuildContext context) {
     final t = ComicTheme.of(context);
     return math.max(
-      math.max(ComicTapTarget.targetOf(context), t.density.height(48)),
+      math.max(comicTargetOf(context), t.density.height(48)),
       comicWordsRoom(
         context,
         comicFieldText(t),
         t.rim(2.5),
-        capHeight: t.typeface.textCapHeight,
+        capHeight: t.typeface.text.capHeight ?? .7,
       ),
     );
   }

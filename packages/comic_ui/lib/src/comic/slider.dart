@@ -45,6 +45,9 @@ class ComicSlider extends StatefulWidget {
        assert(divisions == null || divisions > 0);
 
   /// Per-state track and handle appearance.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
+  /// and `corners`.
   final ComicStyle? style;
 
   /// Accessible and visible name.
@@ -241,7 +244,7 @@ class _ComicSliderState extends State<ComicSlider> {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), live = widget.onChanged != null;
     final look = comicStyleOf(
-      [widget.style, t.sliderTheme],
+      [widget.style, t.components.sliderStyle],
       comicStates(
         enabled: live,
         focused: _focused,

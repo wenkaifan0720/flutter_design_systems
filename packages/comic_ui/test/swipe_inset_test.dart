@@ -40,13 +40,13 @@ void main() {
                         RawSwipeAction(
                           label: 'Delete',
                           data: ComicGlyphs.delete,
-                          destructive: true,
+                          isDestructiveAction: true,
                           onPressed: () {},
                         ),
                       ],
                       child: const ComicListTile(
-                        title: 'Issue 12',
-                        subtitle: 'Slide left',
+                        title: Text('Issue 12'),
+                        subtitle: Text('Slide left'),
                       ),
                     ),
                   ),

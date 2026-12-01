@@ -34,12 +34,12 @@ Future<void> _settings(
             Directionality(textDirection: direction, child: child!),
         home: ComicHost(
           child: ComicScaffold(
-            topBar: const ComicAppBar(title: 'Settings'),
+            topBar: const ComicAppBar(title: Text('Settings')),
             maxWidth: 640,
             body: ComicColumn(
               children: [
                 ComicFormField(
-                  'Density',
+                  const Text('Density'),
                   child: ComicSegmentedButton<int>(
                     segments: [
                       for (final (i, label) in labels.indexed)

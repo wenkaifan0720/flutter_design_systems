@@ -26,11 +26,11 @@ void main() {
             Builder(
               builder: (context) => Center(
                 child: ComicButton(
-                  'Sign out',
                   onPressed: () => showComicDialog<void>(
                     context,
-                    builder: (_) => const ComicDialog(title: 'Sign out'),
+                    builder: (_) => const ComicDialog(title: Text('Sign out')),
                   ),
+                  child: const Text('Sign out'),
                 ),
               ),
             ),

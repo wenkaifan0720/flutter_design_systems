@@ -17,7 +17,11 @@ void main() {
           comicApp(
             Column(
               children: [
-                ComicButton('Continue', focusNode: focus, onPressed: () {}),
+                ComicButton(
+                  focusNode: focus,
+                  onPressed: () {},
+                  child: const Text('Continue'),
+                ),
                 const SizedBox(
                   width: 420,
                   child: ComicChart(

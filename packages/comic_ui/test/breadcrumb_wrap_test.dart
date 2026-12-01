@@ -50,9 +50,8 @@ void main() {
         final chevrons = tester
             .widgetList<Icon>(find.byType(Icon))
             .where(
-              (i) =>
-                  i.icon ==
-                  (rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight),
+              // The trail's chevron is the end role, mirrored right to left by the theme's glyphs.
+              (i) => i.icon == ComicGlyphs.chevronRight,
             );
         expect(chevrons, hasLength(_steps.length - 1));
         final marks = [

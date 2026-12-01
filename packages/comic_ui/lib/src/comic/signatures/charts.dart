@@ -12,11 +12,14 @@ import '../parts/lettering.dart' show comicDisplayFor, comicScaleWordsMost;
 import '../heads.dart';
 import '../layout.dart';
 import '../people.dart';
-import '../print.dart';
+import '../ink.dart' show ComicScreen;
 import '../theme.dart';
+import '../component_themes.dart';
+import '../parts/style_guard.dart';
 import '../styled.dart';
 import '../parts/glyph_slot.dart';
 import '../knobs.dart' show ComicSpace;
+import '../parts/corners.dart';
 
 /// Which ink fills a bar. `dots` the group's halftone, `lead` the lamp with drama dots, `you` the flat act.
 enum ComicBarFill {
@@ -49,8 +52,10 @@ class _BarPainter extends CustomPainter {
     required this.dpr,
     required this.rtl,
     required this.shape,
+    required this.screen,
   });
   final OutlinedBorder shape;
+  final ComicScreen screen;
   final double share, edge, pitch, radius, dpr;
   final Color fill, track, line;
   final Color? dot;
@@ -69,7 +74,14 @@ class _BarPainter extends CustomPainter {
           : Rect.fromLTWH(inner.left, inner.top, w, inner.height);
       canvas.drawRect(part, comicFillPaint(fill));
       if (dot != null) {
-        ComicScreenGrid(pitch, radius, dpr).paint(canvas, part, dot!);
+        screen.paint(
+          canvas,
+          part,
+          dot!,
+          dpr: dpr,
+          pitch: pitch,
+          radius: radius,
+        );
       }
       if (share < 1) {
         final x = rtl ? part.left + edge / 2 : part.right - edge / 2;
@@ -90,6 +102,7 @@ class _BarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BarPainter o) =>
+      o.screen != screen ||
       o.share != share ||
       o.fill != fill ||
       o.dot != dot ||
@@ -115,6 +128,7 @@ class ComicBar extends StatelessWidget {
   /// Creates a [ComicBar].
   const ComicBar({
     super.key,
+    this.style,
     required this.value,
     required this.of,
     this.ink = ComicBarFill.dots,
@@ -123,6 +137,11 @@ class ComicBar extends StatelessWidget {
     this.label,
     this.figure,
   });
+
+  /// This bar's style, over [ComicComponentThemes.chartStyle]: fill (the track), side or edge (the rim), text style and foreground (the label and count).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// What the bar measures, in its head at the start.
   final String? label;
@@ -147,6 +166,7 @@ class ComicBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     final (fill, dot) = _barInks(ink, c);
     final share = of <= 0 ? 0.0 : (value / of).clamp(0.0, 1.0).toDouble();
@@ -157,14 +177,15 @@ class ComicBar extends StatelessWidget {
         share: share,
         fill: fill,
         dot: dot,
-        track: c.track,
-        line: c.nightLine,
+        track: look.fill ?? c.track,
+        line: (look.edge ?? look.side?.color ?? c.nightLine),
         edge: dense ? 2 : 2.5,
         pitch: big ? 11 : 8,
         radius: big ? 2.6 : 1.8,
         dpr: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
         rtl: Directionality.of(context) == TextDirection.rtl,
         shape: t.shapes.capsule,
+        screen: t.screen,
       ),
     );
     if (label != null) {
@@ -183,11 +204,14 @@ class ComicBar extends StatelessWidget {
                       label!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: t.type.text(
-                        14,
-                        1.2,
-                        weight: FontWeight.w700,
-                        color: c.text,
+                      style: comicWordsStyle(
+                        t.type.text(
+                          14,
+                          1.2,
+                          weight: FontWeight.w700,
+                          color: c.text,
+                        ),
+                        look,
                       ),
                     ),
                   ),
@@ -198,12 +222,13 @@ class ComicBar extends StatelessWidget {
                     textDirection: Bidi.startsWithRtl(count)
                         ? TextDirection.rtl
                         : TextDirection.ltr,
-                    style: t.type.data,
+                    style: comicWordsStyle(t.type.data, look),
                   ),
                 ],
               ),
               const SizedBox(height: ComicSpace.close),
               ComicBar(
+                style: style,
                 value: value,
                 of: of,
                 ink: ink,
@@ -250,6 +275,7 @@ class ComicBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(StringProperty('figure', figure, defaultValue: null))
       ..add(DiagnosticsProperty<num>('value', value))
@@ -307,10 +333,16 @@ class ComicBarList extends StatelessWidget {
   /// Creates a [ComicBarList].
   const ComicBarList({
     super.key,
+    this.style,
     required this.entries,
     this.of,
     this.labelWidth,
   }) : assert(of == null || of > 0, 'a bar list\'s total is more than nothing');
+
+  /// This bar list's style, over [ComicComponentThemes.chartStyle]: handed to each bar; text style and foreground (its words).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// The entries displayed in order.
   final List<ComicBarEntry> entries;
@@ -324,6 +356,7 @@ class ComicBarList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (entries.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final whole =
         of ?? entries.map((e) => e.value).reduce((a, b) => a > b ? a : b);
     final hasHead = entries.any((e) => e.leading != null);
@@ -372,13 +405,16 @@ class ComicBarList extends StatelessWidget {
                           e.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: t.type.text(
-                            14,
-                            1.2,
-                            weight: FontWeight.w700,
-                            color: e.isCurrentUser
-                                ? t.colors.primaryText
-                                : t.colors.text,
+                          style: comicWordsStyle(
+                            t.type.text(
+                              14,
+                              1.2,
+                              weight: FontWeight.w700,
+                              color: e.isCurrentUser
+                                  ? t.colors.primaryText
+                                  : t.colors.text,
+                            ),
+                            look,
                           ),
                         ),
                       ),
@@ -392,6 +428,7 @@ class ComicBarList extends StatelessWidget {
                 const SizedBox(width: ComicSpace.close),
                 Expanded(
                   child: ComicBar(
+                    style: style,
                     value: e.value,
                     of: whole,
                     height: 18,
@@ -409,7 +446,7 @@ class ComicBarList extends StatelessWidget {
                     e.figure ?? '${e.value}',
                     textAlign: TextAlign.end,
                     maxLines: 1,
-                    style: t.type.data,
+                    style: comicWordsStyle(t.type.data, look),
                   ),
                 ),
               ],
@@ -423,6 +460,7 @@ class ComicBarList extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicBarEntry>('entries', entries))
       ..add(DiagnosticsProperty<num>('of', of, defaultValue: null))
       ..add(DoubleProperty('labelWidth', labelWidth, defaultValue: null));
@@ -470,6 +508,7 @@ class ComicTally extends StatelessWidget {
   /// Creates a [ComicTally].
   const ComicTally({
     super.key,
+    this.style,
     this.question,
     this.subtitle,
     required this.of,
@@ -479,6 +518,11 @@ class ComicTally extends StatelessWidget {
     this.yours,
     this.yoursIcon,
   }) : assert(of >= 0, 'a tally\'s total is never below nothing');
+
+  /// This tally's style, over [ComicComponentThemes.chartStyle]: side or edge (the rule above the total), text style and foreground (its words).
+  ///
+  /// Reads only `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// The question heading the tally.
   final String? question;
@@ -506,6 +550,7 @@ class ComicTally extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     return ComicColumn(
       children: [
@@ -522,11 +567,14 @@ class ComicTally extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: ComicSpace.near),
             child: Text(
               subtitle!,
-              style: t.type.text(
-                14,
-                1.35,
-                weight: FontWeight.w600,
-                color: c.textSecondary,
+              style: comicWordsStyle(
+                t.type.text(
+                  14,
+                  1.35,
+                  weight: FontWeight.w600,
+                  color: c.textSecondary,
+                ),
+                look,
               ),
             ),
           ),
@@ -543,7 +591,11 @@ class ComicTally extends StatelessWidget {
           Container(
             padding: const EdgeInsets.only(top: ComicSpace.near),
             decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: c.divider, width: 2)),
+              border: Border(
+                top:
+                    look.side ??
+                    BorderSide(color: look.edge ?? c.divider, width: 2),
+              ),
             ),
             // The note takes what the answer leaves it, and the answer stays whole on its line.
             child: ComicFitRow(
@@ -553,7 +605,7 @@ class ComicTally extends StatelessWidget {
               children: [
                 if (waitingPeople.isNotEmpty)
                   ComicPeople(waitingPeople, max: 3),
-                Text(waiting ?? '', style: t.type.small),
+                Text(waiting ?? '', style: comicWordsStyle(t.type.small, look)),
                 if (yours != null)
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -570,12 +622,15 @@ class ComicTally extends StatelessWidget {
                       Flexible(
                         child: Text(
                           yours!.toUpperCase(),
-                          style: t.type.text(
-                            12,
-                            1.3,
-                            weight: FontWeight.w800,
-                            tracking: .05,
-                            color: c.primaryText,
+                          style: comicWordsStyle(
+                            t.type.text(
+                              12,
+                              1.3,
+                              weight: FontWeight.w800,
+                              tracking: .05,
+                              color: c.primaryText,
+                            ),
+                            look,
                           ),
                         ),
                       ),
@@ -592,6 +647,7 @@ class ComicTally extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('question', question, defaultValue: null))
       ..add(StringProperty('subtitle', subtitle, defaultValue: null))
       ..add(StringProperty('waiting', waiting, defaultValue: null))
@@ -815,12 +871,18 @@ class ComicFlow extends StatelessWidget {
   /// Creates a [ComicFlow].
   const ComicFlow({
     super.key,
+    this.style,
     required this.from,
     required this.into,
     this.intoFigure,
     this.intoPerson,
     this.perUnit,
   });
+
+  /// This flow's style, over [ComicComponentThemes.chartStyle]: side or edge (the ink line), text style and foreground (its words).
+  ///
+  /// Reads only `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// The sources represented by the flow.
   final List<ComicFlowFrom> from;
@@ -840,6 +902,7 @@ class ComicFlow extends StatelessWidget {
   Widget build(BuildContext context) {
     if (from.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     final total = from.fold<num>(0, (a, b) => a + b.amount).toDouble();
     final k = perUnit ?? (total <= 0 ? 1.0 : 165 / total);
@@ -856,8 +919,14 @@ class ComicFlow extends StatelessWidget {
       return height;
     }
 
-    final nameStyle = t.type.text(14, 1.1, weight: FontWeight.w800);
-    final destinationStyle = t.type.text(14, 1.25, weight: FontWeight.w800);
+    final nameStyle = comicWordsStyle(
+      t.type.text(14, 1.1, weight: FontWeight.w800),
+      look,
+    );
+    final destinationStyle = comicWordsStyle(
+      t.type.text(14, 1.25, weight: FontWeight.w800),
+      look,
+    );
     final rows = [
       for (final f in from)
         (
@@ -918,10 +987,13 @@ class ComicFlow extends StatelessWidget {
                           from[i].figure ?? '${from[i].amount}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: t.type.data.copyWith(
-                            color: from[i].isCurrentUser
-                                ? c.primaryText
-                                : c.text,
+                          style: comicWordsStyle(
+                            t.type.data.copyWith(
+                              color: from[i].isCurrentUser
+                                  ? c.primaryText
+                                  : c.text,
+                            ),
+                            look,
                           ),
                         ),
                       ],
@@ -938,7 +1010,7 @@ class ComicFlow extends StatelessWidget {
           stack: stack,
           fill: c.shade,
           you: c.primary,
-          line: c.nightLine,
+          line: (look.edge ?? look.side?.color ?? c.nightLine),
           mine: [for (final f in from) f.isCurrentUser],
           rtl: rtl,
         ),
@@ -950,7 +1022,7 @@ class ComicFlow extends StatelessWidget {
             Container(
               width: 14,
               height: math.max(stack, 1),
-              color: c.nightLine,
+              color: (look.edge ?? look.side?.color ?? c.nightLine),
             ),
             const SizedBox(width: ComicSpace.close),
           ],
@@ -997,6 +1069,7 @@ class ComicFlow extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicFlowFrom>('from', from))
       ..add(StringProperty('into', into))
       ..add(StringProperty('intoFigure', intoFigure, defaultValue: null))
@@ -1088,7 +1161,8 @@ ComicShareFill _shareInk(List<ComicShare> parts, int i) =>
     parts[i].ink ?? ComicShareFill.values[i % ComicShareFill.values.length];
 
 class _SharesPainter extends CustomPainter {
-  _SharesPainter(this.parts, this.c, this.dpr, this.rtl);
+  _SharesPainter(this.parts, this.c, this.dpr, this.rtl, this.screen);
+  final ComicScreen screen;
   final List<ComicShare> parts;
   final ComicColors c;
   final double dpr;
@@ -1104,7 +1178,7 @@ class _SharesPainter extends CustomPainter {
         final w = inner.width * parts[i].amount / total;
         final left = rtl ? inner.right - at - w : inner.left + at;
         final r = Rect.fromLTWH(left, inner.top, w, inner.height);
-        _paintShareInk(canvas, r, _shareInk(parts, i), c, dpr);
+        _paintShareInk(canvas, r, _shareInk(parts, i), c, dpr, screen);
         if (i > 0) {
           final x = rtl ? r.right : r.left;
           canvas.drawLine(
@@ -1124,7 +1198,11 @@ class _SharesPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SharesPainter o) =>
-      !listEquals(o.parts, parts) || o.c != c || o.dpr != dpr || o.rtl != rtl;
+      !listEquals(o.parts, parts) ||
+      o.c != c ||
+      o.dpr != dpr ||
+      o.rtl != rtl ||
+      o.screen != screen;
 }
 
 void _paintShareInk(
@@ -1133,24 +1211,26 @@ void _paintShareInk(
   ComicShareFill ink,
   ComicColors c,
   double dpr,
+  ComicScreen screen,
 ) {
   switch (ink) {
     case ComicShareFill.lamp:
       canvas.drawRect(r, comicFillPaint(c.caption));
     case ComicShareFill.dots:
       canvas.drawRect(r, comicFillPaint(c.card));
-      ComicScreenGrid(7, 1.6, dpr).paint(canvas, r, c.shade);
+      screen.paint(canvas, r, c.shade, dpr: dpr, pitch: 7, radius: 1.6);
     case ComicShareFill.denseDots:
       canvas.drawRect(r, comicFillPaint(c.card));
-      ComicScreenGrid(7, 2.4, dpr).paint(canvas, r, c.shade);
+      screen.paint(canvas, r, c.shade, dpr: dpr, pitch: 7, radius: 2.4);
     case ComicShareFill.dramaDots:
       canvas.drawRect(r, comicFillPaint(c.card));
-      ComicScreenGrid(7, 1.6, dpr).paint(canvas, r, c.drama);
+      screen.paint(canvas, r, c.drama, dpr: dpr, pitch: 7, radius: 1.6);
   }
 }
 
 class _SwatchPainter extends CustomPainter {
-  _SwatchPainter(this.ink, this.c, this.dpr);
+  _SwatchPainter(this.ink, this.c, this.dpr, this.screen);
+  final ComicScreen screen;
   final ComicShareFill ink;
   final ComicColors c;
   final double dpr;
@@ -1159,14 +1239,14 @@ class _SwatchPainter extends CustomPainter {
     final r = Offset.zero & s;
     canvas.save();
     canvas.clipRect(r);
-    _paintShareInk(canvas, r, ink, c, dpr);
+    _paintShareInk(canvas, r, ink, c, dpr, screen);
     canvas.restore();
     canvas.drawRect(r.deflate(1), comicStrokePaint(c.nightLine, 2));
   }
 
   @override
   bool shouldRepaint(_SwatchPainter o) =>
-      o.ink != ink || o.c != c || o.dpr != dpr;
+      o.ink != ink || o.c != c || o.dpr != dpr || o.screen != screen;
 }
 
 /// A whole split into parts: a stacked bar true to its amounts, a scale of what's done against what's left, and a key with each
@@ -1179,12 +1259,18 @@ class ComicShares extends StatelessWidget {
   /// Creates a [ComicShares].
   const ComicShares({
     super.key,
+    this.style,
     required this.parts,
     this.stamp,
     this.scaleStart,
     this.scaleEnd,
     this.scaleNote,
   });
+
+  /// This shares's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its words).
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final ComicStyle? style;
 
   /// The parts represented by the chart.
   final List<ComicShare> parts;
@@ -1204,15 +1290,19 @@ class ComicShares extends StatelessWidget {
   Widget build(BuildContext context) {
     if (parts.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     final total = parts.fold<num>(0, (a, b) => a + b.amount);
-    final scaleStyle = t.type.text(
-      12,
-      1.2,
-      weight: FontWeight.w800,
-      color: c.textSecondary,
-      tracking: .04,
+    final scaleStyle = comicWordsStyle(
+      t.type.text(
+        12,
+        1.2,
+        weight: FontWeight.w800,
+        color: c.textSecondary,
+        tracking: .04,
+      ),
+      look,
     );
     return ComicColumn(
       children: [
@@ -1231,6 +1321,7 @@ class ComicShares extends StatelessWidget {
                       c,
                       dpr,
                       Directionality.of(context) == TextDirection.rtl,
+                      t.screen,
                     ),
                   ),
                   if (stamp != null)
@@ -1295,7 +1386,7 @@ class ComicShares extends StatelessWidget {
             parts[i],
             first: i == 0,
             swatch: CustomPaint(
-              painter: _SwatchPainter(_shareInk(parts, i), c, dpr),
+              painter: _SwatchPainter(_shareInk(parts, i), c, dpr, t.screen),
             ),
           ),
       ],
@@ -1306,6 +1397,7 @@ class ComicShares extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicShare>('parts', parts))
       ..add(StringProperty('stamp', stamp, defaultValue: null))
       ..add(StringProperty('scaleStart', scaleStart, defaultValue: null))
@@ -1383,26 +1475,34 @@ class ComicUnitColumn {
 }
 
 class _UnitPainter extends CustomPainter {
-  _UnitPainter(this.fill, this.dot, this.line, this.dpr);
+  _UnitPainter(this.fill, this.dot, this.line, this.dpr, this.screen);
+  final ComicScreen screen;
   final Color fill, dot, line;
   final double dpr;
   @override
   void paint(Canvas canvas, Size s) {
     final r = Offset.zero & s;
     canvas.drawRect(r, comicFillPaint(fill));
-    ComicScreenGrid(
-      6,
-      1.3,
-      dpr,
+    screen.paint(
+      canvas,
+      r.deflate(2).shift(const Offset(1, 1)),
+      dot,
+      dpr: dpr,
+      pitch: 6,
+      radius: 1.3,
       staggered: false,
       rowFactor: 1,
-    ).paint(canvas, r.deflate(2).shift(const Offset(1, 1)), dot);
+    );
     canvas.drawRect(r.deflate(1), comicStrokePaint(line, 2));
   }
 
   @override
   bool shouldRepaint(_UnitPainter o) =>
-      o.fill != fill || o.dot != dot || o.line != line || o.dpr != dpr;
+      o.fill != fill ||
+      o.dot != dot ||
+      o.line != line ||
+      o.dpr != dpr ||
+      o.screen != screen;
 }
 
 /// Counts drawn as stacks of little inked boxes, one a thing: how many plans a month, how many cups a day. Up to about 14 columns
@@ -1413,7 +1513,13 @@ class _UnitPainter extends CustomPainter {
 /// ```
 class ComicUnits extends StatelessWidget {
   /// Creates a [ComicUnits].
-  const ComicUnits(this.columns, {super.key});
+  const ComicUnits(this.columns, {super.key, this.style});
+
+  /// This chart's style, over [ComicComponentThemes.chartStyle]: side or edge (the ink line), text style and
+  /// foreground (its words).
+  ///
+  /// Reads only `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// The number or specification of columns in the layout.
   final List<ComicUnitColumn> columns;
@@ -1421,6 +1527,7 @@ class ComicUnits extends StatelessWidget {
   Widget build(BuildContext context) {
     if (columns.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     final tall = t.desk ? 162.0 : 118.0;
     final most = columns.map((e) => e.count).reduce(math.max);
@@ -1435,12 +1542,15 @@ class ComicUnits extends StatelessWidget {
       ),
     );
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-    final label = t.type.text(
-      11,
-      1.2,
-      weight: FontWeight.w800,
-      color: c.textSecondary,
-      tracking: .03,
+    final label = comicWordsStyle(
+      t.type.text(
+        11,
+        1.2,
+        weight: FontWeight.w800,
+        color: c.textSecondary,
+        tracking: .03,
+      ),
+      look,
     );
     return ComicEqualRow(
       flex: List.filled(columns.length, 1),
@@ -1469,8 +1579,9 @@ class ComicUnits extends StatelessWidget {
                               painter: _UnitPainter(
                                 col.now ? c.caption : c.shadeTint,
                                 col.now ? c.lampDot : c.shade,
-                                c.nightLine,
+                                (look.edge ?? look.side?.color ?? c.nightLine),
                                 dpr,
+                                t.screen,
                               ),
                             ),
                           ),
@@ -1488,7 +1599,7 @@ class ComicUnits extends StatelessWidget {
               Text(
                 '${col.count}',
                 textAlign: TextAlign.center,
-                style: t.type.data,
+                style: comicWordsStyle(t.type.data, look),
               ),
             ],
           ),
@@ -1499,7 +1610,11 @@ class ComicUnits extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(IterableProperty<ComicUnitColumn>('columns', columns));
+    properties
+      ..add(IterableProperty<ComicUnitColumn>('columns', columns))
+      ..add(
+        DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -1597,10 +1712,16 @@ class ComicPieChart extends StatelessWidget {
   /// Creates a [ComicPieChart].
   const ComicPieChart({
     super.key,
+    this.style,
     required this.slices,
     this.centre,
     this.unit,
   });
+
+  /// This pie chart's style, over [ComicComponentThemes.chartStyle]: fill (the plate), side or edge (the ink line), text style and foreground (its words).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// The slices represented by the pie.
   final List<ComicSlice> slices;
@@ -1613,6 +1734,7 @@ class ComicPieChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     // The pie's box holds its ring, its rim and the first slice's pull and nothing more, so the ring starts on the
     // column's edge; the ring is drawn as large as before.
@@ -1640,9 +1762,12 @@ class ComicPieChart extends StatelessWidget {
               height: 64,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: c.paper,
+                color: look.fill ?? c.paper,
                 shape: BoxShape.circle,
-                border: Border.all(color: c.nightLine, width: 3),
+                border: Border.all(
+                  color: (look.edge ?? look.side?.color ?? c.nightLine),
+                  width: 3,
+                ),
               ),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
@@ -1653,22 +1778,28 @@ class ComicPieChart extends StatelessWidget {
                     children: [
                       Text(
                         centre!.toUpperCase(),
-                        style: t.type.letter(
-                          24,
-                          lineHeight: 1,
-                          color: c.onPaper,
-                          tracking: .02,
+                        style: comicWordsStyle(
+                          t.type.letter(
+                            24,
+                            lineHeight: 1,
+                            color: c.onPaper,
+                            tracking: .02,
+                          ),
+                          look,
                         ),
                       ),
                       if (unit != null)
                         Text(
                           unit!.toUpperCase(),
-                          style: t.type.text(
-                            11,
-                            1,
-                            weight: FontWeight.w800,
-                            color: c.onPaper,
-                            tracking: .06,
+                          style: comicWordsStyle(
+                            t.type.text(
+                              11,
+                              1,
+                              weight: FontWeight.w800,
+                              color: c.onPaper,
+                              tracking: .06,
+                            ),
+                            look,
                           ),
                         ),
                     ],
@@ -1679,12 +1810,13 @@ class ComicPieChart extends StatelessWidget {
         ],
       ),
     );
-    final labelStyle = t.type.text(14, 1.25, weight: FontWeight.w700);
-    final shareStyle = t.type.text(
-      12,
-      1.2,
-      weight: FontWeight.w700,
-      color: c.textSecondary,
+    final labelStyle = comicWordsStyle(
+      t.type.text(14, 1.25, weight: FontWeight.w700),
+      look,
+    );
+    final shareStyle = comicWordsStyle(
+      t.type.text(12, 1.2, weight: FontWeight.w700, color: c.textSecondary),
+      look,
     );
     double textWidth(String words, TextStyle style) {
       final painter = TextPainter(
@@ -1728,7 +1860,10 @@ class ComicPieChart extends StatelessWidget {
                   decoration: ShapeDecoration(
                     color: inks[i % inks.length],
                     shape: t.shapes.small.copyWith(
-                      side: BorderSide(color: c.nightLine, width: 2),
+                      side: BorderSide(
+                        color: (look.edge ?? look.side?.color ?? c.nightLine),
+                        width: 2,
+                      ),
                     ),
                   ),
                 ),
@@ -1737,7 +1872,7 @@ class ComicPieChart extends StatelessWidget {
                 const SizedBox(width: ComicSpace.close),
                 Text(
                   slices[i].figure ?? '${slices[i].amount}',
-                  style: t.type.data,
+                  style: comicWordsStyle(t.type.data, look),
                 ),
                 if (slices[i].share != null) ...[
                   const SizedBox(width: ComicSpace.tight),
@@ -1783,6 +1918,7 @@ class ComicPieChart extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicSlice>('slices', slices))
       ..add(StringProperty('centre', centre, defaultValue: null))
       ..add(StringProperty('unit', unit, defaultValue: null));
@@ -1802,12 +1938,18 @@ class ComicSegments extends StatelessWidget {
   const ComicSegments(
     this.amounts, {
     super.key,
+    this.style,
     this.long,
     this.labels,
     this.scaleStart,
     this.scaleEnd,
     this.scaleNote,
   });
+
+  /// This segments's style, over [ComicComponentThemes.chartStyle]: fill (the unlit segments), side or edge (the ink line), text style and foreground (its scale).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// The amounts represented in order.
   final List<num> amounts;
@@ -1840,6 +1982,7 @@ class ComicSegments extends StatelessWidget {
   Widget build(BuildContext context) {
     if (amounts.isEmpty) return const SizedBox.shrink();
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.chartStyle], const {});
     final c = t.colors;
     final total = amounts.fold<num>(0, (a, b) => a + b);
     final flex = [
@@ -1847,19 +1990,28 @@ class ComicSegments extends StatelessWidget {
         total <= 0 ? 1 : math.max(1, (1000 * a / total).round()),
     ];
     final flexSum = flex.fold<int>(0, (a, b) => a + b);
-    final scale = t.type.text(
-      12,
-      1.2,
-      weight: FontWeight.w800,
-      color: c.textSecondary,
-      tracking: .04,
+    final scale = comicWordsStyle(
+      t.type.text(
+        12,
+        1.2,
+        weight: FontWeight.w800,
+        color: c.textSecondary,
+        tracking: .04,
+      ),
+      look,
     );
-    TextStyle inBar(int i) => t.type.letter(
-      16,
-      lineHeight: 1,
-      color: i == long ? c.onCaption : c.onPaper,
+    TextStyle inBar(int i) => comicWordsStyle(
+      t.type.letter(
+        16,
+        lineHeight: 1,
+        color: i == long ? c.onCaption : c.onPaper,
+      ),
+      look,
     );
-    final under = t.type.letter(13, lineHeight: 1, color: c.text);
+    final under = comicWordsStyle(
+      t.type.letter(13, lineHeight: 1, color: c.text),
+      look,
+    );
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
     double widthOf(String words, TextStyle style) {
@@ -1902,9 +2054,13 @@ class ComicSegments extends StatelessWidget {
               ),
               height: 30,
               decoration: ShapeDecoration(
-                color: c.unlit,
-                shape: ComicTheme.of(context).shapes.capsule
-                    .copyWith(side: BorderSide(color: c.nightLine, width: 3)),
+                color: (look.fill ?? c.unlit),
+                shape: ComicTheme.of(context).shapes.capsule.copyWith(
+                  side: BorderSide(
+                    color: (look.edge ?? look.side?.color ?? c.nightLine),
+                    width: 3,
+                  ),
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(ComicSpace.nib),
@@ -1965,10 +2121,15 @@ class ComicSegments extends StatelessWidget {
                             width: 12,
                             height: 12,
                             decoration: ShapeDecoration(
-                              color: i == long ? c.caption : c.unlit,
+                              color: i == long
+                                  ? c.caption
+                                  : (look.fill ?? c.unlit),
                               shape: t.shapes.small.copyWith(
                                 side: BorderSide(
-                                  color: c.nightLine,
+                                  color:
+                                      (look.edge ??
+                                      look.side?.color ??
+                                      c.nightLine),
                                   width: 1.5,
                                 ),
                               ),
@@ -1993,6 +2154,7 @@ class ComicSegments extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<num>('amounts', amounts))
       ..add(IntProperty('long', long, defaultValue: null))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null))
@@ -2035,7 +2197,8 @@ class _Segment extends StatelessWidget {
 }
 
 class _CellPainter extends CustomPainter {
-  _CellPainter(this.fill, this.dot, this.dpr);
+  _CellPainter(this.fill, this.dot, this.dpr, this.screen);
+  final ComicScreen screen;
   final Color fill;
   final Color? dot;
   final double dpr;
@@ -2044,19 +2207,22 @@ class _CellPainter extends CustomPainter {
     final r = Offset.zero & s;
     canvas.drawRect(r, comicFillPaint(fill));
     if (dot != null) {
-      ComicScreenGrid(
-        6,
-        1.3,
-        dpr,
+      screen.paint(
+        canvas,
+        r,
+        dot!,
+        dpr: dpr,
+        pitch: 6,
+        radius: 1.3,
         staggered: false,
         rowFactor: 1,
-      ).paint(canvas, r, dot!);
+      );
     }
   }
 
   @override
   bool shouldRepaint(_CellPainter o) =>
-      o.fill != fill || o.dot != dot || o.dpr != dpr;
+      o.fill != fill || o.dot != dot || o.dpr != dpr || o.screen != screen;
 }
 
 /// Progress cell by cell: [completed] lit, [started] dotted, the rest empty, of [total]. Eight to twenty read best. It takes its column's
@@ -2069,10 +2235,16 @@ class ComicProgressCells extends StatelessWidget {
   /// Creates a [ComicProgressCells].
   const ComicProgressCells({
     super.key,
+    this.style,
     required this.total,
     required this.completed,
     this.started = 0,
   });
+
+  /// This progress cells's style, over [ComicComponentThemes.progressStyle]: fill (the cells done), side or edge (their rims), shape.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape` and `borderRadius`.
+  final ComicStyle? style;
 
   /// The total represented by the composition.
   final int total;
@@ -2086,6 +2258,11 @@ class ComicProgressCells extends StatelessWidget {
   Widget build(BuildContext context) {
     if (total <= 0) return const SizedBox.shrink();
     final c = ComicTheme.of(context).colors;
+    final look = comicStyleOf([
+      style,
+      ComicTheme.of(context).components.progressStyle,
+    ], const {});
+    final cell = comicShapeOr(look, ComicTheme.of(context).shapes.small);
     final dpr = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
     return ComicEqualRow(
       flex: List.filled(total, 1),
@@ -2095,28 +2272,29 @@ class ComicProgressCells extends StatelessWidget {
           Container(
             height: 16,
             decoration: ShapeDecoration(
-              shape: ComicTheme.of(context).shapes.small
-                  .copyWith(side: BorderSide(color: c.nightLine, width: 2)),
+              shape: cell.copyWith(
+                side:
+                    look.side ??
+                    BorderSide(color: look.edge ?? c.nightLine, width: 2),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(ComicSpace.fine),
               child: ClipPath(
                 clipper: ShapeBorderClipper(
-                  shape: comicInsetShape(
-                    ComicTheme.of(context).shapes.small,
-                    4,
-                  ),
+                  shape: comicInsetShape(cell, 4),
                   textDirection: Directionality.of(context),
                 ),
                 child: CustomPaint(
                   painter: _CellPainter(
                     i < completed
-                        ? c.caption
+                        ? look.fill ?? c.caption
                         : i < completed + started
                         ? c.shadeTint
                         : c.unlit,
                     i >= completed && i < completed + started ? c.shade : null,
                     dpr,
+                    ComicTheme.of(context).screen,
                   ),
                 ),
               ),
@@ -2130,6 +2308,7 @@ class ComicProgressCells extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IntProperty('total', total))
       ..add(IntProperty('completed', completed))
       ..add(IntProperty('started', started, defaultValue: 0));

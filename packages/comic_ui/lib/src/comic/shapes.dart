@@ -3,7 +3,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
-import 'package:ui_core/ui_core.dart' show RawShapeScheme;
+import 'package:ui_core/ui_core.dart'
+    show RawCorner, RawCornerStyle, RawShapeScheme;
 
 /// The outlines Comic's parts draw, read from a theme's `shapeScheme` ([ComicShapes.of]): an app sets the scheme,
 /// and these follow it.
@@ -28,9 +29,18 @@ class ComicShapes with Diagnosticable {
   });
 
   /// The outlines [scheme]'s corners draw: its small, medium and large steps, its extra small step as [capsule], and
-  /// [full] always a stadium.
+  /// [full] always a stadium. Round corners are [RoundedRectangleBorder]s; any other corner style (a bevel, a notch) is
+  /// the scale's own border in that style.
   factory ComicShapes.of(RawShapeScheme scheme) {
     final c = scheme.corners;
+    if (c.style != RawCornerStyle.round) {
+      return ComicShapes(
+        small: c.border(RawCorner.small),
+        medium: c.border(RawCorner.medium),
+        large: c.border(RawCorner.large),
+        capsule: c.border(RawCorner.extraSmall),
+      );
+    }
     OutlinedBorder at(double r) => r <= 0
         ? const RoundedRectangleBorder()
         : RoundedRectangleBorder(

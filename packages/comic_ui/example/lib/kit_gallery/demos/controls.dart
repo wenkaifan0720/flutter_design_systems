@@ -42,10 +42,10 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenActButton() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicButton.filled(
-      kitSay(context, 'Do the thing'),
       icon: Icon(LucideIcons.play),
       onPressed: () =>
           kitFeedback(context, kitSay(context, 'The task is done.')),
+      child: Text(kitSay(context, 'Do the thing')),
     ),
   ),
 );
@@ -53,10 +53,10 @@ Widget kitSpecimenActButton() => Builder(
 Widget kitSpecimenLineButton() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicButton(
-      kitSay(context, 'Later'),
       icon: Icon(LucideIcons.clock),
       onPressed: () =>
           kitFeedback(context, kitSay(context, 'Saved for later.')),
+      child: Text(kitSay(context, 'Later')),
     ),
   ),
 );
@@ -154,7 +154,7 @@ Widget kitSpecimenChip() => kitState(
     children: [
       for (final label in ['Mild', 'Hot'])
         ComicChip(
-          kitSay(context, label),
+          Text(kitSay(context, label)),
           selected: value == label,
           onPressed: () => change(label),
         ),
@@ -298,7 +298,7 @@ Widget kitSpecimenTextArea() => Builder(
 Widget kitSpecimenCheckRow() => kitState(
   true,
   (context, value, change) => ComicCheckRow(
-    label: kitSay(context, 'Keep a copy'),
+    label: Text(kitSay(context, 'Keep a copy')),
     value: value,
     onChanged: change,
   ),
@@ -331,8 +331,8 @@ Widget kitSpecimenFileDrop() => kitState(
 
 Widget kitSpecimenButton() => Builder(
   builder: (context) => ComicButton(
-    'A plain button',
     onPressed: () => kitFeedback(context, 'Button pressed.'),
+    child: Text('A plain button'),
   ),
 );
 
@@ -341,9 +341,9 @@ Widget kitSpecimenQuiet() => Builder(
     builder: (context) => Align(
       alignment: AlignmentDirectional.centerStart,
       child: ComicButton.text(
-        kitSay(context, 'Later'),
         onPressed: () =>
             kitFeedback(context, kitSay(context, 'Saved for later.')),
+        child: Text(kitSay(context, 'Later')),
       ),
     ),
   ),
@@ -352,10 +352,10 @@ Widget kitSpecimenQuiet() => Builder(
 Widget kitSpecimenDanger() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicButton(
-      kitSay(context, 'Remove issue'),
       isDestructiveAction: true,
       icon: Icon(ComicGlyphs.trash2),
       onPressed: () => kitFeedback(context, kitSay(context, 'Issue removed.')),
+      child: Text(kitSay(context, 'Remove issue')),
     ),
   ),
 );
@@ -363,7 +363,7 @@ Widget kitSpecimenDanger() => Builder(
 Widget kitSpecimenFilter() => kitState(
   true,
   (context, value, change) => ComicChip.filter(
-    kitSay(context, 'In print'),
+    Text(kitSay(context, 'In print')),
     selected: value,
     onSelected: change,
   ),
@@ -372,9 +372,12 @@ Widget kitSpecimenFilter() => kitState(
 Widget kitSpecimenRemove() => kitState(
   true,
   (context, value, change) => value
-      ? ComicChip(kitSay(context, 'History'), onDeleted: () => change(false))
+      ? ComicChip(
+          Text(kitSay(context, 'History')),
+          onDeleted: () => change(false),
+        )
       : ComicButton.text(
-          kitSay(context, 'Restore History'),
           onPressed: () => change(true),
+          child: Text(kitSay(context, 'Restore History')),
         ),
 );

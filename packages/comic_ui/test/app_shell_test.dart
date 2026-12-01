@@ -41,25 +41,25 @@ Future<void> _size(WidgetTester tester, double width) async {
 // A place's first page: its title in the page's bar and a button that pushes a detail page on the place's stack.
 Widget _root(String name) => Builder(
   builder: (context) => ComicScaffold(
-    topBar: ComicAppBar(title: '$name page'),
+    topBar: ComicAppBar(title: Text('$name page')),
     body: Column(
       children: [
         ComicButton.filled(
-          'Open $name',
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
               builder: (context) => const ComicScaffold(
-                topBar: ComicAppBar(title: 'Detail'),
+                topBar: ComicAppBar(title: Text('Detail')),
                 body: Text('Detail body'),
               ),
             ),
           ),
+          child: Text('Open $name'),
         ),
         // Raised from inside the page, under its own footer's scope.
         Builder(
           builder: (context) => ComicButton.text(
-            'Toast $name',
             onPressed: () => showComicToast(context, 'Saved $name'),
+            child: Text('Toast $name'),
           ),
         ),
       ],

@@ -105,14 +105,14 @@ void main() {
           'a page\'s own theme in a CupertinoApp',
           Builder(
             builder: (context) => ComicButton(
-              'Rename',
               onPressed: () => showComicDialog<void>(
                 context,
                 builder: (_) => const ComicDialog(
-                  title: 'Rename issue',
+                  title: Text('Rename issue'),
                   content: [ComicTextField(hintText: 'Title')],
                 ),
               ),
+              child: const Text('Rename'),
             ),
           ),
         ),

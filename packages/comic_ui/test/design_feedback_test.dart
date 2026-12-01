@@ -116,23 +116,23 @@ void main() {
           theme,
           Builder(
             builder: (context) => ComicButton.filled(
-              'Open',
               onPressed: () {
                 if (sheet) {
                   showComicBottomSheet<void>(
                     context,
                     builder: (_) => const ComicBottomSheet(
-                      title: 'Details',
+                      title: Text('Details'),
                       child: Text('The issue'),
                     ),
                   );
                 } else {
                   showComicDialog<void>(
                     context,
-                    builder: (_) => const ComicDialog(title: 'Details'),
+                    builder: (_) => const ComicDialog(title: Text('Details')),
                   );
                 }
               },
+              child: const Text('Open'),
             ),
           ),
         ),

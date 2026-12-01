@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
 
+import '../component_themes.dart';
+import '../parts/style_guard.dart';
+
 import '../chrome.dart';
 import '../controls.dart';
 import '../parts/reach.dart' show ComicOutward;
@@ -13,28 +16,35 @@ import '../raised.dart';
 import '../signatures/empty.dart';
 import '../tell.dart';
 import '../theme.dart';
+import '../parts/content.dart';
 import '../knobs.dart' show ComicSpace;
 
 /// An inked rule between parts of a page: across ([Axis.horizontal]) or down a row. With [label] the words stand in
 /// the middle of the rule, in the lettering ("or", a date).
 ///
 /// ```dart
-/// ComicDivider(label: 'or')
+/// ComicDivider(label: Text('or'))
 /// ```
 class ComicDivider extends StatelessWidget {
   /// Creates a [ComicDivider].
   const ComicDivider({
     super.key,
+    this.style,
     this.axis = Axis.horizontal,
     this.label,
     this.space = 16,
   });
 
+  /// This divider's style, over [ComicComponentThemes.dividerStyle]: side (the rule: colour and width), padding (the room around it), foreground and textStyle (its label).
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  final ComicStyle? style;
+
   /// Across the page, or down a row.
   final Axis axis;
 
   /// Words in the middle of a horizontal rule.
-  final String? label;
+  final Widget? label;
 
   /// The room on either side of the rule.
   final double space;
@@ -42,21 +52,24 @@ class ComicDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
+    final look = comicStyleOf([style, t.components.dividerStyle], const {});
+    final width = look.side?.width ?? 2;
     // A loose rule on the page: the night issue's cream at night, where the contour's black would sink into the ground.
     final rule = ColoredBox(
-      color: c.nightLine,
+      color: look.side?.color ?? look.edge ?? c.nightLine,
       child: axis == Axis.horizontal
-          ? const SizedBox(height: 2, width: double.infinity)
-          : const SizedBox(width: 2, height: double.infinity),
+          ? SizedBox(height: width, width: double.infinity)
+          : SizedBox(width: width, height: double.infinity),
     );
+    final room = look.padding(Directionality.of(context));
     if (axis == Axis.vertical) {
       return Padding(
-        padding: EdgeInsets.symmetric(horizontal: space / 2),
+        padding: room ?? EdgeInsets.symmetric(horizontal: space / 2),
         child: rule,
       );
     }
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: space / 2),
+      padding: room ?? EdgeInsets.symmetric(vertical: space / 2),
       child: label == null
           ? Semantics(container: true, child: rule)
           : Row(
@@ -66,14 +79,18 @@ class ComicDivider extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(
                     horizontal: ComicSpace.near,
                   ),
-                  child: Text(
-                    label!.toUpperCase(),
-                    style: t.type.letter(
-                      13,
-                      lineHeight: 1.1,
-                      color: c.textSecondary,
-                      tracking: .08,
+                  child: comicText(
+                    label!,
+                    comicWordsStyle(
+                      t.type.letter(
+                        13,
+                        lineHeight: 1.1,
+                        color: c.textSecondary,
+                        tracking: .08,
+                      ),
+                      look,
                     ),
+                    transform: _upper,
                   ),
                 ),
                 Expanded(child: rule),
@@ -86,8 +103,9 @@ class ComicDivider extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(EnumProperty<Axis>('axis', axis, defaultValue: Axis.horizontal))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(DoubleProperty('space', space, defaultValue: 16));
   }
 }
@@ -116,13 +134,13 @@ class ComicTimelineEntry {
   });
 
   /// What happened.
-  final String title;
+  final Widget title;
 
   /// When, in the caller's words.
-  final String? time;
+  final Widget? time;
 
   /// More about it.
-  final String? body;
+  final Widget? body;
 
   /// Done, now, or to come.
   final ComicTimelineStatus step;
@@ -132,11 +150,16 @@ class ComicTimelineEntry {
 /// when to come) with its title, time and words beside it. The rail is solid up to now and broken after.
 ///
 /// ```dart
-/// ComicTimeline(entries: const [ComicTimelineEntry('Pencilled', time: 'Mon'), ComicTimelineEntry('Inked', time: 'Today', step: ComicTimelineStatus.current)])
+/// ComicTimeline(entries: const [ComicTimelineEntry(Text('Pencilled'), time: Text('Mon')), ComicTimelineEntry(Text('Inked'), time: Text('Today'), step: ComicTimelineStatus.current)])
 /// ```
 class ComicTimeline extends StatelessWidget {
   /// Creates a [ComicTimeline].
-  const ComicTimeline({super.key, required this.entries});
+  const ComicTimeline({super.key, this.style, required this.entries});
+
+  /// This timeline's style, over [ComicComponentThemes.timelineStyle]: foreground and textStyle (the titles), edge (the rail), fill (the current step's dot).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side` and `textStyle`.
+  final ComicStyle? style;
 
   /// The events, oldest first.
   final List<ComicTimelineEntry> entries;
@@ -144,6 +167,7 @@ class ComicTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
+    final look = comicStyleOf([style, t.components.timelineStyle], const {});
     final words = ComicLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -163,8 +187,8 @@ class ComicTimeline extends StatelessWidget {
                         first: i == 0,
                         last: i == entries.length - 1,
                         broken: entry.step == ComicTimelineStatus.upcoming,
-                        ink: c.nightLine,
-                        caption: c.caption,
+                        ink: look.edge ?? look.side?.color ?? c.nightLine,
+                        caption: look.fill ?? c.caption,
                         ground: c.dark ? c.card : c.paper,
                       ),
                     ),
@@ -185,21 +209,24 @@ class ComicTimeline extends StatelessWidget {
                               ComicTimelineStatus.upcoming =>
                                 words.stepUpcoming,
                             },
-                            child: Text(
+                            child: comicText(
                               entry.title,
-                              style: t.type.title.copyWith(
-                                color:
-                                    entry.step == ComicTimelineStatus.upcoming
-                                    ? c.textSecondary
-                                    : c.text,
+                              comicWordsStyle(
+                                t.type.title.copyWith(
+                                  color:
+                                      entry.step == ComicTimelineStatus.upcoming
+                                      ? c.textSecondary
+                                      : c.text,
+                                ),
+                                look,
                               ),
                             ),
                           ),
                           if (entry.time != null)
-                            Text(entry.time!, style: t.type.small),
+                            comicText(entry.time!, t.type.small),
                           if (entry.body != null) ...[
                             const SizedBox(height: ComicSpace.tight),
-                            Text(entry.body!, style: t.type.body),
+                            comicText(entry.body!, t.type.body),
                           ],
                         ],
                       ),
@@ -216,6 +243,9 @@ class ComicTimeline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null),
+    );
     properties.add(IterableProperty<ComicTimelineEntry>('entries', entries));
   }
 }
@@ -300,25 +330,31 @@ class ComicDescriptionItem {
   const ComicDescriptionItem(this.term, this.detail);
 
   /// What is described.
-  final String term;
+  final Widget term;
 
   /// Its description.
-  final String detail;
+  final Widget detail;
 }
 
 /// Terms and their details between rules: the term in the lettering over its detail on a phone, beside it on a wider
 /// page. A screen reader hears each pair as one.
 ///
 /// ```dart
-/// ComicDescriptionList(entries: const [ComicDescriptionItem('Writer', 'Ana Ruiz'), ComicDescriptionItem('Pages', '24')])
+/// ComicDescriptionList(entries: const [ComicDescriptionItem(Text('Writer'), Text('Ana Ruiz')), ComicDescriptionItem(Text('Pages'), Text('24'))])
 /// ```
 class ComicDescriptionList extends StatelessWidget {
   /// Creates a [ComicDescriptionList].
   const ComicDescriptionList({
     super.key,
+    this.style,
     required this.entries,
     this.besideFrom = 480,
   });
+
+  /// This description list's style, over [ComicComponentThemes.tableStyle]: foreground and textStyle (the details), edge (the rules between entries), padding (each entry).
+  ///
+  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  final ComicStyle? style;
 
   /// The pairs, in reading order.
   final List<ComicDescriptionItem> entries;
@@ -329,6 +365,8 @@ class ComicDescriptionList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
+    final look = comicStyleOf([style, t.components.tableStyle], const {});
+    final detail = comicWordsStyle(t.type.body, look);
     final term = t.type.letter(
       13,
       lineHeight: 1.2,
@@ -345,14 +383,14 @@ class ComicDescriptionList extends StatelessWidget {
             for (final (i, entry) in entries.indexed) ...[
               if (i > 0)
                 ColoredBox(
-                  color: c.divider,
+                  color: look.edge ?? look.side?.color ?? c.divider,
                   child: const SizedBox(height: ComicSpace.hair),
                 ),
               MergeSemantics(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: ComicSpace.close,
-                  ),
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      const EdgeInsets.symmetric(vertical: ComicSpace.close),
                   child: beside
                       // The term's capitals and its detail stand on one line of print, though their sizes differ.
                       ? Row(
@@ -361,23 +399,22 @@ class ComicDescriptionList extends StatelessWidget {
                           children: [
                             SizedBox(
                               width: box.maxWidth * .34,
-                              child: Text(
-                                entry.term.toUpperCase(),
-                                style: term,
+                              child: comicText(
+                                entry.term,
+                                term,
+                                transform: comicUpper,
                               ),
                             ),
                             const SizedBox(width: ComicSpace.gap),
-                            Expanded(
-                              child: Text(entry.detail, style: t.type.body),
-                            ),
+                            Expanded(child: comicText(entry.detail, detail)),
                           ],
                         )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(entry.term.toUpperCase(), style: term),
+                            comicText(entry.term, term, transform: comicUpper),
                             const SizedBox(height: ComicSpace.tight),
-                            Text(entry.detail, style: t.type.body),
+                            comicText(entry.detail, detail),
                           ],
                         ),
                 ),
@@ -393,6 +430,7 @@ class ComicDescriptionList extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicDescriptionItem>('entries', entries))
       ..add(DoubleProperty('besideFrom', besideFrom, defaultValue: 480));
   }
@@ -402,11 +440,11 @@ class ComicDescriptionList extends StatelessWidget {
 /// dots, the empty panel, the error panel with its retry, the success caption).
 ///
 /// ```dart
-/// ComicStatusView.error(title: 'The issue did not load', onRetry: reload)
+/// ComicStatusView.error(title: Text('The issue did not load'), onRetry: reload)
 /// ```
 class ComicStatusView extends StatelessWidget {
   /// While the screen's content loads.
-  const ComicStatusView.loading({super.key, this.semanticLabel})
+  const ComicStatusView.loading({super.key, this.style, this.semanticLabel})
     : _kind = _Status.loading,
       title = null,
       message = null,
@@ -416,7 +454,8 @@ class ComicStatusView extends StatelessWidget {
   /// When there is nothing to show yet.
   const ComicStatusView.empty({
     super.key,
-    required String this.title,
+    this.style,
+    required Widget this.title,
     this.message,
     this.action,
   }) : _kind = _Status.empty,
@@ -426,7 +465,8 @@ class ComicStatusView extends StatelessWidget {
   /// When it failed; [onRetry] offers another try.
   const ComicStatusView.error({
     super.key,
-    required String this.title,
+    this.style,
+    required Widget this.title,
     this.message,
     this.onRetry,
     this.action,
@@ -436,8 +476,9 @@ class ComicStatusView extends StatelessWidget {
   /// When it is done.
   const ComicStatusView.success({
     super.key,
-    required String this.title,
-    required String this.message,
+    this.style,
+    required Widget this.title,
+    required Widget this.message,
     this.action,
   }) : _kind = _Status.success,
        semanticLabel = null,
@@ -445,14 +486,20 @@ class ComicStatusView extends StatelessWidget {
 
   final _Status _kind;
 
+  /// This status view's style, over [ComicComponentThemes.emptyStateStyle]: handed to the state it shows.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  final ComicStyle? style;
+
   /// What is loading, for a screen reader.
   final String? semanticLabel;
 
   /// The state's heading.
-  final String? title;
+  final Widget? title;
 
   /// Its words.
-  final String? message;
+  final Widget? message;
 
   /// An action under the words.
   final Widget? action;
@@ -462,19 +509,25 @@ class ComicStatusView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (_kind) {
-    _Status.loading => ComicLoadingState(semanticLabel: semanticLabel),
+    _Status.loading => ComicLoadingState(
+      style: style,
+      semanticLabel: semanticLabel,
+    ),
     _Status.empty => ComicEmptyState(
+      style: style,
       title: title!,
       body: message,
       action: action,
     ),
     _Status.error => ComicErrorState(
+      style: style,
       title: title!,
       message: message,
       onRetry: onRetry,
       action: action,
     ),
     _Status.success => ComicSuccessState(
+      style: style,
       title: title!,
       message: message!,
       action: action,
@@ -485,9 +538,10 @@ class ComicStatusView extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onRetry', onRetry));
   }
 }
@@ -500,11 +554,15 @@ class ComicSheetAction<T> {
   /// Creates a [ComicSheetAction].
   const ComicSheetAction(
     this.label, {
+    this.labelWidget,
     required this.value,
     this.icon,
     this.isDestructiveAction = false,
     this.enabled = true,
   });
+
+  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? labelWidget;
 
   /// Its words.
   final String label;
@@ -526,12 +584,13 @@ class ComicSheetAction<T> {
 /// under them. [showComicActionSheet] raises it and returns the chosen value.
 ///
 /// ```dart
-/// ComicActionSheet<String>(title: 'Issue 12', actions: const [ComicSheetAction('Share', value: 'share')], onSelected: (v) {})
+/// ComicActionSheet<String>(title: Text('Issue 12'), actions: const [ComicSheetAction('Share', value: 'share')], onSelected: (v) {})
 /// ```
 class ComicActionSheet<T> extends StatelessWidget {
   /// Creates a [ComicActionSheet].
   const ComicActionSheet({
     super.key,
+    this.style,
     required this.actions,
     required this.onSelected,
     this.title,
@@ -540,6 +599,11 @@ class ComicActionSheet<T> extends StatelessWidget {
     this.onCancel,
   });
 
+  /// This action sheet's style, over [ComicComponentThemes.sheetStyle]: handed to its [ComicBottomSheet], which reads it over its part theme.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  final ComicStyle? style;
+
   /// The choices, in order.
   final List<ComicSheetAction<T>> actions;
 
@@ -547,10 +611,10 @@ class ComicActionSheet<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   /// The sheet's heading.
-  final String? title;
+  final Widget? title;
 
   /// A line under it.
-  final String? message;
+  final Widget? message;
 
   /// Overrides the localized cancel.
   final String? cancelLabel;
@@ -562,6 +626,7 @@ class ComicActionSheet<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     return ComicBottomSheet(
+      style: style,
       title: title,
       showClose: false,
       child: Column(
@@ -569,7 +634,7 @@ class ComicActionSheet<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (message != null) ...[
-            Text(message!, style: t.type.body.copyWith(color: c.textSecondary)),
+            comicText(message!, t.type.body.copyWith(color: c.textSecondary)),
             const SizedBox(height: ComicSpace.near),
           ],
           for (final action in actions)
@@ -586,7 +651,7 @@ class ComicActionSheet<T> extends StatelessWidget {
                 sink: false,
                 builder: (context, states) => ComicMenuRowFace(
                   states: states,
-                  label: action.label,
+                  label: action.labelWidget ?? Text(action.label),
                   icon: action.icon,
                   danger: action.isDestructiveAction,
                   shape: t.shapes.small,
@@ -595,9 +660,11 @@ class ComicActionSheet<T> extends StatelessWidget {
             ),
           const SizedBox(height: ComicSpace.near),
           ComicButton(
-            cancelLabel ??
-                RawWidgetsLocalizations.of(context).cancelButtonLabel,
             onPressed: onCancel ?? () => Navigator.maybePop(context),
+            child: Text(
+              cancelLabel ??
+                  RawWidgetsLocalizations.of(context).cancelButtonLabel,
+            ),
           ),
         ],
       ),
@@ -608,10 +675,11 @@ class ComicActionSheet<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicSheetAction<T>>('actions', actions))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onCancel', onCancel));
   }
@@ -634,13 +702,13 @@ class _SheetRowReach extends StatelessWidget {
 /// Raises a [ComicActionSheet] and returns the chosen value, or null on cancel or dismissal.
 ///
 /// ```dart
-/// final choice = await showComicActionSheet<String>(context, title: 'Issue 12', actions: const [ComicSheetAction('Delete', value: 'delete', isDestructiveAction: true)]);
+/// final choice = await showComicActionSheet<String>(context, title: Text('Issue 12'), actions: const [ComicSheetAction('Delete', value: 'delete', isDestructiveAction: true)]);
 /// ```
 Future<T?> showComicActionSheet<T>(
   BuildContext context, {
   required List<ComicSheetAction<T>> actions,
-  String? title,
-  String? message,
+  Widget? title,
+  Widget? message,
   String? cancelLabel,
 }) => showComicBottomSheet<T>(
   context,
@@ -652,3 +720,5 @@ Future<T?> showComicActionSheet<T>(
     onSelected: (value) => Navigator.pop(context, value),
   ),
 );
+
+String _upper(String words) => words.toUpperCase();

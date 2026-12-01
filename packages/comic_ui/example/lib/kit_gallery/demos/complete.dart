@@ -81,7 +81,7 @@ Widget kitCompleteDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenLink() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicLink(
-      kitSay(context, 'Read this issue'),
+      Text(kitSay(context, 'Read this issue')),
       onPressed: () => kitFeedback(context, kitSay(context, 'Issue opened.')),
     ),
   ),
@@ -140,13 +140,13 @@ Widget kitSpecimenSteps() => Builder(
   builder: (context) => ComicStepProgress(
     count: 4,
     currentStep: 1,
-    name: kitSay(context, 'Your issue'),
-    phase: kitSay(context, 'Choose a format'),
+    name: Text(kitSay(context, 'Your issue')),
+    phase: Text(kitSay(context, 'Choose a format')),
   ),
 );
 Widget kitSpecimenCard() => Builder(
   builder: (context) => ComicCard(
-    title: kitSay(context, 'This issue'),
+    title: Text(kitSay(context, 'This issue')),
     children: [Text(kitSay(context, 'Twelve pages, printed in two inks.'))],
   ),
 );
@@ -154,24 +154,24 @@ Widget kitSpecimenGrouped() => Builder(
   builder: (context) => ComicListSection(
     semanticLabel: kitSay(context, 'Publication'),
     children: [
-      ComicKvRow(kitSay(context, 'Pages'), '24', isFirst: true),
-      ComicKvRow(kitSay(context, 'Print run'), '500'),
+      ComicKvRow(Text(kitSay(context, 'Pages')), Text('24'), isFirst: true),
+      ComicKvRow(Text(kitSay(context, 'Print run')), Text('500')),
     ],
   ),
 );
 Widget kitSpecimenDisclosure() => Builder(
   builder: (context) => ComicDisclosure(
-    title: kitSay(context, 'About this edition'),
+    title: Text(kitSay(context, 'About this edition')),
     initiallyExpanded: true,
     child: Text(kitSay(context, 'An offset reprint of the original issue.')),
   ),
 );
 Widget kitSpecimenTable() => Builder(
   builder: (context) => ComicTable(
-    columns: [kitSay(context, 'Issue'), kitSay(context, 'Pages')],
+    columns: [Text(kitSay(context, 'Issue')), Text(kitSay(context, 'Pages'))],
     rows: [
-      [kitSay(context, 'Twelve'), '24'],
-      [kitSay(context, 'Thirteen'), '32'],
+      [Text(kitSay(context, 'Twelve')), Text('24')],
+      [Text(kitSay(context, 'Thirteen')), Text('32')],
     ],
   ),
 );
@@ -182,15 +182,18 @@ Widget kitSpecimenNotice() => Builder(
       for (final tone in ComicTone.values)
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: ComicBanner(switch (tone) {
-            ComicTone.info => kitSay(context, 'A new issue arrives Friday.'),
-            ComicTone.success => kitSay(context, 'Your issue is saved.'),
-            ComicTone.warning => kitSay(context, 'Only a few copies remain.'),
-            ComicTone.danger => kitSay(
-              context,
-              'We could not save this issue.',
-            ),
-          }, tone: tone),
+          child: ComicBanner(
+            Text(switch (tone) {
+              ComicTone.info => kitSay(context, 'A new issue arrives Friday.'),
+              ComicTone.success => kitSay(context, 'Your issue is saved.'),
+              ComicTone.warning => kitSay(context, 'Only a few copies remain.'),
+              ComicTone.danger => kitSay(
+                context,
+                'We could not save this issue.',
+              ),
+            }),
+            tone: tone,
+          ),
         ),
     ],
   ),
@@ -231,8 +234,8 @@ Widget kitSpecimenBadge() => Builder(
 );
 Widget kitSpecimenSuccess() => Builder(
   builder: (context) => ComicSuccessState(
-    title: kitSay(context, 'Saved'),
-    message: kitSay(context, 'Your issue is ready to read.'),
+    title: Text(kitSay(context, 'Saved')),
+    message: Text(kitSay(context, 'Your issue is ready to read.')),
   ),
 );
 Widget kitSpecimenAvatar() => const Wrap(
@@ -253,7 +256,7 @@ Widget kitSpecimenPile() => Builder(
 );
 Widget kitSpecimenMeter() => Builder(
   builder: (context) => ComicMeter(
-    label: kitSay(context, 'Capacity'),
+    label: Text(kitSay(context, 'Capacity')),
     value: 35,
     max: 100,
     unit: kitSay(context, 'pages'),

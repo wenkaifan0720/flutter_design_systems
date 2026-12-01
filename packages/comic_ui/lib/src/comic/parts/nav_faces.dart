@@ -8,15 +8,23 @@ import '../press.dart';
 import '../theme.dart';
 import 'cap_label.dart';
 import 'glyph_slot.dart';
+import 'content.dart';
 import '../knobs.dart' show ComicSpace;
 
-/// A place's words in the tab bar: its short name in the lettering, centred under its indicator.
-Widget comicTabWord(ComicThemeData t, String words, Color ink) => Padding(
+/// A place's words in the tab bar: its short name in the lettering (or [shown] in its place), centred under its
+/// indicator.
+Widget comicTabWord(
+  ComicThemeData t,
+  String words,
+  Color ink, [
+  Widget? shown,
+]) => Padding(
   padding: const EdgeInsets.symmetric(horizontal: ComicSpace.tight),
-  child: Text(
-    words.toUpperCase(),
+  child: comicText(
+    shown ?? Text(words),
+    t.type.letter(16, lineHeight: 1, color: ink, tracking: .06),
+    transform: comicUpper,
     textAlign: TextAlign.center,
-    style: t.type.letter(16, lineHeight: 1, color: ink, tracking: .06),
   ),
 );
 
@@ -106,7 +114,8 @@ Widget comicTabFace(
         ComicStateLerp<Color?>(
           value: on ? c.text : c.textSecondary,
           lerp: Color.lerp,
-          builder: (context, ink, _) => comicTabWord(t, item.short, ink!),
+          builder: (context, ink, _) =>
+              comicTabWord(t, item.short, ink!, item.labelWidget),
         ),
       ],
     ),
@@ -126,9 +135,7 @@ Widget comicLinkFace(
   // The lit link fills its press's whole height, the least target, so its ground is the cell a person sees, not a
   // pill inside it.
   return ComicStateDecoration.box(
-    height: ComicTapTarget.targetOf(context) < 40
-        ? 40
-        : ComicTapTarget.targetOf(context),
+    height: comicTargetOf(context) < 40 ? 40 : comicTargetOf(context),
     padding: const EdgeInsets.symmetric(horizontal: ComicSpace.gap),
     decoration: on
         ? ShapeDecoration(
@@ -156,10 +163,11 @@ Widget comicLinkFace(
         ),
         const SizedBox(width: ComicSpace.close),
         ComicCapLabel(
-          child: Text(
-            item.label.toUpperCase(),
+          child: comicText(
+            item.labelWidget ?? Text(item.label),
+            t.type.letter(20, lineHeight: 1, color: ink, tracking: .06),
             maxLines: 1,
-            style: t.type.letter(20, lineHeight: 1, color: ink, tracking: .06),
+            transform: comicUpper,
           ),
         ),
       ],
@@ -213,17 +221,18 @@ Widget comicRailFace(
         const SizedBox(height: ComicSpace.tight),
         SizedBox(
           width: 80,
-          child: Text(
-            item.short.toUpperCase(),
-            maxLines: 1,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            style: t.type.letter(
+          child: comicText(
+            item.labelWidget ?? Text(item.short),
+            t.type.letter(
               15,
               lineHeight: 1,
               color: on ? c.text : c.textSecondary,
               tracking: .06,
             ),
+            maxLines: 1,
+            textAlign: TextAlign.center,
+            overflow: TextOverflow.ellipsis,
+            transform: comicUpper,
           ),
         ),
       ],
@@ -254,9 +263,9 @@ Widget comicDrawerFace(
           const SizedBox(width: ComicSpace.near),
           Expanded(
             child: ComicCapLabel(
-              child: Text(
-                item.label,
-                style: t.type.body.copyWith(
+              child: comicText(
+                item.labelWidget ?? Text(item.label),
+                t.type.body.copyWith(
                   color: on ? t.colors.onCaption : t.colors.text,
                 ),
               ),

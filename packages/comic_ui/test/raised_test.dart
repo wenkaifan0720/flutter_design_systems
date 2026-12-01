@@ -98,12 +98,12 @@ void main() {
                           .closeButtonLabel;
                       return sheet
                           ? const ComicBottomSheet(
-                              title: 'Details',
+                              title: Text('Details'),
                               child: Text('The issue'),
                             )
                           : const ComicDialog(
-                              title: 'Details',
-                              message: 'The issue',
+                              title: Text('Details'),
+                              message: Text('The issue'),
                             );
                     }
 
@@ -145,21 +145,21 @@ void main() {
       _host(
         Builder(
           builder: (context) => ComicButton(
-            'Open',
             onPressed: () {
               result = showComicDialog<bool>(
                 context,
                 builder: (context) => ComicDialog(
-                  title: 'Keep this issue?',
+                  title: const Text('Keep this issue?'),
                   actions: [
                     ComicButton(
-                      'Keep',
                       onPressed: () => Navigator.pop(context, true),
+                      child: const Text('Keep'),
                     ),
                   ],
                 ),
               );
             },
+            child: const Text('Open'),
           ),
         ),
       ),
@@ -179,16 +179,16 @@ void main() {
       _host(
         Builder(
           builder: (context) => ComicButton(
-            'Open',
             onPressed: () {
               unawaited(
                 showComicDialog<void>(
                   context,
                   barrierDismissible: false,
-                  builder: (_) => const ComicDialog(title: 'Stay'),
+                  builder: (_) => const ComicDialog(title: Text('Stay')),
                 ),
               );
             },
+            child: const Text('Open'),
           ),
         ),
       ),
@@ -212,7 +212,7 @@ void main() {
         showComicDialog<void>(
           context,
           barrierDismissible: false,
-          builder: (_) => const ComicDialog(title: 'Stay'),
+          builder: (_) => const ComicDialog(title: Text('Stay')),
         ),
       ),
     ),
@@ -234,19 +234,19 @@ void main() {
         _host(
           Builder(
             builder: (context) => ComicButton(
-              'Next',
               onPressed: () => unawaited(
                 Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) => Scaffold(
                       body: ComicButton(
-                        'Raise',
                         onPressed: () => raise(context),
+                        child: const Text('Raise'),
                       ),
                     ),
                   ),
                 ),
               ),
+              child: const Text('Next'),
             ),
           ),
         ),
@@ -301,7 +301,6 @@ void main() {
       _host(
         Builder(
           builder: (context) => ComicButton(
-            'Open',
             onPressed: () {
               result = showComicMenu<String>(
                 context,
@@ -313,6 +312,7 @@ void main() {
                 ],
               );
             },
+            child: const Text('Open'),
           ),
         ),
       ),
@@ -339,7 +339,6 @@ void main() {
         _host(
           Builder(
             builder: (context) => ComicButton(
-              'Open',
               onPressed: () => result = showComicMenu<int>(
                 context,
                 anchor: const Rect.fromLTWH(20, 20, 160, 48),
@@ -348,6 +347,7 @@ void main() {
                     ComicMenuItem(i, 'Choice ${i + 1}'),
                 ],
               ),
+              child: const Text('Open'),
             ),
           ),
           direction: direction,
@@ -433,7 +433,6 @@ void main() {
       _host(
         Builder(
           builder: (context) => ComicButton(
-            'Open',
             onPressed: () {
               handle = showComicSnackBar(
                 context,
@@ -443,6 +442,7 @@ void main() {
                 onAction: () => calls++,
               );
             },
+            child: const Text('Open'),
           ),
         ),
         accessible: true,
@@ -525,9 +525,16 @@ void main() {
             showComicDialog<void>(
               source,
               builder: (_) => ComicDialog(
-                title: 'A longer title for this issue',
-                message: List.filled(30, 'A line of explanation.').join(' '),
-                actions: [ComicButton('Keep this issue', onPressed: () {})],
+                title: const Text('A longer title for this issue'),
+                message: Text(
+                  List.filled(30, 'A line of explanation.').join(' '),
+                ),
+                actions: [
+                  ComicButton(
+                    onPressed: () {},
+                    child: const Text('Keep this issue'),
+                  ),
+                ],
               ),
             ),
           );
@@ -540,7 +547,7 @@ void main() {
             showComicBottomSheet<void>(
               source,
               builder: (_) => const ComicBottomSheet(
-                title: 'Issue details',
+                title: Text('Issue details'),
                 child: Text(
                   'The sheet can hold a long description and wraps its words.',
                 ),

@@ -540,7 +540,7 @@ void main() {
             _stage(
               _Parent.column,
               direction,
-              ComicChip('History', onDeleted: () {}),
+              ComicChip(const Text('History'), onDeleted: () {}),
               width,
               height,
             ),

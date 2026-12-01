@@ -55,7 +55,7 @@ void main() {
         await _app(
           tester,
           ComicListSection(
-            children: [ComicListTile(title: label, onPressed: () {})],
+            children: [ComicListTile(title: Text(label), onPressed: () {})],
           ),
           direction: direction,
         );
@@ -99,7 +99,7 @@ void main() {
               const ComicMenuItem('rename', 'Rename'),
             ],
             builder: (context, open) =>
-                ComicButton.filled('More', onPressed: open),
+                ComicButton.filled(onPressed: open, child: const Text('More')),
           ),
           direction: direction,
         );

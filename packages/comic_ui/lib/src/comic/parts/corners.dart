@@ -1,5 +1,5 @@
-// A part's own corners: the step each corner of a part takes, from its style's `corners`, held to Comic's limits
-// and drawn on the theme's corner scale. A style's `shape` wins, as given; with no override a part keeps its own outline,
+// A part's own corners: the step each corner of a part takes, from its style's `corners`, drawn on the theme's corner
+// scale as given. A style's `shape` wins, as given; with no override a part keeps its own outline,
 // the very border it drew before.
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -19,8 +19,8 @@ OutlinedBorder comicOwnShape(ComicThemeData t, RawCorner step) =>
     };
 
 /// The outline a part whose own corners stand at [step] draws for [look]: [look]'s shape as given; else its corners
-/// over the part's own, held to [ComicThemeData.shapeLimits] and drawn on [t]'s corner scale, start and end mirrored
-/// right to left; else [own], or Comic's outline at [step].
+/// over the part's own, drawn on [t]'s corner scale as given, start and end mirrored right to left; else [own], or
+/// Comic's outline at [step].
 OutlinedBorder comicPartShape(
   ComicThemeData t,
   RawStyleOf look,
@@ -30,16 +30,23 @@ OutlinedBorder comicPartShape(
   final given = look.shape;
   if (given != null) return given;
   final fallback = own ?? comicOwnShape(t, step);
+  final radius = look.borderRadius;
+  if (radius != null) return comicRadiusShape(fallback, radius);
   final asked = look.corners;
   if (asked == null || asked.isEmpty) return fallback;
   final mine = RawCorners.all(step);
-  final held = ComicThemeData.shapeLimits.clampCorners(
-    asked,
-    base: mine,
-    look: 'Comic',
-  );
+  final held = asked.over(mine);
   if (held == mine) return fallback;
   final scale = t.shapeScheme.corners;
+  if (scale.style != RawCornerStyle.round ||
+      [
+        held.topStart,
+        held.topEnd,
+        held.bottomStart,
+        held.bottomEnd,
+      ].contains(RawCorner.full)) {
+    return scale.borderOf(held);
+  }
   Radius at(RawCorner? corner) {
     final r = scale.radius(corner ?? step);
     return r <= 0 || !r.isFinite ? Radius.zero : Radius.circular(r);
@@ -53,6 +60,25 @@ OutlinedBorder comicPartShape(
       bottomEnd: at(held.bottomEnd),
     ),
   );
+}
+
+/// [own] with [radius] on its corners, in its own corner style: a style's `borderRadius` on a part's outline.
+OutlinedBorder comicRadiusShape(
+  OutlinedBorder own,
+  BorderRadiusGeometry radius,
+) => switch (own) {
+  RoundedRectangleBorder() => own.copyWith(borderRadius: radius),
+  _ =>
+    (RawCornerBorder.maybeFrom(own) ?? RawCornerBorder(side: own.side))
+        .copyWith(borderRadius: radius, full: false),
+};
+
+/// [look]'s outline over [own]: its shape as given, else [own] with its `borderRadius`, else [own].
+OutlinedBorder comicShapeOr(RawStyleOf look, OutlinedBorder own) {
+  final given = look.shape;
+  if (given != null) return given;
+  final radius = look.borderRadius;
+  return radius == null ? own : comicRadiusShape(own, radius);
 }
 
 /// [shape] with its start and end corners placed for [direction], the page's: for a part drawn in a box that reads

@@ -23,17 +23,17 @@ Widget _list(_Kind kind, List<FocusNode> nodes) {
       builder: (context) => ComicListTile(
         isFirst: i == 0,
         focusNode: nodes[i],
-        title: _titles[i],
-        subtitle: 'Susanna Clarke',
-        trailing: const ComicTag('Done'),
+        title: Text(_titles[i]),
+        subtitle: const Text('Susanna Clarke'),
+        trailing: const ComicTag(Text('Done')),
         onPressed: () => Navigator.of(context).push(
           PageRouteBuilder<void>(
             pageBuilder: (context, _, _) => Scaffold(
               body: Center(
                 child: ComicButton(
-                  'Save',
                   autofocus: true,
                   onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Save'),
                 ),
               ),
             ),
@@ -46,7 +46,7 @@ Widget _list(_Kind kind, List<FocusNode> nodes) {
             endActions: [
               RawSwipeAction(
                 label: 'Remove',
-                destructive: true,
+                isDestructiveAction: true,
                 onPressed: () {},
               ),
             ],

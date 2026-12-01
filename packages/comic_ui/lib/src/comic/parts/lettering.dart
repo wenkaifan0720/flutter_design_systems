@@ -105,10 +105,10 @@ Map<int, (int, int)> _byRune(List<(int, int, String)> table) => {
 final RegExp _rightToLeft = RegExp('[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
 
 /// Letters drawn on a face of their own (an avatar's), which keeps its own fill
-/// where a filled ground around it rescopes the theme's inks: [wanted] when it
-/// reads 4.5:1 on [ground], else whichever of [inks] reads best there.
+/// where a filled ground around it rescopes the theme's inks: of [wanted] and
+/// [inks], the one that reads best on [ground], unless [wanted] stands on that
+/// one's side of the ground (nearer it than the ground), when [wanted] stays.
 Color comicInkOn(Color ground, Color wanted, Iterable<Color> inks) {
-  if (RawPalette.contrastRatio(wanted, ground) >= 4.5) return wanted;
   var best = wanted;
   for (final ink in inks) {
     if (RawPalette.contrastRatio(ink, ground) >
@@ -116,7 +116,10 @@ Color comicInkOn(Color ground, Color wanted, Iterable<Color> inks) {
       best = ink;
     }
   }
-  return best;
+  return RawPalette.contrastRatio(wanted, best) <
+          RawPalette.contrastRatio(wanted, ground)
+      ? wanted
+      : best;
 }
 
 /// Supplies the solid colour painted behind each line of display lettering.

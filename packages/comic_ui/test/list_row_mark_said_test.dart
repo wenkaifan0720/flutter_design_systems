@@ -71,16 +71,16 @@ void main() {
           children: [
             ComicListTile(
               isFirst: true,
-              title: 'Piranesi',
-              subtitle: 'Susanna Clarke',
+              title: const Text('Piranesi'),
+              subtitle: const Text('Susanna Clarke'),
               leading: _heart,
-              trailing: const ComicTag('Done'),
+              trailing: const ComicTag(Text('Done')),
               onPressed: () {},
             ),
             ComicListTile(
-              title: 'Stoner',
-              subtitle: 'John Williams',
-              trailing: const ComicTag('To read'),
+              title: const Text('Stoner'),
+              subtitle: const Text('John Williams'),
+              trailing: const ComicTag(Text('To read')),
               onPressed: () {},
             ),
           ],
@@ -107,8 +107,8 @@ void main() {
         await _pump(
           tester,
           ComicListTile(
-            title: 'Piranesi',
-            subtitle: 'Susanna Clarke',
+            title: const Text('Piranesi'),
+            subtitle: const Text('Susanna Clarke'),
             leading: _heart,
             trailing: const _Shelved(),
             onPressed: () {},
@@ -131,14 +131,14 @@ void main() {
       await _pump(
         tester,
         ComicListTile(
-          title: 'Piranesi',
-          subtitle: 'Susanna Clarke',
+          title: const Text('Piranesi'),
+          subtitle: const Text('Susanna Clarke'),
           leading: _heart,
           onPressed: () {},
           action: ComicButton(
-            'Lend',
             size: ComicButtonSize.small,
             onPressed: () {},
+            child: const Text('Lend'),
           ),
         ),
         width: width,
@@ -161,17 +161,17 @@ void main() {
           children: [
             ComicListTile(
               isFirst: true,
-              title: 'Piranesi',
-              subtitle: 'Susanna Clarke',
+              title: const Text('Piranesi'),
+              subtitle: const Text('Susanna Clarke'),
               leading: const Visibility.maintain(child: _heart),
-              trailing: const ComicTag('Done'),
+              trailing: const ComicTag(Text('Done')),
               onPressed: () {},
             ),
             ComicListTile(
-              title: 'Stoner',
-              subtitle: 'John Williams',
+              title: const Text('Stoner'),
+              subtitle: const Text('John Williams'),
               leading: const Visibility.maintain(visible: false, child: _heart),
-              trailing: const ComicTag('To read'),
+              trailing: const ComicTag(Text('To read')),
               onPressed: () {},
             ),
           ],
@@ -195,8 +195,8 @@ void main() {
       await _pump(
         tester,
         const ComicListTile(
-          title: 'Piranesi',
-          subtitle: 'Susanna Clarke',
+          title: Text('Piranesi'),
+          subtitle: Text('Susanna Clarke'),
           leading: _heart,
         ),
         width: width,
@@ -212,10 +212,10 @@ void main() {
       await _pump(
         tester,
         ComicListTile(
-          title: 'Piranesi',
-          subtitle: 'Susanna Clarke',
+          title: const Text('Piranesi'),
+          subtitle: const Text('Susanna Clarke'),
           leading: const Icon(ComicGlyphs.heart),
-          trailing: const ComicTag('Done'),
+          trailing: const ComicTag(Text('Done')),
           onPressed: () {},
         ),
         width: width,

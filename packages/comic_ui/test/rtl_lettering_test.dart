@@ -28,9 +28,9 @@ void main() {
                 theme = ComicTheme.of(context);
                 return Column(
                   children: [
-                    const ComicAppBar(title: 'اليوم'),
-                    ComicButton('إيقاف', onPressed: () {}),
-                    ComicButton('Stop', onPressed: () {}),
+                    const ComicAppBar(title: Text('اليوم')),
+                    ComicButton(onPressed: () {}, child: const Text('إيقاف')),
+                    ComicButton(onPressed: () {}, child: const Text('Stop')),
                   ],
                 );
               },
@@ -39,17 +39,17 @@ void main() {
         ),
       );
       final latin = _styleOf(tester, (t) => t.toUpperCase() == 'STOP');
-      expect(latin.fontFamily, endsWith(theme.typeface.display));
+      expect(latin.fontFamily, endsWith(theme.typeface.display.family!));
       for (final word in ['اليوم', 'إيقاف']) {
         final arabic = _styleOf(tester, (t) => _arabic(t) && t.contains(word));
         expect(
           arabic.fontFamily,
-          endsWith(theme.typeface.text),
+          endsWith(theme.typeface.text.family!),
           reason: '"$word" in the text face',
         );
         expect(
           (arabic.fontFamilyFallback ?? const []).where(
-            (f) => f.endsWith(theme.typeface.display),
+            (f) => f.endsWith(theme.typeface.display.family!),
           ),
           isEmpty,
           reason: '"$word" never falls to the lettering face',

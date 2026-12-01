@@ -1389,7 +1389,7 @@ double comicWidestWord(
 /// object instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
 ///
 /// ```dart
-/// ComicBeside(object: ComicPerson(initials: 'AB'), child: ComicKvRow('Issue', '12', isFirst: true))
+/// ComicBeside(object: ComicPerson(initials: 'AB'), child: ComicKvRow(Text('Issue'), Text('12'), isFirst: true))
 /// ```
 class ComicBeside extends MultiChildRenderObjectWidget {
   /// Creates a [ComicBeside].

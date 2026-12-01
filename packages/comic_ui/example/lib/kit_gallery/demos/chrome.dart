@@ -27,7 +27,7 @@ Widget kitChromeDemo(Brightness brightness) => kitScreen(
 );
 
 Widget kitSpecimenTopBar() => Builder(
-  builder: (context) => ComicAppBar(title: kitSay(context, 'A page')),
+  builder: (context) => ComicAppBar(title: Text(kitSay(context, 'A page'))),
 );
 
 Widget kitSpecimenTabBar() => kitState(
@@ -58,12 +58,12 @@ Widget kitSpecimenAppShell() => kitState(
           onPressed: () => kitFeedback(context, kitSay(context, 'New')),
         ),
         body: ComicScaffold(
-          topBar: ComicAppBar(title: kitTabs(context)[value].label),
+          topBar: ComicAppBar(title: Text(kitTabs(context)[value].label)),
           body: ComicPanel(
-            caption: kitSay(context, 'A panel'),
+            caption: Text(kitSay(context, 'A panel')),
             child: ComicKvRow(
-              kitSay(context, 'A label'),
-              kitSay(context, 'A value'),
+              Text(kitSay(context, 'A label')),
+              Text(kitSay(context, 'A value')),
               isFirst: true,
             ),
           ),
@@ -101,16 +101,16 @@ Widget kitSpecimenPictureCard() => Builder(
       ComicPictureCard(
         slotId: 'kit-picture',
         image: ComicArtBand(leading: ComicMark(ComicMarks.mug)),
-        title: kitSay(context, 'A piece'),
-        subtitle: kitSay(context, 'A kind'),
-        figure: '42',
+        title: Text(kitSay(context, 'A piece')),
+        subtitle: Text(kitSay(context, 'A kind')),
+        figure: Text('42'),
       ),
       ComicPictureCard(
         slotId: 'kit-picture-2',
         image: ComicArtBand(ground: 4, leading: ComicMark(ComicMarks.peak)),
-        title: kitSay(context, 'Another'),
-        subtitle: kitSay(context, 'A kind'),
-        figure: '38',
+        title: Text(kitSay(context, 'Another')),
+        subtitle: Text(kitSay(context, 'A kind')),
+        figure: Text('38'),
       ),
     ],
   ),
@@ -122,8 +122,8 @@ Widget kitSpecimenLoadingState() =>
 Widget kitSpecimenErrorState() => Builder(
   builder: (context) => Builder(
     builder: (context) => ComicErrorState(
-      title: kitSay(context, 'That did not load'),
-      message: kitSay(context, 'Check the line and try again.'),
+      title: Text(kitSay(context, 'That did not load')),
+      message: Text(kitSay(context, 'Check the line and try again.')),
       onRetry: () => kitFeedback(context, kitSay(context, 'Trying again.')),
     ),
   ),
@@ -131,14 +131,14 @@ Widget kitSpecimenErrorState() => Builder(
 
 Widget kitSpecimenScreen() => Builder(
   builder: (context) => ComicScaffold(
-    topBar: ComicAppBar(title: 'A page'),
+    topBar: ComicAppBar(title: Text('A page')),
     body: ComicSections(
       children: [
         ComicPanel(
-          caption: kitSay(context, 'A panel'),
+          caption: Text(kitSay(context, 'A panel')),
           child: ComicKvRow(
-            kitSay(context, 'A label'),
-            kitSay(context, 'A value'),
+            Text(kitSay(context, 'A label')),
+            Text(kitSay(context, 'A value')),
             isFirst: true,
           ),
         ),

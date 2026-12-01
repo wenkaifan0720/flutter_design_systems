@@ -1,6 +1,7 @@
 // A focused part that cannot lift off its row pops inside it.
 import 'package:flutter/widgets.dart';
 
+import '../ink.dart' show ComicFocusForm;
 import '../theme.dart' show ComicTheme;
 
 /// Marks [child] as a row standing edge to edge with its neighbours (a tree's row, a swipe row's plate): a focus pop
@@ -26,9 +27,11 @@ const double comicFocusLift = 2;
 /// the field's. It keeps its height: the face's print stands under the face.
 Widget comicListOnLiftedField(BuildContext field, Widget list) {
   if (ComicPopInside.of(field)) return list;
-  final end = Directionality.maybeOf(field) == TextDirection.rtl ? -1.0 : 1.0;
+  final t = ComicTheme.of(field);
+  if (t.focusForm == ComicFocusForm.ring) return list;
+  final direction = Directionality.maybeOf(field) ?? TextDirection.ltr;
   return Transform.translate(
-    offset: Offset(-end * comicFocusLift * ComicTheme.of(field).depth, 0),
+    offset: Offset(-t.print.step(comicFocusLift * t.depth, direction).dx, 0),
     child: list,
   );
 }

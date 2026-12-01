@@ -9,7 +9,7 @@ void _none() {}
 
 Widget _page(Widget footer) => ComicScaffold(
   maxWidth: 640,
-  topBar: const ComicAppBar(title: 'New book'),
+  topBar: const ComicAppBar(title: Text('New book')),
   body: const ComicColumn(children: [ComicTextField(labelText: 'Title')]),
   footer: footer,
 );
@@ -59,13 +59,16 @@ Future<void> _pump(
 
 void main() {
   final footers = <String, Widget>{
-    'a lone act': const ComicButton.filled('Save', onPressed: _none),
+    'a lone act': const ComicButton.filled(
+      onPressed: _none,
+      child: Text('Save'),
+    ),
     'a row of buttons': const Row(
       mainAxisAlignment: MainAxisAlignment.end,
       spacing: ComicSpace.close,
       children: [
-        ComicButton('Cancel', onPressed: _none),
-        ComicButton.filled('Save', onPressed: _none),
+        ComicButton(onPressed: _none, child: Text('Cancel')),
+        ComicButton.filled(onPressed: _none, child: Text('Save')),
       ],
     ),
   };

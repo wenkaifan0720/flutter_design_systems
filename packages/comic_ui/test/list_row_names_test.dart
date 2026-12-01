@@ -38,10 +38,10 @@ void main() {
         await _pump(
           tester,
           ComicListTile(
-            title: 'Piranesi',
-            subtitle: 'Susanna Clarke',
+            title: const Text('Piranesi'),
+            subtitle: const Text('Susanna Clarke'),
             leading: const ComicPerson(initials: 'PI', size: 28),
-            trailing: const ComicTag('Done'),
+            trailing: const ComicTag(Text('Done')),
             onPressed: () {},
           ),
           width: width,
@@ -63,8 +63,8 @@ void main() {
         await _pump(
           tester,
           ComicListTile(
-            title: 'Piranesi',
-            subtitle: 'Susanna Clarke',
+            title: const Text('Piranesi'),
+            subtitle: const Text('Susanna Clarke'),
             trailing: ComicIconButton(
               const Icon(ComicGlyphs.more),
               semanticLabel: 'Actions for Piranesi',
@@ -100,16 +100,20 @@ void main() {
           tester,
           ComicListSection(
             children: [
-              ComicListTile(title: 'First', onPressed: () {}, isFirst: true),
               ComicListTile(
-                title: 'Bring the tent',
-                subtitle: 'Sat 09:00',
+                title: const Text('First'),
+                onPressed: () {},
+                isFirst: true,
+              ),
+              ComicListTile(
+                title: const Text('Bring the tent'),
+                subtitle: const Text('Sat 09:00'),
                 onPressed: () {},
                 action: ComicButton(
-                  'Open',
                   key: action,
                   size: ComicButtonSize.small,
                   onPressed: () {},
+                  child: const Text('Open'),
                 ),
               ),
             ],

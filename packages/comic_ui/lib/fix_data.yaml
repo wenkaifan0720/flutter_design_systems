@@ -17,16 +17,6 @@ transforms:
     date: 2026-11-14
     element:
       uris: ['comic_ui.dart']
-      constructor: 'app'
-      inClass: 'ComicTypeface'
-    changes:
-      - kind: 'removeParameter'
-        name: 'scale'
-
-  - title: "Remove 'scale'"
-    date: 2026-11-14
-    element:
-      uris: ['comic_ui.dart']
       method: 'copyWith'
       inClass: 'ComicTypeface'
     changes:
@@ -2172,22 +2162,748 @@ transforms:
       - kind: 'rename'
         newName: 'semanticLabel'
 
-  - title: "Remove 'shapes'"
-    date: 2026-11-26
+  - title: "Rename to 'filledButtonStyle'"
+    date: 2026-11-30
     element:
       uris: ['comic_ui.dart']
-      method: 'copyWith'
-      inClass: 'ComicThemeData'
+      field: 'actButton'
+      inClass: 'ComicComponentThemes'
     changes:
-      - kind: 'removeParameter'
-        name: 'shapes'
+      - kind: 'rename'
+        newName: 'filledButtonStyle'
 
-  - title: "Remove 'motion'"
-    date: 2026-11-26
+  - title: "Rename to 'filledButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'actButton'
+        newName: 'filledButtonStyle'
+
+  - title: "Rename to 'filledButtonStyle'"
+    date: 2026-11-30
     element:
       uris: ['comic_ui.dart']
       method: 'copyWith'
-      inClass: 'ComicThemeData'
+      inClass: 'ComicComponentThemes'
     changes:
-      - kind: 'removeParameter'
-        name: 'motion'
+      - kind: 'renameParameter'
+        oldName: 'actButton'
+        newName: 'filledButtonStyle'
+
+  - title: "Rename to 'buttonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'lineButton'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'buttonStyle'
+
+  - title: "Rename to 'buttonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lineButton'
+        newName: 'buttonStyle'
+
+  - title: "Rename to 'buttonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'lineButton'
+        newName: 'buttonStyle'
+
+  - title: "Rename to 'textButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'quietButton'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'textButtonStyle'
+
+  - title: "Rename to 'textButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'quietButton'
+        newName: 'textButtonStyle'
+
+  - title: "Rename to 'textButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'quietButton'
+        newName: 'textButtonStyle'
+
+  - title: "Rename to 'iconButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'iconButton'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'iconButtonStyle'
+
+  - title: "Rename to 'iconButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'iconButton'
+        newName: 'iconButtonStyle'
+
+  - title: "Rename to 'iconButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'iconButton'
+        newName: 'iconButtonStyle'
+
+  - title: "Rename to 'checkboxStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'checkbox'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'checkboxStyle'
+
+  - title: "Rename to 'checkboxStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'checkbox'
+        newName: 'checkboxStyle'
+
+  - title: "Rename to 'checkboxStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'checkbox'
+        newName: 'checkboxStyle'
+
+  - title: "Rename to 'radioStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'radio'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'radioStyle'
+
+  - title: "Rename to 'radioStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'radio'
+        newName: 'radioStyle'
+
+  - title: "Rename to 'radioStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'radio'
+        newName: 'radioStyle'
+
+  - title: "Rename to 'switchStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'switchTheme'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'switchStyle'
+
+  - title: "Rename to 'switchStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'switchTheme'
+        newName: 'switchStyle'
+
+  - title: "Rename to 'switchStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'switchTheme'
+        newName: 'switchStyle'
+
+  - title: "Rename to 'textFieldStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'textField'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'textFieldStyle'
+
+  - title: "Rename to 'textFieldStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'textField'
+        newName: 'textFieldStyle'
+
+  - title: "Rename to 'textFieldStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'textField'
+        newName: 'textFieldStyle'
+
+  - title: "Rename to 'chipStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'chip'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'chipStyle'
+
+  - title: "Rename to 'chipStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'chip'
+        newName: 'chipStyle'
+
+  - title: "Rename to 'chipStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'chip'
+        newName: 'chipStyle'
+
+  - title: "Rename to 'sliderStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'slider'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'sliderStyle'
+
+  - title: "Rename to 'sliderStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'slider'
+        newName: 'sliderStyle'
+
+  - title: "Rename to 'sliderStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'slider'
+        newName: 'sliderStyle'
+
+  - title: "Rename to 'segmentedButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'segmentedButton'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'segmentedButtonStyle'
+
+  - title: "Rename to 'segmentedButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'segmentedButton'
+        newName: 'segmentedButtonStyle'
+
+  - title: "Rename to 'segmentedButtonStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'segmentedButton'
+        newName: 'segmentedButtonStyle'
+
+  - title: "Rename to 'cardStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'card'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'cardStyle'
+
+  - title: "Rename to 'cardStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'card'
+        newName: 'cardStyle'
+
+  - title: "Rename to 'cardStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'card'
+        newName: 'cardStyle'
+
+  - title: "Rename to 'dialogStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'dialog'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'dialogStyle'
+
+  - title: "Rename to 'dialogStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'dialog'
+        newName: 'dialogStyle'
+
+  - title: "Rename to 'dialogStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'dialog'
+        newName: 'dialogStyle'
+
+  - title: "Rename to 'sheetStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'sheet'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'sheetStyle'
+
+  - title: "Rename to 'sheetStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'sheet'
+        newName: 'sheetStyle'
+
+  - title: "Rename to 'sheetStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'sheet'
+        newName: 'sheetStyle'
+
+  - title: "Rename to 'menuStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'menu'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'menuStyle'
+
+  - title: "Rename to 'menuStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'menu'
+        newName: 'menuStyle'
+
+  - title: "Rename to 'menuStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'menu'
+        newName: 'menuStyle'
+
+  - title: "Rename to 'snackBarStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'snackBar'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'snackBarStyle'
+
+  - title: "Rename to 'snackBarStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'snackBar'
+        newName: 'snackBarStyle'
+
+  - title: "Rename to 'snackBarStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'snackBar'
+        newName: 'snackBarStyle'
+
+  - title: "Rename to 'tooltipStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'tooltip'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'tooltipStyle'
+
+  - title: "Rename to 'tooltipStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tooltip'
+        newName: 'tooltipStyle'
+
+  - title: "Rename to 'tooltipStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'tooltip'
+        newName: 'tooltipStyle'
+
+  - title: "Rename to 'badgeStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'badge'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'badgeStyle'
+
+  - title: "Rename to 'badgeStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'badge'
+        newName: 'badgeStyle'
+
+  - title: "Rename to 'badgeStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'badge'
+        newName: 'badgeStyle'
+
+  - title: "Rename to 'avatarStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'avatar'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'avatarStyle'
+
+  - title: "Rename to 'avatarStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'avatar'
+        newName: 'avatarStyle'
+
+  - title: "Rename to 'avatarStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'avatar'
+        newName: 'avatarStyle'
+
+  - title: "Rename to 'optionStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'option'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'optionStyle'
+
+  - title: "Rename to 'optionStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'option'
+        newName: 'optionStyle'
+
+  - title: "Rename to 'optionStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'option'
+        newName: 'optionStyle'
+
+  - title: "Rename to 'stepperStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'stepper'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'stepperStyle'
+
+  - title: "Rename to 'stepperStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepper'
+        newName: 'stepperStyle'
+
+  - title: "Rename to 'stepperStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'stepper'
+        newName: 'stepperStyle'
+
+  - title: "Rename to 'datePickerStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'datePicker'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'datePickerStyle'
+
+  - title: "Rename to 'datePickerStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'datePicker'
+        newName: 'datePickerStyle'
+
+  - title: "Rename to 'datePickerStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'datePicker'
+        newName: 'datePickerStyle'
+
+  - title: "Rename to 'timePickerStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'timePicker'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'rename'
+        newName: 'timePickerStyle'
+
+  - title: "Rename to 'timePickerStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      constructor: ''
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'timePicker'
+        newName: 'timePickerStyle'
+
+  - title: "Rename to 'timePickerStyle'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      method: 'copyWith'
+      inClass: 'ComicComponentThemes'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'timePicker'
+        newName: 'timePickerStyle'
+
+  - title: "Rename to 'none'"
+    date: 2026-11-30
+    element:
+      uris: ['comic_ui.dart']
+      field: 'still'
+      inClass: 'ComicMotion'
+    changes:
+      - kind: 'rename'
+        newName: 'none'

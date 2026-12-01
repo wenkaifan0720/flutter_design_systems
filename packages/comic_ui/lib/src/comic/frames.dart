@@ -16,6 +16,7 @@ import 'styled.dart';
 import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
+import 'parts/content.dart';
 import 'parts/glyph_slot.dart';
 
 /// Who a filled label belongs to: [narrator] is the narrator and today, [fact] a fact in full contour, [currentUser] is
@@ -53,7 +54,7 @@ enum ComicSpeaker {
 /// open sides. [free] stands it alone with all four edges, to lay over art. [tight] is the size for a small panel.
 ///
 /// ```dart
-/// ComicCaption('Meanwhile, by the lake', icon: Icon(ComicGlyphs.mapPin))
+/// ComicCaption(Text('Meanwhile, by the lake'), icon: Icon(ComicGlyphs.mapPin))
 /// ```
 class ComicCaption extends StatelessWidget {
   /// Creates a [ComicCaption].
@@ -73,10 +74,13 @@ class ComicCaption extends StatelessWidget {
   final double? wordsAt;
 
   /// Surface appearance above the badge theme.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `textStyle` and `iconSize`.
   final ComicStyle? style;
 
   /// The words displayed in this composition.
-  final String words;
+  final Widget words;
 
   /// The optional glyph beside the words.
   final Widget? icon;
@@ -93,7 +97,11 @@ class ComicCaption extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final (fill, letters) = comicToneInks(tone, t.colors);
-    final look = comicStyleOf([style, t.badgeTheme], const {});
+    final look = comicStyleOf([
+      style,
+      t.components.captionStyle,
+      t.components.badgeStyle,
+    ], const {});
     final line = comicRim(t, look, t.colors.nightLine);
     final size = tight ? 11.0 : 12.0;
     return Align(
@@ -155,15 +163,14 @@ class ComicCaption extends StatelessWidget {
                   ComicGlyphSlot(
                     icon!,
                     size: look.iconSize ?? 15,
-                    color: look.foreground ?? letters,
+                    color: look.iconColor ?? look.foreground ?? letters,
                   ),
                   const SizedBox(width: ComicSpace.close),
                 ],
                 Flexible(
-                  child: Text(
-                    words.toUpperCase(),
-                    style:
-                        look.textStyle ??
+                  child: comicText(
+                    words,
+                    look.textStyle ??
                         t.type.text(
                           size,
                           free ? 1.3 : 1.2,
@@ -171,6 +178,7 @@ class ComicCaption extends StatelessWidget {
                           color: look.foreground ?? letters,
                           tracking: free ? .05 : .06,
                         ),
+                    transform: _upper,
                   ),
                 ),
               ],
@@ -187,7 +195,7 @@ class ComicCaption extends StatelessWidget {
     properties
       ..add(DoubleProperty('wordsAt', wordsAt, defaultValue: null))
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(StringProperty('words', words))
+      ..add(DiagnosticsProperty<Widget>('words', words))
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(
         EnumProperty<ComicSpeaker>(
@@ -309,7 +317,7 @@ EdgeInsets comicPanelInset(ComicThemeData t) => t.desk
 /// art that runs to the contour. [compact] asks a star inside for its short form on a phone.
 ///
 /// ```dart
-/// ComicPanel(caption: 'Coming up', captionIcon: Icon(ComicGlyphs.calendar), child: ComicListTile(isFirst: true, title: 'Fri 4 Dec'))
+/// ComicPanel(caption: Text('Coming up'), captionIcon: Icon(ComicGlyphs.calendar), child: ComicListTile(isFirst: true, title: Text('Fri 4 Dec')))
 /// ```
 class ComicPanel extends StatelessWidget {
   /// Creates a [ComicPanel].
@@ -333,13 +341,16 @@ class ComicPanel extends StatelessWidget {
   });
 
   /// Per-state frame and content style, above cardTheme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// Content placed inside this widget.
   final Widget? child;
 
   /// The optional narration caption.
-  final String? caption;
+  final Widget? caption;
 
   /// An optional glyph beside the narration caption.
   final Widget? captionIcon;
@@ -382,7 +393,8 @@ class ComicPanel extends StatelessWidget {
     final t = ComicTheme.of(context),
         look = comicStyleOf([
           style,
-          ComicTheme.of(context).cardTheme,
+          ComicTheme.of(context).components.panelStyle,
+          ComicTheme.of(context).components.cardStyle,
         ], const {});
     if (onPressed == null) {
       final face = _build(context, {
@@ -398,10 +410,11 @@ class ComicPanel extends StatelessWidget {
             );
     }
     return ComicPressable(
+      look: look,
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: semanticLabel ?? caption,
+      semanticLabel: semanticLabel ?? comicWordsOf(caption),
       selected: selected,
       outline: comicPartShapes(t, look, RawCorner.medium),
       overlay: look.overlay,
@@ -412,10 +425,18 @@ class ComicPanel extends StatelessWidget {
   Widget _build(BuildContext context, Set<WidgetState> states) {
     final t = ComicTheme.of(context);
     final c = t.colors;
-    final look = comicStyleOf([style, t.cardTheme], states),
+    final look = comicStyleOf([
+          style,
+          t.components.panelStyle,
+          t.components.cardStyle,
+        ], states),
         rim = comicRim(
           t,
-          comicStyleOf([style, t.cardTheme], states),
+          comicStyleOf([
+            style,
+            t.components.panelStyle,
+            t.components.cardStyle,
+          ], states),
           c.nightLine,
           3,
         );
@@ -430,7 +451,7 @@ class ComicPanel extends StatelessWidget {
         ? child
         // The panel's words hold one keyline at its inset; the caption is the frame's corner tag, outside it.
         : RawKeylineRegion(
-            label: caption ?? 'Panel',
+            label: comicWordsOf(caption) ?? 'Panel',
             child: Padding(
               padding: inset.add(
                 EdgeInsetsDirectional.only(start: slantStart, end: slantEnd),
@@ -551,7 +572,7 @@ class ComicPanel extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(StringProperty('caption', caption, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
       ..add(
         DiagnosticsProperty<Widget>(
           'captionIcon',
@@ -845,6 +866,9 @@ class ComicWell extends StatelessWidget {
   });
 
   /// Per-state surface appearance above the card theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// Content placed inside this widget.
@@ -858,7 +882,7 @@ class ComicWell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
-    final look = comicStyleOf([style, t.cardTheme], const {});
+    final look = comicStyleOf([style, t.components.cardStyle], const {});
     final rim = comicRim(t, look, c.nightLine);
     Widget inside = lamp
         ? ComicLetteringScope(c.onCaption, child: child)
@@ -944,3 +968,5 @@ bool comicCompactHere(BuildContext context) =>
     !ComicTheme.of(context).desk &&
     (context.dependOnInheritedWidgetOfExactType<ComicCompactScope>()?.on ??
         false);
+
+String _upper(String words) => words.toUpperCase();

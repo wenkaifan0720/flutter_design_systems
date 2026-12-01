@@ -4,6 +4,9 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
+import 'parts/style_guard.dart';
+
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/widgets.dart';
@@ -11,7 +14,6 @@ import 'package:flutter/services.dart';
 
 import 'chrome.dart';
 import 'nav.dart';
-import 'glyphs.dart';
 import 'parts/track.dart';
 import 'localizations.dart';
 import 'press.dart';
@@ -19,6 +21,11 @@ import 'theme.dart';
 import 'parts/cap_label.dart';
 import 'parts/nav_faces.dart';
 import 'knobs.dart' show ComicSpace;
+
+import 'parts/content.dart';
+import 'parts/glyph.dart';
+
+import 'parts/corners.dart';
 
 /// A permanent side navigation panel for a wide layout, [width] wide, beside the page in a `Row`.
 ///
@@ -29,6 +36,7 @@ class ComicNavigationDrawer extends StatelessWidget {
   /// Creates a drawer.
   const ComicNavigationDrawer({
     super.key,
+    this.style,
     required this.destinations,
     this.selectedIndex = 0,
     this.onDestinationSelected,
@@ -37,6 +45,12 @@ class ComicNavigationDrawer extends StatelessWidget {
     this.semanticLabel,
     this.width = 304,
   });
+
+  /// This navigation drawer's style, over [ComicComponentThemes.navigationDrawerStyle]: fill (the drawer), side or edge (its end rule), padding.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `padding`, `mouseCursor` and
+  /// `tapTargetSize`.
+  final ComicStyle? style;
 
   /// How wide it stands where its parent leaves the width open, beside the page in a `Row`; a parent that bounds the
   /// width (a sheet, a sized column) sets it instead. It fills the height it is given.
@@ -62,21 +76,32 @@ class ComicNavigationDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      style,
+      t.components.navigationDrawerStyle,
+    ], const {});
     return Semantics(
       label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
       child: LimitedBox(
         maxWidth: width,
         child: ComicStateDecoration(
           decoration: BoxDecoration(
-            color: t.colors.card,
+            color: look.fill ?? t.colors.card,
             // The app bar's rule, so the two meet as one line at the corner.
             border: BorderDirectional(
-              end: BorderSide(color: t.colors.nightLine, width: t.rim(3)),
+              end:
+                  look.side ??
+                  BorderSide(
+                    color: look.edge ?? t.colors.nightLine,
+                    width: t.rim(3),
+                  ),
             ),
           ),
           child: SingleChildScrollView(
             child: Padding(
-              padding: const EdgeInsets.all(ComicSpace.near),
+              padding:
+                  look.padding(Directionality.of(context)) ??
+                  const EdgeInsets.all(ComicSpace.near),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -102,6 +127,7 @@ class ComicNavigationDrawer extends StatelessWidget {
                             container: true,
                             role: SemanticsRole.listItem,
                             child: ComicPressable(
+                              look: look,
                               key: destinations[i].key,
                               semanticLabel: destinations[i].label,
                               selected: i == selectedIndex,
@@ -137,6 +163,7 @@ class ComicNavigationDrawer extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicNavItem>('destinations', destinations))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(
@@ -161,12 +188,23 @@ class ComicNavigationDrawer extends StatelessWidget {
 class ComicTabBar extends StatefulWidget {
   /// Creates a tab bar, distinct from the app's destination navigation.
   const ComicTabBar({
+    this.tabWidgets,
     super.key,
+    this.style,
     required this.tabs,
     this.selectedIndex = 0,
     this.onTap,
     this.semanticLabel,
   });
+
+  /// The tabs as widgets, one for each of [tabs], drawn in their place: a [Text] is lettered as the string is; any other widget is laid out as given. The strings stay what a screen reader reads and what sizes a tab.
+  final List<Widget>? tabWidgets;
+
+  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its rim), shape, foreground and textStyle (the tabs' words).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
+  /// and `textStyle`.
+  final ComicStyle? style;
 
   /// Tab labels in reading order.
   final List<String> tabs;
@@ -186,7 +224,11 @@ class ComicTabBar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<String>('tabs', tabs))
+      ..add(
+        IterableProperty<Widget>('tabWidgets', tabWidgets, defaultValue: null),
+      )
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onTap', onTap))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -284,10 +326,17 @@ class _ComicTabBarState extends State<ComicTabBar>
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
+    final look = comicStyleOf([
+      widget.style,
+      t.components.tabBarStyle,
+    ], const {});
+    final thumbInk = look.at({WidgetState.selected}).fill ?? c.caption;
     // The segmented control's trough at the control corner: a tab heads the panel under it and shares its corner.
     // One rim, tabs of one width side by side with no dividers, the chosen tab a thumb that slides.
-    final rim = BorderSide(color: c.nightLine, width: t.rim(2.5));
-    final outer = t.shapes.small;
+    final rim =
+        look.side ??
+        BorderSide(color: look.edge ?? c.nightLine, width: t.rim(2.5));
+    final outer = comicShapeOr(look, t.shapes.small);
     final inner = ComicTrack.cellShape(outer, rim);
     final height = ComicTrack.fieldHeight(context);
     // On a phone, across the width it is given, tabs of one width; from 600 up each tab keeps to its words, as a tab
@@ -299,7 +348,7 @@ class _ComicTabBarState extends State<ComicTabBar>
     var widest = 0.0;
     for (final tab in widget.tabs) {
       final words = TextPainter(
-        text: TextSpan(text: tab, style: t.type.title),
+        text: TextSpan(text: tab, style: t.type.title.merge(look.textStyle)),
         textDirection: Directionality.of(context),
         maxLines: 1,
         textScaler: scaler,
@@ -324,8 +373,8 @@ class _ComicTabBarState extends State<ComicTabBar>
           child: ComicTrough(
             shape: outer,
             rim: rim,
-            fill: c.dark ? c.card : c.control,
-            thumb: c.caption,
+            fill: look.fill ?? (c.dark ? c.card : c.control),
+            thumb: thumbInk,
             clip: scrolls,
             child: RawTabBar(
               controller: _controller!,
@@ -351,16 +400,20 @@ class _ComicTabBarState extends State<ComicTabBar>
                         horizontal: ComicSpace.gap,
                       ),
                       child: ComicCapLabel(
-                        child: Text(
-                          tab.label,
+                        child: comicText(
+                          widget.tabWidgets?[at.index] ?? Text(tab.label),
+                          t.type.title
+                              .merge(look.textStyle)
+                              .copyWith(
+                                color:
+                                    look.foreground ??
+                                    (at.selection > .5
+                                        ? c.onCaption
+                                        : c.dark
+                                        ? c.text
+                                        : c.onPaper),
+                              ),
                           maxLines: 1,
-                          style: t.type.title.copyWith(
-                            color: at.selection > .5
-                                ? c.onCaption
-                                : c.dark
-                                ? c.text
-                                : c.onPaper,
-                          ),
                         ),
                       ),
                     ),
@@ -372,7 +425,7 @@ class _ComicTabBarState extends State<ComicTabBar>
               indicatorBuilder: (context, thumb) => CustomPaint(
                 painter: _Thumb(
                   inner,
-                  c.caption,
+                  thumbInk,
                   EdgeInsets.symmetric(
                     horizontal: ComicTrack.inset,
                     vertical: ComicTrack.inset + rim.width,
@@ -400,11 +453,17 @@ class ComicPageDots extends StatelessWidget {
   /// Creates page indicators.
   const ComicPageDots({
     super.key,
+    this.style,
     required this.pageCount,
     required this.selectedIndex,
     required this.semanticLabel,
     this.onPageChanged,
   }) : assert(pageCount >= 0);
+
+  /// This page dots's style, over [ComicComponentThemes.paginationStyle]: fill (a dot; at selected, the current one), side or edge (their rims).
+  ///
+  /// Reads only `fill`, `edge` and `side`.
+  final ComicStyle? style;
 
   /// Number of pages.
   final int pageCount;
@@ -425,18 +484,20 @@ class ComicPageDots extends StatelessWidget {
     const round = 18.0;
     double across(int i) => i == selectedIndex ? 32 : round;
     // A round mark's antialiased rim leaves fewer whole pixels of ink than a square's: the rim is 3 px, so the
-    // marks still stand 3:1 from the ground by their ink, not only by their fill.
+    // marks still stand apart from the ground by their ink, not only by their fill.
+    final look = comicStyleOf([style, t.components.paginationStyle], const {});
+    final current = look.at({WidgetState.selected});
     Widget mark(int i) => Container(
       width: across(i),
       height: 18,
       decoration: ShapeDecoration(
         color: i == selectedIndex
-            ? c.caption
-            : c.dark
-            ? c.card
-            : c.control,
+            ? current.fill ?? c.caption
+            : look.fill ?? (c.dark ? c.card : c.control),
         shape: t.shapes.full.copyWith(
-          side: BorderSide(color: c.nightLine, width: t.rim(3)),
+          side:
+              look.side ??
+              BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
         ),
       ),
     );
@@ -485,6 +546,7 @@ class ComicPageDots extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IntProperty('pageCount', pageCount))
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(StringProperty('semanticLabel', semanticLabel))
@@ -671,12 +733,13 @@ class _ChoosingDotsState extends State<_ChoosingDots> {
 /// Progress along a finite sequence; display only, not a row of buttons.
 ///
 /// ```dart
-/// ComicStepProgress(count: 3, currentStep: 1, name: 'Your order')
+/// ComicStepProgress(count: 3, currentStep: 1, name: Text('Your order'))
 /// ```
 class ComicStepProgress extends StatelessWidget {
   /// Creates step progress.
   const ComicStepProgress({
     super.key,
+    this.style,
     required this.count,
     required this.currentStep,
     required this.name,
@@ -685,6 +748,12 @@ class ComicStepProgress extends StatelessWidget {
        assert(currentStep >= 0),
        assert(currentStep < count);
 
+  /// This step progress's style, over [ComicComponentThemes.stepProgressStyle]: fill (a step; at selected, the steps done), foreground and textStyle (the name), side or edge, shape and padding (each step).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `padding` and `textStyle`.
+  final ComicStyle? style;
+
   /// Total steps.
   final int count;
 
@@ -692,17 +761,22 @@ class ComicStepProgress extends StatelessWidget {
   final int currentStep;
 
   /// The sequence's name.
-  final String name;
+  final Widget name;
 
   /// An optional description of the current step.
-  final String? phase;
+  final Widget? phase;
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      style,
+      t.components.stepProgressStyle,
+    ], const {});
+    final done = look.at({WidgetState.selected});
     return Semantics(
-      label: name,
+      label: comicWordsOf(name),
       value: [
-        ?phase,
+        ?comicWordsOf(phase),
         RawWidgetsLocalizations.of(context)
             .positionLabel(currentStep + 1, count),
       ].join(RawWidgetsLocalizations.of(context).listSeparator),
@@ -710,7 +784,12 @@ class ComicStepProgress extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ExcludeSemantics(child: Text(phase ?? name, style: t.type.title)),
+          ExcludeSemantics(
+            child: comicText(
+              phase ?? name,
+              comicWordsStyle(t.type.title, look),
+            ),
+          ),
           const SizedBox(height: ComicSpace.close),
           ExcludeSemantics(
             child: Wrap(
@@ -719,18 +798,23 @@ class ComicStepProgress extends StatelessWidget {
               children: [
                 for (var i = 0; i < count; i++)
                   Container(
-                    padding: const EdgeInsets.all(ComicSpace.close),
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.all(ComicSpace.close),
                     decoration: ShapeDecoration(
                       color: i <= currentStep
-                          ? t.colors.caption
-                          : t.colors.dark
-                          ? t.colors.card
-                          : t.colors.control,
-                      shape: t.shapes.small.copyWith(
-                        side: BorderSide(
-                          color: t.colors.nightLine,
-                          width: t.rim(2),
-                        ),
+                          ? done.fill ?? t.colors.caption
+                          : look.fill ??
+                                (t.colors.dark
+                                    ? t.colors.card
+                                    : t.colors.control),
+                      shape: (comicShapeOr(look, t.shapes.small)).copyWith(
+                        side:
+                            look.side ??
+                            BorderSide(
+                              color: look.edge ?? t.colors.nightLine,
+                              width: t.rim(2),
+                            ),
                       ),
                     ),
                     child: ComicCapLabel(
@@ -758,10 +842,11 @@ class ComicStepProgress extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IntProperty('count', count))
       ..add(IntProperty('currentStep', currentStep))
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('phase', phase, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('name', name))
+      ..add(DiagnosticsProperty<Widget>('phase', phase, defaultValue: null));
   }
 }
 
@@ -776,6 +861,7 @@ class ComicNavigationRail extends StatelessWidget {
   /// Creates a rail. The host chooses when the window is wide enough.
   const ComicNavigationRail({
     super.key,
+    this.style,
     required this.destinations,
     this.selectedIndex = 0,
     this.onDestinationSelected,
@@ -783,6 +869,12 @@ class ComicNavigationRail extends StatelessWidget {
     this.trailing,
     this.semanticLabel,
   });
+
+  /// This navigation rail's style, over [ComicComponentThemes.navigationRailStyle]: fill (the rail), side or edge (its end rule), padding.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `padding`, `mouseCursor` and
+  /// `tapTargetSize`.
+  final ComicStyle? style;
 
   /// Destinations in reading order.
   final List<ComicNavItem> destinations;
@@ -805,11 +897,16 @@ class ComicNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([
+      style,
+      t.components.navigationRailStyle,
+    ], const {});
     final c = t.colors;
     Widget destination(int i) {
       final on = i == selectedIndex;
       final item = destinations[i];
       return ComicPressable(
+        look: look,
         key: item.key,
         semanticLabel: item.label,
         value: item.badgeLabel,
@@ -830,16 +927,20 @@ class ComicNavigationRail extends StatelessWidget {
       explicitChildNodes: true,
       child: ComicStateDecoration(
         decoration: BoxDecoration(
-          color: c.card,
+          color: look.fill ?? c.card,
           // The app bar's rule, as the drawer's edge.
           border: BorderDirectional(
-            end: BorderSide(color: c.nightLine, width: t.rim(3)),
+            end:
+                look.side ??
+                BorderSide(color: look.edge ?? c.nightLine, width: t.rim(3)),
           ),
         ),
         child: SizedBox(
           width: 88,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(vertical: ComicSpace.near),
+            padding:
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: ComicSpace.near),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -864,6 +965,7 @@ class ComicNavigationRail extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicNavItem>('destinations', destinations))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(
@@ -880,7 +982,10 @@ class ComicNavigationRail extends StatelessWidget {
 @immutable
 class ComicCrumb {
   /// Creates a crumb.
-  const ComicCrumb(this.label, {this.onPressed});
+  const ComicCrumb(this.label, {this.labelWidget, this.onPressed});
+
+  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  final Widget? labelWidget;
 
   /// The page's name.
   final String label;
@@ -896,7 +1001,17 @@ class ComicCrumb {
 /// ```
 class ComicBreadcrumb extends StatelessWidget {
   /// Creates a trail.
-  const ComicBreadcrumb(this.items, {super.key, this.semanticLabel});
+  const ComicBreadcrumb(
+    this.items, {
+    super.key,
+    this.style,
+    this.semanticLabel,
+  });
+
+  /// This breadcrumb's style, over [ComicComponentThemes.breadcrumbStyle]: foreground and textStyle (the steps; links keep the group ink).
+  ///
+  /// Reads only `foreground`, `textStyle`, `mouseCursor` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// The steps, the root first and the current page last.
   final List<ComicCrumb> items;
@@ -907,9 +1022,11 @@ class ComicBreadcrumb extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.breadcrumbStyle], const {});
     final c = t.colors;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final words = t.type.text(14, 1.3, weight: FontWeight.w700);
+    final words = t.type
+        .text(14, 1.3, weight: FontWeight.w700)
+        .merge(look.textStyle);
     // A step's room either side of its words; the first step's words start on the trail's keyline, its room after them.
     const side = EdgeInsets.symmetric(horizontal: ComicSpace.close);
     const lead = EdgeInsetsDirectional.only(end: ComicSpace.close);
@@ -920,40 +1037,39 @@ class ComicBreadcrumb extends StatelessWidget {
             // The current page is said as such; an inert ancestor is plain words.
             selected: i == items.length - 1 ? true : null,
             child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: ComicTapTarget.targetOf(context),
-              ),
+              constraints: BoxConstraints(minHeight: comicTargetOf(context)),
               child: Padding(
                 padding: i == 0 ? lead : side,
                 child: Center(
                   widthFactor: 1,
-                  child: Text(
-                    items[i].label,
-                    style: words.copyWith(color: c.text),
+                  child: comicText(
+                    items[i].labelWidget ?? Text(items[i].label),
+                    words.copyWith(color: look.foreground ?? c.text),
                   ),
                 ),
               ),
             ),
           )
         : ComicPressable(
+            look: look,
             link: true,
             semanticLabel: items[i].label,
             outline: WidgetStatePropertyAll(t.shapes.small),
             onPressed: items[i].onPressed,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minHeight: ComicTapTarget.targetOf(context),
+                minHeight: comicTargetOf(context),
                 // The first step's words stand on the keyline; its room after them keeps it at the floor.
-                minWidth: i == 0 ? ComicTapTarget.targetOf(context) : 0,
+                minWidth: i == 0 ? comicTargetOf(context) : 0,
               ),
               child: Padding(
                 padding: i == 0 ? lead : side,
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: 1,
-                  child: Text(
-                    items[i].label,
-                    style: words.copyWith(
+                  child: comicText(
+                    items[i].labelWidget ?? Text(items[i].label),
+                    words.copyWith(
                       color: c.shadeText,
                       decoration: TextDecoration.underline,
                       decorationColor: c.shadeText,
@@ -982,8 +1098,8 @@ class ComicBreadcrumb extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ExcludeSemantics(
-                    child: Icon(
-                      rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight,
+                    child: ComicGlyph(
+                      RawGlyph.chevronEnd,
                       size: 16,
                       color: c.textSecondary,
                     ),
@@ -1000,6 +1116,7 @@ class ComicBreadcrumb extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IterableProperty<ComicCrumb>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
@@ -1016,6 +1133,7 @@ class ComicPagination extends StatelessWidget {
   /// Creates a pager.
   const ComicPagination({
     super.key,
+    this.style,
     required this.pageCount,
     required this.page,
     this.onPageChanged,
@@ -1023,6 +1141,12 @@ class ComicPagination extends StatelessWidget {
     this.semanticLabel,
   }) : assert(pageCount >= 1),
        assert(page >= 0 && page < pageCount);
+
+  /// This pagination's style, over [ComicComponentThemes.paginationStyle]: fill (the steps), foreground (their numbers), side or edge (their rims), shape.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `mouseCursor` and `tapTargetSize`.
+  final ComicStyle? style;
 
   /// How many pages there are.
   final int pageCount;
@@ -1042,22 +1166,25 @@ class ComicPagination extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
+    final look = comicStyleOf([style, t.components.paginationStyle], const {});
     final c = t.colors;
     final words = ComicLocalizations.of(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     // The tabs' trough: the arrows and the numbers are cells of one width in it, with no dividers, and the current
     // page is the thumb, moved in by the rim and 2 px from the trough's outline.
-    final rim = BorderSide(color: c.nightLine, width: t.rim(2.5));
-    final outer = t.shapes.small;
+    final rim =
+        look.side ??
+        BorderSide(color: look.edge ?? c.nightLine, width: t.rim(2.5));
+    final outer = comicShapeOr(look, t.shapes.small);
     final inner = ComicTrack.cellShape(outer, rim);
-    final ink = c.dark ? c.text : c.onPaper;
-    final target = ComicTapTarget.targetOf(context);
+    final ink = look.foreground ?? (c.dark ? c.text : c.onPaper);
+    final target = comicTargetOf(context);
     Widget cell({
       required String label,
       required VoidCallback? onPressed,
       required Widget child,
       bool on = false,
     }) => ComicPressable(
+      look: look,
       semanticLabel: label,
       selected: on ? true : null,
       wash: false,
@@ -1068,7 +1195,7 @@ class ComicPagination extends StatelessWidget {
         states: states,
         shape: inner,
         padding: const EdgeInsets.symmetric(horizontal: ComicSpace.tight),
-        // Every cell is at least the floor wide (ComicTapTarget.targetOf).
+        // Every cell is at least the floor wide (comicTargetOf).
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: target - 2 * ComicTrack.inset - 8,
@@ -1109,8 +1236,8 @@ class ComicPagination extends StatelessWidget {
           onPageChanged == null || (back ? page == 0 : page == pageCount - 1)
           ? null
           : () => onPageChanged!(page + (back ? -1 : 1)),
-      child: Icon(
-        back == !rtl ? ComicGlyphs.chevronLeft : ComicGlyphs.chevronRight,
+      child: ComicGlyph(
+        back ? RawGlyph.chevronStart : RawGlyph.chevronEnd,
         size: 20,
         color: ink,
       ),
@@ -1162,7 +1289,7 @@ class ComicPagination extends StatelessWidget {
               child: ComicTrack(
                 shape: outer,
                 rim: rim,
-                fill: c.dark ? c.card : c.control,
+                fill: look.fill ?? (c.dark ? c.card : c.control),
                 thumb: c.caption,
                 lit: lit,
                 cellWidth: target,
@@ -1174,7 +1301,7 @@ class ComicPagination extends StatelessWidget {
           return ComicTrack(
             shape: outer,
             rim: rim,
-            fill: c.dark ? c.card : c.control,
+            fill: look.fill ?? (c.dark ? c.card : c.control),
             equal: false,
             grow: const {1},
             cells: [
@@ -1208,6 +1335,7 @@ class ComicPagination extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(IntProperty('pageCount', pageCount))
       ..add(IntProperty('page', page))
       ..add(

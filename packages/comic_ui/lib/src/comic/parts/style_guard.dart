@@ -1,36 +1,51 @@
-// Comic's first law, flat opaque inks, checked where a part reads its style: a fill or an overlay part way see-through
-// asserts in debug builds (a guard, not a clamp: a caller's colour is drawn as given in a release build).
+// Where a part reads its style: its own `style:` over its part theme, resolved for its states. Every colour is drawn
+// as given: Comic's own inks are flat and opaque, an app's may be anything.
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Whether [color] is a flat ink: opaque, or wholly clear (which stands for none).
-bool comicFlatInk(Color? color) =>
-    color == null || color.a == 0 || color.a == 1;
+/// Resolves [layers] (the part's `style:` first, then its part theme) for [states].
+RawStyleOf comicStyleOf(List<RawStyle?> layers, Set<WidgetState> states) =>
+    RawStyleOf(layers, states);
 
-/// Resolves [layers] for [states] and checks that fills and overlays are opaque in debug mode.
-RawStyleOf comicStyleOf(List<RawStyle?> layers, Set<WidgetState> states) {
-  final look = RawStyleOf(layers, states);
-  assert(
-    comicFlatInk(look.fill),
-    "Comic's first law is flat opaque inks, nothing see-through: a part's fill resolved to ${look.fill}. Give an "
-    'opaque ink; a lighter tone is a screen of Ben-Day dots (ComicBenDay).',
+/// [base] with [look]'s text style over it and its foreground as the colour, where it gives them.
+TextStyle comicWordsStyle(TextStyle base, RawStyleOf look) =>
+    base.merge(look.textStyle).copyWith(color: look.foreground);
+
+/// The box a part's face takes: at least [least] (the style's `minimumSize` where it gives one, else the part's own),
+/// at most the style's `maximumSize`, and its `fixedSize` on each finite side, within those.
+BoxConstraints comicSizeBox(RawStyleOf look, Size least) {
+  final most = look.maximumSize ?? Size.infinite;
+  final fixed = look.fixedSize;
+  var minWidth = least.width, minHeight = least.height;
+  var maxWidth = math.max(minWidth, most.width);
+  var maxHeight = math.max(minHeight, most.height);
+  if (fixed != null && fixed.width.isFinite) {
+    minWidth = maxWidth = fixed.width.clamp(minWidth, maxWidth);
+  }
+  if (fixed != null && fixed.height.isFinite) {
+    minHeight = maxHeight = fixed.height.clamp(minHeight, maxHeight);
+  }
+  return BoxConstraints(
+    minWidth: minWidth,
+    minHeight: minHeight,
+    maxWidth: maxWidth,
+    maxHeight: maxHeight,
   );
-  assert(() {
-    for (final more in const [
-      <WidgetState>{},
-      {WidgetState.hovered},
-      {WidgetState.pressed},
-      {WidgetState.focused},
-    ]) {
-      final overlay = look.overlay?.resolve({...states, ...more});
-      if (!comicFlatInk(overlay)) {
-        throw FlutterError(
-          "Comic's first law is flat opaque inks, nothing see-through: a part's overlay resolved to $overlay at "
-          '${{...states, ...more}}. Give an opaque ink, or none.',
-        );
-      }
-    }
-    return true;
-  }());
-  return look;
+}
+
+/// [side] when it is a finite length (a style's `fixedSize` side), else null.
+double? comicFixedSide(double? side) =>
+    side != null && side.isFinite ? side : null;
+
+/// [shape] with [look]'s rim on it, where it gives one.
+OutlinedBorder comicShapeWith(OutlinedBorder shape, RawStyleOf look) {
+  final side = look.side;
+  final edge = look.edge;
+  if (side != null) return shape.copyWith(side: side);
+  if (edge != null) {
+    return shape.copyWith(side: shape.side.copyWith(color: edge));
+  }
+  return shape;
 }

@@ -20,7 +20,10 @@ void main() {
           data: ComicThemeData.offset(),
           child: ComicScaffold(
             body: Center(
-              child: ComicButton.filled('Read on', onPressed: () => pressed++),
+              child: ComicButton.filled(
+                onPressed: () => pressed++,
+                child: const Text('Read on'),
+              ),
             ),
           ),
         ),
@@ -65,20 +68,22 @@ void main() {
                       onChanged: (v) => setState(() => copy = v ?? false),
                     ),
                     ComicButton.filled(
-                      'Send',
                       onPressed: () => showComicDialog<void>(
                         context,
                         builder: (context) => ComicDialog(
-                          title: 'Send the letter?',
-                          message: 'It goes out with the next issue.',
+                          title: const Text('Send the letter?'),
+                          message: const Text(
+                            'It goes out with the next issue.',
+                          ),
                           actions: [
                             ComicButton.filled(
-                              'Send it',
                               onPressed: () => Navigator.of(context).pop(),
+                              child: const Text('Send it'),
                             ),
                           ],
                         ),
                       ),
+                      child: const Text('Send'),
                     ),
                   ],
                 ),

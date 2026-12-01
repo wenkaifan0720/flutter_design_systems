@@ -9,7 +9,6 @@ import 'package:flutter/widgets.dart';
 
 import '../component_themes.dart';
 import '../controls.dart';
-import '../glyphs.dart';
 import '../layout.dart';
 import '../raised.dart';
 import '../rows.dart';
@@ -18,13 +17,15 @@ import '../theme.dart';
 import '../parts/style_guard.dart';
 import '../parts/lettering.dart' show comicDisplayFor;
 import '../knobs.dart' show ComicSpace;
+import '../parts/content.dart';
 import '../parts/corners.dart';
+import '../parts/glyph.dart';
 
 /// Raises [builder]'s [ComicSheet] from the screen's side: the end edge unless [edge] says otherwise. A tap on the
 /// scrim or a drag toward the edge closes it. Completes with what the sheet popped.
 ///
 /// ```dart
-/// showComicSheet<void>(context, builder: (_) => const ComicSheet(title: 'Filters', child: Text('Only unread')))
+/// showComicSheet<void>(context, builder: (_) => const ComicSheet(title: Text('Filters'), child: Text('Only unread')))
 /// ```
 Future<T?> showComicSheet<T>(
   BuildContext context, {
@@ -60,7 +61,7 @@ Future<T?> showComicSheet<T>(
 /// It stands clear of the screen's edges so every corner of the shape family shows.
 ///
 /// ```dart
-/// ComicSheet(title: 'Filters', child: Text('Only unread'))
+/// ComicSheet(title: Text('Filters'), child: Text('Only unread'))
 /// ```
 class ComicSheet extends StatelessWidget {
   /// Creates a side sheet's face.
@@ -76,7 +77,7 @@ class ComicSheet extends StatelessWidget {
   });
 
   /// The sheet's name, read as the route's name.
-  final String? title;
+  final Widget? title;
 
   /// What the sheet says; it scrolls past the screen.
   final Widget child;
@@ -94,12 +95,14 @@ class ComicSheet extends StatelessWidget {
   final bool showClose;
 
   /// Appearance above the component theme.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([style, t.sheetTheme], const {});
+    final look = comicStyleOf([style, t.components.sheetStyle], const {});
     final rim = comicRim(t, look, t.colors.nightLine, 3);
     final shape = (comicPartShape(
       t,
@@ -141,10 +144,10 @@ class ComicSheet extends StatelessWidget {
                                 : Semantics(
                                     header: true,
                                     namesRoute: true,
-                                    child: Text(
+                                    child: comicText(
                                       title!,
-                                      style: comicDisplayFor(
-                                        title!,
+                                      comicDisplayFor(
+                                        (comicWordsOf(title) ?? ''),
                                         t.type.panel,
                                       ),
                                     ),
@@ -152,7 +155,7 @@ class ComicSheet extends StatelessWidget {
                           ),
                           if (onClose != null || showClose)
                             ComicIconButton(
-                              const Icon(ComicGlyphs.close),
+                              const ComicGlyph(RawGlyph.close),
                               semanticLabel:
                                   closeLabel ??
                                   RawWidgetsLocalizations.of(context)
@@ -200,7 +203,7 @@ class ComicSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClose', onClose))
       ..add(StringProperty('closeLabel', closeLabel, defaultValue: null))
       ..add(
@@ -221,8 +224,9 @@ Widget _panel(
   RawPopoverInfo info,
   double width,
   EdgeInsetsGeometry padding,
-  Widget child,
-) => ScaleTransition(
+  Widget child, {
+  ComicStyle? style,
+}) => ScaleTransition(
   // A short pop from its top, opaque from the first frame: nothing fades (law 6).
   scale: Tween<double>(begin: .92, end: 1).animate(info.animation),
   alignment: Alignment.topCenter,
@@ -231,9 +235,22 @@ Widget _panel(
       maxHeight: info.maxSize.height,
       maxWidth: math.min(width, info.maxSize.width),
     ),
-    child: ComicRaisedFrame(
-      padding: padding,
-      child: SingleChildScrollView(child: child),
+    child: Builder(
+      builder: (context) {
+        final layered = ComicStyle.layered([
+          style,
+          ComicTheme.of(context).components.popoverStyle,
+        ]);
+        return ComicRaisedFrame(
+          style: layered,
+          padding:
+              comicStyleOf([
+                layered,
+              ], const {}).padding(Directionality.of(context)) ??
+              padding,
+          child: SingleChildScrollView(child: child),
+        );
+      },
     ),
   ),
 );
@@ -243,12 +260,13 @@ Widget _panel(
 /// dialog.
 ///
 /// ```dart
-/// ComicPopover(anchorBuilder: (context, a) => ComicButton('Filter', onPressed: a.toggle), builder: (context, close) => Text('Only unread'))
+/// ComicPopover(anchorBuilder: (context, a) => ComicButton(onPressed: a.toggle, child: Text('Filter')), builder: (context, close) => Text('Only unread'))
 /// ```
 class ComicPopover extends StatelessWidget {
   /// Creates a [ComicPopover].
   const ComicPopover({
     super.key,
+    this.style,
     required this.anchorBuilder,
     required this.builder,
     this.side = RawPopoverSide.below,
@@ -258,6 +276,12 @@ class ComicPopover extends StatelessWidget {
     this.controller,
     this.onOpenChanged,
   });
+
+  /// This popover's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
+  final ComicStyle? style;
 
   /// Draws what opens it: call the anchor's `toggle` when pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor)
@@ -302,6 +326,7 @@ class ComicPopover extends StatelessWidget {
       width,
       const EdgeInsets.all(ComicSpace.gap),
       builder(context, info.close),
+      style: style,
     ),
   );
 
@@ -309,6 +334,7 @@ class ComicPopover extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(
         ObjectFlagProperty<
           Widget Function(BuildContext context, VoidCallback close)
@@ -350,12 +376,13 @@ class ComicPopover extends StatelessWidget {
 /// about a name, without a press. What it says must also be reachable some other way; touch gets it on a long press.
 ///
 /// ```dart
-/// ComicHoverCard(card: Text('Inker, issue 12 on'), child: ComicLink('Ada', onPressed: open))
+/// ComicHoverCard(card: Text('Inker, issue 12 on'), child: ComicLink(Text('Ada'), onPressed: open))
 /// ```
 class ComicHoverCard extends StatelessWidget {
   /// Creates a [ComicHoverCard].
   const ComicHoverCard({
     super.key,
+    this.style,
     required this.child,
     required this.card,
     this.side = RawPopoverSide.below,
@@ -363,6 +390,12 @@ class ComicHoverCard extends StatelessWidget {
     this.width = 280,
     this.semanticLabel,
   });
+
+  /// This hover card's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `textStyle`.
+  final ComicStyle? style;
 
   /// What the pointer rests on.
   final Widget child;
@@ -395,14 +428,20 @@ class ComicHoverCard extends StatelessWidget {
       matchAnchorWidth: false,
     ),
     anchorBuilder: (context, anchor) => child,
-    overlayBuilder: (context, info) =>
-        _panel(info, width, const EdgeInsets.all(ComicSpace.gap), card),
+    overlayBuilder: (context, info) => _panel(
+      info,
+      width,
+      const EdgeInsets.all(ComicSpace.gap),
+      card,
+      style: style,
+    ),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
       ..add(
         EnumProperty<RawPopoverSide>(
           'side',

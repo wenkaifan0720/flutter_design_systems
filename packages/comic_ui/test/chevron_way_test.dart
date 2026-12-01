@@ -139,7 +139,9 @@ void main() {
       testWidgets('a disclosure, shut and open', (tester) async {
         await _app(
           tester,
-          _page(const ComicDisclosure(title: 'Pantry', child: Text('Jars'))),
+          _page(
+            const ComicDisclosure(title: Text('Pantry'), child: Text('Jars')),
+          ),
           direction: dir,
         );
         final shut = await _wayBy(
@@ -162,7 +164,9 @@ void main() {
           tester,
           _page(
             ComicListSection(
-              children: [ComicListTile(title: 'Settings', onPressed: () {})],
+              children: [
+                ComicListTile(title: const Text('Settings'), onPressed: () {}),
+              ],
             ),
           ),
           direction: dir,

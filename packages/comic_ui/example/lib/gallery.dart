@@ -231,7 +231,7 @@ class GalleryCustom {
           : comicShapeScheme,
       density: density,
       typeface: ComicTypeface.look.copyWith(
-        display: oneFace ? 'ShantellSans' : null,
+        display: oneFace ? ComicTypeface.shantellSans : null,
       ),
     );
   }
@@ -404,7 +404,7 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
         );
     final night = _brightness == Brightness.dark;
     final bar = ComicAppBar(
-      title: kitSay(context, livePages[at].title),
+      title: Text(kitSay(context, livePages[at].title)),
       leading: wide
           ? null
           : ComicIconButton(
@@ -678,7 +678,7 @@ class _Labelled extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ExcludeSemantics(child: ComicLabel(text)),
+      ExcludeSemantics(child: ComicLabel(Text(text))),
       const SizedBox(height: 4),
       child,
     ],
