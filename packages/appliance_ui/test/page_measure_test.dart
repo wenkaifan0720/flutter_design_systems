@@ -18,7 +18,7 @@ Future<void> _show(WidgetTester tester, {bool fullBleed = false}) async {
         maxWidth: 640,
         fullBleed: fullBleed,
         topBar: ApplianceAppBar(
-          title: 'Orders',
+          title: const Text('Orders'),
           actions: [
             ApplianceIconButton(
               icon: const Icon(LucideIcons.search),
@@ -28,7 +28,10 @@ Future<void> _show(WidgetTester tester, {bool fullBleed = false}) async {
           ],
         ),
         body: const SizedBox(height: 200, child: Placeholder()),
-        footer: ApplianceButton('Check out', onPressed: () {}),
+        footer: ApplianceButton(
+          onPressed: () {},
+          child: const Text('Check out'),
+        ),
       ),
     ),
   );

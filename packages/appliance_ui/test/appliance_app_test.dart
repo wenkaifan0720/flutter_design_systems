@@ -12,33 +12,33 @@ class _Books extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ApplianceScreen(
-    topBar: const ApplianceAppBar(title: 'Books'),
+    topBar: const ApplianceAppBar(title: Text('Books')),
     body: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ApplianceButton(
-          'Open',
           onPressed: () => Navigator.of(context).pushNamed('/book'),
+          child: const Text('Open'),
         ),
         ApplianceButton(
-          'Remove',
           onPressed: () => showApplianceDialog<void>(
             context: context,
             builder: (context) => ApplianceDialog(
-              title: 'Remove it?',
+              title: const Text('Remove it?'),
               content: const Text('It leaves the shelf.'),
               actions: [
                 ApplianceButton(
-                  'Keep',
                   onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Keep'),
                 ),
               ],
             ),
           ),
+          child: const Text('Remove'),
         ),
         ApplianceButton(
-          'Save',
           onPressed: () => showApplianceToast(context, 'Saved'),
+          child: const Text('Save'),
         ),
         ApplianceTextField(labelText: 'Title', onChanged: (_) {}),
       ],
@@ -53,7 +53,7 @@ Widget _app({Brightness? brightness, Locale? locale}) => ApplianceApp(
   routes: {
     '/': (_) => const _Books(),
     '/book': (_) => const ApplianceScreen(
-      topBar: ApplianceAppBar(title: 'Stoner'),
+      topBar: ApplianceAppBar(title: Text('Stoner')),
       body: Text('John Williams'),
     ),
   },

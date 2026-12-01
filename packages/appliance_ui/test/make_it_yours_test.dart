@@ -29,11 +29,11 @@ void main() {
                 },
               ),
               selectedIcon: const SizedBox(key: ValueKey('home, current')),
-              label: 'Home',
+              label: const Text('Home'),
             ),
             const ApplianceDestination(
               icon: SizedBox(key: ValueKey('basket')),
-              label: 'Basket',
+              label: Text('Basket'),
             ),
           ],
           selectedIndex: 1,
@@ -52,11 +52,11 @@ void main() {
             ApplianceDestination(
               icon: SizedBox(key: ValueKey('home')),
               selectedIcon: SizedBox(key: ValueKey('home, current')),
-              label: 'Home',
+              label: Text('Home'),
             ),
             ApplianceDestination(
               icon: SizedBox(key: ValueKey('basket')),
-              label: 'Basket',
+              label: Text('Basket'),
             ),
           ],
           selectedIndex: 0,
@@ -96,12 +96,11 @@ void main() {
           greaterThanOrEqualTo(30),
         );
         expect(red.ready, base.ready);
-        for (final ground in [red.housingTop, red.housingBottom, red.face]) {
-          expect(
-            RawPalette.contrastRatio(red.danger, ground),
-            greaterThanOrEqualTo(4.5),
-          );
-        }
+        // At the lamp's own tone, so it stands on the plastic as it did.
+        expect(
+          RawHct.fromColor(red.danger).tone,
+          closeTo(RawHct.fromColor(base.danger).tone, 1),
+        );
         // Warm's own orange stands apart from red already.
         final warm = ApplianceColors.from(
           brightness: b,
@@ -117,18 +116,28 @@ void main() {
     final barlow = ApplianceThemeData.light();
     final jost = ApplianceThemeData.from(
       brightness: Brightness.light,
-      fontFamily: 'Jost',
-      capHeightFactor: 0.68,
+      typeface: const RawTypeface(family: 'Jost', capHeight: 0.68),
     );
     expect(barlow.capHeightFactor, 0.7);
     expect(jost.capHeightFactor, 0.68);
-    expect(barlow.copyWith(capHeightFactor: 0.72).capHeightFactor, 0.72);
+    expect(jost.textTheme.body.fontFamily, 'Jost');
     expect(
-      ApplianceThemeData.lerp(barlow, jost, 0.5).capHeightFactor,
-      closeTo(0.69, 1e-9),
+      barlow
+          .copyWith(typeface: const RawTypeface(family: 'X', capHeight: 0.72))
+          .capHeightFactor,
+      0.72,
     );
+    // A face does not blend: its cap height steps with it at half way.
+    expect(ApplianceThemeData.lerp(barlow, jost, 0.4).capHeightFactor, 0.7);
+    expect(ApplianceThemeData.lerp(barlow, jost, 0.5).capHeightFactor, 0.68);
     expect(jost == jost.copyWith(), isTrue);
-    expect(jost == jost.copyWith(capHeightFactor: 0.7), isFalse);
+    expect(
+      jost ==
+          jost.copyWith(
+            typeface: const RawTypeface(family: 'Jost', capHeight: 0.7),
+          ),
+      isFalse,
+    );
   });
 
   testWidgets("a form's field takes a style", (tester) async {

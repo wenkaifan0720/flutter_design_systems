@@ -10,9 +10,15 @@ import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _places = [
-  ApplianceDestination(icon: Icon(LucideIcons.listChecks), label: 'Lists'),
-  ApplianceDestination(icon: Icon(LucideIcons.plus), label: 'Add'),
-  ApplianceDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.listChecks),
+    label: Text('Lists'),
+  ),
+  ApplianceDestination(icon: Icon(LucideIcons.plus), label: Text('Add')),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.settings),
+    label: Text('Settings'),
+  ),
 ];
 
 class _Shell extends StatefulWidget {
@@ -33,25 +39,25 @@ class _ShellState extends State<_Shell> {
     header: const Text('Larder'),
     branches: [
       (context) => ApplianceScreen(
-        topBar: const ApplianceAppBar(title: 'Lists'),
+        topBar: const ApplianceAppBar(title: Text('Lists')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ApplianceButton(
-              'Open',
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => const ApplianceScreen(
-                    topBar: ApplianceAppBar(title: 'Weekly shop'),
+                    topBar: ApplianceAppBar(title: Text('Weekly shop')),
                     body: Text('Detail body'),
                   ),
                 ),
               ),
+              child: const Text('Open'),
             ),
             Builder(
               builder: (context) => ApplianceButton(
-                'Toast',
                 onPressed: () => showApplianceToast(context, 'Saved'),
+                child: const Text('Toast'),
               ),
             ),
           ],

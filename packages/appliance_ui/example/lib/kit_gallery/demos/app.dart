@@ -26,12 +26,11 @@ class _Frame extends StatelessWidget {
           style: t.body,
         ),
         ApplianceButton(
-          'Push a page',
           onPressed: () => Navigator.of(context).push(
             AppliancePageRoute<void>(
               builder: (context) => ApplianceScreen(
                 topBar: ApplianceAppBar(
-                  title: 'Pushed',
+                  title: const Text('Pushed'),
                   onBack: () => Navigator.of(context).pop(),
                 ),
                 body: AppliancePanel(
@@ -40,6 +39,7 @@ class _Frame extends StatelessWidget {
               ),
             ),
           ),
+          child: const Text('Push a page'),
         ),
       ],
     );
@@ -68,18 +68,18 @@ class _Framed extends StatelessWidget {
               child: AppliancePreview(
                 brightness: night ? Brightness.dark : Brightness.light,
                 tabs: const [
-                  ApplianceTab(LucideIcons.house, 'Home'),
-                  ApplianceTab(LucideIcons.store, 'Shop'),
-                  ApplianceTab(LucideIcons.package, 'Orders'),
+                  ApplianceTab(LucideIcons.house, Text('Home')),
+                  ApplianceTab(LucideIcons.store, Text('Shop')),
+                  ApplianceTab(LucideIcons.package, Text('Orders')),
                 ],
                 action: ApplianceShellAction(
                   icon: const Icon(LucideIcons.plus),
-                  label: 'New list',
+                  label: const Text('New list'),
                   accent: true,
                   onPressed: (_) {},
                 ),
                 child: ApplianceScreen(
-                  topBar: const ApplianceAppBar(title: 'Home'),
+                  topBar: const ApplianceAppBar(title: Text('Home')),
                   body: AppliancePanel(
                     child: Text(
                       'A place with the key strip under it.',
@@ -111,7 +111,7 @@ class _PagesState extends State<_Pages> {
   Widget _page(String title, List<Widget> children) => Builder(
     builder: (context) => ApplianceScreen(
       topBar: ApplianceAppBar(
-        title: title,
+        title: Text(title),
         leading: ApplianceAppBar.autoLeading(context),
       ),
       body: Column(
@@ -149,8 +149,8 @@ class _PagesState extends State<_Pages> {
                       ApplianceListGroup(
                         children: [
                           ApplianceListTile(
-                            title: 'Order 2041',
-                            subtitle: 'On its way',
+                            title: const Text('Order 2041'),
+                            subtitle: const Text('On its way'),
                             showChevron: true,
                             onTap: () => setState(() => _open = 'order'),
                           ),
@@ -158,8 +158,8 @@ class _PagesState extends State<_Pages> {
                       ),
                       const SizedBox(height: ApplianceSpacing.large),
                       ApplianceButton(
-                        'Filter',
                         onPressed: () => setState(() => _open = 'filter'),
+                        child: const Text('Filter'),
                       ),
                     ]),
                   ),
@@ -177,8 +177,8 @@ class _PagesState extends State<_Pages> {
                       child: _page('Filter', const [
                         ApplianceListGroup(
                           children: [
-                            ApplianceListTile(title: 'Kitchen'),
-                            ApplianceListTile(title: 'Laundry'),
+                            ApplianceListTile(title: Text('Kitchen')),
+                            ApplianceListTile(title: Text('Laundry')),
                           ],
                         ),
                       ]),

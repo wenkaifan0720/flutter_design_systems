@@ -135,7 +135,7 @@ class _PickersState extends State<_Pickers> {
             children: [
               for (final f in const ['In stock', 'On offer', 'Electric'])
                 ApplianceChip(
-                  f,
+                  Text(f),
                   selected: _filters.contains(f),
                   onSelected: (on) =>
                       setState(() => on ? _filters.add(f) : _filters.remove(f)),
@@ -146,10 +146,10 @@ class _PickersState extends State<_Pickers> {
             children: [
               for (final p in _picked)
                 ApplianceChip(
-                  p,
+                  Text(p),
                   onDeleted: () => setState(() => _picked.remove(p)),
                 ),
-              const ApplianceChip('Shown only'),
+              const ApplianceChip(Text('Shown only')),
             ],
           ),
         ],
@@ -201,9 +201,9 @@ class _PickersState extends State<_Pickers> {
         note: 'A tray lights while a file is over it; a colour in its window.',
         children: [
           ApplianceDropZone(
-            label: 'Drop a photo of the receipt',
+            label: const Text('Drop a photo of the receipt'),
             buttonLabel: 'Choose a file',
-            hint: 'PNG or JPG, up to 10 MB',
+            hint: const Text('PNG or JPG, up to 10 MB'),
             icon: const Icon(LucideIcons.imageUp),
             active: _over,
             onPressed: () => setState(() => _over = !_over),

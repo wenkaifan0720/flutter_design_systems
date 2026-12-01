@@ -21,7 +21,7 @@ Widget _app(Widget home, {ApplianceThemeData? light}) => MaterialApp(
 
 Widget _bar() => ApplianceScreen(
   topBar: ApplianceAppBar(
-    title: 'Middlemarch',
+    title: const Text('Middlemarch'),
     onBack: () {},
     actions: [
       ApplianceIconButton(
@@ -87,11 +87,11 @@ void main() {
               destinations: const [
                 ApplianceDestination(
                   icon: Icon(LucideIcons.library),
-                  label: 'Books',
+                  label: Text('Books'),
                 ),
                 ApplianceDestination(
                   icon: Icon(LucideIcons.bookOpen),
-                  label: 'Reading',
+                  label: Text('Reading'),
                 ),
               ],
               selectedIndex: 0,
@@ -103,12 +103,12 @@ void main() {
               action: act
                   ? ApplianceShellAction(
                       icon: const Icon(LucideIcons.plus),
-                      label: 'Add a book',
+                      label: const Text('Add a book'),
                       onPressed: (_) {},
                     )
                   : null,
               body: const ApplianceScreen(
-                topBar: ApplianceAppBar(title: 'Middlemarch'),
+                topBar: ApplianceAppBar(title: Text('Middlemarch')),
                 body: SizedBox(),
               ),
             ),

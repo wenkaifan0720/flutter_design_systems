@@ -31,8 +31,8 @@ import 'package:appliance_ui/appliance_ui.dart';
 void main() => runApp(
   const ApplianceApp(
     home: ApplianceScreen(
-      topBar: ApplianceAppBar(title: 'Books'),
-      body: ApplianceListGroup(children: [ApplianceListTile(title: 'Stoner')]),
+      topBar: ApplianceAppBar(title: Text('Books')),
+      body: ApplianceListGroup(children: [ApplianceListTile(title: Text('Stoner'))]),
     ),
   ),
 );
@@ -66,10 +66,11 @@ Appliance ships one palette, its own, by day and by night: warm-white plastic wi
 main button, the lamps and the focus (`ApplianceColors.light`, `ApplianceColors.dark`). `ApplianceApp` and
 `ApplianceHost` take it when given no theme or palette.
 
-- **Your brand's colour.** `ApplianceThemeData.from(brightness:, signal:, finish:)` lights the signal in the brand's
-  colour, its words in a tone that reads on the case, every plate and every button, and moulds the plastic toward
-  `finish` at Appliance's own tones. A signal within 30° of the ready lamp's green or the danger lamp's red turns that
-  lamp 40° away, so a green or red brand never reads as a status.
+- **Your brand's colour.** `ApplianceThemeData.from(brightness:, signal:, finish:)` fills the signal key with the
+  brand's colour as given, its legend the print or white, whichever reads better on it; its words, its focus light and
+  its trace on a display take its hue at Appliance's own tones. The plastic is moulded toward `finish` at
+  Appliance's own tones. A signal within 30° of the ready lamp's green or the danger lamp's red turns that lamp 40°
+  away, so a green or red brand never reads as a status.
 - **Every colour your own.** Start from `ApplianceColors.light` or `ApplianceColors.dark` and `copyWith` the housing,
   the face, the well, the keys, the print, the lamps and the signal (`housingTop`, `face`, `keyTop`, `print`, `signal`, …); `ApplianceThemeData(colors:)` wears them.
 - **A palette menu.** `ApplianceThemeData.defaultPalette` is Appliance's own as a `RawNamedPalette` (an `id` to store, a
@@ -93,40 +94,285 @@ final app = ApplianceApp(
 );
 ```
 
-**Checking it.** Pump a page in your palette, by day and by night, and run ui_core_test's checks over it:
-`meetsGuideline(contrastFloorGuideline)` for every word and icon against what it sits on, and `DesignToneCheck` for
-status tones that stand apart. appliance_ui's own suite runs them over Appliance's palette and five more built this way,
-which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/) gives as code to copy
-(mint, butter, powder, blush and slate).
+**Checking it.** Pump a page in your palette, by day and by night, and look at it: the words, the chosen rows, the
+lamps and the readouts. ui_core_test's `DesignToneCheck` tells whether status tones stand apart; appliance_ui's own
+suite runs it over Appliance's palette and five more built this way, which the [docs
+site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/) gives as code to copy (mint,
+butter, powder, blush and slate).
 
 ## Make it yours
 
-- **Light and dark.** `ApplianceApp(brightness:)` or `ApplianceHost(brightness:)` left null follows the platform; `Brightness.light` or
-  `Brightness.dark` pins it.
-- **Typeface.** `ApplianceThemeData.from(fontFamily:)` sets another face; give its cap height over its size in
-  `capHeightFactor:` (Barlow's is 0.7) so the legends stay centred on their keys. `ApplianceApp(theme:, darkTheme:)`
-  and `ApplianceHost(light:, dark:)` take such themes: the one given stands in for that brightness's, and `palette:`
-  builds the other.
-- **Texture.** `copyWith(texture: false)` gives a smooth case without the plastic's grain; high-contrast mode drops
-  the grain too.
-- **Density.** `ApplianceApp(density:)` or `ApplianceHost(density:)` sets how tight the controls stand at every window width
-  (`RawDensity.compact`, for one). Left null it follows the platform: standard on a phone, compact on a desktop.
-- **Corners.** `ApplianceThemeData.shapeScheme` holds Appliance's moulded radii (6, 10, 12, 14 and 16, and round),
-  and `ApplianceThemeData.shapeLimits` holds each step to a band that still reads as moulded plastic (4 to 8, 6 to
-  14, 8 to 16, 10 to 20, 12 to 24). `ApplianceThemeData.defaultShapeScheme.corners.scaled(1.25)` in
-  `copyWith(shapeScheme:)` makes every part rounder within them. One part takes its own corners from
-  `ApplianceStyle(corners:)`, a `RawCorners` by start and end, so they turn right to left; each corner may take its
-  own step, as moulded parts do (a remote's corner key, a rocker's half), though a part reads calmest alike side to side. A toolbar, a toggle group, a split button, a segmented button, a tab bar and a stepper take them on their
-  outer corners. Lamps, knobs, radios, switches, slider caps and avatars keep their own forms, and the light from above
-  and the parting lines stay Appliance's.
-- **One part.** Each part's `style:` takes an `ApplianceStyle` over the theme's default for it, and the theme holds
-  those defaults; `ApplianceTheme.of(context)` reads the theme in scope.
-- **Measure.** `ApplianceScreen(maxWidth:)` holds the top bar, the body and the footer to one width, 1200 by default,
-  so the bar's title and the footer's buttons line up with the content; a form or a settings page reads best at 640.
+Every value Appliance draws is open. The theme carries the look's signature, each part's theme slot and `style:`
+carry the rest, and a widget goes wherever words do. Left alone, Appliance draws as it always has.
+
+- **Light and dark.** `ApplianceApp(brightness:)` or `ApplianceHost(brightness:)` left null follows the platform;
+  `Brightness.light` or `Brightness.dark` pins it. `ApplianceApp(theme:, darkTheme:)` and `ApplianceHost(light:,
+  dark:)` take themes of your own: the one given stands in for that brightness's, and `palette:` builds the other.
+- **Density.** `ApplianceApp(density:)` or `ApplianceHost(density:)` sets how tight the controls stand at every
+  window width (`RawDensity.compact`, for one). Left null it follows the platform: standard on a phone, compact on a
+  desktop.
+- **Corners.** `ApplianceThemeData.shapeScheme` is the one source of Appliance's corners, drawn as given:
+  Appliance's moulded radii are 6, 10, 12, 14 and 16, and round (`ApplianceThemeData.shapeRanges` names the ranges
+  its own design keeps to; nothing holds you to them). `ApplianceThemeData.defaultShapeScheme.corners.scaled(1.25)`
+  in `copyWith(shapeScheme:)` makes every part rounder, `scaled(0)` square. Its corner `style` moulds every face:
+  round, or `RawCornerStyle.bevel`, `.notch`, `.step` or `.concave`, the light, shade, rim and focus light
+  following; lamps, knobs, radios, switch caps, slider caps, avatars and anything round end to end keep their own
+  forms. One part takes its own corners from `ApplianceStyle(corners:)`, a `RawCorners` by start and end, so they
+  turn right to left; a toolbar, a toggle group, a split button, a segmented button, a tab bar and a stepper take them
+  on their outer corners.
+- **Each part's style.** Every part reads its `style:`, then its theme slot (`buttonStyle`, `toggleStyle`,
+  `chipStyle` and the rest), then Appliance's own, for every slot it draws: `fixedSize`, `minimumSize` and
+  `maximumSize`; `shape`, `borderRadius` and `corners`; `side`, `depth` and `shadows`; `padding`,
+  `textStyle` and `iconSize`. A radio key, a switch cap, a slider cap or an avatar stays round until a style gives
+  it a shape. A fill nested in a group (a segment's block, a key in a toggle group's or a toolbar's strip, a list
+  group's or a menu's row) stands concentric with the corners the group's style gives it, its radius the group's less the inset,
+  unless its own `style:` gives it a shape. A `fixedSize` may draw a part smaller than a finger: its target stays
+  40 by 40, and `tapTargetSize` raises it, never lowers it. A slot a part can't draw is named in its `style` doc.
+- **Texture.** `texture: ApplianceTexture(kind:, strength:, scale:)`: the housing's plastic, `grain` (Appliance's
+  own), `smooth`, `stipple`, `satin`, `ribbed` or `perforated` (a grille), or `ApplianceTexture.decoration(...)`
+  for any `Decoration`; `ApplianceTexture.none` is smooth plastic. High-contrast mode drops the texture.
+- **Moulding.** `moulding: ApplianceMoulding(travel:, seamWidth:, focusWidth:, light:)`: how far a pressed key
+  travels (1.5), how wide the parting lines (2) and the focus light (1.5) stand, and how strong the light and shade
+  are (1).
+- **Lamps.** `lamp: ApplianceLampStyle(form:, size:, glow:)`: a `dot` (Appliance's own), `pill`, `ring`,
+  `square` or `bar`, its size (8) and how far it glows when lit (1).
+- **Knobs.** `knob: ApplianceKnobStyle(form:, mark:)`: `knurled` (Appliance's own), `fluted` or `smooth`, marked
+  with a `line` or a `dot`.
+- **Readouts.** `display: ApplianceDisplayKind.lcd` (Appliance's own), `.vfd` (figures that glow: give it dark
+  glass, `colors.copyWith(display:, onDisplay:)`) or `.eInk` (flat figures, a window nearly flush).
+- **Colours.** Every colour is `ApplianceColors`'s, drawn as given (see Colour).
+- **Typeface.** `typeface:` on `ApplianceThemeData` (and `ApplianceThemeData.from`) takes ui_core's
+  `RawTypeface(family:, package:, fallback:, capHeight:)`; `ApplianceThemeData.barlow` is the look's own. Give the
+  family's `capHeight` (its capitals as a share of its size) so the legends stay centred on their keys; left null,
+  ui_core's table of known families gives it, else Barlow's 0.7.
+- **Glyphs.** `glyphs:` holds every glyph the parts draw by role: back, close, the chevrons, check, search, clear,
+  the calendar, the sort arrows, reveal and conceal, a notice's tone. `ApplianceThemeData.ownGlyphs` is the default
+  (Appliance's painted cross, lens, chevrons and eye, Lucide for the rest);
+  `ApplianceThemeData.ownGlyphs.merge(RawGlyphs.icons({RawGlyph.close: myClose}))` swaps one.
+- **Motion.** `motion: ApplianceMotion(press:, release:, snap:, lamp:, lid:, slide:)`: how a key goes down and comes
+  back, how a selector snaps, how a lamp lights, how a lid opens and a panel slides, each a `RawMotion`
+  (`RawMotion.spring`, `.timed` or `.none`). `ApplianceMotion.off` stills every part. Reduce Motion is honoured
+  either way.
+- **Your own values.** `extensions: RawThemeExtensions([BrandGlow(...)])` carries an app's own typed values (a
+  `RawThemeExtension` each) beside the theme, blended with it on a change of brightness; read one with
+  `ApplianceTheme.of(context).extension<BrandGlow>()`.
+- **Words as widgets.** Every label, title and message takes a widget. A `Text` is drawn in Appliance's lettering,
+  centred on its capitals as a key's printing is; any other widget (a `Row` with an icon, a `Text.rich`) is laid
+  out as given, in the part's text style and icon colour. Fields take `label:`, `hint:`, `helper:` and `error:`
+  widgets beside their `labelText:`-style strings; a table's `cellBuilder:` and a tree's `itemBuilder:` draw cells
+  and items as any widget; a select item takes a `leading:` glyph and a dialog an `icon:`. A screen reader reads a
+  `Text`'s words; give any other widget the part's `semanticLabel` where it has one.
+- **Tap targets.** `ApplianceThemeData(tapTargets:)`, 40 by 40 for a finger and 24 by 24 for a pointer by default.
+- **One part, or one subtree.** Every part takes a `style:` (`ApplianceStyle`) over its part theme in
+  `ApplianceThemeData`; `ApplianceTheme.of(context)` reads the theme in scope. A part's style reaches its face:
+  `shape` (any `OutlinedBorder`; a bevel or a notch is moulded along its path), `corners`, `side` (an edge at its
+  width), `depth` (1 raised, 0 level, -1 sunken) and `shadows` (cast in place of the moulded shade).
+  `ApplianceButton.styleFrom(fill:, foreground:, side:, shape:, depth:, shadows:, ...)` makes a style from single
+  values; its colours hold in every state, as Appliance answers a press with the key's travel and light.
+  `ApplianceSurface` with `ApplianceFace` draws parts of your own in the same plastic, under the theme's signature.
+- **Measure.** `ApplianceScreen(maxWidth:)` holds the top bar, the body and the footer to one width, 1200 by
+  default, so the bar's title and the footer's buttons line up with the content; a form or a settings page reads best
+  at 640.
 - **Pages.** `ApplianceApp` raises its home and named routes in Appliance's page change; push a page with
   `Navigator.of(context).push(AppliancePageRoute(builder: ...))`, and a router's list takes `AppliancePage`. An app
   that keeps `MaterialApp` gives its `ThemeData` `PageTransitionsTheme(builders: appliancePageTransitions)` so a
   `MaterialPageRoute` moves the same way.
+
+### Your style on every part
+
+One style through the theme: keys and fields 40 high, choices 28 (their targets stay 40), every face cornered 12
+with a 2 px side.
+
+```dart
+ApplianceThemeData ours(ApplianceThemeData base) {
+  ApplianceStyle style({double? height}) => ApplianceStyle(
+    shape: const WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+    ),
+    side: WidgetStatePropertyAll(BorderSide(color: base.colors.printMuted, width: 2)),
+    fixedSize: height == null ? null : WidgetStatePropertyAll(Size.fromHeight(height)),
+  );
+  return base.copyWith(
+    buttonStyle: style(height: 40),
+    filledButtonStyle: style(height: 40),
+    textFieldStyle: style(height: 40),
+    toggleStyle: style(height: 28),
+    chipStyle: style(height: 28),
+    panelStyle: style(),
+  );
+}
+
+// ApplianceApp(theme: ours(ApplianceThemeData.light()), darkTheme: ours(ApplianceThemeData.dark()), home: ...)
+```
+
+One part, over its theme slot:
+
+```dart
+ApplianceIconButton(
+  icon: const Icon(LucideIcons.timer),
+  semanticLabel: 'Timer',
+  onPressed: () {},
+  style: const ApplianceStyle(
+    fixedSize: WidgetStatePropertyAll(Size.square(32)),
+    shape: WidgetStatePropertyAll(CircleBorder()),
+  ),
+)
+```
+
+### Four presets
+
+Four starting points, written with the API above alone; the example app carries them in
+`example/lib/presets/appliance_presets.dart`. Each is a style and its own colours by day and by night. The style is
+everything but the colours (texture, moulding, corners, lamps, knobs, readout, keys, density), so
+`toyStyle(ApplianceColors.from(brightness: Brightness.light, signal: brand))` puts Toy radio in a brand's colours.
+Copy the one nearest your product and change what you like.
+
+**Lab bench.** An instrument: smooth cool-white plastic, a cobalt signal, tighter corners, ring lamps, compact controls.
+
+```dart
+/// Lab bench: smooth plastic, tighter corners, ring lamps, compact controls.
+ApplianceThemeData labStyle(ApplianceColors colors) => ApplianceThemeData(
+  colors: colors,
+  density: RawDensity.compact,
+  texture: ApplianceTexture.none,
+  shapeScheme: ApplianceThemeData.defaultShapeScheme.copyWith(
+    corners: ApplianceThemeData.defaultShapeScheme.corners.scaled(0.75),
+  ),
+  lamp: const ApplianceLampStyle(form: ApplianceLampForm.ring),
+);
+
+/// Lab bench's colours: cool-white plastic and a cobalt signal.
+ApplianceColors labColors(Brightness brightness) => ApplianceColors.from(
+  brightness: brightness,
+  finish: const Color(0xFFE3EAF2),
+  signal: const Color(0xFF2160D6),
+);
+```
+
+**Toy radio.** A child's radio: stippled buttercup plastic, a violet signal, the roundest corners, pill lamps, smooth
+knobs marked with a dot.
+
+```dart
+/// Toy radio: stippled plastic, the roundest corners, pill lamps, smooth
+/// knobs marked with a dot.
+ApplianceThemeData toyStyle(ApplianceColors colors) => ApplianceThemeData(
+  colors: colors,
+  texture: const ApplianceTexture(kind: ApplianceTextureKind.stipple),
+  shapeScheme: ApplianceThemeData.defaultShapeScheme.copyWith(
+    corners: ApplianceThemeData.defaultShapeScheme.corners.scaled(1.4),
+  ),
+  lamp: const ApplianceLampStyle(form: ApplianceLampForm.pill),
+  knob: const ApplianceKnobStyle(
+    form: ApplianceKnobForm.smooth,
+    mark: ApplianceKnobMark.dot,
+  ),
+);
+
+/// Toy radio's colours: buttercup plastic (by day each part at its own tone
+/// in the buttercup, more of its colour than `finish` gives) and a violet
+/// signal.
+ApplianceColors toyColors(Brightness brightness) {
+  const buttercup = Color(0xFFFFD34D);
+  final colors = ApplianceColors.from(
+    brightness: brightness,
+    finish: buttercup,
+    signal: const Color(0xFF6B45D8),
+  );
+  if (brightness == Brightness.dark) return colors;
+  final plastic = RawHct.fromColor(buttercup).withChroma(34);
+  Color at(Color c) => plastic.withTone(RawHct.fromColor(c).tone).toColor();
+  return colors.copyWith(
+    housingTop: at(colors.housingTop),
+    housingBottom: at(colors.housingBottom),
+    face: at(colors.face),
+    well: at(colors.well),
+    trough: at(colors.trough),
+    keyTop: at(colors.keyTop),
+    keyBottom: at(colors.keyBottom),
+    keyDownTop: at(colors.keyDownTop),
+    keyDownBottom: at(colors.keyDownBottom),
+  );
+}
+```
+
+**Mixing desk.** A studio console: graphite plastic behind a perforated grille, a red signal, bar lamps, a short key
+travel, compact controls.
+
+```dart
+/// Mixing desk: a perforated grille, bar lamps, a short key travel, compact
+/// controls.
+ApplianceThemeData deskStyle(ApplianceColors colors) => ApplianceThemeData(
+  colors: colors,
+  density: RawDensity.compact,
+  texture: const ApplianceTexture(
+    kind: ApplianceTextureKind.perforated,
+    strength: 0.6,
+  ),
+  lamp: const ApplianceLampStyle(form: ApplianceLampForm.bar),
+  moulding: const ApplianceMoulding(travel: 1),
+);
+
+/// Mixing desk's colours: graphite plastic and a red signal (the danger
+/// lamp turns away from it).
+ApplianceColors deskColors(Brightness brightness) => ApplianceColors.from(
+  brightness: brightness,
+  finish: const Color(0xFF3B3F46),
+  signal: const Color(0xFFE0352B),
+);
+```
+
+**Pocket calculator.** A calculator: satin putty plastic, round keys, fine parting lines, square lamps, an e-ink
+readout.
+
+```dart
+/// Pocket calculator: satin plastic, round keys, fine parting lines, square
+/// lamps, an e-ink readout.
+ApplianceThemeData calculatorStyle(
+  ApplianceColors colors,
+) => ApplianceThemeData(
+  colors: colors,
+  texture: const ApplianceTexture(kind: ApplianceTextureKind.satin),
+  moulding: const ApplianceMoulding(seamWidth: 1),
+  lamp: const ApplianceLampStyle(form: ApplianceLampForm.square),
+  display: ApplianceDisplayKind.eInk,
+  buttonStyle: ApplianceButton.styleFrom(shape: const StadiumBorder()),
+  filledButtonStyle: ApplianceButton.styleFrom(shape: const StadiumBorder()),
+  iconButtonStyle: ApplianceIconButton.styleFrom(shape: const CircleBorder()),
+);
+
+/// Pocket calculator's colours: putty plastic and a teal signal.
+ApplianceColors calculatorColors(Brightness brightness) => ApplianceColors.from(
+  brightness: brightness,
+  finish: const Color(0xFFE6DCC4),
+  signal: const Color(0xFF0E8794),
+);
+```
+
+A preset in its own colours, and the same style in a brand's:
+
+```dart
+final radio = ApplianceApp(
+  theme: toyStyle(toyColors(Brightness.light)),
+  darkTheme: toyStyle(toyColors(Brightness.dark)),
+  home: const ApplianceScreen(body: Text('Stations')),
+);
+
+final brand = ApplianceApp(
+  theme: toyStyle(
+    ApplianceColors.from(
+      brightness: Brightness.light,
+      signal: const Color(0xFF1F6FA8),
+    ),
+  ),
+  darkTheme: toyStyle(
+    ApplianceColors.from(
+      brightness: Brightness.dark,
+      signal: const Color(0xFF1F6FA8),
+    ),
+  ),
+  home: const ApplianceScreen(body: Text('Stations')),
+);
+```
 
 ## Good to know
 
@@ -182,10 +428,6 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   makes a question a screen reader hears as an alert, which a tap outside leaves standing while Escape still answers.
   `showApplianceToast(context, message, actionLabel:, onAction:)` offers an undo. A toast stands 4 seconds, 10 with an
   action, and `persist: true` keeps it until it is dismissed; `duration:` sets another time.
-- **Titles are words.** A key's legend, a bar's title and a row's title are `String`s: Appliance centres a legend on
-  its capitals (`RawCapCenter`), as a key's printing is, which a widget could not promise. What stands beside them
-  takes widgets: an app bar's `leading` and `actions`, a row's `leading` and `trailing`, a destination's `icon` and
-  `selectedIcon`.
 - **Labels.** A switch alone or a slider is named by its `semanticLabel`. A slider shows no figure of its own: stand
   it in an `ApplianceField` whose `helperText` says its value ("120%") and give `semanticFormatterCallback` the
   same words, for `ApplianceSlider` and `ApplianceRangeSlider`. A field in error lights its edge in the danger colour,
@@ -194,7 +436,8 @@ which the [docs site](https://wenkaifan0720.github.io/flutter_design_systems/doc
   slider's steps, and Escape closes menus and dialogs.
 - **Text size.** Appliance follows the ambient text scale, the system's or the app's; to offer a text-size setting,
   set `MediaQuery`'s `textScaler` in the app's `builder`, above `ApplianceHost`.
-- **Touch.** Controls stand at ui_core's touch floor of 40 by 40, or at an app's `RawTapTargetScope`.
+- **Touch.** Controls stand at the theme's tap targets (`ApplianceThemeData.tapTargets`, ui_core's 40 by 40 for a
+  finger unless given), or at an app's `RawTapTargetScope`.
 - **Languages and right to left.** Under a right-to-left `Directionality` the navigation, rows, sliders, steppers and
   arrows mirror. Give `ApplianceApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: the parts' own
   words (Cancel, Search, the calendars' months and days, the time pickers) come in ui_core's 30 languages. A text

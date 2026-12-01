@@ -7,6 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import '../lists.dart';
 import '../material.dart';
 import '../theme.dart';
+import 'slot.dart';
+import 'window.dart';
 
 /// A faceplate holding a display window that reads [reading], a heading, a
 /// line under it and a key: an empty state's (the window's dashes dim) and a
@@ -34,17 +36,22 @@ class ApplianceStatePlate extends StatelessWidget {
   /// The light of the lamp lit beside the heading; null: no lamp.
   final Color? lamp;
 
-  /// The heading.
-  final String title;
+  /// The heading: a [Text] in Appliance's heading face, or any widget as
+  /// given.
+  final Widget title;
 
   /// The line under it.
-  final String? message;
+  final Widget? message;
 
   /// The key under the words.
   final Widget? action;
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window),
   /// foreground and textStyle (the title).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -56,10 +63,10 @@ class ApplianceStatePlate extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
-    final heading = Text(
+    final heading = applianceSlot(
       title,
-      textAlign: TextAlign.center,
-      style: look.text(t.heading).copyWith(color: look.foreground ?? c.print),
+      look.text(t.heading).copyWith(color: look.foreground ?? c.print),
+      (words, style) => Text(words, textAlign: TextAlign.center, style: style),
     );
     return AppliancePanel(
       child: Column(
@@ -67,27 +74,37 @@ class ApplianceStatePlate extends StatelessWidget {
         children: [
           ExcludeSemantics(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minWidth: 120, minHeight: 56),
+              constraints: look.boxOf(
+                const BoxConstraints(minWidth: 120, minHeight: 56),
+              ),
               child: ApplianceSurface(
-                face: ApplianceFace.well(
-                  c,
-                  fill: look.fill ?? c.display,
-                  radius: theme.radiusWell,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
+                // The style's face is the display window's.
+                face: applianceWindowFace(
+                  theme,
+                  look.on(
+                    ApplianceFace.well(
+                      c,
+                      fill: look.fill ?? c.display,
+                      radius: theme.radiusWell,
+                    ),
                   ),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Text(
-                      reading,
-                      style: t.display.copyWith(
-                        color: lit
-                            ? c.onDisplay
-                            : c.onDisplay.withValues(alpha: 0.55),
+                ),
+                child: applianceWindowFigures(
+                  theme,
+                  Padding(
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Text(
+                        reading,
+                        style: t.display.copyWith(
+                          color: lit
+                              ? c.onDisplay
+                              : c.onDisplay.withValues(alpha: 0.55),
+                        ),
                       ),
                     ),
                   ),
@@ -109,16 +126,17 @@ class ApplianceStatePlate extends StatelessWidget {
                     ],
                   ),
           ),
-          if (message != null) ...[
+          if (message case final message?) ...[
             const SizedBox(height: ApplianceSpacing.small),
             ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: ApplianceMetrics.readingWidth,
               ),
-              child: Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: t.body.copyWith(color: c.printMuted),
+              child: applianceSlot(
+                message,
+                t.body.copyWith(color: c.printMuted),
+                (words, style) =>
+                    Text(words, textAlign: TextAlign.center, style: style),
               ),
             ),
           ],

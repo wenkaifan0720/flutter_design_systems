@@ -28,7 +28,7 @@ Future<void> _form(WidgetTester tester) async {
                 value: _projects.first,
                 items: [
                   for (final p in _projects)
-                    ApplianceSelectItem(value: p, label: p),
+                    ApplianceSelectItem(value: p, label: Text(p)),
                 ],
                 onChanged: (_) {},
               ),

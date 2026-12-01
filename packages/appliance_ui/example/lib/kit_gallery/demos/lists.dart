@@ -40,13 +40,15 @@ class _ListsState extends State<_Lists> {
         ),
         const SizedBox(height: ApplianceSpacing.extraLarge),
         ApplianceListGroup(
-          header: 'Rows',
-          footer: 'Rows share a faceplate, split by hairline seams.',
+          header: const Text('Rows'),
+          footer: const Text(
+            'Rows share a faceplate, split by hairline seams.',
+          ),
           children: [
             ApplianceListTile(
               leading: const Icon(LucideIcons.bell),
-              title: 'Order updates',
-              subtitle: 'When an order ships and arrives',
+              title: const Text('Order updates'),
+              subtitle: const Text('When an order ships and arrives'),
               trailing: ApplianceSwitch(
                 value: _updates,
                 semanticLabel: 'Order updates',
@@ -55,13 +57,13 @@ class _ListsState extends State<_Lists> {
             ),
             ApplianceListTile(
               leading: const Icon(LucideIcons.mapPin),
-              title: 'Address',
-              trailingText: '14 Orchard Row',
+              title: const Text('Address'),
+              trailing: const Text('14 Orchard Row'),
               onTap: () {},
             ),
-            const ApplianceListTile(title: 'Disabled', enabled: false),
+            const ApplianceListTile(title: Text('Disabled'), enabled: false),
             ApplianceListTile(
-              title: 'Delete account',
+              title: const Text('Delete account'),
               isDestructiveAction: true,
               showChevron: false,
               onTap: () {},
@@ -70,11 +72,11 @@ class _ListsState extends State<_Lists> {
         ),
         const SizedBox(height: ApplianceSpacing.extraLarge),
         ApplianceListGroup(
-          header: 'A chosen row',
+          header: const Text('A chosen row'),
           children: [
             for (final (i, name) in const ['Chalk', 'Clay', 'Slate'].indexed)
               ApplianceListTile(
-                title: name,
+                title: Text(name),
                 selected: i == _chosen,
                 showChevron: false,
                 onTap: () => setState(() => _chosen = i),
@@ -147,9 +149,9 @@ class _TablesState extends State<_Tables> {
         children: [
           ApplianceTable(
             columns: [
-              ApplianceTableColumn('Item', flex: 2),
-              ApplianceTableColumn('Qty', numeric: true),
-              ApplianceTableColumn('Price', numeric: true),
+              ApplianceTableColumn(Text('Item'), flex: 2),
+              ApplianceTableColumn(Text('Qty'), numeric: true),
+              ApplianceTableColumn(Text('Price'), numeric: true),
             ],
             rows: [
               ['Kettle', '1', '£48.00'],
@@ -181,12 +183,12 @@ class _TablesState extends State<_Tables> {
         children: [
           ApplianceTree<String>(controller: _tree, labelOf: (n) => n),
           const ApplianceDisclosure(
-            title: 'Care and cleaning',
-            subtitle: 'Descaling, the filter, the base',
+            title: Text('Care and cleaning'),
+            subtitle: Text('Descaling, the filter, the base'),
             child: Text('Descale monthly; wipe the outside with a damp cloth.'),
           ),
           const ApplianceDisclosure(
-            title: 'Warranty',
+            title: Text('Warranty'),
             initiallyOpen: true,
             child: Text('Two years, parts and labour.'),
           ),
@@ -210,19 +212,19 @@ class _TablesState extends State<_Tables> {
           ),
           ApplianceSwipeActions(
             startActions: [
-              ApplianceSwipeAction(label: 'Save', onPressed: () {}),
+              ApplianceSwipeAction(label: const Text('Save'), onPressed: () {}),
             ],
             endActions: [
               ApplianceSwipeAction(
-                label: 'Remove',
+                label: const Text('Remove'),
                 isDestructiveAction: true,
                 onPressed: () {},
               ),
             ],
             child: const ApplianceListTile(
-              title: 'Kettle',
-              subtitle: 'Swipe either way',
-              trailingText: '£48',
+              title: Text('Kettle'),
+              subtitle: Text('Swipe either way'),
+              trailing: Text('£48'),
             ),
           ),
         ],
@@ -244,7 +246,7 @@ class _TablesState extends State<_Tables> {
                   controller: _scroll,
                   children: [
                     for (var i = 1048; i > 1030; i--)
-                      ApplianceListTile(title: 'Order $i'),
+                      ApplianceListTile(title: Text('Order $i')),
                   ],
                 ),
               ),

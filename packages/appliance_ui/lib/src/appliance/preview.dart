@@ -31,7 +31,7 @@ enum AppliancePresentation {
 /// page change under a pushed one, the sheet round a sheet.
 ///
 /// ```dart
-/// AppliancePreview(tabs: const [ApplianceTab(LucideIcons.house, 'Home')], child: ApplianceScreen(topBar: const ApplianceAppBar(title: 'Home'), body: const Text('Today')))
+/// AppliancePreview(tabs: const [ApplianceTab(LucideIcons.house, Text('Home'))], child: ApplianceScreen(topBar: const ApplianceAppBar(title: Text('Home')), body: const Text('Today')))
 /// ```
 class AppliancePreview extends StatelessWidget {
   /// [child] framed as [presentation].
@@ -146,7 +146,7 @@ class AppliancePreview extends StatelessWidget {
 /// hit target (a test finds and presses it by that key).
 ///
 /// ```dart
-/// ApplianceTab(LucideIcons.house, 'Home', key: ValueKey('open-home'))
+/// ApplianceTab(LucideIcons.house, Text('Home'), key: ValueKey('open-home'))
 /// ```
 @immutable
 class ApplianceTab {
@@ -156,8 +156,8 @@ class ApplianceTab {
   /// Its glyph.
   final IconData icon;
 
-  /// Its name.
-  final String label;
+  /// Its name (an [ApplianceDestination]'s label).
+  final Widget label;
 
   /// The key on its hit target.
   final Key? key;

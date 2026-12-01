@@ -38,7 +38,7 @@ void main() {
         'the disabled print, $time', (tester) async {
       await _show(
         tester,
-        const ApplianceChip('Vegan', selected: true),
+        const ApplianceChip(Text('Vegan'), selected: true),
         brightness,
       );
       final lamp = _lamps(tester).single;
@@ -47,7 +47,7 @@ void main() {
 
       await _show(
         tester,
-        const ApplianceChip('Vegan', selected: false),
+        const ApplianceChip(Text('Vegan'), selected: false),
         brightness,
       );
       expect(_lamps(tester).single.lit, isFalse);
@@ -59,8 +59,8 @@ void main() {
         tester,
         ApplianceSegmentedButton<String>(
           segments: const [
-            ApplianceSegment(value: 'grid', label: 'Grid'),
-            ApplianceSegment(value: 'list', label: 'List'),
+            ApplianceSegment(value: 'grid', label: Text('Grid')),
+            ApplianceSegment(value: 'list', label: Text('List')),
           ],
           value: 'grid',
           onChanged: null,
@@ -106,8 +106,8 @@ void main() {
         tester,
         const ApplianceToggleGroup<String>(
           options: [
-            ApplianceToggleOption(value: 'b', label: 'Bold'),
-            ApplianceToggleOption(value: 'i', label: 'Italic'),
+            ApplianceToggleOption(value: 'b', label: Text('Bold')),
+            ApplianceToggleOption(value: 'i', label: Text('Italic')),
           ],
           selected: {'i'},
           onSelectionChanged: null,

@@ -93,6 +93,9 @@ class ApplianceTextFormField extends StatefulWidget {
     this.labelText,
     this.hintText,
     this.helperText,
+    this.label,
+    this.hint,
+    this.helper,
     this.leading,
     this.trailing,
     this.keyboardType,
@@ -148,6 +151,19 @@ class ApplianceTextFormField extends StatefulWidget {
   /// Help under the well; the error replaces it.
   final String? helperText;
 
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
   /// A glyph at the well's start.
   final Widget? leading;
 
@@ -189,6 +205,10 @@ class ApplianceTextFormField extends StatefulWidget {
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle], as an
   /// [ApplianceTextField]'s.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -360,8 +380,11 @@ class _ApplianceTextFormFieldState extends State<ApplianceTextFormField> {
         controller: _controller,
         focusNode: _focus,
         labelText: widget.labelText,
+        label: widget.label,
         hintText: widget.hintText,
+        hint: widget.hint,
         helperText: widget.helperText,
+        helper: widget.helper,
         errorText: field.errorText,
         leading: widget.leading,
         trailing: widget.trailing,

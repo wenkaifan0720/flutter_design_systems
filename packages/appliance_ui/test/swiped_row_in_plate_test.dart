@@ -20,14 +20,14 @@ Widget _list(TextDirection direction, {ApplianceStyle? style}) => WidgetsApp(
               ApplianceSwipeActions(
                 endActions: [
                   ApplianceSwipeAction(
-                    label: 'Delete',
+                    label: const Text('Delete'),
                     isDestructiveAction: true,
                     onPressed: () {},
                   ),
                 ],
                 child: ApplianceListTile(
                   leading: const Icon(LucideIcons.heart),
-                  title: title,
+                  title: Text(title),
                   onTap: () {},
                 ),
               ),

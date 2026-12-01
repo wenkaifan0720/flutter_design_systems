@@ -73,7 +73,7 @@ class _Charts extends StatelessWidget {
             'A trend in a row; the ring while readings come; dashes when none.',
         children: [
           ApplianceListTile(
-            title: 'Orders this week',
+            title: Text('Orders this week'),
             trailing: ApplianceSparkline(
               values: [3, 5, 4, 7, 6, 9],
               semanticLabel: 'Orders this week, rising',

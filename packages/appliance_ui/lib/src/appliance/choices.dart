@@ -14,10 +14,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/spring_value.dart';
+import 'finish.dart';
+import 'material.dart';
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
-import 'material.dart';
+import 'shared/slot.dart';
+import 'shared/spring_value.dart';
+import 'shared/window.dart';
 import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
@@ -64,6 +67,10 @@ class ApplianceCheckbox extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// Its style, over [ApplianceThemeData.toggleStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
+  /// and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The key's side.
@@ -104,14 +111,18 @@ class ApplianceCheckbox extends StatelessWidget {
             focus: c.signal.withValues(alpha: applianceControlLight(states)),
           ),
         );
-        return RawTapTargetPadding(
+        return applianceTapTarget(
+          context,
+          layered,
           child: SizedBox.square(
-            dimension: size,
+            dimension: layered.squareOf(size),
             child: AnimatedApplianceSurface(
               face: face,
               child: ApplianceSpringValue(
                 value: latched ? 1 : 0,
-                spring: ApplianceMotion.lamp,
+                spring: applianceSpringOf(
+                  ApplianceTheme.of(context).motion.lamp,
+                ),
                 spatial: false,
                 builder: (context, t, _) => CustomPaint(
                   painter: _TickPainter(
@@ -219,8 +230,12 @@ class ApplianceRadio<T> extends StatefulWidget {
   /// Whether it takes the focus as it mounts.
   final bool autofocus;
 
-  /// Its style, over [ApplianceThemeData.toggleStyle]. A radio key stays
-  /// round: a style's corners leave it round.
+  /// Its style, over [ApplianceThemeData.toggleStyle]. A radio key is round
+  /// unless a style gives it an outline of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
+  /// and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The key's diameter.
@@ -267,6 +282,10 @@ class _ApplianceRadioState<T> extends State<ApplianceRadio<T>> {
             ...radio.states,
             if (radio.downPosition != null) WidgetState.pressed,
           };
+          final layered = RawStyleOf([
+            widget.style,
+            ApplianceTheme.of(context).toggleStyle,
+          ], states);
           return Semantics(
             label: widget.semanticLabel,
             child: ExcludeSemantics(
@@ -274,7 +293,9 @@ class _ApplianceRadioState<T> extends State<ApplianceRadio<T>> {
               // only what the key paints.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
-                child: RawTapTargetPadding(
+                child: applianceTapTarget(
+                  context,
+                  layered,
                   child: _PresetKey(
                     chosen: states.contains(WidgetState.selected),
                     style: widget.style,
@@ -314,6 +335,7 @@ class _PresetKey extends StatelessWidget {
         ? ApplianceFace.keyDown(c, circle: true)
         : ApplianceFace.key(c, circle: true);
     if (disabled) face = face.copyWith(lift: face.lift * 0.4);
+    // Round unless an app gives the key an outline of its own.
     face = layered.on(
       face.copyWith(
         // The lens is moulded into the circular key; the rim and its
@@ -322,15 +344,21 @@ class _PresetKey extends StatelessWidget {
         focus: applianceLitFocus(c, states, lit: chosen && !disabled),
       ),
     );
+    final side = layered.squareOf(ApplianceRadio.size);
     return SizedBox.square(
-      dimension: ApplianceRadio.size,
+      dimension: side,
       child: AnimatedApplianceSurface(
         face: face,
         child: Center(
           child: ApplianceControlLamp(
             lit: chosen,
             states: states,
-            size: 9,
+            // A pill or a bar keeps within the key's lens.
+            size: applianceLampFit(
+              theme.lamp.form,
+              9 * side / ApplianceRadio.size,
+              side - 2 * ApplianceSpacing.tight,
+            ),
             color: disabled ? c.printDisabled : null,
           ),
         ),
@@ -364,6 +392,7 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
     required this.value,
     required this.labelOf,
     required this.onChanged,
+    this.itemBuilder,
     this.isEnabled,
     this.secondaryOf,
     this.direction = Axis.vertical,
@@ -380,6 +409,13 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
 
   /// The words beside a choice's key, which a screen reader says too.
   final String Function(T value) labelOf;
+
+  /// What a choice's words are drawn as, in its `states` (an app's own
+  /// widget: words in two weights, a price beside them); null: [labelOf]'s
+  /// words in Appliance's body print. A screen reader still hears
+  /// [labelOf]'s.
+  final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
+  itemBuilder;
 
   /// Called with the choice the reader makes; null disables the group.
   final ValueChanged<T>? onChanged;
@@ -406,6 +442,10 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// The keys' style, over [ApplianceThemeData.toggleStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -515,6 +555,7 @@ class _ApplianceRadioGroupBodyState<T>
           key: ObjectKey(option),
           value: option,
           label: labelOf(option),
+          builder: group.itemBuilder,
           secondary: group.secondaryOf?.call(option),
           focusNode: option == focused && group.focusNode != null
               ? group.focusNode!
@@ -570,11 +611,14 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
     required this.enabled,
     required this.direction,
     required this.style,
+    this.builder,
     this.secondary,
   });
 
   final T value;
   final String label;
+  final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
+  builder;
   final Widget? secondary;
   final FocusNode focusNode;
   final bool enabled;
@@ -601,6 +645,12 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
             if (radio.downPosition != null) WidgetState.pressed,
           };
           final off = states.contains(WidgetState.disabled);
+          final layered = RawStyleOf([style, theme.toggleStyle], states);
+          final words = layered.text(
+            theme.textTheme.body.copyWith(
+              color: off ? c.printDisabled : c.print,
+            ),
+          );
           return Semantics(
             label: label,
             child: ExcludeSemantics(
@@ -609,12 +659,21 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
               // paints.
               child: Listener(
                 behavior: HitTestBehavior.opaque,
+                // The row is the radio's target: a style's tapTargetSize
+                // raises it.
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: theme.controlHeight),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: ApplianceSpacing.small,
+                  constraints: BoxConstraints(
+                    minHeight: math.max(
+                      theme.controlHeight,
+                      layered.tapTargetSize?.height ?? 0,
                     ),
+                  ),
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(
+                          vertical: ApplianceSpacing.small,
+                        ),
                     child: Row(
                       mainAxisSize: direction == Axis.vertical
                           ? MainAxisSize.max
@@ -627,12 +686,13 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
                         ),
                         const SizedBox(width: ApplianceSpacing.medium),
                         Flexible(
-                          child: Text(
-                            label,
-                            style: theme.textTheme.body.copyWith(
-                              color: off ? c.printDisabled : c.print,
+                          child: switch (builder) {
+                            final build? => DefaultTextStyle.merge(
+                              style: words,
+                              child: build(context, value, states),
                             ),
-                          ),
+                            null => Text(label, style: words),
+                          },
                         ),
                         // Right after the words, not at the row's far end.
                         if (secondary case final secondary?) ...[
@@ -689,8 +749,15 @@ class ApplianceSwitch extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Its style, over [ApplianceThemeData.toggleStyle]. Its slot and its
-  /// slider keep their moulded form: a style's corners leave them.
+  /// Its style, over [ApplianceThemeData.toggleStyle]. A style's corners
+  /// shape the slot, the cap concentric in it; its sizes size the slot, the
+  /// cap half its length.
+  ///
+  /// `padding` doesn't apply: the cap rides the slot's whole length.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
+  /// and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The slot's size.
@@ -735,18 +802,38 @@ class ApplianceSwitch extends StatelessWidget {
                   ? c.onSignal
                   : c.print,
             ),
-            // A slide switch is a mechanism: its slot and cap keep their
-            // own form, as a radio key stays round.
-            corners: false,
           );
-          return RawTapTargetPadding(
+          // The slot as an app sizes it, its cap half its length and as
+          // much shorter than it as Appliance's.
+          final box = layered.sizeOf(size);
+          final cap = Size(
+            box.width / 2,
+            (box.height - (size.height - capSize.height)).clamp(
+              0.0,
+              double.infinity,
+            ),
+          );
+          // The cap concentric with the slot an app gives corners of its
+          // own: the slot's less the room between them.
+          final capRadius = theme.radiusSmallKey - ApplianceMetrics.capInset;
+          final outer = applianceOuterCorners(
+            theme,
+            layered,
+            theme.radiusSmallKey,
+            Directionality.of(context),
+          );
+          return applianceTapTarget(
+            context,
+            layered,
             child: SizedBox.fromSize(
-              size: size,
+              size: box,
               child: AnimatedApplianceSurface(
                 face: slot,
                 child: ApplianceSpringValue(
                   value: value ? 1 : 0,
-                  spring: ApplianceMotion.snap,
+                  spring: applianceSpringOf(
+                    ApplianceTheme.of(context).motion.snap,
+                  ),
                   builder: (context, t, _) => CustomPaint(
                     painter: _SwitchPainter(
                       marks: slot.foreground,
@@ -767,17 +854,18 @@ class ApplianceSwitch extends StatelessWidget {
                           horizontal: ApplianceMetrics.capInset,
                         ),
                         child: SizedBox.fromSize(
-                          size: capSize,
+                          size: cap,
                           child: ApplianceSurface(
                             // Concentric with the slot: its corner less the
                             // room between them.
-                            face:
-                                ApplianceFace.key(
-                                  c,
-                                  radius:
-                                      theme.radiusSmallKey -
-                                      ApplianceMetrics.capInset,
-                                ).copyWith(
+                            face: ApplianceFace.key(c, radius: capRadius)
+                                .copyWith(
+                                  borderRadius: outer == null
+                                      ? null
+                                      : applianceNestedCorners(
+                                          outer,
+                                          inset: ApplianceMetrics.capInset,
+                                        ),
                                   lift: disabled ? 0.4 : (held ? 0.6 : 1),
                                   // Focus lights the cap's bezel, on or off:
                                   // the lamp means on, and a half-lit lamp
@@ -802,7 +890,12 @@ class ApplianceSwitch extends StatelessWidget {
                                   states: states.difference(const {
                                     WidgetState.focused,
                                   }),
-                                  size: ApplianceMetrics.lampSize - 1,
+                                  // A pill or a bar keeps between the ribs.
+                                  size: applianceLampFit(
+                                    ApplianceTheme.of(context).lamp.form,
+                                    ApplianceTheme.of(context).lamp.size - 1,
+                                    _GripPainter.lampRoom,
+                                  ),
                                   color: disabled ? c.printDisabled : null,
                                 ),
                               ),
@@ -842,11 +935,17 @@ class _GripPainter extends CustomPainter {
   final Color shade;
   final Color light;
 
+  // How far each rib stands from the cap's centre.
+  static const double _apart = 8;
+
+  /// The room a lamp has between the ribs, a little short of each.
+  static const double lampRoom = 2 * (_apart - 2.5);
+
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     const reach = 5.0;
-    const apart = 8.0;
+    const apart = _apart;
     for (final x in [c.dx - apart, c.dx + apart]) {
       canvas
         ..drawLine(
@@ -923,19 +1022,21 @@ class ApplianceSegment<T> {
   /// What choosing it sets.
   final T value;
 
-  /// What it says.
-  final String label;
+  /// What it says: a [Text] in Appliance's lettering (its words said to a
+  /// screen reader and measured for the positions' width), or any widget as
+  /// given.
+  final Widget label;
 
   /// A glyph before the words.
   final Widget? icon;
 
-  /// What a screen reader says for it when its words do not name it alone;
-  /// null says [label].
+  /// What a screen reader says for it when its words do not name it alone,
+  /// or when [label] is not a [Text]; null says [label]'s words.
   final String? semanticLabel;
 }
 
 // A segment's lamp, a little smaller than a key's.
-const double _segmentLamp = ApplianceMetrics.lampSize - 2;
+double _segmentLamp(ApplianceThemeData theme) => theme.lamp.size - 2;
 
 /// A segmented button.
 ///
@@ -959,7 +1060,7 @@ const double _segmentLamp = ApplianceMetrics.lampSize - 2;
 /// height) in its states, then [ApplianceThemeData.selectorStyle]'s.
 ///
 /// ```dart
-/// ApplianceSegmentedButton<String>(segments: const [ApplianceSegment(value: 'grid', label: 'Grid'), ApplianceSegment(value: 'list', label: 'List')], value: view, onChanged: (value) => setState(() => view = value))
+/// ApplianceSegmentedButton<String>(segments: const [ApplianceSegment(value: 'grid', label: Text('Grid')), ApplianceSegment(value: 'list', label: Text('List'))], value: view, onChanged: (value) => setState(() => view = value))
 /// ```
 class ApplianceSegmentedButton<T> extends StatelessWidget {
   /// A selector over [segments].
@@ -1000,6 +1101,10 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.selectorStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   final bool _tabs;
@@ -1021,12 +1126,17 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
     final iconGap = iconSize + ApplianceSpacing.small;
     var widest = 0.0;
     // Each legend's lamp stands before its glyph and words, as a chip's
-    // does.
-    const lampRoom = _segmentLamp + ApplianceSpacing.tight;
+    // does, as long as its form makes it.
+    final lampRoom =
+        applianceLampBox(theme.lamp.form, _segmentLamp(theme)).width +
+        ApplianceSpacing.tight;
     var lineHeight = 0.0;
     for (final segment in segments) {
       final painter = TextPainter(
-        text: TextSpan(text: segment.label, style: legendStyle),
+        text: TextSpan(
+          text: applianceWordsOf(segment.label) ?? '',
+          style: legendStyle,
+        ),
         textDirection: direction,
         textScaler: scale,
         maxLines: 1,
@@ -1039,7 +1149,9 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
       painter.dispose();
     }
     const inset = ApplianceMetrics.troughInset;
-    final cell = widest + 2 * ApplianceSpacing.regular;
+    // A style's padding is each position's room round its legend.
+    final pad = frame.padding(direction);
+    final cell = widest + (pad?.horizontal ?? 2 * ApplianceSpacing.regular);
     final hugged = segments.length * cell + 2 * inset;
     final minimumHeight = frame.minimumSize?.height ?? theme.controlHeight;
     final index = math.max(0, segments.indexWhere((s) => s.value == value));
@@ -1048,18 +1160,35 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
         final wide =
             (expand ?? MediaQuery.sizeOf(context).width < 600) ||
             hugged > constraints.maxWidth;
-        final width = wide && constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : hugged;
+        // A style's fixedSize and maximumSize hold the whole selector.
+        final width = frame
+            .sizeOf(
+              Size(
+                wide && constraints.hasBoundedWidth
+                    ? constraints.maxWidth
+                    : hugged,
+                minimumHeight,
+              ),
+            )
+            .width;
         final each = math.max(0.0, width - 2 * inset) / segments.length;
-        final room = math.max(0.0, each - 2 * ApplianceSpacing.small);
+        final room = math.max(
+          0.0,
+          each - (pad?.horizontal ?? 2 * ApplianceSpacing.small),
+        );
         final stacked = widest > room;
-        var height = math.max(minimumHeight, lineHeight + 2 * inset + 4);
+        var height = math.max(
+          minimumHeight,
+          lineHeight + 2 * inset + (pad?.vertical ?? 4),
+        );
         if (stacked) {
           for (final segment in segments) {
             final painter =
                 TextPainter(
-                  text: TextSpan(text: segment.label, style: legendStyle),
+                  text: TextSpan(
+                    text: applianceWordsOf(segment.label) ?? '',
+                    style: legendStyle,
+                  ),
                   textDirection: direction,
                   textScaler: scale,
                 )..layout(
@@ -1067,14 +1196,18 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
                 );
             // Stacked, the lamp stands beside the glyph, or over the words.
             final extra =
-                math.max(_segmentLamp, segment.icon == null ? 0.0 : iconSize) +
+                math.max(
+                  _segmentLamp(theme),
+                  segment.icon == null ? 0.0 : iconSize,
+                ) +
                 ApplianceSpacing.tight;
             height = math.max(height, painter.height + extra + 2 * inset + 4);
             painter.dispose();
           }
         }
+        height = frame.sizeOf(Size(width, height)).height;
         // A style's corners shape the trough's outer corners; the block
-        // eases to them, concentric, as it comes to either end.
+        // stands concentric with them wherever it is.
         final outer = applianceOuterCorners(
           theme,
           frame,
@@ -1097,12 +1230,9 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
             lift: off ? 0.4 : 1,
             borderRadius: outer == null
                 ? null
-                : applianceSlidingCorners(
+                : applianceNestedCorners(
                     outer,
-                    blockRadius,
                     inset: inset,
-                    at: at,
-                    count: segments.length,
                     most: math.min(each, height - 2 * inset) / 2,
                   ),
           ),
@@ -1146,7 +1276,9 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
                           // The block, sliding to the chosen position.
                           ApplianceSpringValue(
                             value: index.toDouble(),
-                            spring: ApplianceMotion.snap,
+                            spring: applianceSpringOf(
+                              ApplianceTheme.of(context).motion.snap,
+                            ),
                             builder: (context, at, _) => PositionedDirectional(
                               start: at * each,
                               top: inset,
@@ -1193,14 +1325,10 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
     );
   }
 
+  // The trough in the frame's colours, rim and depth; its corners are the
+  // frame's outer ones (applianceOuterCorners).
   static ApplianceFace _troughFace(RawStyleOf frame, ApplianceFace face) =>
-      frame.fill == null && frame.edge == null && frame.side == null
-      ? face
-      : face.copyWith(
-          top: frame.fill,
-          bottom: frame.fill,
-          edge: frame.side?.color ?? frame.edge,
-        );
+      frame.on(face, corners: false);
 
   // A position: a radio of the selector's group, checked when chosen, not a
   // button. The group's arrows choose the next position and wrap; Home and
@@ -1217,7 +1345,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
     bool enabled,
     bool stacked,
   ) {
-    final label = s.semanticLabel ?? s.label;
+    final label = s.semanticLabel ?? applianceWordsOf(s.label);
     return MergeSemantics(
       child: RawRadio<int>(
         value: i,
@@ -1285,15 +1413,15 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
     final lamp = ApplianceControlLamp(
       lit: chosen,
       states: states,
-      size: _segmentLamp,
+      size: _segmentLamp(theme),
       color: disabled ? c.printDisabled : null,
     );
-    final legend = RawCapCenter(
-      capHeightFactor: theme.capHeightFactor,
-      child: Text(
-        s.label,
-        textAlign: TextAlign.center,
-        style: words.copyWith(color: ink, fontWeight: FontWeight.w600),
+    final legend = applianceSlot(
+      s.label,
+      words.copyWith(color: ink, fontWeight: FontWeight.w600),
+      (words, style) => RawCapCenter(
+        capHeightFactor: theme.capHeightFactor,
+        child: Text(words, textAlign: TextAlign.center, style: style),
       ),
     );
     final icon = s.icon == null
@@ -1324,11 +1452,12 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
           focus: applianceLitFocus(c, states, lit: chosen && !disabled),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: stacked
-                ? ApplianceSpacing.hair
-                : ApplianceSpacing.small,
-          ),
+          padding: stacked
+              ? const EdgeInsets.symmetric(horizontal: ApplianceSpacing.hair)
+              : layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.symmetric(
+                      horizontal: ApplianceSpacing.small,
+                    ),
           child: stacked
               ? icon != null
                     ? Column(
@@ -1397,7 +1526,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
 /// [ApplianceMotion.snap].
 ///
 /// ```dart
-/// ApplianceTabBar<String>(tabs: const [ApplianceSegment(value: 'open', label: 'Open'), ApplianceSegment(value: 'past', label: 'Past')], value: tab, onChanged: (value) => setState(() => tab = value))
+/// ApplianceTabBar<String>(tabs: const [ApplianceSegment(value: 'open', label: Text('Open')), ApplianceSegment(value: 'past', label: Text('Past'))], value: tab, onChanged: (value) => setState(() => tab = value))
 /// ```
 class ApplianceTabBar<T> extends StatelessWidget {
   /// Tabs over [tabs].
@@ -1426,18 +1555,26 @@ class ApplianceTabBar<T> extends StatelessWidget {
   /// What a screen reader calls the tabs.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.selectorStyle].
+  /// Its style, over [ApplianceThemeData.tabBarStyle], then
+  /// [ApplianceThemeData.selectorStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
-  Widget build(BuildContext context) => ApplianceSegmentedButton<T>._tabs(
-    segments: tabs,
-    value: value,
-    onChanged: onChanged,
-    expand: expand,
-    semanticLabel: semanticLabel,
-    style: style,
-  );
+  Widget build(BuildContext context) {
+    final own = ApplianceTheme.of(context).tabBarStyle;
+    return ApplianceSegmentedButton<T>._tabs(
+      segments: tabs,
+      value: value,
+      onChanged: onChanged,
+      expand: expand,
+      semanticLabel: semanticLabel,
+      style: style?.merge(own) ?? own,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1490,8 +1627,10 @@ class _TabStripState<T> extends State<_TabStrip<T>>
     length: widget.segments.length,
     initialIndex: widget.index,
     vsync: this,
-    dampingRatio: ApplianceMotion.snap.dampingRatio,
-    stiffness: ApplianceMotion.snap.stiffness,
+    dampingRatio: applianceSpringOf(ApplianceTheme.of(context).motion.snap)
+        .dampingRatio,
+    stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.snap)
+        .stiffness,
   )..addListener(_chosen);
 
   void _chosen() {
@@ -1525,7 +1664,7 @@ class _TabStripState<T> extends State<_TabStrip<T>>
     tabs: [
       for (final s in widget.segments)
         RawTab(
-          label: s.semanticLabel ?? s.label,
+          label: s.semanticLabel ?? applianceWordsOf(s.label) ?? '',
           enabled: widget.onChanged != null,
         ),
     ],
@@ -1708,6 +1847,10 @@ class ApplianceStepper extends StatelessWidget {
   final String Function(int value)? valueText;
 
   /// Its style, over [ApplianceThemeData.stepperStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   // A key's name: the words given, before what it counts; else what it counts
@@ -1757,14 +1900,18 @@ class ApplianceStepper extends StatelessWidget {
     }
     // The keys and the window are one height: the control's, or taller as
     // the text grows.
-    final h = math.max(
-      frame.minimumSize?.height ?? theme.controlHeight,
-      figureSize.height + 2 * ApplianceSpacing.small,
+    // A style's sizes hold the window, its keys standing at its height.
+    final box = frame.sizeOf(
+      Size(
+        math.max(52.0, figureSize.width + 2 * ApplianceSpacing.medium),
+        math.max(
+          frame.minimumSize?.height ?? theme.controlHeight,
+          figureSize.height + 2 * ApplianceSpacing.small,
+        ),
+      ),
     );
-    final windowWidth = math.max(
-      52.0,
-      figureSize.width + 2 * ApplianceSpacing.medium,
-    );
+    final h = box.height;
+    final windowWidth = box.width;
     final outer = applianceOuterCorners(
       theme,
       frame,
@@ -1785,32 +1932,38 @@ class ApplianceStepper extends StatelessWidget {
           final base = pressed
               ? ApplianceFace.keyDown(c, radius: theme.radiusKey)
               : ApplianceFace.key(c, radius: theme.radiusKey);
-          final face = (disabled ? base.asDisabled(c) : base).copyWith(
-            foreground:
-                layered.foreground ?? (disabled ? c.printDisabled : c.print),
-            focus: states.contains(WidgetState.focused)
-                ? c.focus
-                : _none(c.focus),
-            // A style's corners shape the stepper's outer corners: the
-            // start ones on the key before the window, the end ones on the
-            // key after it.
-            borderRadius: outer == null
-                ? null
-                : up
-                ? BorderRadiusDirectional.only(
-                    topStart: Radius.circular(theme.radiusKey),
-                    bottomStart: Radius.circular(theme.radiusKey),
-                    topEnd: outer.topEnd,
-                    bottomEnd: outer.bottomEnd,
-                  )
-                : BorderRadiusDirectional.only(
-                    topStart: outer.topStart,
-                    bottomStart: outer.bottomStart,
-                    topEnd: Radius.circular(theme.radiusKey),
-                    bottomEnd: Radius.circular(theme.radiusKey),
-                  ),
-          );
-          return RawTapTargetPadding(
+          // The window takes the fill; the keys a style's rim and relief.
+          final face = layered
+              .rimOn(disabled ? base.asDisabled(c) : base)
+              .copyWith(
+                foreground:
+                    layered.foreground ??
+                    (disabled ? c.printDisabled : c.print),
+                focus: states.contains(WidgetState.focused)
+                    ? c.focus
+                    : _none(c.focus),
+                // A style's corners shape the stepper's outer corners: the
+                // start ones on the key before the window, the end ones on the
+                // key after it.
+                borderRadius: outer == null
+                    ? null
+                    : up
+                    ? BorderRadiusDirectional.only(
+                        topStart: Radius.circular(theme.radiusKey),
+                        bottomStart: Radius.circular(theme.radiusKey),
+                        topEnd: outer.topEnd,
+                        bottomEnd: outer.bottomEnd,
+                      )
+                    : BorderRadiusDirectional.only(
+                        topStart: outer.topStart,
+                        bottomStart: outer.bottomStart,
+                        topEnd: Radius.circular(theme.radiusKey),
+                        bottomEnd: Radius.circular(theme.radiusKey),
+                      ),
+              );
+          return applianceTapTarget(
+            context,
+            layered,
             child: SizedBox.square(
               dimension: h,
               child: AnimatedApplianceSurface(
@@ -1825,10 +1978,13 @@ class ApplianceStepper extends StatelessWidget {
       );
     }
 
-    final window = ApplianceFace.well(
-      c,
-      fill: frame.fill ?? c.display,
-      radius: theme.radiusSmallKey + 2,
+    final window = applianceWindowFace(
+      theme,
+      ApplianceFace.well(
+        c,
+        fill: frame.fill ?? c.display,
+        radius: theme.radiusSmallKey + 2,
+      ),
     );
     return Align(
       alignment: AlignmentDirectional.centerStart,
@@ -1852,14 +2008,17 @@ class ApplianceStepper extends StatelessWidget {
                 height: h,
                 child: ApplianceSurface(
                   face: window,
-                  child: Center(
-                    child: RawCapCenter(
-                      capHeightFactor: theme.capHeightFactor,
-                      child: Text(
-                        shown(value),
-                        maxLines: 1,
-                        softWrap: false,
-                        style: figure,
+                  child: applianceWindowFigures(
+                    theme,
+                    Center(
+                      child: RawCapCenter(
+                        capHeightFactor: theme.capHeightFactor,
+                        child: Text(
+                          shown(value),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: figure,
+                        ),
                       ),
                     ),
                   ),

@@ -47,8 +47,11 @@ void main() {
       Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ApplianceButton('Keep it', onPressed: () {}),
-          ApplianceButton.filled('Remove from basket', onPressed: () {}),
+          ApplianceButton(onPressed: () {}, child: const Text('Keep it')),
+          ApplianceButton.filled(
+            onPressed: () {},
+            child: const Text('Remove from basket'),
+          ),
         ],
       ),
     );
@@ -61,8 +64,8 @@ void main() {
       tester,
       ApplianceToggleGroup<String>(
         options: const [
-          ApplianceToggleOption(value: 'eco', label: 'Eco'),
-          ApplianceToggleOption(value: 'quick', label: 'Quick wash'),
+          ApplianceToggleOption(value: 'eco', label: Text('Eco')),
+          ApplianceToggleOption(value: 'quick', label: Text('Quick wash')),
         ],
         selected: const {'eco'},
         onSelectionChanged: (_) {},

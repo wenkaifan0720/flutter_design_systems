@@ -127,7 +127,7 @@ class ApplianceHost extends StatelessWidget {
 /// `builder: (context, child) => ApplianceHost(child: child!)` hosts Appliance too.
 ///
 /// ```dart
-/// ApplianceApp(home: const ApplianceScreen(topBar: ApplianceAppBar(title: 'Kitchen'), body: Text('Kettle')))
+/// ApplianceApp(home: const ApplianceScreen(topBar: ApplianceAppBar(title: Text('Kitchen')), body: Text('Kettle')))
 /// ```
 class ApplianceApp extends StatefulWidget {
   /// An app whose navigator opens on [home] or [initialRoute] and builds

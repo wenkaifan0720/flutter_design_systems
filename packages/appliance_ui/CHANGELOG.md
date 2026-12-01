@@ -1,3 +1,124 @@
+## 2.0.0
+
+- **2.0: make Appliance yours.** Every value Appliance draws is open, and a widget goes wherever words did. An app
+  that sets nothing draws exactly as on 1.0. This release needs ui_core 2.0.0.
+- **Every part honours its style, as Material's do.** Each part reads its `style:`, then its theme slot, then
+  Appliance's own, for every slot it draws: `fixedSize`, `minimumSize` and `maximumSize`; `shape`,
+  `borderRadius` and `corners`; `side`, `depth` and `shadows`; `padding`, `textStyle` and `iconSize`. Radio
+  keys, switch caps, slider caps, avatars and timeline rings stay round until a style gives them a shape. A fill
+  nested in a group (a segment's block, a key in a toggle group's or a toolbar's strip, a list group's or a menu's
+  row) stands
+  concentric with the corners the group's style gives it unless its own `style:` gives it a shape. A
+  `fixedSize` may draw a part smaller than a finger while its target stays 40 by 40; `tapTargetSize` raises it.
+  A slot a part can't draw is named in its `style` doc. For an app's own parts, `ApplianceStyleFace` adds
+  `sizeOf`, `boxOf`, `squareOf`, `sizeConstraints`, `constrain` and `rimOn`, and `applianceTapTarget` holds a
+  part's target at the floor; `ApplianceBareField` takes a `textStyle`. Left alone, every part draws as before.
+- **The look's signature, as options on the theme.** `texture: ApplianceTexture(kind:, strength:, scale:)`: the
+  housing's plastic, `grain` (Appliance's own), `smooth`, `stipple`, `satin`, `ribbed` or `perforated`, or
+  any `Decoration` (`ApplianceTexture.none` for smooth plastic). `moulding: ApplianceMoulding(travel:, seamWidth:,
+  focusWidth:, light:)`: how far a key travels, how wide the parting lines and the focus light stand, how strong the
+  light and shade are. `lamp: ApplianceLampStyle(form:, size:, glow:)`: a `dot`, `pill`, `ring`, `square` or
+  `bar`. `knob: ApplianceKnobStyle(form:, mark:)`: `knurled`, `fluted` or `smooth`, a `line` or a `dot`.
+  `display: ApplianceDisplayKind.lcd`, `.vfd` (figures that glow; give it dark glass) or `.eInk` (flat, nearly
+  flush). Each lerps and takes part in `copyWith` and equality, and `ApplianceSurface` draws every part, and parts
+  of an app's own, under them. The README's Make it yours shows them.
+- **Every lamp form keeps clear of what it marks.** A pill or a bar in a navigation key's corner keeps to the room
+  beside the glyph, drawn smaller where it would reach it; on a latching icon button or a page key it lies centred over
+  the glyph or the number, as does a round or square lamp on a key rounded past its corner. In a well (a radio key, a
+  switch cap, a step, a timeline entry, the status view, the refresh disc, a palette swatch) it keeps within the rim,
+  and a segment stacks its legend when the lamp's length leaves the words no room. A round dot draws as before.
+  `applianceLampFit(form, size, room)` fits a lamp in a part of an app's own the same way.
+- **Words as widgets.** Every label, title and message takes a widget: a `Text` is drawn in Appliance's lettering,
+  centred on its capitals; any other widget as given, in the part's text style and icon colour. A button's words are
+  its `child:` (`ApplianceButton`, `.filled`, `.text`); the labels, titles, subtitles and messages of the list
+  tile, list group, section header, field label, segment, tab, toggle option, split button, link, kbd, chip, tag,
+  meter, crumb, step progress, destination, shell action, top bar, dialog, sheets and their actions, menu row, select
+  item, knob option, swipe action, table column, timeline entry, disclosure, banner, badge, state plate, empty state,
+  status view and drop zone are widgets.
+- **Field words as widgets.** The text field, text form field, password field, input group, select, combobox, tag
+  input, date pickers, field and field message add `label:`, `hint:`, `helper:` and `error:` widgets beside
+  their strings; a `Text`'s words name the field to a screen reader when its string is null.
+- **Cells, items and leading glyphs as widgets.** `ApplianceTable(cellBuilder:)`, the data table's, the tree's and
+  the reorderable list's builders draw a cell or an item as any widget. `ApplianceSelectItem(leading:)` puts a glyph
+  before an item's words, in the list and on the key; `ApplianceDialog(icon:)` stands one over the title.
+- **Nothing is held to a band.** `ApplianceThemeData.shapeScheme` is drawn as given: any corner steps (square ones
+  included) and any corner style. The scheme's corner `style` (round, bevel, notch, step, concave) moulds every face
+  that doesn't outline itself, its light, shade, rim and focus light following; a face round end to end stays round.
+  `ApplianceThemeData.shapeRanges` names the ranges Appliance's own design keeps to, for documentation and presets;
+  nothing clamps to them.
+- **Colours as given.** `ApplianceThemeData.from(signal:)` and `ApplianceColors.from(signal:)` fill the signal key
+  with the colour as it is, its legend the print or white, whichever reads better; its words, focus light and display
+  trace take its hue at Appliance's own tones. A colour an app sets is drawn as it is; nothing walks a tone at draw
+  time. Two roles carry what 1.x walked to: `ApplianceColors.printQuiet` (a day outside the month) and
+  `displaySignal` (a chart's first trace on the glass), each its base colour (`printMuted`, `signal`) when not
+  given.
+- **Any outline, any edge, any depth.** `ApplianceFace(shape:)` takes any `OutlinedBorder`, the plastic, light,
+  shade, rim, edge and focus light following it; `edgeWidth` and `shadows` stand beside `edge`. A part's
+  `style:` reaches its face: a `shape` one radius can't draw (a bevel, a notch) is moulded along its path, `side`
+  is drawn at its width, `depth` sets how far the part stands out (1 raised, 0 level, -1 sunken) and `shadows` are
+  cast in place of the moulded shade. `ApplianceButton.styleFrom(fill:, foreground:, side:, shape:, depth:, shadows:,
+  ...)` and `ApplianceIconButton.styleFrom` make a style from single values; its colours hold in every state, as
+  Appliance answers a press with its travel and light.
+- **Each part's `style` doc names the slots it reads.** Every styled part ends its `style` doc with "Reads only
+  ...", in RawStyle's slot order; a slot not named there is not read. An app bar's `fill` now tints its housing, as
+  its doc said (`ApplianceHousing(color:)`).
+- **More part themes, and a style on every part.** `ApplianceThemeData` adds `appBarStyle`, `tabBarStyle`,
+  `sheetStyle`, `paginationStyle`, `treeStyle`, `sectionHeaderStyle`, `fieldLabelStyle`, `scrollAreaStyle`,
+  `splitViewStyle`, `swipeActionsStyle`, `refreshStyle` and `reorderableListStyle`, each over the slot those
+  parts shared before. The field label, field message, field, menu plate, scroll area, split view, reorderable list,
+  swipe actions, refresh and scaffold take a `style:` of their own.
+- **Typeface, glyphs, motion, tap targets and your own values on the theme.** `ApplianceThemeData(typeface:)` (and
+  `from`) takes ui_core's `RawTypeface(family:, package:, fallback:, capHeight:)`, Barlow
+  (`ApplianceThemeData.barlow`) unless given; `capHeightFactor` reads it. `glyphs:` draws every part's glyph by
+  role (`ApplianceThemeData.ownGlyphs`: Appliance's painted cross, lens, chevrons, eye and up-down, Lucide for the
+  rest). `motion: ApplianceMotion(press:, release:, snap:, lamp:, lid:, slide:)` holds Appliance's springs as
+  `RawMotion`s, `ApplianceMotion.off` none; Reduce Motion still wins. `tapTargets:` sets the floors, 40 by 40
+  for a finger and 24 by 24 for a pointer unless given. `extensions:` carries an app's own `RawThemeExtension`s,
+  lerped with the theme and read with `ApplianceTheme.of(context).extension<T>()`.
+- **Four presets as code**, each a style and its own colours by day and by night: Lab bench (smooth cool white, a
+  cobalt signal, ring lamps, compact), Toy radio (stippled buttercup, violet, the roundest corners, pill lamps, smooth
+  knobs), Mixing desk (graphite behind a perforated grille, red, bar lamps, compact) and Pocket calculator (satin
+  putty, round keys, fine parting lines, square lamps, an e-ink readout). `preset.theme(brightness)` draws one in
+  its own colours and `preset.style(colors)` in any others, a brand's included; they live in the example
+  (`example/lib/presets/appliance_presets.dart`) and the README.
+
+### Moving from 1.x
+
+Most of these change a type, which the analyzer points to. `dart fix --apply` makes the one move it can
+(`ApplianceTheme.tapTargets`) and still makes the earlier releases' renames, but for 0.3.0's `label` to
+`labelText` (and `hint`, `helper`, `error`) on the fields: those names are now the widget slots.
+
+- **Words are widgets.** Wrap a string in `Text`: `ApplianceButton(label: 'Add', onPressed: add)` becomes
+  `ApplianceButton(onPressed: add, child: const Text('Add'))`, `ApplianceListTile(title: 'Kettle')` becomes
+  `ApplianceListTile(title: const Text('Kettle'))`, `ApplianceSegment(value: 0, label: 'Day')` becomes
+  `ApplianceSegment(value: 0, label: Text('Day'))` and `ApplianceStepProgress(steps: ['Cart', 'Pay'])` takes
+  `const [Text('Cart'), Text('Pay')]`. A field's `label:` string from before 0.3.0 is `labelText:` (`hintText:`,
+  `helperText:`, `errorText:`).
+- **`ApplianceListTile.trailingText` is gone:** pass `trailing: const Text('£4.20')`; a trailing `Text` is set as
+  the row's value.
+- **`texture` is an `ApplianceTexture`:** `texture: true` is the default (`ApplianceTexture.grain`), `texture:
+  false` is `ApplianceTexture.none`.
+- **The typeface is a `RawTypeface`.** `ApplianceThemeData.from(fontFamily:, fontPackage:, capHeightFactor:)`
+  becomes `from(typeface: RawTypeface(family:, package:, capHeight:))`, and `ApplianceTextTheme.from(colors,
+  family:, package:, fallback:)` becomes `from(colors, typeface:)`. `capHeightFactor` is read from the typeface.
+- **`ApplianceThemeData.shapeLimits` is gone**, with the bands it held: a scheme is drawn as given. A scheme past
+  1.x's bands, or a style's square corners, now draws as written; `shapeRanges` names Appliance's own ranges.
+- **The signal is kept as given.** A brand colour that 1.x walked to a deeper tone now fills the key as it is; pass
+  the deeper one if you relied on it, or `ApplianceColors`'s `copyWith(signal:, onSignal:, signalInk:, focus:)`
+  for other tones. `applianceContrast` is gone with the walks.
+- **`ApplianceColors` has two more roles,** `printQuiet` and `displaySignal`; a palette built with the
+  constructor takes `printMuted` and `signal` for them unless it gives its own.
+- **Motion is the theme's.** The static records `ApplianceMotion.press`, `.release`, `.snap`, `.lamp`, `.lid`
+  and `.slide` are fields of `ApplianceTheme.of(context).motion`, each a `RawMotion`.
+- **`ApplianceMetrics.pressTravel`, `seamWidth`, `focusWidth` and `lampSize` are gone:** read
+  `theme.moulding.travel`, `.seamWidth`, `.focusWidth` and `theme.lamp.size`. `ApplianceLamp.size` and
+  `ApplianceControlLamp.size` are nullable: null takes the theme's lamp.
+- **`ApplianceTheme.tapTargets` is gone:** read `ApplianceTheme.of(context).tapTargets`, or set
+  `ApplianceThemeData(tapTargets:)`. `dart fix --apply` moves a read of the constant to `RawTapTargets.fallback`,
+  its value.
+- **`ApplianceGlyph` is gone:** the theme's `glyphs` draw every part's glyph (`ApplianceThemeData.ownGlyphs`);
+  `RawGlyphs` swaps one.
+
 ## 1.0.0
 
 - **1.0.** Appliance's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. This

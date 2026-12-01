@@ -33,9 +33,9 @@ class _FormState extends State<_Form> {
         child: ApplianceSegmentedButton<String>(
           semanticLabel: 'Priority',
           segments: const [
-            ApplianceSegment(value: 'low', label: 'Low'),
-            ApplianceSegment(value: 'normal', label: 'Normal'),
-            ApplianceSegment(value: 'high', label: 'High'),
+            ApplianceSegment(value: 'low', label: Text('Low')),
+            ApplianceSegment(value: 'normal', label: Text('Normal')),
+            ApplianceSegment(value: 'high', label: Text('High')),
           ],
           value: _priority,
           onChanged: (v) {
@@ -51,7 +51,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               ApplianceChip(
-                l,
+                Text(l),
                 selected: _labels.contains(l),
                 onSelected: (_) {
                   _say('label $l');

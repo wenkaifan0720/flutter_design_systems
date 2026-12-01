@@ -10,9 +10,11 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'finish.dart';
 import 'fonts.dart';
-import 'shared/platform_words.dart';
 import 'page_transitions.dart';
+import 'shared/glyphs.dart';
+import 'shared/platform_words.dart';
 
 /// How one part of Appliance looks, as Material's `ButtonStyle` is: every
 /// slot a `WidgetStateProperty`, read from a part's `style:` first, then from
@@ -48,8 +50,9 @@ enum ApplianceDepth {
   raised,
 }
 
-/// The look's measures. Corners, the light's direction and the three depths
-/// are not settings: they are what Appliance is.
+/// The look's fixed measures. A key's travel, a parting line's width and a
+/// focus rim's are the theme's [ApplianceThemeData.moulding]; a lamp's size
+/// is its [ApplianceThemeData.lamp].
 abstract final class ApplianceMetrics {
   /// The room between a trough's wall and its block, on every side.
   static const double troughInset = 4;
@@ -57,20 +60,8 @@ abstract final class ApplianceMetrics {
   /// A key's height at [RawDensity.standard], before density.
   static const double controlHeight = 48;
 
-  /// How far a pressed key travels into the panel.
-  static const double pressTravel = 1.5;
-
-  /// The width of a focused part's lit rim, inside its edge.
-  static const double focusWidth = 1.5;
-
-  /// A lamp's diameter.
-  static const double lampSize = 8;
-
   /// How far a key's lamp stands in from its top and start corner.
   static const double lampInset = 8;
-
-  /// A parting line's width: a shaded line and a lit one.
-  static const double seamWidth = 2;
 
   /// The room between a slide switch's slot and its cap, each side.
   static const double capInset = 3;
@@ -125,53 +116,6 @@ abstract final class ApplianceSpacing {
       : regular;
 }
 
-/// Appliance's motion: springs from the physics of its objects. A key goes
-/// down firmly and comes back with a little spring; a switch or a selector's
-/// block snaps through to its detent; a lamp warms up and cools down; a lid
-/// rises and settles. Run them through `RawMotionPolicy`, which critically
-/// damps every spring under Reduce Motion.
-abstract final class ApplianceMotion {
-  /// A key going down: firm, no bounce.
-  static const ({double dampingRatio, double stiffness}) press = (
-    dampingRatio: 1,
-    stiffness: 2600,
-  );
-
-  /// A key coming back up on its spring: a touch of give, settled within
-  /// 150 ms.
-  static const ({double dampingRatio, double stiffness}) release = (
-    dampingRatio: 0.72,
-    stiffness: 2000,
-  );
-
-  /// A switch's cap or a selector's block snapping through to its detent,
-  /// settled within 150 ms.
-  static const ({double dampingRatio, double stiffness}) snap = (
-    dampingRatio: 0.8,
-    stiffness: 1900,
-  );
-
-  /// A lamp lighting or going out, a tick latching, a print changing
-  /// colour: settled within 150 ms, so a frequent control never lags a
-  /// finger.
-  static const ({double dampingRatio, double stiffness}) lamp = (
-    dampingRatio: 1,
-    stiffness: 2200,
-  );
-
-  /// A lid (a dialog, a menu, a select's list) rising and settling.
-  static const ({double dampingRatio, double stiffness}) lid = (
-    dampingRatio: 1,
-    stiffness: 700,
-  );
-
-  /// A sheet sliding up its track.
-  static const ({double dampingRatio, double stiffness}) slide = (
-    dampingRatio: 1,
-    stiffness: 520,
-  );
-}
-
 /// Appliance's colours, by role: the plastic (the grained housing, the
 /// smooth faceplates, the keys and wells), the print (the legends), the
 /// signal (the main key, the lamps, the focus backlight) and the display (by
@@ -181,7 +125,7 @@ abstract final class ApplianceMotion {
 /// [ApplianceColors.light] is warm-white plastic in a lit room;
 /// [ApplianceColors.dark] the same plastic in a dim one, its legends
 /// backlit, its lamps blooming. [ApplianceColors.from] recolours the finish
-/// and the signal and keeps the contrast.
+/// and the signal, each part at its own tone.
 @immutable
 class ApplianceColors with Diagnosticable {
   /// Every role given.
@@ -220,7 +164,10 @@ class ApplianceColors with Diagnosticable {
     required this.metalDark,
     required this.scrim,
     required this.ready,
-  });
+    Color? printQuiet,
+    Color? displaySignal,
+  }) : printQuiet = printQuiet ?? printMuted,
+       displaySignal = displaySignal ?? signal;
 
   /// Warm-white moulded plastic in a lit room, signal orange.
   static const ApplianceColors light = ApplianceColors(
@@ -260,6 +207,8 @@ class ApplianceColors with Diagnosticable {
     metalDark: Color(0xFFB9BBBE),
     scrim: Color(0x6626201A),
     ready: Color(0xFF2E8540),
+    printQuiet: Color(0xFF67625B),
+    displaySignal: Color(0xFFD0550E),
   );
 
   /// The same plastic in a dim room: the housing warm grey, the legends
@@ -300,17 +249,18 @@ class ApplianceColors with Diagnosticable {
     metalDark: Color(0xFF5D5F62),
     scrim: Color(0x99000000),
     ready: Color(0xFF63C77A),
+    printQuiet: Color(0xFF8A857C),
+    displaySignal: Color(0xFFEE6A26),
   );
 
   /// Appliance by [brightness] with the plastic moulded toward [finish] (its
   /// hue at each part's own tone, a little of its chroma: the tones stay the
   /// look's, so the print keeps its contrast; by night the plastic holds
   /// little chroma, so a cream finish is a warm graphite, never brown) and
-  /// [signal] for the main key, the lamps and the focus backlight: the named
-  /// colour with the print or white on it, whichever reads at 4.5:1 (moved as
-  /// little as it must when neither does); its words the nearest tone of its
-  /// hue that reads at 4.5:1 on a faceplate, a well and a key, and its focus
-  /// the nearest that reads at 3:1 on the housing and a faceplate.
+  /// [signal] for the main key, the lamps and the focus backlight, drawn as
+  /// given: its legend the print or white, whichever reads better on it; its
+  /// words, its focus backlight and its trace on a display its hue at the
+  /// tones of Appliance's own, so they sit on the plastic as the orange's do.
   ///
   /// ```dart
   /// final mint = ApplianceColors.from(brightness: Brightness.light, finish: const Color(0xFFD9EDE4), signal: const Color(0xFF1F8A70));
@@ -362,8 +312,7 @@ class ApplianceColors with Diagnosticable {
   /// The printed legends: titles, words, glyphs.
   final Color print;
 
-  /// Secondary legends: a row's supporting line, a caption, a field's hint:
-  /// 4.5:1 on the housing, a faceplate, a well and a key.
+  /// Secondary legends: a row's supporting line, a caption, a field's hint.
   final Color printMuted;
 
   /// A disabled part's legend.
@@ -396,12 +345,12 @@ class ApplianceColors with Diagnosticable {
   /// Legends on the signal key.
   final Color onSignal;
 
-  /// The signal as words (a link, a price you can act on): 4.5:1 on the
-  /// housing, a faceplate, a well and a key.
+  /// The signal as words (a link, a price you can act on), on the housing, a
+  /// faceplate, a well and a key.
   final Color signalInk;
 
-  /// The focus backlight: the signal, deep enough for 3:1 on the housing and
-  /// on a faceplate.
+  /// The focus backlight round a focused key's foot, on the housing and on a
+  /// faceplate.
   final Color focus;
 
   /// A lamp that is out.
@@ -433,12 +382,18 @@ class ApplianceColors with Diagnosticable {
   /// The ready lamp: a job done, a success.
   final Color ready;
 
-  /// Black or white words, whichever reads better on [background].
+  /// Quiet legends that still read apart from a disabled one
+  /// ([printDisabled]): a day outside the month. [printMuted] unless given.
+  final Color printQuiet;
+
+  /// The signal on a display's glass: a chart's first trace. [signal]
+  /// unless given.
+  final Color displaySignal;
+
+  /// The print or the faceplate's white, whichever reads better on
+  /// [background].
   Color onColor(Color background) =>
-      applianceContrast(print, background) >=
-          applianceContrast(face, background)
-      ? print
-      : face;
+      RawPalette.mostReadable([print, face], on: [background]);
 
   /// A copy with the given roles replaced.
   ApplianceColors copyWith({
@@ -476,6 +431,8 @@ class ApplianceColors with Diagnosticable {
     Color? metalDark,
     Color? scrim,
     Color? ready,
+    Color? printQuiet,
+    Color? displaySignal,
   }) => ApplianceColors(
     brightness: brightness ?? this.brightness,
     housingTop: housingTop ?? this.housingTop,
@@ -511,6 +468,8 @@ class ApplianceColors with Diagnosticable {
     metalDark: metalDark ?? this.metalDark,
     scrim: scrim ?? this.scrim,
     ready: ready ?? this.ready,
+    printQuiet: printQuiet ?? this.printQuiet,
+    displaySignal: displaySignal ?? this.displaySignal,
   );
 
   List<Color> get _all => [
@@ -547,6 +506,8 @@ class ApplianceColors with Diagnosticable {
     metalDark,
     scrim,
     ready,
+    printQuiet,
+    displaySignal,
   ];
 
   /// Between [a] and [b] by [t]: day turning to night.
@@ -590,6 +551,8 @@ class ApplianceColors with Diagnosticable {
       metalDark: at(30),
       scrim: at(31),
       ready: at(32),
+      printQuiet: at(33),
+      displaySignal: at(34),
     );
   }
 
@@ -612,10 +575,6 @@ class ApplianceColors with Diagnosticable {
       ..add(ColorProperty('signal', signal));
   }
 }
-
-/// The contrast ratio of [a] on [b], as WCAG measures it (1 to 21;
-/// [RawPalette.contrastRatio]: a translucent [a] is read laid over [b]).
-double applianceContrast(Color a, Color b) => RawPalette.contrastRatio(a, b);
 
 // The most chroma a finish ([ApplianceColors.from]'s `finish`) gives the
 // plastic: a pale tint, so a strong colour tints it and never paints it.
@@ -644,76 +603,47 @@ ApplianceColors _moulded(ApplianceColors base, Color finish) {
   );
 }
 
-// [base] with its signal key moulded in [signal] (RawPalette.accentFill,
-// the named colour kept whenever the print or white reads on it), its words
-// and its focus the nearest tones of its hue that read on [base]'s plastic.
+// [base] with its signal key moulded in [signal], drawn as given: its legend
+// the print or white, whichever reads better on it; its light and shade a
+// step lighter and darker; its words, its focus backlight and its trace on a
+// display [signal]'s hue at the tones of [base]'s own, so they sit on the
+// plastic as warm's do.
 ApplianceColors _signalled(ApplianceColors base, Color signal) {
-  final key = RawPalette.accentFill(
-    signal,
-    brightness: base.brightness,
-    rule: RawAccentRule.named,
-    darkInk: ApplianceColors.light.onSignal,
-  );
-  final hsl = HSLColor.fromColor(key.fill);
+  final hsl = HSLColor.fromColor(signal);
   Color shift(double by) =>
       hsl.withLightness((hsl.lightness + by).clamp(0.0, 1.0)).toColor();
+  final hue = RawHct.fromColor(signal);
+  Color toneOf(Color own) => hue.withTone(RawHct.fromColor(own).tone).toColor();
   // A signal in a lamp's own hue (a green brand, a red one) would read as
   // the ready lamp or the danger lamp: that lamp turns to 40° from the
-  // signal, the side it already stood, at a tone that still reads where it
-  // stands. Measured on the signal as given against the day's lamps, so day
-  // and night agree; warm's orange stands 31° from red, so 30° is the least
-  // apart.
-  final asked = HSLColor.fromColor(signal).hue;
-  Color apart(Color lamp, Color dayLamp, List<Color> on, double ratio) {
+  // signal, the side it already stood, at its own tone. Measured on the
+  // signal as given against the day's lamps, so day and night agree; warm's
+  // orange stands 31° from red, so 30° is the least apart.
+  final asked = hsl.hue;
+  Color apart(Color lamp, Color dayLamp) {
     final d = (HSLColor.fromColor(dayLamp).hue - asked + 540) % 360 - 180;
     if (d.abs() >= 30) return lamp;
-    final hue = (asked + (d < 0 ? -40 : 40) + 360) % 360;
-    final l = HSLColor.fromColor(lamp);
-    return RawPalette.readableTone(
-      l.withHue(hue).toColor(),
-      on: on,
-      ratio: ratio,
-    );
+    final turned = HSLColor.fromColor(lamp)
+        .withHue((asked + (d < 0 ? -40 : 40) + 360) % 360)
+        .toColor();
+    return RawHct.fromColor(turned)
+        .withTone(RawHct.fromColor(lamp).tone)
+        .toColor();
   }
 
   return base.copyWith(
-    signal: key.fill,
-    danger: apart(base.danger, ApplianceColors.light.danger, [
-      base.housingTop,
-      base.housingBottom,
-      base.face,
-      base.well,
-    ], 4.5),
-    ready: apart(base.ready, ApplianceColors.light.ready, [
-      base.housingTop,
-      base.housingBottom,
-      base.face,
-    ], 3),
-    // The moulding's light and shade, each at the nearest tone where the
-    // legend still reads 4.5:1.
-    signalTop: RawPalette.readableTone(shift(0.08), on: [key.ink]),
-    signalBottom: RawPalette.readableTone(shift(-0.05), on: [key.ink]),
-    onSignal: key.ink,
-    // Words: a link, a text key, a lit row, at 4.5:1 on the housing, a
-    // faceplate, a well and a key, as warm's do.
-    signalInk: RawPalette.readableTone(
-      signal,
-      on: [
-        base.housingTop,
-        base.housingBottom,
-        base.face,
-        base.well,
-        base.keyTop,
-        base.keyBottom,
-      ],
+    signal: signal,
+    danger: apart(base.danger, ApplianceColors.light.danger),
+    ready: apart(base.ready, ApplianceColors.light.ready),
+    signalTop: shift(0.08),
+    signalBottom: shift(-0.05),
+    onSignal: RawPalette.mostReadable(
+      [ApplianceColors.light.onSignal, const Color(0xFFFFFFFF)],
+      on: [signal],
     ),
-    // The backlight round a focused key's foot, on the housing or a
-    // faceplate.
-    focus: RawPalette.readableTone(
-      signal,
-      on: [base.housingTop, base.housingBottom, base.face],
-      ratio: 3,
-    ),
+    signalInk: toneOf(base.signalInk),
+    focus: toneOf(base.focus),
+    displaySignal: toneOf(base.displaySignal),
   );
 }
 
@@ -735,14 +665,14 @@ class ApplianceTextTheme with Diagnosticable {
     required this.figure,
   });
 
-  /// Appliance's styles in [colors], set in [family] (Barlow by default)
-  /// from [package].
+  /// Appliance's styles in [colors], set in [typeface] (Barlow by default).
   factory ApplianceTextTheme.from(
     ApplianceColors colors, {
-    String family = applianceFontFamily,
-    String? package = applianceFontPackage,
-    List<String> fallback = const [],
+    RawTypeface typeface = ApplianceThemeData.barlow,
   }) {
+    final family = typeface.family;
+    final package = typeface.package;
+    final fallback = typeface.fallback;
     TextStyle style(
       double size,
       double height,
@@ -912,8 +842,16 @@ class ApplianceThemeData with Diagnosticable {
     required this.colors,
     ApplianceTextTheme? textTheme,
     RawDensity? density,
-    this.texture = true,
-    this.capHeightFactor = applianceCapHeightFactor,
+    this.typeface = barlow,
+    this.texture = ApplianceTexture.grain,
+    this.moulding = ApplianceMoulding.standard,
+    this.lamp = ApplianceLampStyle.dot,
+    this.knob = ApplianceKnobStyle.knurled,
+    this.display = ApplianceDisplayKind.lcd,
+    this.glyphs = ownGlyphs,
+    this.motion = ApplianceMotion.standard,
+    this.tapTargets = RawTapTargets.fallback,
+    this.extensions = RawThemeExtensions.empty,
     RawShapeScheme? shapeScheme,
     this.buttonStyle,
     this.filledButtonStyle,
@@ -943,12 +881,22 @@ class ApplianceThemeData with Diagnosticable {
     this.chartStyle,
     this.avatarStyle,
     this.calendarStyle,
-  }) : textTheme = textTheme ?? ApplianceTextTheme.from(colors),
+    this.appBarStyle,
+    this.tabBarStyle,
+    this.sheetStyle,
+    this.paginationStyle,
+    this.treeStyle,
+    this.sectionHeaderStyle,
+    this.fieldLabelStyle,
+    this.scrollAreaStyle,
+    this.splitViewStyle,
+    this.swipeActionsStyle,
+    this.refreshStyle,
+    this.reorderableListStyle,
+  }) : textTheme =
+           textTheme ?? ApplianceTextTheme.from(colors, typeface: typeface),
        density = density ?? RawDensity.adaptivePlatformDensity,
-       shapeScheme = shapeLimits.clamp(
-         shapeScheme ?? defaultShapeScheme,
-         look: 'Appliance',
-       );
+       shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// Warm-white plastic by day.
   factory ApplianceThemeData.light({RawDensity? density}) =>
@@ -1003,10 +951,9 @@ class ApplianceThemeData with Diagnosticable {
 
   /// [brightness]'s Appliance, or a brand's: the plastic tinted toward
   /// [finish] and the signal in [signal] ([ApplianceColors.from]), set in
-  /// [fontFamily] when given, its legends centred by [capHeightFactor] (the
-  /// face's cap height over its size; Barlow's 0.7 unless given). Given none of the three, it is
-  /// [ApplianceThemeData.light] or [ApplianceThemeData.dark]. Corners, light
-  /// and depth stay the look's. A signal within 30° of the ready lamp's
+  /// [typeface] when given (its legends centred by its cap height). Given
+  /// none of the three, it is [ApplianceThemeData.light] or
+  /// [ApplianceThemeData.dark]. A signal within 30° of the ready lamp's
   /// green or the danger lamp's red turns that lamp 40° away from it, so a
   /// green or red brand never reads as a status.
   ///
@@ -1017,29 +964,17 @@ class ApplianceThemeData with Diagnosticable {
     required Brightness brightness,
     Color? finish,
     Color? signal,
-    String? fontFamily,
-    String? fontPackage,
-    double? capHeightFactor,
+    RawTypeface typeface = barlow,
     RawDensity? density,
-  }) {
-    final colors = ApplianceColors.from(
+  }) => ApplianceThemeData(
+    colors: ApplianceColors.from(
       brightness: brightness,
       finish: finish,
       signal: signal,
-    );
-    return ApplianceThemeData(
-      colors: colors,
-      textTheme: fontFamily == null
-          ? null
-          : ApplianceTextTheme.from(
-              colors,
-              family: fontFamily,
-              package: fontPackage,
-            ),
-      capHeightFactor: capHeightFactor ?? applianceCapHeightFactor,
-      density: density,
-    );
-  }
+    ),
+    typeface: typeface,
+    density: density,
+  );
 
   /// The colours.
   final ApplianceColors colors;
@@ -1050,16 +985,131 @@ class ApplianceThemeData with Diagnosticable {
   /// How tight the controls stand.
   final RawDensity density;
 
-  /// Whether the housing carries its fine moulded grain. Off under the
-  /// platform's high contrast whatever this says.
-  final bool texture;
+  /// The face every word is set in, with its cap height: Barlow ([barlow])
+  /// unless given. Every key's legend, field's words and bar's title is
+  /// centred by its capitals (`RawCapCenter`); a face of the app's own gives
+  /// its `capHeight` (or `RawTypeface.fromAsset` reads it from the font),
+  /// else ui_core's table of known faces, else Barlow's 0.7.
+  ///
+  /// ```dart
+  /// ApplianceThemeData.from(brightness: Brightness.light, typeface: const RawTypeface(family: 'Inter', capHeight: 0.727))
+  /// ```
+  final RawTypeface typeface;
+
+  /// Appliance's face: Barlow, its capitals 0.7 of its size.
+  static const RawTypeface barlow = RawTypeface(
+    family: applianceFontFamily,
+    package: applianceFontPackage,
+    capHeight: applianceCapHeightFactor,
+  );
+
+  /// The capitals of [typeface] as a fraction of its size: its own
+  /// `capHeight`, else ui_core's known height for its family, else Barlow's.
+  /// What centres a key's legend, a field's words and a bar's title on their
+  /// capitals.
+  double get capHeightFactor =>
+      typeface.capHeight ??
+      RawCapCenter.knownCapHeights[typeface.family] ??
+      applianceCapHeightFactor;
+
+  /// What the housing is moulded with: Appliance's fine grain
+  /// ([ApplianceTexture.grain]) unless given; [ApplianceTexture.none] for
+  /// smooth plastic. Gone under the platform's high contrast whatever this
+  /// says.
+  ///
+  /// ```dart
+  /// ApplianceThemeData.light().copyWith(texture: const ApplianceTexture(kind: ApplianceTextureKind.ribbed, strength: 0.7))
+  /// ```
+  final ApplianceTexture texture;
+
+  /// How the plastic is moulded: a key's travel, a parting line's width, a
+  /// focus rim's width and the light's strength
+  /// ([ApplianceMoulding.standard] unless given).
+  final ApplianceMoulding moulding;
+
+  /// What every indicator lamp looks like: a round LED 8 across
+  /// ([ApplianceLampStyle.dot]) unless given.
+  final ApplianceLampStyle lamp;
+
+  /// What every knob looks like: a knurled ring and a pointer line
+  /// ([ApplianceKnobStyle.knurled]) unless given.
+  final ApplianceKnobStyle knob;
+
+  /// What every readout window is: an LCD ([ApplianceDisplayKind.lcd])
+  /// unless given.
+  final ApplianceDisplayKind display;
+
+  /// The glyphs Appliance's parts draw by role (a close, the chevrons,
+  /// search, a sort mark, back): its own line glyphs ([ownGlyphs]) unless
+  /// given. `glyphs.merge` swaps a few, any widget a role.
+  ///
+  /// ```dart
+  /// ApplianceThemeData.light().copyWith(glyphs: ApplianceThemeData.ownGlyphs.merge(const RawGlyphs.icons({RawGlyph.close: LucideIcons.circleX})))
+  /// ```
+  final RawGlyphs glyphs;
+
+  /// Appliance's motion tokens: a press, a release, a snap, a lamp, a lid and
+  /// a slide ([ApplianceMotion.standard]; [ApplianceMotion.off] for none).
+  final ApplianceMotion motion;
+
+  /// The least a finger and a pointer can hit, in every part (ui_core's
+  /// [RawTapTargetScope]): 40 by 40 for a finger, 24 by 24 for a pointer
+  /// unless given, as ui_core's defaults. Smaller is the app's choice.
+  ///
+  /// ```dart
+  /// ApplianceThemeData.light().copyWith(tapTargets: const RawTapTargets(touch: Size(48, 48)))
+  /// ```
+  final RawTapTargets tapTargets;
+
+  /// An app's own tokens on Appliance's theme, found by type ([extension]),
+  /// lerped with the theme.
+  final RawThemeExtensions extensions;
+
+  /// The app's extension of type [T] on this theme, or null.
+  T? extension<T>() => extensions.get<T>();
+
+  /// Appliance's glyphs: its own line glyphs (a cross, a lens, a chevron, an
+  /// up-and-down mark, an eye), drawn with the stroke its legends use, and
+  /// Lucide's for the rest, by role. A bar's or a dialog's close key is
+  /// [RawGlyph.close]; a field's clear key, a chip's remove and a popover's
+  /// dismiss are [RawGlyph.clear].
+  static const RawGlyphs ownGlyphs = RawGlyphs({
+    RawGlyph.close: applianceCloseGlyph,
+    RawGlyph.clear: applianceCrossGlyph,
+    RawGlyph.search: applianceLensGlyph,
+    RawGlyph.chevronEnd: applianceChevronGlyph,
+    RawGlyph.chevronStart: applianceChevronStartGlyph,
+    RawGlyph.forward: applianceChevronGlyph,
+    RawGlyph.sortable: applianceUpDownGlyph,
+    RawGlyph.dropdown: applianceUpDownGlyph,
+    RawGlyph.back: applianceBackGlyph,
+    RawGlyph.menu: applianceMenuGlyph,
+    RawGlyph.more: applianceMoreGlyph,
+    RawGlyph.expand: applianceExpandGlyph,
+    RawGlyph.collapse: applianceCollapseGlyph,
+    RawGlyph.check: applianceCheckGlyph,
+    RawGlyph.indeterminate: applianceMinusGlyph,
+    RawGlyph.calendar: applianceCalendarGlyph,
+    RawGlyph.clock: applianceClockGlyph,
+    RawGlyph.reveal: applianceEyeGlyph,
+    RawGlyph.conceal: applianceStruckEyeGlyph,
+    RawGlyph.sortAscending: applianceSortUpGlyph,
+    RawGlyph.sortDescending: applianceSortDownGlyph,
+    RawGlyph.dragHandle: applianceGripGlyph,
+    RawGlyph.add: appliancePlusGlyph,
+    RawGlyph.remove: applianceMinusGlyph,
+    RawGlyph.upload: applianceUploadGlyph,
+    RawGlyph.busy: applianceBusyGlyph,
+    RawGlyph.info: applianceInfoGlyph,
+    RawGlyph.success: applianceSuccessGlyph,
+    RawGlyph.warning: applianceWarningGlyph,
+    RawGlyph.error: applianceErrorGlyph,
+  });
 
   /// The corners every part reads, through [radiusSmallKey] to [radiusLid]:
-  /// Appliance's moulded radii by default ([defaultShapeScheme]), held to
-  /// [shapeLimits] whatever an app asks, so each end still reads as moulded
-  /// plastic. Lamps, knobs and radio keys stay round, the light and the
-  /// parting lines stay Appliance's: no stroke and no depth are opened. A
-  /// change of corners eases across with the theme ([lerp]).
+  /// Appliance's moulded radii by default ([defaultShapeScheme]), drawn as
+  /// given ([shapeRanges] names the ranges Appliance's own design keeps to).
+  /// A change of corners eases across with the theme ([lerp]).
   ///
   /// ```dart
   /// final softer = ApplianceThemeData.light().copyWith(
@@ -1081,31 +1131,18 @@ class ApplianceThemeData with Diagnosticable {
     ),
   );
 
-  /// The bands Appliance holds a [shapeScheme] to, so every end still reads
-  /// as moulded plastic: round corners alone; a key from 6 to 14 (under 6 it
+  /// The ranges Appliance's own design keeps its corners to, so every end
+  /// reads as moulded plastic: round corners; a key from 6 to 14 (under 6 it
   /// reads as machined metal, over 14 as a toy's); each other step in
-  /// proportion; no stroke and no depth. An app's part may take its own
-  /// step on each corner (a part's style's `corners`), held to the steps
-  /// from extra small to extra large or a capsule: a moulded corner is never
-  /// sharp, and a capsule key is a form appliances are moulded in. Each
-  /// corner may take its own step, as moulded parts do (a remote's corner
-  /// key, a rocker's half, a tab); a part reads calmest with its corners
-  /// alike side to side.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
+  /// proportion. Nothing holds a [shapeScheme] to them: an app's scheme is
+  /// drawn as given. A preset's test or an editor's hint reads them
+  /// ([RawShapeRanges.contains], [RawShapeRanges.describe]).
+  static const RawShapeRanges shapeRanges = RawShapeRanges(
     extraSmall: RawBand(4, 8),
     small: RawBand(6, 14),
     medium: RawBand(8, 16),
     large: RawBand(10, 20),
     extraLarge: RawBand(12, 24),
-    cornerFreedom: RawCornerFreedom.perCorner,
-    cornerSteps: {
-      RawCorner.extraSmall,
-      RawCorner.small,
-      RawCorner.medium,
-      RawCorner.large,
-      RawCorner.extraLarge,
-      RawCorner.full,
-    },
   );
 
   /// A small key's corner (a checkbox): 6 by default ([RawCorner.extraSmall]).
@@ -1213,6 +1250,42 @@ class ApplianceThemeData with Diagnosticable {
   /// [ApplianceCalendar] and the date pickers' month.
   final ApplianceStyle? calendarStyle;
 
+  /// [ApplianceAppBar], over [navigationStyle]: its bar's foreground, padding and title's textStyle.
+  final ApplianceStyle? appBarStyle;
+
+  /// [ApplianceTabBar], over [selectorStyle].
+  final ApplianceStyle? tabBarStyle;
+
+  /// [ApplianceSheet], [ApplianceSideSheet] and [ApplianceActionSheet], over [dialogStyle].
+  final ApplianceStyle? sheetStyle;
+
+  /// [AppliancePagination]'s keys, over [buttonStyle].
+  final ApplianceStyle? paginationStyle;
+
+  /// [ApplianceTree], over [tableStyle].
+  final ApplianceStyle? treeStyle;
+
+  /// [ApplianceSectionHeader]'s legend.
+  final ApplianceStyle? sectionHeaderStyle;
+
+  /// [ApplianceFieldLabel], the words over a field.
+  final ApplianceStyle? fieldLabelStyle;
+
+  /// [ApplianceScrollArea]'s thumb.
+  final ApplianceStyle? scrollAreaStyle;
+
+  /// [ApplianceSplitView]'s divider.
+  final ApplianceStyle? splitViewStyle;
+
+  /// [ApplianceSwipeActions]' keys behind a row.
+  final ApplianceStyle? swipeActionsStyle;
+
+  /// [ApplianceRefresh]'s lamp ring.
+  final ApplianceStyle? refreshStyle;
+
+  /// [ApplianceReorderableList]'s rows.
+  final ApplianceStyle? reorderableListStyle;
+
   /// Day or night.
   Brightness get brightness => colors.brightness;
 
@@ -1220,20 +1293,23 @@ class ApplianceThemeData with Diagnosticable {
   double get controlHeight =>
       ApplianceMetrics.controlHeight + density.heightDelta;
 
-  /// The typeface's cap height as a fraction of its size: what centres a
-  /// key's legend, a field's words and a bar's title on their capitals.
-  /// Barlow's 0.7 unless given; set the face's own with another
-  /// [ApplianceThemeData.from] `fontFamily`, or its legends sit off centre.
-  final double capHeightFactor;
-
   /// A copy with the given settings replaced. New [colors] with no
-  /// [textTheme] recolour the text theme, keeping its face and sizes.
+  /// [textTheme] recolour the text theme, keeping its face and sizes; a new
+  /// [typeface] with no [textTheme] sets Appliance's text theme in it.
   ApplianceThemeData copyWith({
     ApplianceColors? colors,
     ApplianceTextTheme? textTheme,
     RawDensity? density,
-    bool? texture,
-    double? capHeightFactor,
+    RawTypeface? typeface,
+    ApplianceTexture? texture,
+    ApplianceMoulding? moulding,
+    ApplianceLampStyle? lamp,
+    ApplianceKnobStyle? knob,
+    ApplianceDisplayKind? display,
+    RawGlyphs? glyphs,
+    ApplianceMotion? motion,
+    RawTapTargets? tapTargets,
+    RawThemeExtensions? extensions,
     RawShapeScheme? shapeScheme,
     ApplianceStyle? buttonStyle,
     ApplianceStyle? filledButtonStyle,
@@ -1263,16 +1339,38 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceStyle? chartStyle,
     ApplianceStyle? avatarStyle,
     ApplianceStyle? calendarStyle,
+    ApplianceStyle? appBarStyle,
+    ApplianceStyle? tabBarStyle,
+    ApplianceStyle? sheetStyle,
+    ApplianceStyle? paginationStyle,
+    ApplianceStyle? treeStyle,
+    ApplianceStyle? sectionHeaderStyle,
+    ApplianceStyle? fieldLabelStyle,
+    ApplianceStyle? scrollAreaStyle,
+    ApplianceStyle? splitViewStyle,
+    ApplianceStyle? swipeActionsStyle,
+    ApplianceStyle? refreshStyle,
+    ApplianceStyle? reorderableListStyle,
   }) => ApplianceThemeData(
     colors: colors ?? this.colors,
     textTheme:
         textTheme ??
-        (colors == null
+        (typeface != null
+            ? ApplianceTextTheme.from(colors ?? this.colors, typeface: typeface)
+            : colors == null
             ? this.textTheme
             : this.textTheme._recoloured(this.colors, colors)),
     density: density ?? this.density,
+    typeface: typeface ?? this.typeface,
     texture: texture ?? this.texture,
-    capHeightFactor: capHeightFactor ?? this.capHeightFactor,
+    moulding: moulding ?? this.moulding,
+    lamp: lamp ?? this.lamp,
+    knob: knob ?? this.knob,
+    display: display ?? this.display,
+    glyphs: glyphs ?? this.glyphs,
+    motion: motion ?? this.motion,
+    tapTargets: tapTargets ?? this.tapTargets,
+    extensions: extensions ?? this.extensions,
     shapeScheme: shapeScheme ?? this.shapeScheme,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
@@ -1302,6 +1400,18 @@ class ApplianceThemeData with Diagnosticable {
     chartStyle: chartStyle ?? this.chartStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
     calendarStyle: calendarStyle ?? this.calendarStyle,
+    appBarStyle: appBarStyle ?? this.appBarStyle,
+    tabBarStyle: tabBarStyle ?? this.tabBarStyle,
+    sheetStyle: sheetStyle ?? this.sheetStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    fieldLabelStyle: fieldLabelStyle ?? this.fieldLabelStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    refreshStyle: refreshStyle ?? this.refreshStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
   );
 
   List<ApplianceStyle?> get _styles => [
@@ -1333,6 +1443,18 @@ class ApplianceThemeData with Diagnosticable {
     chartStyle,
     avatarStyle,
     calendarStyle,
+    appBarStyle,
+    tabBarStyle,
+    sheetStyle,
+    paginationStyle,
+    treeStyle,
+    sectionHeaderStyle,
+    fieldLabelStyle,
+    scrollAreaStyle,
+    splitViewStyle,
+    swipeActionsStyle,
+    refreshStyle,
+    reorderableListStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -1349,9 +1471,16 @@ class ApplianceThemeData with Diagnosticable {
       colors: ApplianceColors.lerp(a.colors, b.colors, t),
       textTheme: ApplianceTextTheme.lerp(a.textTheme, b.textTheme, t),
       density: RawDensity.lerp(a.density, b.density, t),
-      texture: t < 0.5 ? a.texture : b.texture,
-      capHeightFactor:
-          a.capHeightFactor + (b.capHeightFactor - a.capHeightFactor) * t,
+      typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
+      texture: ApplianceTexture.lerp(a.texture, b.texture, t),
+      moulding: ApplianceMoulding.lerp(a.moulding, b.moulding, t),
+      lamp: ApplianceLampStyle.lerp(a.lamp, b.lamp, t),
+      knob: t < 0.5 ? a.knob : b.knob,
+      display: t < 0.5 ? a.display : b.display,
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      motion: ApplianceMotion.lerp(a.motion, b.motion, t),
+      tapTargets: RawTapTargets.lerp(a.tapTargets, b.tapTargets, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
       buttonStyle: at(0),
       filledButtonStyle: at(1),
@@ -1381,6 +1510,18 @@ class ApplianceThemeData with Diagnosticable {
       chartStyle: at(25),
       avatarStyle: at(26),
       calendarStyle: at(27),
+      appBarStyle: at(28),
+      tabBarStyle: at(29),
+      sheetStyle: at(30),
+      paginationStyle: at(31),
+      treeStyle: at(32),
+      sectionHeaderStyle: at(33),
+      fieldLabelStyle: at(34),
+      scrollAreaStyle: at(35),
+      splitViewStyle: at(36),
+      swipeActionsStyle: at(37),
+      refreshStyle: at(38),
+      reorderableListStyle: at(39),
     );
   }
 
@@ -1390,8 +1531,16 @@ class ApplianceThemeData with Diagnosticable {
       other.colors == colors &&
       other.textTheme == textTheme &&
       other.density == density &&
+      other.typeface == typeface &&
       other.texture == texture &&
-      other.capHeightFactor == capHeightFactor &&
+      other.moulding == moulding &&
+      other.lamp == lamp &&
+      other.knob == knob &&
+      other.display == display &&
+      other.glyphs == glyphs &&
+      other.motion == motion &&
+      other.tapTargets == tapTargets &&
+      other.extensions == extensions &&
       other.shapeScheme == shapeScheme &&
       listEquals(other._styles, _styles);
 
@@ -1400,8 +1549,16 @@ class ApplianceThemeData with Diagnosticable {
     colors,
     textTheme,
     density,
+    typeface,
     texture,
-    capHeightFactor,
+    moulding,
+    lamp,
+    knob,
+    display,
+    glyphs,
+    motion,
+    tapTargets,
+    extensions,
     shapeScheme,
     Object.hashAll(_styles),
   );
@@ -1413,8 +1570,16 @@ class ApplianceThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<ApplianceColors>('colors', colors))
       ..add(DiagnosticsProperty<ApplianceTextTheme>('textTheme', textTheme))
       ..add(DiagnosticsProperty<RawDensity>('density', density))
-      ..add(FlagProperty('texture', value: texture, ifFalse: 'no texture'))
-      ..add(DoubleProperty('capHeightFactor', capHeightFactor))
+      ..add(DiagnosticsProperty<RawTypeface>('typeface', typeface))
+      ..add(DiagnosticsProperty<ApplianceTexture>('texture', texture))
+      ..add(DiagnosticsProperty<ApplianceMoulding>('moulding', moulding))
+      ..add(DiagnosticsProperty<ApplianceLampStyle>('lamp', lamp))
+      ..add(DiagnosticsProperty<ApplianceKnobStyle>('knob', knob))
+      ..add(EnumProperty<ApplianceDisplayKind>('display', display))
+      ..add(DiagnosticsProperty<RawGlyphs>('glyphs', glyphs))
+      ..add(DiagnosticsProperty<ApplianceMotion>('motion', motion))
+      ..add(DiagnosticsProperty<RawTapTargets>('tapTargets', tapTargets))
+      ..add(DiagnosticsProperty<RawThemeExtensions>('extensions', extensions))
       ..add(DiagnosticsProperty<RawShapeScheme>('shapeScheme', shapeScheme));
   }
 }
@@ -1424,7 +1589,7 @@ class ApplianceThemeData with Diagnosticable {
 ///
 /// It sets the words, the glyphs and the text selection in the look's
 /// print, declares the look's 4 px grid ([RawSpacingScope]) and its tap
-/// floors ([tapTargets]), and lays a Material theme under the look (its
+/// floors ([ApplianceThemeData.tapTargets]), and lays a Material theme under the look (its
 /// density pinned, its ink off, its page change Appliance's) so the
 /// Material parts it draws with never show.
 ///
@@ -1440,10 +1605,6 @@ class ApplianceTheme extends StatelessWidget {
 
   /// What wears it.
   final Widget child;
-
-  /// The tap floors every Appliance control stands at: ui_core's, 40 by 40
-  /// for a finger and 24 by 24 for a pointer.
-  static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
   static final ApplianceThemeData _fallback = ApplianceThemeData.light();
 
@@ -1477,7 +1638,7 @@ class ApplianceTheme extends StatelessWidget {
         child: RawSpacingScope(
           spacing: RawSpacing.fallback,
           child: RawTapTargetScope(
-            targets: tapTargets,
+            targets: data.tapTargets,
             child: DefaultSelectionStyle(
               cursorColor: colors.signal,
               selectionColor: colors.signal.withValues(alpha: 0.3),

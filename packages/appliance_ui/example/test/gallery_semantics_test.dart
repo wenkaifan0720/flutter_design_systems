@@ -68,7 +68,7 @@ void main() {
           for (final h in tester.widgetList<ApplianceSectionHeader>(
             find.byType(ApplianceSectionHeader),
           ))
-            h.text,
+            (h.text as Text).data!,
         ];
         expect(titles, isNotEmpty, reason: '${page.title} shows no section');
         final unread = [
@@ -116,7 +116,7 @@ void main() {
         for (final h in tester.widgetList<ApplianceSectionHeader>(
           find.byType(ApplianceSectionHeader),
         ))
-          if (!_read(h.text)) h.text,
+          if (!_read((h.text as Text).data!)) (h.text as Text).data!,
       ];
       expect(headings, isEmpty, reason: "the page's headings unread");
       semantics.dispose();

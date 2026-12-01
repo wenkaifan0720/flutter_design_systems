@@ -212,7 +212,7 @@ class AppliancePage<T> extends Page<T> {
 /// named routes in it, and an [AppliancePage] is its page in a router's list.
 ///
 /// ```dart
-/// Navigator.of(context).push(AppliancePageRoute<void>(builder: (context) => const ApplianceScreen(topBar: ApplianceAppBar(title: 'Kettle'), body: Text('In stock'))))
+/// Navigator.of(context).push(AppliancePageRoute<void>(builder: (context) => const ApplianceScreen(topBar: ApplianceAppBar(title: Text('Kettle')), body: Text('In stock'))))
 /// ```
 class AppliancePageRoute<T> extends PageRoute<T> {
   /// A route whose page [builder] builds.

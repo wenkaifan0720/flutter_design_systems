@@ -173,9 +173,9 @@ void main() {
                 builder: (context, value, _) =>
                     ApplianceSegmentedButton<String>(
                       segments: const [
-                        ApplianceSegment(value: 'Day', label: 'Day'),
-                        ApplianceSegment(value: 'Week', label: 'Week'),
-                        ApplianceSegment(value: 'Month', label: 'Month'),
+                        ApplianceSegment(value: 'Day', label: Text('Day')),
+                        ApplianceSegment(value: 'Week', label: Text('Week')),
+                        ApplianceSegment(value: 'Month', label: Text('Month')),
                       ],
                       value: value,
                       onChanged: (v) => span.value = v,
@@ -275,7 +275,11 @@ void main() {
           builder: (context, setState) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ApplianceButton('Before', focusNode: before, onPressed: () {}),
+              ApplianceButton(
+                focusNode: before,
+                onPressed: () {},
+                child: const Text('Before'),
+              ),
               SizedBox(
                 key: _group,
                 width: 360,
@@ -288,7 +292,11 @@ void main() {
                   onChanged: (f) => setState(() => chosen = f),
                 ),
               ),
-              ApplianceButton('After', focusNode: after, onPressed: () {}),
+              ApplianceButton(
+                focusNode: after,
+                onPressed: () {},
+                child: const Text('After'),
+              ),
             ],
           ),
         ),
@@ -374,9 +382,9 @@ void main() {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   ApplianceButton(
-                    'Before',
                     focusNode: before,
                     onPressed: () {},
+                    child: const Text('Before'),
                   ),
                   SizedBox(
                     key: const ValueKey('radios'),
@@ -391,7 +399,7 @@ void main() {
                       onChanged: (v) => setState(() => chosen = v),
                     ),
                   ),
-                  ApplianceButton('After', onPressed: () {}),
+                  ApplianceButton(onPressed: () {}, child: const Text('After')),
                 ],
               ),
             ),
@@ -426,7 +434,11 @@ void main() {
         builder: (context, setState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ApplianceButton('Before', focusNode: before, onPressed: () {}),
+            ApplianceButton(
+              focusNode: before,
+              onPressed: () {},
+              child: const Text('Before'),
+            ),
             SizedBox(
               key: _group,
               width: 360,
@@ -481,22 +493,30 @@ void main() {
           builder: (context, setState) => Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ApplianceButton('Before', focusNode: before, onPressed: () {}),
+              ApplianceButton(
+                focusNode: before,
+                onPressed: () {},
+                child: const Text('Before'),
+              ),
               SizedBox(
                 key: const ValueKey('segments'),
                 width: 360,
                 child: ApplianceSegmentedButton<String>(
                   segments: const [
-                    ApplianceSegment(value: 'day', label: 'Day'),
-                    ApplianceSegment(value: 'week', label: 'Week'),
-                    ApplianceSegment(value: 'month', label: 'Month'),
+                    ApplianceSegment(value: 'day', label: Text('Day')),
+                    ApplianceSegment(value: 'week', label: Text('Week')),
+                    ApplianceSegment(value: 'month', label: Text('Month')),
                   ],
                   value: chosen,
                   semanticLabel: 'Period',
                   onChanged: (v) => setState(() => chosen = v),
                 ),
               ),
-              ApplianceButton('After', focusNode: after, onPressed: () {}),
+              ApplianceButton(
+                focusNode: after,
+                onPressed: () {},
+                child: const Text('After'),
+              ),
             ],
           ),
         ),
@@ -570,21 +590,25 @@ void main() {
         builder: (context, setState) => Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ApplianceButton('Before', focusNode: before, onPressed: () {}),
+            ApplianceButton(
+              focusNode: before,
+              onPressed: () {},
+              child: const Text('Before'),
+            ),
             SizedBox(
               key: const ValueKey('segments'),
               width: 360,
               child: ApplianceSegmentedButton<String>(
                 semanticLabel: 'View',
                 segments: const [
-                  ApplianceSegment(value: 'grid', label: 'Grid'),
-                  ApplianceSegment(value: 'list', label: 'List'),
+                  ApplianceSegment(value: 'grid', label: Text('Grid')),
+                  ApplianceSegment(value: 'list', label: Text('List')),
                 ],
                 value: chosen,
                 onChanged: (v) => setState(() => chosen = v),
               ),
             ),
-            ApplianceButton('After', onPressed: () {}),
+            ApplianceButton(onPressed: () {}, child: const Text('After')),
           ],
         ),
       ),
@@ -685,7 +709,11 @@ void main() {
       Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ApplianceButton('Before', focusNode: before, onPressed: () {}),
+          ApplianceButton(
+            focusNode: before,
+            onPressed: () {},
+            child: const Text('Before'),
+          ),
           SizedBox(
             width: 380,
             child: ApplianceDataTable<(String, String, int)>(

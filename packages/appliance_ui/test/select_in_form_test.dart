@@ -13,8 +13,8 @@ Future<double> _width(WidgetTester tester, {required bool inForm}) async {
     labelText: 'Status',
     value: 'want',
     items: const [
-      ApplianceSelectItem(value: 'want', label: 'Want to read'),
-      ApplianceSelectItem(value: 'reading', label: 'Reading'),
+      ApplianceSelectItem(value: 'want', label: Text('Want to read')),
+      ApplianceSelectItem(value: 'reading', label: Text('Reading')),
     ],
     onChanged: (_) {},
   );

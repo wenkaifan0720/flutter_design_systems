@@ -97,7 +97,7 @@ class _KitPage extends StatelessWidget {
     final route = ModalRoute.of(context);
     return ApplianceScreen(
       topBar: ApplianceAppBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,
@@ -167,7 +167,7 @@ class KitSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ApplianceSectionHeader(title),
+          ApplianceSectionHeader(Text(title)),
           if (note != null)
             Padding(
               padding: const EdgeInsetsDirectional.only(

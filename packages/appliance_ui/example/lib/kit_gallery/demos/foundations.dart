@@ -285,7 +285,6 @@ class _OwnCorners extends StatelessWidget {
               ),
             ),
             ApplianceButton.filled(
-              'Start',
               style: const ApplianceStyle(
                 corners: WidgetStatePropertyAll(
                   RawCorners(
@@ -295,6 +294,7 @@ class _OwnCorners extends StatelessWidget {
                 ),
               ),
               onPressed: () {},
+              child: const Text('Start'),
             ),
           ],
         ),

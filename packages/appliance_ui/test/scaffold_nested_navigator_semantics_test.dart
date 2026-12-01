@@ -30,11 +30,11 @@ void main() {
             destinations: const [
               ApplianceDestination(
                 icon: Icon(LucideIcons.house),
-                label: 'Home',
+                label: Text('Home'),
               ),
               ApplianceDestination(
                 icon: Icon(LucideIcons.listTodo),
-                label: 'Tasks',
+                label: Text('Tasks'),
               ),
             ],
             selectedIndex: 1,

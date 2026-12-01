@@ -23,7 +23,10 @@ void main() {
                 const Text('Overlays'),
                 ApplianceTooltip(
                   message: _tip,
-                  child: ApplianceButton('Save', onPressed: () {}),
+                  child: ApplianceButton(
+                    onPressed: () {},
+                    child: const Text('Save'),
+                  ),
                 ),
               ],
             ),

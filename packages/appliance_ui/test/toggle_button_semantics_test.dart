@@ -39,7 +39,7 @@ void main() {
                   onPressed: () {},
                 ),
                 ApplianceChip(
-                  'On offer',
+                  const Text('On offer'),
                   selected: latched,
                   onSelected: (_) {},
                 ),

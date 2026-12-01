@@ -124,7 +124,10 @@ void main() {
         await _app(
           tester,
           _page(
-            const ApplianceDisclosure(title: 'Pantry', child: Text('Jars')),
+            const ApplianceDisclosure(
+              title: Text('Pantry'),
+              child: Text('Jars'),
+            ),
           ),
           direction: dir,
         );
@@ -148,7 +151,9 @@ void main() {
           tester,
           _page(
             ApplianceListGroup(
-              children: [ApplianceListTile(title: 'Settings', onTap: () {})],
+              children: [
+                ApplianceListTile(title: const Text('Settings'), onTap: () {}),
+              ],
             ),
           ),
           direction: dir,
@@ -170,8 +175,8 @@ void main() {
             labelText: 'Sort',
             value: 'Newest',
             items: const [
-              ApplianceSelectItem(value: 'Newest', label: 'Newest'),
-              ApplianceSelectItem(value: 'Oldest', label: 'Oldest'),
+              ApplianceSelectItem(value: 'Newest', label: Text('Newest')),
+              ApplianceSelectItem(value: 'Oldest', label: Text('Oldest')),
             ],
             onChanged: (_) {},
           ),

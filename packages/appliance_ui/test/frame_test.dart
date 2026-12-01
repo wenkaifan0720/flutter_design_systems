@@ -12,14 +12,14 @@ import 'package:flutter_test/flutter_test.dart';
 const _exit = ValueKey('exit');
 
 const _tabs = [
-  ApplianceTab(LucideIcons.house, 'Home', key: ValueKey('open-home')),
-  ApplianceTab(LucideIcons.store, 'Shop', key: ValueKey('open-shop')),
+  ApplianceTab(LucideIcons.house, Text('Home'), key: ValueKey('open-home')),
+  ApplianceTab(LucideIcons.store, Text('Shop'), key: ValueKey('open-shop')),
 ];
 
 Widget _page(String title) => Builder(
   builder: (context) => ApplianceScreen(
     topBar: ApplianceAppBar(
-      title: title,
+      title: Text(title),
       leading: ApplianceAppBar.autoLeading(context, key: _exit),
     ),
     body: Text('$title body'),
@@ -50,7 +50,7 @@ void main() {
           tabs: _tabs,
           action: ApplianceShellAction(
             icon: const Icon(LucideIcons.plus),
-            label: 'New list',
+            label: const Text('New list'),
             accent: true,
             onPressed: (_) => acted++,
             key: const ValueKey('act'),

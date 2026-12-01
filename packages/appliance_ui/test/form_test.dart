@@ -59,8 +59,8 @@ class _FormState extends State<_Form> {
           ),
           Builder(
             builder: (context) => ApplianceButton(
-              'Save',
               onPressed: () => ApplianceForm.submit(context),
+              child: const Text('Save'),
             ),
           ),
         ],

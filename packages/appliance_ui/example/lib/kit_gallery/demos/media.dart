@@ -39,11 +39,11 @@ class _Media extends StatelessWidget {
           ),
           KitRow(
             children: [
-              ApplianceTag('In stock', tone: ApplianceTagTone.ready),
-              ApplianceTag('New', tone: ApplianceTagTone.signal),
-              ApplianceTag('Last few', tone: ApplianceTagTone.danger),
-              ApplianceTag('Discontinued'),
-              ApplianceBadge('3'),
+              ApplianceTag(Text('In stock'), tone: ApplianceTagTone.ready),
+              ApplianceTag(Text('New'), tone: ApplianceTagTone.signal),
+              ApplianceTag(Text('Last few'), tone: ApplianceTagTone.danger),
+              ApplianceTag(Text('Discontinued')),
+              ApplianceBadge(Text('3')),
             ],
           ),
         ],
@@ -82,9 +82,14 @@ class _Media extends StatelessWidget {
         plate: false,
         children: [
           ApplianceEmptyState(
-            title: 'Your basket is empty',
-            message: 'Things you add stand here until you check out.',
-            action: ApplianceButton('Browse the shop', onPressed: () {}),
+            title: const Text('Your basket is empty'),
+            message: const Text(
+              'Things you add stand here until you check out.',
+            ),
+            action: ApplianceButton(
+              onPressed: () {},
+              child: const Text('Browse the shop'),
+            ),
           ),
         ],
       ),
@@ -102,20 +107,23 @@ class _Media extends StatelessWidget {
           ),
           ApplianceTimeline(
             entries: [
-              ApplianceTimelineEntry(title: 'Ordered', time: 'Mon 09:40'),
               ApplianceTimelineEntry(
-                title: 'Packed',
-                detail: 'At the Leith depot',
-                time: 'Mon 14:05',
+                title: Text('Ordered'),
+                time: Text('Mon 09:40'),
               ),
               ApplianceTimelineEntry(
-                title: 'Out for delivery',
-                detail: 'Due between 10:00 and 12:00',
-                time: 'Tue 08:12',
+                title: Text('Packed'),
+                detail: Text('At the Leith depot'),
+                time: Text('Mon 14:05'),
+              ),
+              ApplianceTimelineEntry(
+                title: Text('Out for delivery'),
+                detail: Text('Due between 10:00 and 12:00'),
+                time: Text('Tue 08:12'),
                 state: ApplianceTimelineState.current,
               ),
               ApplianceTimelineEntry(
-                title: 'Delivered',
+                title: Text('Delivered'),
                 state: ApplianceTimelineState.upcoming,
               ),
             ],

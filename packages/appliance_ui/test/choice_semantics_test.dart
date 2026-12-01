@@ -62,7 +62,8 @@ void main() {
       _host(
         ApplianceSegmentedButton<String>(
           segments: [
-            for (final v in _options) ApplianceSegment(value: v, label: v),
+            for (final v in _options)
+              ApplianceSegment(value: v, label: Text(v)),
           ],
           value: 'Day',
           onChanged: (_) {},
@@ -90,7 +91,7 @@ void main() {
           ApplianceToggleGroup<String>(
             options: [
               for (final v in _options)
-                ApplianceToggleOption(value: v, label: v),
+                ApplianceToggleOption(value: v, label: Text(v)),
             ],
             selected: const {'Day'},
             onSelectionChanged: (_) {},
@@ -118,7 +119,13 @@ void main() {
         selected: on ? const {'In stock'} : const {},
       );
       await t.pumpWidget(
-        _host(ApplianceChip('In stock', selected: on, onSelected: (_) {})),
+        _host(
+          ApplianceChip(
+            const Text('In stock'),
+            selected: on,
+            onSelected: (_) {},
+          ),
+        ),
       );
       expect(_said(t, 'In stock'), want['In stock']);
       semantics.dispose();

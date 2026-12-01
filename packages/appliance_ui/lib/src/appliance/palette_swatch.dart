@@ -92,10 +92,15 @@ class AppliancePaletteSwatch extends StatelessWidget {
           radius: math.min(theme.radiusSmallKey, side / 4),
         ),
         child: Center(
+          // A pill or a bar keeps within the chip.
           child: ApplianceLamp(
             lit: true,
             color: swatches.first,
-            size: (side * 0.42).roundToDouble(),
+            size: applianceLampFit(
+              theme.lamp.form,
+              (side * 0.42).roundToDouble(),
+              side - 2 * ApplianceSpacing.tight,
+            ),
           ),
         ),
       ),

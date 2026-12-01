@@ -30,11 +30,11 @@ Future<void> _show(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: ApplianceDialog(
-                title: 'Remove this item?',
+                title: const Text('Remove this item?'),
                 content: const Text('It goes back on the shelf.'),
                 actions: [
-                  ApplianceButton(keep, onPressed: () {}),
-                  ApplianceButton.filled(main, onPressed: () {}),
+                  ApplianceButton(onPressed: () {}, child: Text(keep)),
+                  ApplianceButton.filled(onPressed: () {}, child: Text(main)),
                 ],
               ),
             ),

@@ -56,13 +56,13 @@ class LarderHome extends StatelessWidget {
                 runSpacing: ApplianceSpacing.medium,
                 children: [
                   ApplianceButton.filled(
-                    'Shop the new goods',
                     onPressed: () => frame.go(LarderPlace.shop),
+                    child: const Text('Shop the new goods'),
                   ),
                   ApplianceButton(
-                    'Your basket',
                     icon: const Icon(LucideIcons.shoppingBasket),
                     onPressed: () => frame.go(LarderPlace.basket),
+                    child: const Text('Your basket'),
                   ),
                 ],
               ),
@@ -70,24 +70,24 @@ class LarderHome extends StatelessWidget {
           ),
         ),
         larderGroupGap,
-        const ApplianceSectionHeader('Shelves'),
+        const ApplianceSectionHeader(Text('Shelves')),
         Wrap(
           spacing: ApplianceSpacing.small,
           runSpacing: ApplianceSpacing.small,
           children: [
             for (final shelf in LarderCategory.values)
               ApplianceButton(
-                shelf.label,
                 icon: Icon(shelf.icon),
                 onPressed: () => frame.go(LarderPlace.shop),
+                child: Text(shelf.label),
               ),
           ],
         ),
         larderGroupGap,
-        const ApplianceSectionHeader('New this season'),
+        const ApplianceSectionHeader(Text('New this season')),
         LarderProductGrid(products: fresh),
         larderGroupGap,
-        const ApplianceSectionHeader('Kitchen basics'),
+        const ApplianceSectionHeader(Text('Kitchen basics')),
         LarderProductGrid(products: more),
       ],
     );

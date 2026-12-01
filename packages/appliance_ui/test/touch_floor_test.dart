@@ -116,14 +116,14 @@ void main() {
       tester,
       Builder(
         builder: (context) => ApplianceButton(
-          'Move',
           onPressed: () => showApplianceSheet<void>(
             context: context,
             builder: (context) => const ApplianceSheet(
-              title: 'Move to a room',
+              title: Text('Move to a room'),
               child: Text('Kitchen'),
             ),
           ),
+          child: const Text('Move'),
         ),
       ),
     );
@@ -164,9 +164,9 @@ void main() {
       width: 1024,
       ApplianceBreadcrumb(
         crumbs: [
-          ApplianceCrumb('Home', onPressed: () {}),
-          ApplianceCrumb('Kitchen', onPressed: () {}),
-          const ApplianceCrumb('Kettles'),
+          ApplianceCrumb(const Text('Home'), onPressed: () {}),
+          ApplianceCrumb(const Text('Kitchen'), onPressed: () {}),
+          const ApplianceCrumb(Text('Kettles')),
         ],
       ),
     );

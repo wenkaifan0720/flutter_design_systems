@@ -194,9 +194,18 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => ApplianceScaffold.branches(
     header: Text('Shelf', style: ApplianceTheme.of(context).textTheme.heading),
     destinations: const [
-      ApplianceDestination(icon: Icon(LucideIcons.libraryBig), label: 'Books'),
-      ApplianceDestination(icon: Icon(LucideIcons.bookOpen), label: 'Reading'),
-      ApplianceDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+      ApplianceDestination(
+        icon: Icon(LucideIcons.libraryBig),
+        label: Text('Books'),
+      ),
+      ApplianceDestination(
+        icon: Icon(LucideIcons.bookOpen),
+        label: Text('Reading'),
+      ),
+      ApplianceDestination(
+        icon: Icon(LucideIcons.settings),
+        label: Text('Settings'),
+      ),
     ],
     selectedIndex: _place,
     onSelected: (index) => setState(() => _place = index),
@@ -272,7 +281,7 @@ class BooksPage extends StatelessWidget {
     Book? open,
   ) => ApplianceScreen(
     topBar: ApplianceAppBar(
-      title: title,
+      title: Text(title),
       actions: [
         ApplianceIconButton(
           icon: const Icon(LucideIcons.plus),
@@ -287,18 +296,18 @@ class BooksPage extends StatelessWidget {
     ),
     body: books.isEmpty
         ? const ApplianceEmptyState(
-            title: 'Nothing here yet',
-            message: 'Books you add stand here.',
+            title: Text('Nothing here yet'),
+            message: Text('Books you add stand here.'),
           )
         : ApplianceListGroup(
             children: [
               for (final book in books)
                 ApplianceListTile(
-                  title: book.title,
-                  subtitle: book.author,
+                  title: Text(book.title),
+                  subtitle: Text(book.author),
                   // A tag at the end is part of the row's name.
                   trailing: ApplianceTag(
-                    book.status.label,
+                    Text(book.status.label),
                     tone: book.status.tone,
                   ),
                   showChevron: open == null,
@@ -332,17 +341,17 @@ Future<void> deleteBook(
     context: context,
     isAlert: true,
     builder: (context) => ApplianceDialog(
-      title: 'Delete "${book.title}"?',
+      title: Text('Delete "${book.title}"?'),
       content: const Text('It leaves your shelf. This cannot be undone.'),
       actions: [
         ApplianceButton(
-          'Keep',
           onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Keep'),
         ),
         ApplianceButton.filled(
-          'Delete',
           isDestructiveAction: true,
           onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Delete'),
         ),
       ],
     ),
@@ -366,7 +375,7 @@ class BookPage extends StatelessWidget {
       final started = book.started;
       return ApplianceScreen(
         topBar: ApplianceAppBar(
-          title: book.title,
+          title: Text(book.title),
           leading: ApplianceAppBar.autoLeading(context),
           actions: [
             ApplianceIconButton(
@@ -395,9 +404,9 @@ class BookPage extends StatelessWidget {
           ],
         ),
         footer: ApplianceButton.filled(
-          'Delete',
           isDestructiveAction: true,
           onPressed: () => deleteBook(context, library, book, leave: true),
+          child: const Text('Delete'),
         ),
       );
     },
@@ -476,11 +485,13 @@ class _BookFormState extends State<BookForm> {
     onSubmitted: _save,
     child: ApplianceScreen(
       topBar: ApplianceAppBar(
-        title: widget.beside
-            ? widget.book!.title
-            : widget.book == null
-            ? 'New book'
-            : 'Edit',
+        title: Text(
+          widget.beside
+              ? widget.book!.title
+              : widget.book == null
+              ? 'New book'
+              : 'Edit',
+        ),
         leading: widget.beside ? null : ApplianceAppBar.autoLeading(context),
         // Beside the list the open book's Delete stands in its bar; on a phone
         // the book's own page has it.
@@ -518,7 +529,7 @@ class _BookFormState extends State<BookForm> {
             value: _draft.status,
             items: [
               for (final status in Status.values)
-                ApplianceSelectItem(value: status, label: status.label),
+                ApplianceSelectItem(value: status, label: Text(status.label)),
             ],
             onChanged: (value) => setState(() => _draft.status = value),
           ),
@@ -553,16 +564,19 @@ class _BookFormState extends State<BookForm> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 spacing: 8,
                 children: [
-                  ApplianceButton('Cancel', onPressed: () => _revert(context)),
+                  ApplianceButton(
+                    onPressed: () => _revert(context),
+                    child: const Text('Cancel'),
+                  ),
                   ApplianceButton.filled(
-                    'Save',
                     onPressed: () => ApplianceForm.submit(context),
+                    child: const Text('Save'),
                   ),
                 ],
               )
             : ApplianceButton.filled(
-                'Save',
                 onPressed: () => ApplianceForm.submit(context),
+                child: const Text('Save'),
               ),
       ),
     ),
@@ -580,7 +594,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
     builder: (context, _) => ApplianceScreen(
-      topBar: const ApplianceAppBar(title: 'Settings'),
+      topBar: const ApplianceAppBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 24,
@@ -589,9 +603,9 @@ class SettingsPage extends StatelessWidget {
             labelText: 'Appearance',
             child: ApplianceSegmentedButton<String>(
               segments: const [
-                ApplianceSegment(value: 'system', label: 'System'),
-                ApplianceSegment(value: 'light', label: 'Light'),
-                ApplianceSegment(value: 'dark', label: 'Dark'),
+                ApplianceSegment(value: 'system', label: Text('System')),
+                ApplianceSegment(value: 'light', label: Text('Light')),
+                ApplianceSegment(value: 'dark', label: Text('Dark')),
               ],
               value: library.brightness?.name ?? 'system',
               onChanged: (value) => value == 'system'

@@ -10,13 +10,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'finish.dart';
+import 'material.dart';
 import 'shared/corners.dart';
+import 'shared/field_frame.dart';
 import 'shared/glyphs.dart';
 import 'shared/keep_in_view.dart';
+import 'shared/slot.dart';
 import 'shared/type_ahead.dart';
-import 'material.dart';
 import 'theme.dart';
-import 'shared/field_frame.dart';
 
 /// One choice in an [ApplianceSelect].
 @immutable
@@ -25,14 +27,21 @@ class ApplianceSelectItem<T> {
   const ApplianceSelectItem({
     required this.value,
     required this.label,
+    this.leading,
     this.enabled = true,
   });
 
   /// What choosing it sets.
   final T value;
 
-  /// What it says.
-  final String label;
+  /// What it says: a [Text] in a menu row's print and, when chosen, on the
+  /// key (its words also said to a screen reader and typed ahead to), or any
+  /// widget as given.
+  final Widget label;
+
+  /// A glyph before [label], in the row's ink at 18: in the open list and,
+  /// when it is chosen, on the key.
+  final Widget? leading;
 
   /// Whether it can be chosen.
   final bool enabled;
@@ -69,7 +78,7 @@ class ApplianceSelectItem<T> {
 /// [ApplianceThemeData.menuStyle].
 ///
 /// ```dart
-/// ApplianceSelect<String>(labelText: 'Sort by', value: sort, items: const [ApplianceSelectItem(value: 'new', label: 'Newest'), ApplianceSelectItem(value: 'low', label: 'Price, low to high')], onChanged: (value) => setState(() => sort = value))
+/// ApplianceSelect<String>(labelText: 'Sort by', value: sort, items: const [ApplianceSelectItem(value: 'new', label: Text('Newest')), ApplianceSelectItem(value: 'low', label: Text('Price, low to high'))], onChanged: (value) => setState(() => sort = value))
 /// ```
 class ApplianceSelect<T> extends StatefulWidget {
   /// A select over [items].
@@ -83,6 +92,10 @@ class ApplianceSelect<T> extends StatefulWidget {
     this.hintText,
     this.helperText,
     this.errorText,
+    this.label,
+    this.hint,
+    this.helper,
+    this.error,
     this.focusNode,
     this.style,
   });
@@ -111,10 +124,32 @@ class ApplianceSelect<T> extends StatefulWidget {
   /// What is wrong, under the key beside a red lamp.
   final String? errorText;
 
+  /// The label as a widget, drawn over [labelText]: a [Text] keeps the
+  /// label's lettering, any other widget is drawn as given. A [Text]'s words
+  /// name the field when [labelText] is null.
+  final Widget? label;
+
+  /// The hint as a widget, drawn over [hintText] while the field is empty: a
+  /// [Text] in the hint's print, any other widget as given.
+  final Widget? hint;
+
+  /// The help as a widget, drawn over [helperText]: a [Text] in the help's
+  /// print, any other widget as given.
+  final Widget? helper;
+
+  /// The error as a widget, drawn over [errorText] beside the fault lamp;
+  /// given, the field is in error. A screen reader hears [errorText], else a
+  /// [Text]'s words.
+  final Widget? error;
+
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
   /// The key's style, over [ApplianceThemeData.selectStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The widest a select stands alone from 600 px up; below 600, and in an
@@ -165,6 +200,10 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
       :hintText,
       :helperText,
       :errorText,
+      :label,
+      :hint,
+      :helper,
+      :error,
       :style,
     ) = widget;
     final theme = ApplianceTheme.of(context);
@@ -210,12 +249,15 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
           focusNode: _focus,
           expanded: anchor?.isOpen,
           // The field names the key (its label, or the semantic label).
-          semanticValue: chosen?.label,
+          semanticValue: applianceWordsOf(chosen?.label),
           excludeSemantics: true,
           builder: (context, states, _) {
             final layered = RawStyleOf(
               [style, theme.selectStyle],
-              {...states, if (errorText != null) WidgetState.error},
+              {
+                ...states,
+                if ((errorText != null || error != null)) WidgetState.error,
+              },
             );
             final disabled = !enabled;
             final down = states.contains(WidgetState.pressed) || open;
@@ -228,15 +270,24 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
             final f = layered.on(
               base.copyWith(
                 foreground: ink,
-                edge: errorText != null ? c.danger : null,
+                edge: (errorText != null || error != null) ? c.danger : null,
                 focus: states.contains(WidgetState.focused) && !open
-                    ? (errorText != null ? c.danger : c.focus)
+                    ? ((errorText != null || error != null)
+                          ? c.danger
+                          : c.focus)
                     : c.focus.withValues(alpha: 0),
               ),
             );
-            return RawTapTargetPadding(
+            // A style's fixedSize and maximumSize hold the key too.
+            final box = layered.sizeOf(Size(0, height));
+            return applianceTapTarget(
+              context,
+              layered,
               child: SizedBox(
-                height: height,
+                width: (layered.fixedSize?.width.isFinite ?? false)
+                    ? box.width
+                    : null,
+                height: box.height,
                 child: AnimatedApplianceSurface(
                   face: f,
                   child: Padding(
@@ -248,31 +299,47 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                         ),
                     child: Row(
                       children: [
+                        if (chosen?.leading case final glyph?) ...[
+                          IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 18,
+                              color: f.foreground,
+                            ),
+                            child: glyph,
+                          ),
+                          const SizedBox(width: ApplianceSpacing.small),
+                        ],
                         Expanded(
-                          child: RawCapCenter(
-                            capHeightFactor: theme.capHeightFactor,
-                            child: Text(
-                              chosen?.label ?? hintText ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: layered.text(
-                                theme.textTheme.body.copyWith(
-                                  color: disabled
-                                      ? c.printDisabled
-                                      : chosen == null
-                                      ? c.printMuted
-                                      : f.foreground,
-                                ),
+                          child: applianceSlot(
+                            chosen?.label ?? hint ?? Text(hintText ?? ''),
+                            layered.text(
+                              theme.textTheme.body.copyWith(
+                                color: disabled
+                                    ? c.printDisabled
+                                    : chosen == null
+                                    ? c.printMuted
+                                    : f.foreground,
                               ),
                             ),
+                            (words, style) => RawCapCenter(
+                              capHeightFactor: theme.capHeightFactor,
+                              child: Text(
+                                words,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: style,
+                              ),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const SizedBox(width: ApplianceSpacing.small),
-                        CustomPaint(
-                          size: ApplianceUpDownPainter.size,
-                          painter: ApplianceUpDownPainter(
-                            disabled ? c.printDisabled : c.printMuted,
-                          ),
+                        applianceGlyph(
+                          context,
+                          RawGlyph.dropdown,
+                          size: 16,
+                          color: disabled ? c.printDisabled : c.printMuted,
                         ),
                       ],
                     ),
@@ -289,13 +356,17 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
         ? face(null)
         : RawPopover(
             arrowKeyNavigation: true,
-            semanticLabel: widget.semanticLabel ?? labelText,
+            semanticLabel:
+                widget.semanticLabel ?? labelText ?? applianceWordsOf(label),
             placement: const RawPopoverPlacement(
               gap: ApplianceSpacing.tight + 2,
               margin: ApplianceSpacing.small,
             ),
-            dampingRatio: ApplianceMotion.lid.dampingRatio,
-            stiffness: ApplianceMotion.lid.stiffness,
+            dampingRatio: applianceSpringOf(
+              ApplianceTheme.of(context).motion.lid,
+            ).dampingRatio,
+            stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
+                .stiffness,
             anchorBuilder: (context, anchor) => face(anchor),
             overlayBuilder: (context, info) => ApplianceMenuReveal(
               animation: info.animation,
@@ -322,6 +393,9 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
       semanticLabel: widget.semanticLabel,
       helperText: helperText,
       errorText: errorText,
+      label: label,
+      helper: helper,
+      error: error,
       enabled: enabled,
       control: box,
     );
@@ -392,6 +466,7 @@ class ApplianceMenuPlate extends StatelessWidget {
     required this.child,
     this.maxHeight,
     this.scroll = true,
+    this.style,
   });
 
   /// The rows.
@@ -404,13 +479,30 @@ class ApplianceMenuPlate extends StatelessWidget {
   /// itself (a combobox's).
   final bool scroll;
 
+  /// Its style, over [ApplianceThemeData.menuStyle]: the plate's `fill`,
+  /// `edge` and corners.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
+  /// and `shadows`.
+  final ApplianceStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
-    final panel = RawStyleOf([theme.menuStyle], const {});
+    final panel = RawStyleOf([style, theme.menuStyle], const {});
     final direction = Directionality.of(context);
-    // The menu style's corners shape the plate; its shade and its clip
-    // follow them. The rows inside keep their own.
+    // How far in the rows stand: the plate's padding at its nearest side.
+    double insetOf(EdgeInsets? padding) => padding == null
+        ? ApplianceSpacing.tight
+        : [
+            padding.left,
+            padding.top,
+            padding.right,
+            padding.bottom,
+          ].reduce((a, b) => a < b ? a : b);
+    // The menu style's corners shape the plate; its shade, its clip and its
+    // rows (concentric) follow them.
     final radii = applianceOuterCorners(
       theme,
       panel,
@@ -440,43 +532,60 @@ class ApplianceMenuPlate extends StatelessWidget {
         decoration: applianceShadowed(
           radii: radii,
           own: own,
-          shadows: [
-            // Close round its edge, where the corners lift off what they
-            // cover,
-            BoxShadow(
-              color: theme.colors.shade.withValues(alpha: night ? 0.7 : 0.3),
-              blurRadius: 4,
-              spreadRadius: 1,
-              offset: const Offset(0, 1),
-            ),
-            // and far and soft under it.
-            BoxShadow(
-              color: theme.colors.shade.withValues(alpha: night ? 0.5 : 0.18),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
+          shadows:
+              panel.shadows ??
+              [
+                // Close round its edge, where the corners lift off what they
+                // cover,
+                BoxShadow(
+                  color: theme.colors.shade.withValues(
+                    alpha: night ? 0.7 : 0.3,
+                  ),
+                  blurRadius: 4,
+                  spreadRadius: 1,
+                  offset: const Offset(0, 1),
+                ),
+                // and far and soft under it.
+                BoxShadow(
+                  color: theme.colors.shade.withValues(
+                    alpha: night ? 0.5 : 0.18,
+                  ),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
         ),
         child: ApplianceSurface(
           face: face,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: maxHeight ?? double.infinity,
+            constraints: panel.boxOf(
+              BoxConstraints(maxHeight: maxHeight ?? double.infinity),
             ),
             child: ClipRRect(
               borderRadius: own,
               clipper: radii == null
                   ? null
                   : ApplianceCornerClipper(radii, direction),
-              child: scroll
-                  ? SingleChildScrollView(
-                      padding: const EdgeInsets.all(ApplianceSpacing.tight),
-                      child: child,
-                    )
-                  : Padding(
-                      padding: const EdgeInsets.all(ApplianceSpacing.tight),
-                      child: child,
-                    ),
+              // The rows stand concentric with the corners a style gives
+              // the plate.
+              child: ApplianceNest(
+                fills: ApplianceNested.menuRow,
+                outer: radii,
+                inset: insetOf(panel.padding(direction)),
+                child: scroll
+                    ? SingleChildScrollView(
+                        padding:
+                            panel.padding(direction) ??
+                            const EdgeInsets.all(ApplianceSpacing.tight),
+                        child: child,
+                      )
+                    : Padding(
+                        padding:
+                            panel.padding(direction) ??
+                            const EdgeInsets.all(ApplianceSpacing.tight),
+                        child: child,
+                      ),
+              ),
             ),
           ),
         ),
@@ -508,7 +617,8 @@ class _SelectList<T> extends StatefulWidget {
 
 class _SelectListState<T> extends State<_SelectList<T>> {
   late final List<FocusNode> _nodes = [
-    for (final item in widget.items) FocusNode(debugLabel: item.label),
+    for (final item in widget.items)
+      FocusNode(debugLabel: applianceWordsOf(item.label)),
   ];
 
   // The one lit row: where the pointer or the keyboard last went.
@@ -565,7 +675,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
     return ApplianceMenuPlate(
       maxHeight: widget.maxHeight,
       child: ApplianceTypeAhead(
-        labels: [for (final item in items) item.label],
+        labels: [for (final item in items) applianceWordsOf(item.label) ?? ''],
         nodes: [
           for (final (i, item) in items.indexed)
             item.enabled ? _nodes[i] : null,
@@ -590,8 +700,8 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                   focusNode: _nodes[i],
                   selected: item.value == widget.value,
                   semanticSelected: item.value == widget.value,
-                  semanticLabel: item.label,
-                  excludeSemantics: true,
+                  semanticLabel: applianceWordsOf(item.label),
+                  excludeSemantics: applianceWordsOf(item.label) != null,
                   builder: (context, states, _) {
                     final row = RawStyleOf([theme.menuStyle], states);
                     final chosen = item.value == widget.value;
@@ -629,22 +739,35 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                               ),
                           child: Row(
                             children: [
+                              if (item.leading case final glyph?) ...[
+                                IconTheme.merge(
+                                  data: IconThemeData(size: 18, color: words),
+                                  child: glyph,
+                                ),
+                                const SizedBox(width: ApplianceSpacing.small),
+                              ],
                               Expanded(
-                                child: RawCapCenter(
-                                  capHeightFactor: theme.capHeightFactor,
-                                  child: Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: row.text(
-                                      theme.textTheme.body.copyWith(
-                                        color: words,
-                                        fontWeight: chosen
-                                            ? FontWeight.w600
-                                            : FontWeight.w400,
-                                      ),
+                                child: applianceSlot(
+                                  item.label,
+                                  row.text(
+                                    theme.textTheme.body.copyWith(
+                                      color: words,
+                                      fontWeight: chosen
+                                          ? FontWeight.w600
+                                          : FontWeight.w400,
                                     ),
                                   ),
+                                  (words, style) => RawCapCenter(
+                                    capHeightFactor: theme.capHeightFactor,
+                                    child: Text(
+                                      words,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: style,
+                                    ),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
                               const SizedBox(width: ApplianceSpacing.medium),

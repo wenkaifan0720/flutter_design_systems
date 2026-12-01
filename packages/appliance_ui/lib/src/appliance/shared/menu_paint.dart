@@ -7,13 +7,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../actions.dart';
-import '../lists.dart';
 import '../menus.dart';
 import '../select.dart';
 import '../theme.dart';
+import 'glyphs.dart';
 
 /// A row of a menu ([RawMenuLevel.menu]) for [states]: a submenu's
 /// chevron or a command's shortcut in key caps at its end, a check's lamp.
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 Widget applianceMenuEntryRow(
   BuildContext context,
   RawMenuEntry entry,
@@ -23,7 +27,7 @@ Widget applianceMenuEntryRow(
   final c = ApplianceTheme.of(context).colors;
   return ApplianceMenuRow(
     style: style,
-    label: entry.label,
+    label: Text(entry.label),
     states: states,
     enabled: entry.enabled,
     selected: entry.checked,
@@ -80,13 +84,8 @@ class _MenuChevron extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Transform.flip(
-    flipX: Directionality.of(context) == TextDirection.rtl,
-    child: CustomPaint(
-      size: const Size.square(16),
-      painter: ApplianceChevronPainter(color),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      applianceGlyph(context, RawGlyph.chevronEnd, size: 16, color: color);
 }
 
 /// A shortcut's keys as small caps ("Ctrl+P": two caps; "⇧⌘N", Apple's
@@ -130,7 +129,7 @@ class ApplianceMenuShortcut extends StatelessWidget {
       children: [
         for (final (i, k) in caps.indexed) ...[
           if (i > 0) const SizedBox(width: ApplianceSpacing.nudge),
-          ApplianceKbd(k),
+          ApplianceKbd(Text(k)),
         ],
       ],
     );

@@ -16,9 +16,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'feedback.dart';
-import 'shared/glyphs.dart';
 import 'localizations.dart';
 import 'material.dart';
+import 'shared/glyphs.dart';
+import 'shared/window.dart';
 import 'theme.dart';
 
 /// One series of a chart.
@@ -41,20 +42,19 @@ class ApplianceChartSeries {
 // Whether the display is a pale LCD (by day) rather than smoked glass.
 bool _lcd(ApplianceColors c) => c.display.computeLuminance() > 0.4;
 
-/// The display's traces, in order: the signal (on the day's LCD, its nearest
-/// tone that stands 3:1 there), then colours that stay apart from it and
-/// from each other on the glass: inks at 3:1 and more on the day's LCD,
-/// lights on the night's glass.
+/// The display's traces, in order: the signal on the glass
+/// ([ApplianceColors.displaySignal]), then colours that stay apart from it
+/// and from each other: inks on the day's LCD, lights on the night's glass.
 List<Color> _traces(ApplianceColors c) => _lcd(c)
     ? [
-        RawPalette.readableTone(c.signal, on: [c.display], ratio: 3),
+        c.displaySignal,
         const Color(0xFF1D6A7A),
         c.onDisplay,
         c.ready,
         const Color(0xFF7B3F8F),
       ]
     : [
-        c.signal,
+        c.displaySignal,
         const Color(0xFF7FC8D8),
         c.onDisplay,
         c.ready,
@@ -62,7 +62,7 @@ List<Color> _traces(ApplianceColors c) => _lcd(c)
       ];
 
 // The display's faint words (the scale, a caption): [night]'s strength on
-// the glass, stronger on the LCD, where dark ink fades faster; 4.5:1 on both.
+// the glass, stronger on the LCD, where dark ink fades faster.
 Color _faint(ApplianceColors c, double night) =>
     c.onDisplay.withValues(alpha: _lcd(c) ? math.max(night, 0.76) : night);
 
@@ -90,26 +90,35 @@ class _Window extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
+    // A style's sizes hold the window: its height, and a width of its own.
+    final box = layered.sizeOf(Size(0, height));
     return SizedBox(
-      height: height,
+      width: (layered.fixedSize?.width.isFinite ?? false) ? box.width : null,
+      height: box.height,
       child: ApplianceSurface(
         face: layered.on(
-          ApplianceFace.well(
-            c,
-            fill: c.display,
-            radius: theme.radiusWell,
-          ).copyWith(focus: focused ? c.focus : c.focus.withValues(alpha: 0)),
+          applianceWindowFace(
+            theme,
+            ApplianceFace.well(
+              c,
+              fill: c.display,
+              radius: theme.radiusWell,
+            ).copyWith(focus: focused ? c.focus : c.focus.withValues(alpha: 0)),
+          ),
         ),
-        child: Padding(
-          padding:
-              layered.padding(Directionality.of(context)) ??
-              const EdgeInsets.fromLTRB(
-                ApplianceSpacing.medium,
-                ApplianceSpacing.medium,
-                ApplianceSpacing.medium,
-                ApplianceSpacing.small,
-              ),
-          child: child,
+        child: applianceWindowFigures(
+          theme,
+          Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.fromLTRB(
+                  ApplianceSpacing.medium,
+                  ApplianceSpacing.medium,
+                  ApplianceSpacing.medium,
+                  ApplianceSpacing.small,
+                ),
+            child: child,
+          ),
         ),
       ),
     );
@@ -161,9 +170,12 @@ class _Idle extends StatelessWidget {
 
 /// The legend: a lamp lit in each series' light, and its name.
 class _Legend extends StatelessWidget {
-  const _Legend({required this.entries});
+  const _Legend({required this.entries, this.textStyle});
 
   final List<(String, Color)> entries;
+
+  // The chart style's words, over the legend's.
+  final TextStyle? textStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -181,9 +193,9 @@ class _Legend extends StatelessWidget {
                 const SizedBox(width: ApplianceSpacing.small),
                 Text(
                   label,
-                  style: theme.textTheme.secondary.copyWith(
-                    color: theme.colors.printMuted,
-                  ),
+                  style: theme.textTheme.secondary
+                      .copyWith(color: theme.colors.printMuted)
+                      .merge(textStyle),
                 ),
               ],
             ),
@@ -290,7 +302,11 @@ class _SeriesChartState extends State<_SeriesChart> {
       );
     }
     final scale = MediaQuery.textScalerOf(context);
-    final axisStyle = theme.textTheme.legend.copyWith(color: _faint(c, 0.6));
+    // The scale's and the legend's words in a style's textStyle.
+    final words = RawStyleOf([widget.style, theme.chartStyle], const {});
+    final axisStyle = words.text(
+      theme.textTheme.legend.copyWith(color: _faint(c, 0.6)),
+    );
     final line = applianceLabelSize(context, '0', axisStyle).height;
     final factor = scale.scale(axisStyle.fontSize!) / axisStyle.fontSize!;
     final foot = math.max(18.0, line + 2);
@@ -395,6 +411,7 @@ class _SeriesChartState extends State<_SeriesChart> {
           const SizedBox(height: ApplianceSpacing.small),
           ExcludeSemantics(
             child: _Legend(
+              textStyle: words.textStyle,
               entries: [
                 for (final (i, s) in widget.series.indexed)
                   (s.label, colours[i]),
@@ -711,6 +728,10 @@ class ApplianceLineChart extends StatelessWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -776,6 +797,10 @@ class ApplianceAreaChart extends StatelessWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -835,6 +860,10 @@ class ApplianceBarChart extends StatelessWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -891,6 +920,10 @@ class ApplianceDonutChart extends StatefulWidget {
   final String? emptyLabel;
 
   /// The window's style, over [ApplianceThemeData.chartStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -946,6 +979,7 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
+    final look = RawStyleOf([widget.style, theme.chartStyle], const {});
     final traces = _traces(c);
     final empty = widget.slices.isEmpty || _total <= 0;
     final at = empty ? null : _at;
@@ -993,7 +1027,7 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                 children: [
                   Text(
                     a == null ? _text(_total) : _share(widget.slices[a].$2),
-                    style: t.figure.copyWith(color: c.onDisplay),
+                    style: look.text(t.figure.copyWith(color: c.onDisplay)),
                   ),
                   Text(
                     a == null
@@ -1040,17 +1074,23 @@ class _ApplianceDonutChartState extends State<ApplianceDonutChart> {
                         const SizedBox(width: ApplianceSpacing.small),
                         Text(
                           label,
-                          style: t.secondary.copyWith(
-                            color: c.print,
-                            fontWeight: at == i ? FontWeight.w600 : null,
+                          style: look.text(
+                            t.secondary.copyWith(
+                              color: c.print,
+                              fontWeight: at == i ? FontWeight.w600 : null,
+                            ),
                           ),
                         ),
                         const SizedBox(width: ApplianceSpacing.small),
                         Text(
                           '${_text(value)} · ${_share(value)}',
-                          style: t.secondary.copyWith(
-                            color: c.printMuted,
-                            fontFeatures: const [FontFeature.tabularFigures()],
+                          style: look.text(
+                            t.secondary.copyWith(
+                              color: c.printMuted,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -1142,6 +1182,9 @@ class ApplianceSparkline extends StatelessWidget {
   final double height;
 
   /// Its style, over [ApplianceThemeData.chartStyle]: foreground (the trace).
+  ///
+  /// Reads only `foreground`, `side`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1154,9 +1197,8 @@ class ApplianceSparkline extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          height: height,
+        child: SizedBox.fromSize(
+          size: look.sizeOf(Size(width, height)),
           child: CustomPaint(
             painter: _SparkPainter(
               values: values,

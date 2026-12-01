@@ -28,9 +28,9 @@ void main() {
         home: Scaffold(
           body: Center(
             child: ApplianceButton.filled(
-              'Check out',
               focusNode: focus,
               onPressed: () {},
+              child: const Text('Check out'),
             ),
           ),
         ),
@@ -63,9 +63,9 @@ void main() {
         home: Scaffold(
           body: Center(
             child: ApplianceButton.filled(
-              'Check out',
               focusNode: focus,
               onPressed: () {},
+              child: const Text('Check out'),
             ),
           ),
         ),

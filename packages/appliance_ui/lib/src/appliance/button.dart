@@ -3,13 +3,18 @@
 /// with no key round it) and [ApplianceIconButton] (a square key).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/control_light.dart';
+import 'finish.dart';
 import 'material.dart';
+import 'shared/control_light.dart';
+import 'shared/slot.dart';
 import 'theme.dart';
+import 'shared/corners.dart';
 
 enum _ButtonKind { key, filled, text }
 
@@ -34,14 +39,14 @@ enum _ButtonKind { key, filled, text }
 /// corners stay the look's.
 ///
 /// ```dart
-/// ApplianceButton.filled('Add to basket', onPressed: () => add(item))
+/// ApplianceButton.filled(onPressed: () => add(item), child: const Text('Add to basket'))
 /// ```
 class ApplianceButton extends StatelessWidget {
   /// An ordinary key.
-  const ApplianceButton(
-    this.label, {
+  const ApplianceButton({
     super.key,
     required this.onPressed,
+    required this.child,
     this.icon,
     this.isDestructiveAction = false,
     this.style,
@@ -50,10 +55,10 @@ class ApplianceButton extends StatelessWidget {
   }) : _kind = _ButtonKind.key;
 
   /// A screen's one main action: the signal-orange key.
-  const ApplianceButton.filled(
-    this.label, {
+  const ApplianceButton.filled({
     super.key,
     required this.onPressed,
+    required this.child,
     this.icon,
     this.isDestructiveAction = false,
     this.style,
@@ -63,10 +68,10 @@ class ApplianceButton extends StatelessWidget {
 
   /// A quiet action: its legend printed on the panel in the signal's ink,
   /// with no key. Its words stand on the line its neighbours start on.
-  const ApplianceButton.text(
-    this.label, {
+  const ApplianceButton.text({
     super.key,
     required this.onPressed,
+    required this.child,
     this.icon,
     this.isDestructiveAction = false,
     this.style,
@@ -74,9 +79,10 @@ class ApplianceButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _ButtonKind.text;
 
-  /// The legend: one line, cut short with an ellipsis when the key is
-  /// narrower than it.
-  final String label;
+  /// The legend: a [Text] in Appliance's lettering (cap-centred, up to two
+  /// lines centred, then an ellipsis; its words said to a screen reader), or
+  /// any widget as given, centred on the key.
+  final Widget child;
 
   /// What a press does; null disables the button.
   final VoidCallback? onPressed;
@@ -90,6 +96,10 @@ class ApplianceButton extends StatelessWidget {
   final bool isDestructiveAction;
 
   /// This button's style, over its kind's theme slot.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}
@@ -99,6 +109,66 @@ class ApplianceButton extends StatelessWidget {
   final bool autofocus;
 
   final _ButtonKind _kind;
+
+  /// An [ApplianceStyle] from single values, as Material's
+  /// `ElevatedButton.styleFrom`, for [style] or a part theme: [fill] and
+  /// [foreground] hold in every state, as Appliance answers a press, a
+  /// hover and focus with the key's travel, depth and backlight rather than a
+  /// tint; disabled, its words fade unless [disabledForeground] says
+  /// otherwise. [depth] is how far the key stands out (1 raised, 0 level, -1
+  /// sunken), [shadows] are cast in place of its moulded shade, [side] draws
+  /// an edge at its width, [shape] moulds the key to any border; the rest
+  /// are [RawStyle]'s.
+  ///
+  /// ```dart
+  /// ApplianceButton.filled(onPressed: () {}, style: ApplianceButton.styleFrom(fill: const Color(0xFF2F6FB0), shape: const StadiumBorder()), child: const Text('Save'))
+  /// ```
+  static ApplianceStyle styleFrom({
+    Color? fill,
+    Color? foreground,
+    Color? iconColor,
+    Color? disabledForeground,
+    BorderSide? side,
+    OutlinedBorder? shape,
+    BorderRadiusGeometry? borderRadius,
+    RawCorners? corners,
+    EdgeInsetsGeometry? padding,
+    Size? minimumSize,
+    Size? maximumSize,
+    Size? fixedSize,
+    AlignmentGeometry? alignment,
+    TextStyle? textStyle,
+    double? iconSize,
+    MouseCursor? enabledMouseCursor,
+    MouseCursor? disabledMouseCursor,
+    double? depth,
+    List<BoxShadow>? shadows,
+    Size? tapTargetSize,
+    RawMotion? motion,
+  }) => RawStyle.from(
+    fill: fill,
+    foreground: foreground,
+    iconColor: iconColor,
+    disabledForeground: disabledForeground,
+    tones: const _ApplianceTones(),
+    side: side,
+    shape: shape,
+    borderRadius: borderRadius,
+    corners: corners,
+    padding: padding,
+    minimumSize: minimumSize,
+    maximumSize: maximumSize,
+    fixedSize: fixedSize,
+    alignment: alignment,
+    textStyle: textStyle,
+    iconSize: iconSize,
+    enabledMouseCursor: enabledMouseCursor,
+    disabledMouseCursor: disabledMouseCursor,
+    depth: depth,
+    shadows: shadows,
+    tapTargetSize: tapTargetSize,
+    motion: motion,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -115,12 +185,19 @@ class ApplianceButton extends StatelessWidget {
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
-      semanticLabel: label,
-      excludeSemantics: true,
+      semanticLabel: applianceWordsOf(child),
+      excludeSemantics: applianceWordsOf(child) != null,
       builder: (context, states, _) {
         final layered = RawStyleOf(layers, states);
-        final face = layered.on(
+        // In a toolbar's strip, concentric with the corners its style
+        // gives it.
+        final face = applianceNestedFace(
+          context,
+          ApplianceNested.key,
+          layered,
           _keyFace(theme, states, _kind, isDestructiveAction),
+          own: style,
+          states: states,
         );
         final text = _kind == _ButtonKind.text;
         final padding =
@@ -138,28 +215,37 @@ class ApplianceButton extends StatelessWidget {
         final minimum =
             layered.minimumSize ??
             Size(text ? 0 : theme.controlHeight, theme.controlHeight);
-        final legend = DefaultTextStyle.merge(
-          style: layered.text(
-            theme.textTheme.label.copyWith(
-              color: face.foreground,
-              fontWeight: _kind == _ButtonKind.filled ? FontWeight.w600 : null,
-            ),
+        final words = layered.text(
+          theme.textTheme.label.copyWith(
+            color: face.foreground,
+            fontWeight: _kind == _ButtonKind.filled ? FontWeight.w600 : null,
           ),
+        );
+        final legend = DefaultTextStyle.merge(
+          style: words,
           // A key's words are what it does: a second line, centred, reads
           // better than an ellipsis where one line can't hold them.
           textAlign: TextAlign.center,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          child: RawCapCenter(
-            capHeightFactor: theme.capHeightFactor,
-            child: Text(label),
+          child: applianceSlot(
+            child,
+            words,
+            (words, style) => RawCapCenter(
+              capHeightFactor: theme.capHeightFactor,
+              child: Text(words, style: style),
+            ),
           ),
         );
-        return RawTapTargetPadding(
+        return applianceTapTarget(
+          context,
+          layered,
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: minimum.width,
-              minHeight: minimum.height,
+            constraints: layered.boxOf(
+              BoxConstraints(
+                minWidth: minimum.width,
+                minHeight: minimum.height,
+              ),
             ),
             child: AnimatedApplianceSurface(
               face: face,
@@ -199,7 +285,7 @@ class ApplianceButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('child', child))
       ..add(EnumProperty<_ButtonKind>('kind', _kind))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
@@ -252,7 +338,7 @@ ApplianceFace _keyFace(
             ? c.print
             : c.signalInk,
         focus: focus,
-        focusReach: ApplianceSpacing.tight + ApplianceMetrics.focusWidth,
+        focusReach: ApplianceSpacing.tight + theme.moulding.focusWidth,
       );
     case _ButtonKind.key:
       if (disabled) {
@@ -330,6 +416,13 @@ class ApplianceIconButton extends StatelessWidget {
   final bool? selected;
 
   /// This key's style, over [ApplianceThemeData.iconButtonStyle].
+  ///
+  /// `padding` doesn't apply: the glyph stands centred in a square key the
+  /// style sizes.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}
@@ -337,6 +430,66 @@ class ApplianceIconButton extends StatelessWidget {
 
   /// {@macro design.autofocus}
   final bool autofocus;
+
+  /// An [ApplianceStyle] from single values, as Material's
+  /// `ElevatedButton.styleFrom`, for [style] or a part theme: [fill] and
+  /// [foreground] hold in every state, as Appliance answers a press, a
+  /// hover and focus with the key's travel, depth and backlight rather than a
+  /// tint; disabled, its words fade unless [disabledForeground] says
+  /// otherwise. [depth] is how far the key stands out (1 raised, 0 level, -1
+  /// sunken), [shadows] are cast in place of its moulded shade, [side] draws
+  /// an edge at its width, [shape] moulds the key to any border; the rest
+  /// are [RawStyle]'s.
+  ///
+  /// ```dart
+  /// ApplianceIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {}, style: ApplianceIconButton.styleFrom(shape: const CircleBorder()))
+  /// ```
+  static ApplianceStyle styleFrom({
+    Color? fill,
+    Color? foreground,
+    Color? iconColor,
+    Color? disabledForeground,
+    BorderSide? side,
+    OutlinedBorder? shape,
+    BorderRadiusGeometry? borderRadius,
+    RawCorners? corners,
+    EdgeInsetsGeometry? padding,
+    Size? minimumSize,
+    Size? maximumSize,
+    Size? fixedSize,
+    AlignmentGeometry? alignment,
+    TextStyle? textStyle,
+    double? iconSize,
+    MouseCursor? enabledMouseCursor,
+    MouseCursor? disabledMouseCursor,
+    double? depth,
+    List<BoxShadow>? shadows,
+    Size? tapTargetSize,
+    RawMotion? motion,
+  }) => RawStyle.from(
+    fill: fill,
+    foreground: foreground,
+    iconColor: iconColor,
+    disabledForeground: disabledForeground,
+    tones: const _ApplianceTones(),
+    side: side,
+    shape: shape,
+    borderRadius: borderRadius,
+    corners: corners,
+    padding: padding,
+    minimumSize: minimumSize,
+    maximumSize: maximumSize,
+    fixedSize: fixedSize,
+    alignment: alignment,
+    textStyle: textStyle,
+    iconSize: iconSize,
+    enabledMouseCursor: enabledMouseCursor,
+    disabledMouseCursor: disabledMouseCursor,
+    depth: depth,
+    shadows: shadows,
+    tapTargetSize: tapTargetSize,
+    motion: motion,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -360,9 +513,22 @@ class ApplianceIconButton extends StatelessWidget {
           _ButtonKind.key,
           false,
         );
-        face = layered.on(face);
-        final side = layered.minimumSize?.height ?? theme.controlHeight;
-        return RawTapTargetPadding(
+        // In a toolbar's strip, concentric with the corners its style
+        // gives it.
+        face = applianceNestedFace(
+          context,
+          ApplianceNested.key,
+          layered,
+          face,
+          own: style,
+          states: states,
+        );
+        final side = layered.squareOf(
+          layered.minimumSize?.height ?? theme.controlHeight,
+        );
+        return applianceTapTarget(
+          context,
+          layered,
           child: SizedBox.square(
             dimension: side,
             child: AnimatedApplianceSurface(
@@ -378,13 +544,12 @@ class ApplianceIconButton extends StatelessWidget {
                     child: icon,
                   ),
                   if (selected != null)
-                    PositionedDirectional(
-                      top: ApplianceSpacing.small - 2,
-                      end: ApplianceSpacing.small - 2,
-                      child: ApplianceLamp(
-                        lit: latched,
-                        size: ApplianceMetrics.lampSize - 2,
-                      ),
+                    _latchLamp(
+                      context,
+                      lit: latched,
+                      side: side,
+                      glyph: layered.iconSize ?? 20,
+                      face: face,
                     ),
                 ],
               ),
@@ -407,4 +572,76 @@ class ApplianceIconButton extends StatelessWidget {
         DiagnosticsProperty<bool>('selected', selected, defaultValue: null),
       );
   }
+}
+
+/// How round a key's top end corner is: its shape's, else its face's.
+double _endCornerRadius(ApplianceFace face, double side, TextDirection dir) {
+  if (face.circle) return side / 2;
+  final BorderRadius radius = switch (face.shape) {
+    CircleBorder() || StadiumBorder() => BorderRadius.circular(side / 2),
+    RoundedRectangleBorder(:final borderRadius) => borderRadius.resolve(dir),
+    _ => (face.borderRadius ?? face.radius).resolve(dir),
+  };
+  return dir == TextDirection.rtl ? radius.topLeft.x : radius.topRight.x;
+}
+
+/// A latching key's lamp. A round or square lamp stands in the key's top end
+/// corner, beside the glyph. A pill or a bar is too long for that corner,
+/// and a corner rounded past the lamp leaves it outside the face: then it
+/// lies centred over the glyph in the band above it, a third of the band
+/// high (at most the lamp's size), as clear of the glyph as of the rim.
+Widget _latchLamp(
+  BuildContext context, {
+  required bool lit,
+  required double side,
+  required double glyph,
+  required ApplianceFace face,
+}) {
+  final lamp = ApplianceTheme.of(context).lamp;
+  final size = lamp.size - 2;
+  final box = applianceLampBox(lamp.form, size);
+  const inset = ApplianceSpacing.small - 2;
+  if (box.width <= box.height) {
+    // How far the lamp's outermost point stands in from the key's top and
+    // end edges, and how far the corner's rounding reaches in.
+    final reach = lamp.form == ApplianceLampForm.square
+        ? inset
+        : inset + size / 2 * (1 - math.sqrt1_2);
+    final r = math.min(
+      side / 2,
+      _endCornerRadius(face, side, Directionality.of(context)),
+    );
+    final into = r - reach;
+    if (into <= 0 || into * math.sqrt2 <= r - ApplianceSpacing.nudge) {
+      return PositionedDirectional(
+        top: inset,
+        end: inset,
+        child: ApplianceLamp(lit: lit, size: size),
+      );
+    }
+  }
+  final band = (side - glyph) / 2;
+  final height = math.min(size, band / 3);
+  return Positioned(
+    top: (band - height) / 2,
+    child: ApplianceLamp(lit: lit, size: height),
+  );
+}
+
+// Appliance's answer to a state is the key's travel, depth and backlight:
+// an app's fill and foreground hold in every state; disabled, the words fade.
+final class _ApplianceTones extends RawStateTones {
+  const _ApplianceTones();
+
+  @override
+  Color fill(Color base, Set<WidgetState> states) => base;
+
+  @override
+  Color foreground(Color base, Set<WidgetState> states) =>
+      states.contains(WidgetState.disabled)
+      ? base.withValues(alpha: base.a * 0.38)
+      : base;
+
+  @override
+  Color? overlay(Color foreground, Set<WidgetState> states) => null;
 }

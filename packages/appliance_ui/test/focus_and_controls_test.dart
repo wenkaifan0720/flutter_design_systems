@@ -135,8 +135,11 @@ void main() {
   setUpAll(applianceLoadFonts);
 
   final parts = <String, Widget>{
-    'key': ApplianceButton('Save', onPressed: () {}),
-    'signal key': ApplianceButton.filled('Add entry', onPressed: () {}),
+    'key': ApplianceButton(onPressed: () {}, child: const Text('Save')),
+    'signal key': ApplianceButton.filled(
+      onPressed: () {},
+      child: const Text('Add entry'),
+    ),
     'radio': RadioGroup<int>(
       groupValue: 1,
       onChanged: (_) {},
@@ -144,14 +147,18 @@ void main() {
     ),
     'checkbox': ApplianceCheckbox(value: false, onChanged: (_) {}),
     'switch, on': ApplianceSwitch(value: true, onChanged: (_) {}),
-    'chip': ApplianceChip('Planning', selected: true, onSelected: (_) {}),
+    'chip': ApplianceChip(
+      const Text('Planning'),
+      selected: true,
+      onSelected: (_) {},
+    ),
     'selector': SizedBox(
       width: 320,
       child: ApplianceSegmentedButton<int>(
         segments: const [
-          ApplianceSegment(value: 0, label: 'Low'),
-          ApplianceSegment(value: 1, label: 'Normal'),
-          ApplianceSegment(value: 2, label: 'High'),
+          ApplianceSegment(value: 0, label: Text('Low')),
+          ApplianceSegment(value: 1, label: Text('Normal')),
+          ApplianceSegment(value: 2, label: Text('High')),
         ],
         value: 2,
         onChanged: (_) {},
@@ -258,10 +265,13 @@ void main() {
     for (final (name, part, words) in [
       (
         'text button',
-        ApplianceButton.text('Delivery and returns', onPressed: () {}),
+        ApplianceButton.text(
+          onPressed: () {},
+          child: const Text('Delivery and returns'),
+        ),
         'Delivery and returns',
       ),
-      ('link', ApplianceLink('Terms', onPressed: () {}), 'Terms'),
+      ('link', ApplianceLink(const Text('Terms'), onPressed: () {}), 'Terms'),
     ]) {
       testWidgets('a focused $name lights a plate clear of its words by '
           '${brightness.name}', (tester) async {
@@ -274,7 +284,8 @@ void main() {
         final origin = tester.getTopLeft(find.byKey(_frame));
         final box = tester.getRect(_focusedFace().first).shift(-origin);
         final text = tester.getRect(find.text(words)).shift(-origin);
-        const reach = ApplianceSpacing.tight + ApplianceMetrics.focusWidth;
+        final reach =
+            ApplianceSpacing.tight + ApplianceMoulding.standard.focusWidth;
         final plate = box.inflate(reach);
         var lit = 0, onWords = 0;
         for (var i = 0; i + 3 < before.length; i += 4) {
@@ -299,9 +310,9 @@ void main() {
       width: 320,
       child: ApplianceSegmentedButton<int>(
         segments: const [
-          ApplianceSegment(value: 0, label: 'Low'),
-          ApplianceSegment(value: 1, label: 'Normal'),
-          ApplianceSegment(value: 2, label: 'High'),
+          ApplianceSegment(value: 0, label: Text('Low')),
+          ApplianceSegment(value: 1, label: Text('Normal')),
+          ApplianceSegment(value: 2, label: Text('High')),
         ],
         value: 2,
         onChanged: (_) {},
@@ -321,11 +332,14 @@ void main() {
     'switch, on': ApplianceSwitch(value: true, onChanged: (_) {}),
     'switch, off': ApplianceSwitch(value: false, onChanged: (_) {}),
     'selected chip': ApplianceChip(
-      'Planning',
+      const Text('Planning'),
       selected: true,
       onSelected: (_) {},
     ),
-    'chip, not selected': ApplianceChip('On offer', onSelected: (_) {}),
+    'chip, not selected': ApplianceChip(
+      const Text('On offer'),
+      onSelected: (_) {},
+    ),
   };
   for (final brightness in Brightness.values) {
     for (final MapEntry(key: name, value: part) in lit.entries) {
@@ -375,9 +389,13 @@ void main() {
     'chips': Wrap(
       spacing: ApplianceSpacing.small,
       children: [
-        ApplianceChip('Planning', selected: true, onSelected: (_) {}),
-        ApplianceChip('On offer', onSelected: (_) {}),
-        ApplianceChip('In stock', onSelected: (_) {}),
+        ApplianceChip(
+          const Text('Planning'),
+          selected: true,
+          onSelected: (_) {},
+        ),
+        ApplianceChip(const Text('On offer'), onSelected: (_) {}),
+        ApplianceChip(const Text('In stock'), onSelected: (_) {}),
       ],
     ),
   };
@@ -477,9 +495,9 @@ void main() {
         width: 360,
         child: ApplianceSegmentedButton<int>(
           segments: const [
-            ApplianceSegment(value: 0, label: 'Low'),
-            ApplianceSegment(value: 1, label: 'Normal'),
-            ApplianceSegment(value: 2, label: 'High'),
+            ApplianceSegment(value: 0, label: Text('Low')),
+            ApplianceSegment(value: 1, label: Text('Normal')),
+            ApplianceSegment(value: 2, label: Text('High')),
           ],
           value: 2,
           onChanged: (_) {},
@@ -517,17 +535,17 @@ void main() {
               segments: const [
                 ApplianceSegment(
                   value: 0,
-                  label: 'Light',
+                  label: Text('Light'),
                   icon: Icon(Icons.light_mode),
                 ),
                 ApplianceSegment(
                   value: 1,
-                  label: 'Dark',
+                  label: Text('Dark'),
                   icon: Icon(Icons.dark_mode),
                 ),
                 ApplianceSegment(
                   value: 2,
-                  label: 'System',
+                  label: Text('System'),
                   icon: Icon(Icons.computer),
                 ),
               ],
@@ -569,17 +587,17 @@ void main() {
           segments: const [
             ApplianceSegment(
               value: 0,
-              label: 'Light',
+              label: Text('Light'),
               icon: Icon(Icons.light_mode),
             ),
             ApplianceSegment(
               value: 1,
-              label: 'Dark',
+              label: Text('Dark'),
               icon: Icon(Icons.dark_mode),
             ),
             ApplianceSegment(
               value: 2,
-              label: 'System',
+              label: Text('System'),
               icon: Icon(Icons.computer),
             ),
           ],
@@ -661,7 +679,10 @@ void main() {
           tester,
           SizedBox(
             width: 210,
-            child: ApplianceMenuRow(label: 'Reorder', states: states),
+            child: ApplianceMenuRow(
+              label: const Text('Reorder'),
+              states: states,
+            ),
           ),
           brightness: brightness,
         );

@@ -66,8 +66,8 @@ void main() {
         labelText: 'Format',
         child: ApplianceSelect<String>(
           items: const [
-            ApplianceSelectItem(value: 'print', label: 'Print'),
-            ApplianceSelectItem(value: 'ebook', label: 'Ebook'),
+            ApplianceSelectItem(value: 'print', label: Text('Print')),
+            ApplianceSelectItem(value: 'ebook', label: Text('Ebook')),
           ],
           value: 'print',
           onChanged: (_) {},
@@ -109,8 +109,8 @@ void main() {
         required: true,
         child: ApplianceSelect<String>(
           items: const [
-            ApplianceSelectItem(value: 'print', label: 'Print'),
-            ApplianceSelectItem(value: 'ebook', label: 'Ebook'),
+            ApplianceSelectItem(value: 'print', label: Text('Print')),
+            ApplianceSelectItem(value: 'ebook', label: Text('Ebook')),
           ],
           value: 'print',
           onChanged: (_) {},

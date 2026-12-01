@@ -11,14 +11,17 @@ Widget kitNavigationDemo(Brightness brightness) => kitScreen(
 );
 
 const _places = [
-  ApplianceDestination(icon: Icon(LucideIcons.house), label: 'Home'),
-  ApplianceDestination(icon: Icon(LucideIcons.layoutGrid), label: 'Shop'),
+  ApplianceDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
+  ApplianceDestination(icon: Icon(LucideIcons.layoutGrid), label: Text('Shop')),
   ApplianceDestination(
     icon: Icon(LucideIcons.shoppingBasket),
-    label: 'Basket',
+    label: Text('Basket'),
     badge: '3',
   ),
-  ApplianceDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.settings),
+    label: Text('Settings'),
+  ),
 ];
 
 class _Navigation extends StatefulWidget {
@@ -40,7 +43,7 @@ class _NavigationState extends State<_Navigation> {
         plate: false,
         children: [
           ApplianceAppBar(
-            title: 'Basket',
+            title: const Text('Basket'),
             onBack: () {},
             actions: [
               ApplianceIconButton(
@@ -135,9 +138,9 @@ class _WayfindingState extends State<_Wayfinding> {
           children: [
             ApplianceBreadcrumb(
               crumbs: [
-                ApplianceCrumb('Shop', onPressed: () {}),
-                ApplianceCrumb('Kitchen', onPressed: () {}),
-                const ApplianceCrumb('Kettles'),
+                ApplianceCrumb(const Text('Shop'), onPressed: () {}),
+                ApplianceCrumb(const Text('Kitchen'), onPressed: () {}),
+                const ApplianceCrumb(Text('Kettles')),
               ],
             ),
             AppliancePagination(
@@ -146,7 +149,12 @@ class _WayfindingState extends State<_Wayfinding> {
               onChanged: (p) => setState(() => _page = p),
             ),
             const ApplianceStepProgress(
-              steps: ['Basket', 'Delivery', 'Payment', 'Done'],
+              steps: [
+                Text('Basket'),
+                Text('Delivery'),
+                Text('Payment'),
+                Text('Done'),
+              ],
               current: 1,
             ),
             AppliancePageDots(
@@ -198,12 +206,12 @@ class _WayfindingState extends State<_Wayfinding> {
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: ApplianceButton(
-                'Open the palette',
                 icon: const Icon(LucideIcons.command),
                 onPressed: () => showApplianceCommandPalette(
                   context: context,
                   commands: commands,
                 ),
+                child: const Text('Open the palette'),
               ),
             ),
           ],

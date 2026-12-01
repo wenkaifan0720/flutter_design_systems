@@ -42,14 +42,17 @@ void main() {
     testWidgets('keys out of use sit level ($b)', (tester) async {
       await _show(
         tester,
-        const ApplianceButton('Start a timer', onPressed: null),
+        const ApplianceButton(onPressed: null, child: Text('Start a timer')),
         b,
       );
       expect(_faces(tester, ApplianceButton).first, _level);
 
       await _show(
         tester,
-        const ApplianceButton.filled('Save changes', onPressed: null),
+        const ApplianceButton.filled(
+          onPressed: null,
+          child: Text('Save changes'),
+        ),
         b,
       );
       expect(_faces(tester, ApplianceButton).first, _level);
@@ -86,8 +89,11 @@ void main() {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ApplianceButton('Stop', onPressed: () {}),
-            const ApplianceButton('Start a timer', onPressed: null),
+            ApplianceButton(onPressed: () {}, child: const Text('Stop')),
+            const ApplianceButton(
+              onPressed: null,
+              child: Text('Start a timer'),
+            ),
           ],
         ),
         b,
@@ -99,7 +105,11 @@ void main() {
     });
 
     testWidgets('an enabled key stands raised ($b)', (tester) async {
-      await _show(tester, ApplianceButton('Stop', onPressed: () {}), b);
+      await _show(
+        tester,
+        ApplianceButton(onPressed: () {}, child: const Text('Stop')),
+        b,
+      );
       expect(_faces(tester, ApplianceButton).first, _raised);
     });
   }

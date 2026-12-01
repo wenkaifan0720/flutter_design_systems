@@ -59,7 +59,8 @@ void main() {
         labelText: 'Project',
         value: _projects.first,
         items: [
-          for (final p in _projects) ApplianceSelectItem(value: p, label: p),
+          for (final p in _projects)
+            ApplianceSelectItem(value: p, label: Text(p)),
         ],
         onChanged: (_) {},
       ),

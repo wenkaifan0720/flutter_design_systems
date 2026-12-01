@@ -79,7 +79,7 @@ void main() {
           ApplianceSearchField(controller: _typed('tea')),
           const ApplianceOtpField(),
           const ApplianceRating(value: 3),
-          ApplianceBanner(title: 'Saved', onClose: () {}),
+          ApplianceBanner(title: const Text('Saved'), onClose: () {}),
           ApplianceActionSheet(actions: const [], onCancel: () {}),
           ApplianceDatePicker(
             value: null,
@@ -124,7 +124,11 @@ void main() {
             clearLabel: 'Start again',
             controller: _typed('tea'),
           ),
-          ApplianceBanner(title: 'Saved', onClose: () {}, closeLabel: 'Hide'),
+          ApplianceBanner(
+            title: const Text('Saved'),
+            onClose: () {},
+            closeLabel: 'Hide',
+          ),
           ApplianceActionSheet(
             actions: const [],
             onCancel: () {},

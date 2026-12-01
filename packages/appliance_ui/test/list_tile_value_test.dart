@@ -16,13 +16,13 @@ Future<void> _show(WidgetTester tester, String value) async {
         child: Padding(
           padding: const EdgeInsets.all(ApplianceSpacing.regular),
           child: ApplianceListGroup(
-            header: 'Up next',
+            header: const Text('Up next'),
             children: [
               ApplianceListTile(
-                title: 'Proof the studio map',
-                subtitle: 'Open studio',
+                title: const Text('Proof the studio map'),
+                subtitle: const Text('Open studio'),
                 leading: const ApplianceLamp(lit: true),
-                trailingText: value,
+                trailing: Text(value),
                 onTap: () {},
               ),
             ],

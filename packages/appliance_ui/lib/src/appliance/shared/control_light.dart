@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../finish.dart';
 import '../material.dart';
 import '../theme.dart';
 
@@ -32,7 +33,7 @@ class ApplianceControlLamp extends StatelessWidget {
     required this.lit,
     required this.states,
     this.color,
-    this.size = ApplianceMetrics.lampSize,
+    this.size,
   });
 
   /// Whether the indicator is latched on.
@@ -44,35 +45,43 @@ class ApplianceControlLamp extends StatelessWidget {
   /// The lens colour, or the theme signal when omitted.
   final Color? color;
 
-  /// The diameter of the lens in logical pixels.
-  final double size;
+  /// A round lens's diameter, a long one's height; the theme's
+  /// [ApplianceLampStyle.size] when null.
+  final double? size;
 
   @override
   Widget build(BuildContext context) {
     final amount = applianceControlLight(states);
-    final light = color ?? ApplianceTheme.of(context).colors.signal;
+    final theme = ApplianceTheme.of(context);
+    final light = color ?? theme.colors.signal;
+    final form = theme.lamp.form;
     return Stack(
       children: [
         ApplianceLamp(lit: lit, color: light, size: size),
         if (amount > 0)
           Positioned.fill(
             child: DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    Color.lerp(
-                      light,
-                      const Color(0xFFFFFFFF),
-                      0.65,
-                    )!.withValues(alpha: amount),
-                    light.withValues(alpha: amount * 0.45),
-                  ],
-                ),
-              ),
+              decoration:
+                  form == ApplianceLampForm.dot ||
+                      form == ApplianceLampForm.ring
+                  ? BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: _brighten(light, amount),
+                    )
+                  : ShapeDecoration(
+                      shape: applianceLampShape(form, size ?? theme.lamp.size),
+                      gradient: _brighten(light, amount),
+                    ),
             ),
           ),
       ],
     );
   }
 }
+
+Gradient _brighten(Color light, double amount) => RadialGradient(
+  colors: [
+    Color.lerp(light, const Color(0xFFFFFFFF), 0.65)!.withValues(alpha: amount),
+    light.withValues(alpha: amount * 0.45),
+  ],
+);

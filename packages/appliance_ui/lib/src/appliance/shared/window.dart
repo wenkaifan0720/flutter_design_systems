@@ -1,0 +1,35 @@
+/// A readout window as the theme's [ApplianceThemeData.display] makes it.
+library;
+
+import 'package:flutter/widgets.dart';
+
+import '../finish.dart';
+import '../material.dart';
+import '../theme.dart';
+
+/// [well], a readout window's face, as the theme's display kind has it: an
+/// LCD's and a VFD's sunk in the panel under their glass, an e-ink's nearly
+/// flush (no glass to sink).
+ApplianceFace applianceWindowFace(
+  ApplianceThemeData theme,
+  ApplianceFace well,
+) => theme.display == ApplianceDisplayKind.eInk
+    ? well.copyWith(lift: well.lift * 0.35)
+    : well;
+
+/// [child], a readout window's figures, as the theme's display kind has
+/// them: a VFD's glow in the display's figure colour
+/// ([ApplianceColors.onDisplay]); an LCD's and an e-ink's flat.
+Widget applianceWindowFigures(ApplianceThemeData theme, Widget child) {
+  if (theme.display != ApplianceDisplayKind.vfd) return child;
+  final glow = theme.colors.onDisplay;
+  return DefaultTextStyle.merge(
+    style: TextStyle(
+      shadows: [
+        Shadow(color: glow.withValues(alpha: 0.7), blurRadius: 4),
+        Shadow(color: glow.withValues(alpha: 0.35), blurRadius: 12),
+      ],
+    ),
+    child: child,
+  );
+}

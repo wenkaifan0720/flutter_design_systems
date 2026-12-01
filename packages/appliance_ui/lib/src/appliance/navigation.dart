@@ -12,11 +12,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'actions.dart';
 import 'button.dart';
 import 'material.dart';
+import 'shared/slot.dart';
+import 'shared/window.dart';
 import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
@@ -30,7 +31,7 @@ const double _pageWidth = 1200;
 /// [ApplianceIconButton]). Its height is 56 plus the status bar's.
 ///
 /// ```dart
-/// ApplianceAppBar(title: 'Basket', onBack: () => Navigator.pop(context), actions: [ApplianceIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})])
+/// ApplianceAppBar(title: const Text('Basket'), onBack: () => Navigator.pop(context), actions: [ApplianceIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})])
 /// ```
 class ApplianceAppBar extends StatelessWidget {
   /// A top bar.
@@ -44,8 +45,9 @@ class ApplianceAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
-  final String? title;
+  /// The page's name: a [Text] in the bar's heading, cap-centred on one
+  /// line, or any widget as given (a brand, a search field).
+  final Widget? title;
 
   /// Goes back; null: no way back.
   final VoidCallback? onBack;
@@ -60,8 +62,11 @@ class ApplianceAppBar extends StatelessWidget {
   /// a selector).
   final Widget? bottom;
 
-  /// Its style: `fill` (the housing's tint), `foreground` and `textStyle`
-  /// (the title), `padding`.
+  /// Its style, over [ApplianceThemeData.appBarStyle]: `fill` (the
+  /// housing's tint), `foreground` and `textStyle` (the title), `padding`.
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
   /// The bar's row height.
@@ -80,10 +85,7 @@ class ApplianceAppBar extends StatelessWidget {
   /// ```
   static Widget backKey(BuildContext context, VoidCallback onBack) =>
       ApplianceIconButton(
-        icon: Transform.flip(
-          flipX: Directionality.of(context) == TextDirection.rtl,
-          child: const Icon(LucideIcons.arrowLeft),
-        ),
+        icon: ApplianceTheme.of(context).glyphs.build(context, RawGlyph.back),
         semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
         onPressed: onBack,
         style: _barKey,
@@ -96,7 +98,7 @@ class ApplianceAppBar extends StatelessWidget {
   /// ```
   static Widget closeKey(BuildContext context, VoidCallback onClose) =>
       ApplianceIconButton(
-        icon: const Icon(LucideIcons.x),
+        icon: ApplianceTheme.of(context).glyphs.build(context, RawGlyph.close),
         semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
         onPressed: onClose,
         style: _barKey,
@@ -107,7 +109,7 @@ class ApplianceAppBar extends StatelessWidget {
   /// place. [key] goes on its hit target.
   ///
   /// ```dart
-  /// ApplianceAppBar(title: 'Order', leading: ApplianceAppBar.autoLeading(context, key: const ValueKey('back')))
+  /// ApplianceAppBar(title: const Text('Order'), leading: ApplianceAppBar.autoLeading(context, key: const ValueKey('back')))
   /// ```
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final presentation = RawRoutePresentation.of(context);
@@ -124,7 +126,7 @@ class ApplianceAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
-    final layered = RawStyleOf([style], const {});
+    final layered = RawStyleOf([style, theme.appBarStyle], const {});
     final media = MediaQuery.of(context);
     final margin = ApplianceSpacing.pageMargin(media.size.width);
     final start = onBack != null ? backKey(context, onBack!) : leading;
@@ -133,6 +135,7 @@ class ApplianceAppBar extends StatelessWidget {
       explicitChildNodes: true,
       child: ApplianceHousing(
         seam: AxisDirection.down,
+        color: layered.fill,
         child: Padding(
           padding:
               layered.padding(Directionality.of(context)) ??
@@ -140,7 +143,7 @@ class ApplianceAppBar extends StatelessWidget {
                 margin,
                 media.padding.top,
                 margin,
-                ApplianceMetrics.seamWidth,
+                ApplianceTheme.of(context).moulding.seamWidth,
               ),
           // On an ApplianceScreen's measure: the title starts where the
           // body does, the actions end where it ends.
@@ -151,7 +154,7 @@ class ApplianceAppBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  height: height,
+                  height: layered.sizeOf(const Size(0, height)).height,
                   child: Row(
                     children: [
                       if (start != null) ...[
@@ -159,25 +162,32 @@ class ApplianceAppBar extends StatelessWidget {
                         const SizedBox(width: ApplianceSpacing.medium),
                       ],
                       Expanded(
-                        child: title == null
-                            ? const SizedBox()
-                            : Semantics(
-                                header: true,
-                                child: RawCapCenter(
-                                  capHeightFactor: theme.capHeightFactor,
-                                  child: Text(
-                                    title!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: layered.text(
-                                      theme.textTheme.heading.copyWith(
-                                        fontWeight: FontWeight.w600,
-                                        color: layered.foreground,
-                                      ),
-                                    ),
-                                  ),
+                        child: switch (title) {
+                          null => const SizedBox(),
+                          final title => Semantics(
+                            header: true,
+                            child: applianceSlot(
+                              title,
+                              layered.text(
+                                theme.textTheme.heading.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  color: layered.foreground,
                                 ),
                               ),
+                              (words, style) => RawCapCenter(
+                                capHeightFactor: theme.capHeightFactor,
+                                child: Text(
+                                  words,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: style,
+                                ),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        },
                       ),
                       if (actions.isNotEmpty)
                         // An icon key at the end stands as the way back
@@ -221,7 +231,7 @@ class ApplianceAppBar extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(FlagProperty('back', value: onBack != null, ifTrue: 'back'))
       ..add(IntProperty('actions', actions.length));
   }
@@ -247,8 +257,9 @@ class ApplianceDestination {
   /// Its glyph while it is the current place; null: [icon].
   final Widget? selectedIcon;
 
-  /// Its name.
-  final String label;
+  /// Its name: a [Text] in the key's print (said to a screen reader, and
+  /// measured for the keys' width), or any widget as given.
+  final Widget label;
 
   /// A short figure beside it (a basket's count), in a small display
   /// window; null: none.
@@ -260,9 +271,12 @@ class ApplianceDestination {
 
 void _ignore(int _) {}
 
-// ui_core's destination takes an IconData it never draws: Appliance's key
-// draws the destination's own glyph, a widget.
-const IconData _drawnByTheKey = IconData(0x20);
+/// A destination's name in words, for a screen reader and the keys' width.
+String _named(ApplianceDestination d) => applianceWordsOf(d.label) ?? '';
+
+// ui_core's destination icon, which Appliance's key never draws: the key
+// draws the destination's own glyph.
+const Widget _drawnByTheKey = SizedBox.shrink();
 
 /// A navigation key's face: raised, or latched down when current.
 ApplianceFace _navFace(
@@ -290,10 +304,15 @@ class ApplianceBadge extends StatelessWidget {
   /// A window showing [text].
   const ApplianceBadge(this.text, {super.key, this.style});
 
-  /// The figure.
-  final String text;
+  /// The figure: a [Text] lit in the window's figures, or any widget as
+  /// given.
+  final Widget text;
 
   /// Its style, over [ApplianceThemeData.tagStyle]: fill, foreground.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -304,18 +323,33 @@ class ApplianceBadge extends StatelessWidget {
     ], const {});
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    return ApplianceSurface(
-      face: ApplianceFace.well(c, fill: look.fill ?? c.display, radius: 5),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ApplianceMetrics.windowInset,
+    return look.constrain(
+      ApplianceSurface(
+        face: applianceWindowFace(
+          theme,
+          look.on(
+            ApplianceFace.well(c, fill: look.fill ?? c.display, radius: 5),
+          ),
         ),
-        child: Text(
-          text,
-          style: theme.textTheme.figure.copyWith(
-            fontSize: 12,
-            height: 16 / 12,
-            color: look.foreground ?? c.onDisplay,
+        child: applianceWindowFigures(
+          theme,
+          Padding(
+            padding:
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(
+                  horizontal: ApplianceMetrics.windowInset,
+                ),
+            child: applianceSlot(
+              text,
+              look.text(
+                theme.textTheme.figure.copyWith(
+                  fontSize: 12,
+                  height: 16 / 12,
+                  color: look.foreground ?? c.onDisplay,
+                ),
+              ),
+              (words, style) => Text(words, style: style),
+            ),
           ),
         ),
       ),
@@ -325,7 +359,7 @@ class ApplianceBadge extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Widget>('text', text));
   }
 }
 
@@ -369,7 +403,7 @@ class _BadgedIcon extends StatelessWidget {
         PositionedDirectional(
           top: -ApplianceSpacing.tight,
           start: size - ApplianceSpacing.tight,
-          child: ExcludeSemantics(child: ApplianceBadge(count)),
+          child: ExcludeSemantics(child: ApplianceBadge(Text(count))),
         ),
       ],
     );
@@ -386,7 +420,7 @@ class _BadgedIcon extends StatelessWidget {
 /// states, then [ApplianceThemeData.navigationStyle]'s.
 ///
 /// ```dart
-/// ApplianceNavigationBar(destinations: const [ApplianceDestination(icon: Icon(LucideIcons.house), label: 'Home'), ApplianceDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'Basket')], selectedIndex: index, onSelected: (i) => setState(() => index = i))
+/// ApplianceNavigationBar(destinations: const [ApplianceDestination(icon: Icon(LucideIcons.house), label: Text('Home')), ApplianceDestination(icon: Icon(LucideIcons.shoppingBasket), label: Text('Basket'))], selectedIndex: index, onSelected: (i) => setState(() => index = i))
 /// ```
 class ApplianceNavigationBar extends StatelessWidget {
   /// A key strip over [destinations].
@@ -427,6 +461,13 @@ class ApplianceNavigationBar extends StatelessWidget {
   final Widget? trailing;
 
   /// Its style, over [ApplianceThemeData.navigationStyle].
+  ///
+  /// `padding` doesn't apply: each key stands its glyph over its name, centred
+  /// in its share of the bar.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// A key's height.
@@ -484,14 +525,15 @@ class _ActKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = action.label;
+    final words = applianceWordsOf(label);
     void press() => action.onPressed(context);
-    if (wide && label != null && label.isNotEmpty) {
+    if (wide && label != null && words != '') {
       final icon = action.icon;
       return KeyedSubtree(
         key: action.key,
         child: action.accent
-            ? ApplianceButton.filled(label, icon: icon, onPressed: press)
-            : ApplianceButton(label, icon: icon, onPressed: press),
+            ? ApplianceButton.filled(icon: icon, onPressed: press, child: label)
+            : ApplianceButton(icon: icon, onPressed: press, child: label),
       );
     }
     final theme = ApplianceTheme.of(context);
@@ -499,7 +541,7 @@ class _ActKey extends StatelessWidget {
       key: action.key,
       child: RawButton(
         onPressed: press,
-        semanticLabel: label,
+        semanticLabel: words,
         excludeSemantics: true,
         builder: (context, states, _) {
           final face = applianceKeyFace(
@@ -561,8 +603,8 @@ class _NavKey extends StatelessWidget {
         selected: current,
         semanticSelected: current,
         semanticLabel: badge == null
-            ? destination.label
-            : '${destination.label}, $badge',
+            ? _named(destination)
+            : '${_named(destination)}, $badge',
         excludeSemantics: true,
         builder: (context, states, _) =>
             _navKeyPaint(context, states, current, layers, builder),
@@ -586,7 +628,9 @@ Widget _navKeyPaint(
     if (current) WidgetState.selected,
   });
   final face = layered.on(_navFace(theme, states, current, theme.radiusKey));
-  return RawTapTargetPadding(
+  return applianceTapTarget(
+    context,
+    layered,
     child: AnimatedApplianceSurface(
       face: face,
       child: content(context, face, layered),
@@ -615,7 +659,7 @@ double _navigationKeyWidth(
         .clamp(maxScaleFactor: _navigationTextScale);
     for (final d in destinations) {
       final painter = TextPainter(
-        text: TextSpan(text: d.label, style: label),
+        text: TextSpan(text: _named(d), style: label),
         textDirection: Directionality.of(context),
         textScaler: scaler,
       )..layout();
@@ -636,10 +680,10 @@ Widget _stackedKey(
   RawStyleOf layered, {
   bool rail = false,
 }) {
-  final name = Text(
+  final name = applianceSlot(
     d.label,
-    textAlign: TextAlign.center,
-    style: _navLabel(context, layered).copyWith(color: face.foreground),
+    _navLabel(context, layered).copyWith(color: face.foreground),
+    (words, style) => Text(words, textAlign: TextAlign.center, style: style),
   );
   // A key's name and badge grow with the text up to 1.3x, as Material's
   // navigation bar labels do, so the name keeps its words whole and the
@@ -663,8 +707,8 @@ Widget _stackedFace(
   required bool rail,
 }) {
   return ConstrainedBox(
-    constraints: BoxConstraints(
-      minHeight: rail ? 60 : ApplianceNavigationBar.keyHeight,
+    constraints: layered.boxOf(
+      BoxConstraints(minHeight: rail ? 60 : ApplianceNavigationBar.keyHeight),
     ),
     child: Stack(
       alignment: Alignment.center,
@@ -692,14 +736,51 @@ Widget _stackedFace(
             ],
           ),
         ),
-        PositionedDirectional(
-          top: ApplianceMetrics.lampInset,
-          start: ApplianceMetrics.lampInset,
-          child: ApplianceLamp(
-            lit: current,
-            size: ApplianceMetrics.lampSize - 1,
+        _cornerLamp(context, current, layered.iconSize ?? 20),
+      ],
+    ),
+  );
+}
+
+/// A stacked key's lamp in its top start corner. A round or square lamp
+/// stands at the corner's inset. A pill or a bar keeps to the room the
+/// corner has, from that inset to [ApplianceSpacing.tight] short of the
+/// glyph, drawn smaller in its own proportions where it would reach it, on
+/// the same centre line.
+Widget _cornerLamp(BuildContext context, bool current, double glyph) {
+  final size = ApplianceTheme.of(context).lamp.size - 1;
+  final form = ApplianceTheme.of(context).lamp.form;
+  final box = applianceLampBox(form, size);
+  if (box.width <= box.height) {
+    return PositionedDirectional(
+      top: ApplianceMetrics.lampInset,
+      start: ApplianceMetrics.lampInset,
+      child: ApplianceLamp(lit: current, size: size),
+    );
+  }
+  // The glyph is centred: the room before it is as wide as the room after.
+  return PositionedDirectional(
+    top: ApplianceMetrics.lampInset,
+    start: 0,
+    end: 0,
+    height: size,
+    child: Row(
+      children: [
+        const SizedBox(width: ApplianceMetrics.lampInset),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, room) => Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: ApplianceLamp(
+                lit: current,
+                size: applianceLampFit(form, size, room.maxWidth),
+              ),
+            ),
           ),
         ),
+        SizedBox(width: glyph + 2 * ApplianceSpacing.tight),
+        const Expanded(child: SizedBox()),
+        const SizedBox(width: ApplianceMetrics.lampInset),
       ],
     ),
   );
@@ -715,9 +796,11 @@ Widget _rowKey(
 ) {
   final theme = ApplianceTheme.of(context);
   return SizedBox(
-    height: 44,
+    height: layered.sizeOf(const Size(0, 44)).height,
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: ApplianceSpacing.medium),
+      padding:
+          layered.padding(Directionality.of(context)) ??
+          const EdgeInsets.symmetric(horizontal: ApplianceSpacing.medium),
       child: Row(
         children: [
           ApplianceLamp(lit: current),
@@ -731,24 +814,30 @@ Widget _rowKey(
           ),
           const SizedBox(width: ApplianceSpacing.medium),
           Expanded(
-            child: RawCapCenter(
-              capHeightFactor: theme.capHeightFactor,
-              child: Text(
-                d.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: layered.text(
-                  theme.textTheme.body.copyWith(
-                    fontSize: 15,
-                    fontWeight: current ? FontWeight.w600 : FontWeight.w500,
-                    color: face.foreground,
-                  ),
+            child: applianceSlot(
+              d.label,
+              layered.text(
+                theme.textTheme.body.copyWith(
+                  fontSize: 15,
+                  fontWeight: current ? FontWeight.w600 : FontWeight.w500,
+                  color: face.foreground,
                 ),
               ),
+              (words, style) => RawCapCenter(
+                capHeightFactor: theme.capHeightFactor,
+                child: Text(
+                  words,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
           if (d.badge != null)
-            ExcludeSemantics(child: ApplianceBadge(d.badge!)),
+            ExcludeSemantics(child: ApplianceBadge(Text(d.badge!))),
         ],
       ),
     ),
@@ -993,6 +1082,13 @@ class ApplianceNavigationRail extends StatelessWidget {
   final List<Widget>? _keys;
 
   /// Its style, over [ApplianceThemeData.navigationStyle].
+  ///
+  /// `padding` doesn't apply: each key stands its glyph over its name, centred
+  /// in the rail's width.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The rail's width.
@@ -1101,6 +1197,10 @@ class ApplianceSideNavigation extends StatelessWidget {
   final String? legend;
 
   /// Its style, over [ApplianceThemeData.navigationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The panel's width.
@@ -1155,7 +1255,7 @@ class ApplianceSideNavigation extends StatelessWidget {
 /// key when [accent], a plain key otherwise.
 ///
 /// ```dart
-/// ApplianceShellAction(icon: const Icon(LucideIcons.plus), label: 'New list', accent: true, onPressed: (context) {})
+/// ApplianceShellAction(icon: const Icon(LucideIcons.plus), label: const Text('New list'), accent: true, onPressed: (context) {})
 /// ```
 @immutable
 class ApplianceShellAction with Diagnosticable {
@@ -1175,8 +1275,10 @@ class ApplianceShellAction with Diagnosticable {
   /// What it does, run with a context under the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its name: the side panel's key prints it, and a screen reader says it.
-  final String? label;
+  /// Its name: the side panel's key prints it (a [Text] in the key's
+  /// lettering, or any widget as given), and a screen reader says a
+  /// [Text]'s words.
+  final Widget? label;
 
   /// Whether it is the app's standing invitation: the signal key.
   final bool accent;
@@ -1189,7 +1291,7 @@ class ApplianceShellAction with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Widget>('icon', icon))
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(FlagProperty('accent', value: accent, ifTrue: 'accent'));
   }
 }
@@ -1231,6 +1333,7 @@ class ApplianceScaffold extends StatelessWidget {
     this.sideLegend,
     this.action,
     this.showNavigation = true,
+    this.style,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
@@ -1256,6 +1359,7 @@ class ApplianceScaffold extends StatelessWidget {
     this.sideFooter,
     this.sideLegend,
     this.action,
+    this.style,
   }) : body = null,
        showNavigation = true;
 
@@ -1302,10 +1406,18 @@ class ApplianceScaffold extends StatelessWidget {
   /// a page is pushed on the place. The rail and the side panel stay.
   final bool showNavigation;
 
+  /// The bars' style (the key strip, the rail, the side panel), over
+  /// [ApplianceThemeData.navigationStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  final ApplianceStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final layers = [ApplianceTheme.of(context).navigationStyle];
+    final layers = [style, ApplianceTheme.of(context).navigationStyle];
     final act = action;
     final railTop = railLeading;
     final top = header;
@@ -1319,7 +1431,7 @@ class ApplianceScaffold extends StatelessWidget {
     final places = [
       for (final d in destinations)
         RawNavigationDestination(
-          label: d.badge == null ? d.label : '${d.label}, ${d.badge}',
+          label: d.badge == null ? _named(d) : '${_named(d)}, ${d.badge}',
           // The key draws the destination's own glyph (destinationBuilder).
           icon: _drawnByTheKey,
         ),
@@ -1470,7 +1582,7 @@ class ApplianceScaffold extends StatelessWidget {
 /// holds its fields, a slider and the footer's keys to one column.
 ///
 /// ```dart
-/// ApplianceScreen(topBar: const ApplianceAppBar(title: 'Settings'), body: settings)
+/// ApplianceScreen(topBar: const ApplianceAppBar(title: Text('Settings')), body: settings)
 /// ```
 class ApplianceScreen extends StatelessWidget {
   /// A page of [body].

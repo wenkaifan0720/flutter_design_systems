@@ -9,9 +9,18 @@ import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _places = [
-  ApplianceDestination(icon: Icon(LucideIcons.listChecks), label: 'Lists'),
-  ApplianceDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'Basket'),
-  ApplianceDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.listChecks),
+    label: Text('Lists'),
+  ),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.shoppingBasket),
+    label: Text('Basket'),
+  ),
+  ApplianceDestination(
+    icon: Icon(LucideIcons.settings),
+    label: Text('Settings'),
+  ),
 ];
 
 void main() {
@@ -33,7 +42,7 @@ void main() {
           onSelected: (_) {},
           action: ApplianceShellAction(
             icon: const Icon(LucideIcons.plus),
-            label: 'New list',
+            label: const Text('New list'),
             onPressed: (context) {},
           ),
           body: const ApplianceScreen(body: Text('Basket body')),

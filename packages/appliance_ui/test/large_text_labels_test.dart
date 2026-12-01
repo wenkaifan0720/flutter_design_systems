@@ -56,13 +56,13 @@ void main() {
       SizedBox(
         width: 342,
         child: ApplianceDialog(
-          title: 'Remove this item?',
+          title: const Text('Remove this item?'),
           actions: [
-            ApplianceButton('Keep it', onPressed: () {}),
+            ApplianceButton(onPressed: () {}, child: const Text('Keep it')),
             ApplianceButton.filled(
-              'Remove',
               onPressed: () {},
               isDestructiveAction: true,
+              child: const Text('Remove'),
             ),
           ],
         ),
@@ -82,8 +82,8 @@ void main() {
         child: ApplianceTimeline(
           entries: [
             ApplianceTimelineEntry(
-              title: 'Ordered',
-              time: 'Sat, 21 Nov at 10 am',
+              title: Text('Ordered'),
+              time: Text('Sat, 21 Nov at 10 am'),
             ),
           ],
         ),
@@ -101,8 +101,8 @@ void main() {
     await _show(
       tester,
       const ApplianceEmptyState(
-        title: 'No results',
-        message: 'Try another search.',
+        title: Text('No results'),
+        message: Text('Try another search.'),
         reading: '0',
       ),
     );
@@ -129,7 +129,7 @@ void main() {
         const places = ['Home', 'Search', 'Basket', 'Orders', 'Settings'];
         final destinations = [
           for (final s in places)
-            ApplianceDestination(label: s, icon: const Icon(Icons.home)),
+            ApplianceDestination(label: Text(s), icon: const Icon(Icons.home)),
         ];
         await _show(
           tester,
@@ -156,9 +156,12 @@ void main() {
         const steps = ['Ordered', 'Packed', 'Shipped', 'Delivered'];
         await _show(
           tester,
-          const SizedBox(
+          SizedBox(
             width: 310,
-            child: ApplianceStepProgress(steps: steps, current: 1),
+            child: ApplianceStepProgress(
+              steps: [for (final s in steps) Text(s)],
+              current: 1,
+            ),
           ),
           direction: direction,
         );

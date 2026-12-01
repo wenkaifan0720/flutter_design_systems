@@ -11,9 +11,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'shared/corners.dart';
-import 'shared/spring_value.dart';
+import 'finish.dart';
 import 'material.dart';
+import 'shared/corners.dart';
+import 'shared/slot.dart';
+import 'shared/spring_value.dart';
 import 'theme.dart';
 
 /// Whether the platform asks for less motion.
@@ -47,6 +49,9 @@ class ApplianceProgressBar extends StatefulWidget {
 
   /// Its style: `fill` (the slot) and `foreground` (its light), over
   /// [ApplianceThemeData.progressStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `side`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -100,11 +105,14 @@ class _ApplianceProgressBarState extends State<ApplianceProgressBar>
     final layered = RawStyleOf([widget.style, theme.progressStyle], const {});
     final value = widget.value;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    // A style's sizes hold the slot: its height, and a width of its own.
+    final box = layered.sizeOf(Size(double.infinity, widget.height));
     return Semantics(
       label: widget.semanticLabel,
       value: value == null ? null : '${(value * 100).round()}%',
       child: SizedBox(
-        height: widget.height,
+        width: box.width.isFinite ? box.width : null,
+        height: box.height,
         child: AnimatedBuilder(
           animation: _sweep,
           builder: (context, _) => CustomPaint(
@@ -225,6 +233,9 @@ class ApplianceProgressRing extends StatefulWidget {
 
   /// Its style: `fill` (the dark ring) and `foreground` (its lit arc), over
   /// [ApplianceThemeData.progressStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -281,7 +292,7 @@ class _ApplianceProgressRingState extends State<ApplianceProgressRing>
       label: widget.semanticLabel,
       value: value == null ? null : '${(value * 100).round()}%',
       child: SizedBox.square(
-        dimension: widget.size,
+        dimension: layered.squareOf(widget.size),
         child: AnimatedBuilder(
           animation: _turn,
           builder: (context, _) => CustomPaint(
@@ -377,6 +388,11 @@ class ApplianceSkeleton extends StatefulWidget {
 
   /// Its style: `fill` (the unlit plate), over
   /// [ApplianceThemeData.progressStyle].
+  ///
+  /// `depth` doesn't apply: a skeleton is pressed flat into the panel.
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -410,9 +426,19 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    final plate =
-        RawStyleOf([widget.style, theme.progressStyle], const {}).fill ??
-        c.trough;
+    final look = RawStyleOf([widget.style, theme.progressStyle], const {});
+    final plate = look.fill ?? c.trough;
+    // A style's corners, or the plate's own: a small key's tightest, or a
+    // disc.
+    final outer = applianceOuterCorners(
+      theme,
+      look,
+      widget.circle
+          ? widget.height / 2
+          : math.min(ApplianceSpacing.tight, widget.height / 2),
+      Directionality.of(context),
+    );
+    final side = look.side;
     return ExcludeSemantics(
       child: AnimatedBuilder(
         animation: _breath,
@@ -425,15 +451,22 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
               c.well,
               Curves.easeInOut.transform(_breath.value) * 0.45,
             ),
-            shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
-            borderRadius: widget.circle
-                ? null
-                : BorderRadius.circular(
-                    math.min(ApplianceSpacing.tight, widget.height / 2),
-                  ),
-            border: Border(
-              top: BorderSide(color: c.seamShade.withValues(alpha: 0.5)),
-            ),
+            shape: widget.circle && outer == null
+                ? BoxShape.circle
+                : BoxShape.rectangle,
+            borderRadius:
+                outer ??
+                (widget.circle
+                    ? null
+                    : BorderRadius.circular(
+                        math.min(ApplianceSpacing.tight, widget.height / 2),
+                      )),
+            border: side == null
+                ? Border(
+                    top: BorderSide(color: c.seamShade.withValues(alpha: 0.5)),
+                  )
+                : Border.fromBorderSide(side),
+            boxShadow: look.shadows,
           ),
         ),
       ),
@@ -461,7 +494,7 @@ enum ApplianceStatus {
 /// that go on from it.
 ///
 /// ```dart
-/// ApplianceStatusView(status: ApplianceStatus.error, title: 'Payment failed', message: 'Your card was declined. Nothing was taken.')
+/// ApplianceStatusView(status: ApplianceStatus.error, title: const Text('Payment failed'), message: const Text('Your card was declined. Nothing was taken.'))
 /// ```
 class ApplianceStatusView extends StatelessWidget {
   /// A [status] report.
@@ -477,17 +510,22 @@ class ApplianceStatusView extends StatelessWidget {
   /// What it reports.
   final ApplianceStatus status;
 
-  /// The heading.
-  final String title;
+  /// The heading: a [Text] in Appliance's heading face, or any widget as
+  /// given.
+  final Widget title;
 
   /// What happened.
-  final String? message;
+  final Widget? message;
 
   /// Keys that go on from it, the main one first.
   final List<Widget> actions;
 
   /// Its style: `fill` (the sunk bezel) and `foreground` (the lamp), over
   /// [ApplianceThemeData.displayStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -504,6 +542,8 @@ class ApplianceStatusView extends StatelessWidget {
           ApplianceStatus.info => c.signal,
           ApplianceStatus.working => c.signal,
         };
+    // The bezel: round, 64 across, unless a style sizes or shapes it.
+    final side = layered.squareOf(64);
     return Semantics(
       container: true,
       liveRegion: true,
@@ -511,39 +551,52 @@ class ApplianceStatusView extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox.square(
-            dimension: 64,
+            dimension: side,
             child: ApplianceSurface(
-              face: ApplianceFace.well(
-                c,
-                fill: layered.fill ?? c.trough,
-                radius: theme.radiusWell,
-              ).copyWith(radius: BorderRadius.circular(32)),
+              face: layered.on(
+                ApplianceFace.well(
+                  c,
+                  fill: layered.fill ?? c.trough,
+                  radius: theme.radiusWell,
+                ).copyWith(radius: BorderRadius.circular(side / 2)),
+              ),
               child: Center(
                 child: status == ApplianceStatus.working
-                    ? const ApplianceProgressRing(size: 36)
-                    : ApplianceLamp(lit: true, size: 22, color: lamp),
+                    ? ApplianceProgressRing(size: 36 * side / 64)
+                    // A pill or a bar keeps within the well.
+                    : ApplianceLamp(
+                        lit: true,
+                        size: applianceLampFit(
+                          theme.lamp.form,
+                          22 * side / 64,
+                          side - 2 * ApplianceSpacing.small,
+                        ),
+                        color: lamp,
+                      ),
               ),
             ),
           ),
           const SizedBox(height: ApplianceSpacing.regular),
           Semantics(
             header: true,
-            child: Text(
+            child: applianceSlot(
               title,
-              textAlign: TextAlign.center,
-              style: t.heading.copyWith(color: c.print),
+              layered.text(t.heading.copyWith(color: c.print)),
+              (words, style) =>
+                  Text(words, textAlign: TextAlign.center, style: style),
             ),
           ),
-          if (message != null) ...[
+          if (message case final message?) ...[
             const SizedBox(height: ApplianceSpacing.small),
             ConstrainedBox(
               constraints: const BoxConstraints(
                 maxWidth: ApplianceMetrics.readingWidth,
               ),
-              child: Text(
-                message!,
-                textAlign: TextAlign.center,
-                style: t.body.copyWith(color: c.printMuted),
+              child: applianceSlot(
+                message,
+                t.body.copyWith(color: c.printMuted),
+                (words, style) =>
+                    Text(words, textAlign: TextAlign.center, style: style),
               ),
             ),
           ],
@@ -566,7 +619,7 @@ class ApplianceStatusView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<ApplianceStatus>('status', status))
-      ..add(StringProperty('title', title));
+      ..add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -575,7 +628,7 @@ class ApplianceStatusView extends StatelessWidget {
 /// the needle swings to a new reading on the lamp's spring.
 ///
 /// ```dart
-/// ApplianceMeter(value: 0.62, label: 'Storage', valueText: '6.2 of 10 GB')
+/// ApplianceMeter(value: 0.62, label: const Text('Storage'), valueText: '6.2 of 10 GB')
 /// ```
 class ApplianceMeter extends StatelessWidget {
   /// A meter reading [value] (0 to 1).
@@ -593,8 +646,8 @@ class ApplianceMeter extends StatelessWidget {
   /// The reading, 0 to 1.
   final double value;
 
-  /// What it measures.
-  final String label;
+  /// What it measures: a [Text] printed as a legend, or any widget as given.
+  final Widget label;
 
   /// The reading in words ("6.2 of 10 GB"); the percentage otherwise.
   final String? valueText;
@@ -607,6 +660,10 @@ class ApplianceMeter extends StatelessWidget {
 
   /// Its style: `fill` (the window) and `foreground` (the needle), over
   /// [ApplianceThemeData.displayStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -616,30 +673,37 @@ class ApplianceMeter extends StatelessWidget {
     final t = theme.textTheme;
     final words = valueText ?? '${(value * 100).round()}%';
     final layered = RawStyleOf([style, theme.displayStyle], const {});
+    final named = applianceWordsOf(label);
     return Semantics(
-      label: label,
+      label: named,
       value: words,
       child: ExcludeSemantics(
+        excluding: named != null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              width: width,
-              height: width * 0.58,
+            SizedBox.fromSize(
+              size: layered.sizeOf(Size(width, width * 0.58)),
               child: ApplianceSurface(
-                face: applianceCornersOn(
-                  ApplianceFace.well(
-                    c,
-                    fill: layered.fill ?? c.well,
-                    radius: theme.radiusWell,
+                face: layered.rimOn(
+                  applianceCornersOn(
+                    ApplianceFace.well(
+                      c,
+                      fill: layered.fill ?? c.well,
+                      radius: theme.radiusWell,
+                    ),
+                    layered,
                   ),
-                  layered,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(ApplianceSpacing.small),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(ApplianceSpacing.small),
                   child: ApplianceSpringValue(
                     value: value,
-                    spring: ApplianceMotion.lamp,
+                    spring: applianceSpringOf(
+                      ApplianceTheme.of(context).motion.lamp,
+                    ),
                     builder: (context, v, _) => CustomPaint(
                       painter: _GaugePainter(
                         value: v,
@@ -657,8 +721,12 @@ class ApplianceMeter extends StatelessWidget {
               ),
             ),
             const SizedBox(height: ApplianceSpacing.small),
-            Text(label, style: t.legend.copyWith(color: c.printMuted)),
-            Text(words, style: t.figure.copyWith(color: c.print)),
+            applianceSlot(
+              label,
+              t.legend.copyWith(color: c.printMuted),
+              (words, style) => Text(words, style: style),
+            ),
+            Text(words, style: layered.text(t.figure.copyWith(color: c.print))),
           ],
         ),
       ),
@@ -670,7 +738,7 @@ class ApplianceMeter extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value))
-      ..add(StringProperty('label', label));
+      ..add(DiagnosticsProperty<Widget>('label', label));
   }
 }
 

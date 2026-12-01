@@ -57,7 +57,7 @@ void main() {
       value: 3,
       items: [
         for (var i = 1; i <= 14; i++)
-          ApplianceSelectItem(value: i, label: '$i days'),
+          ApplianceSelectItem(value: i, label: Text('$i days')),
       ],
       onChanged: (_) {},
     ),

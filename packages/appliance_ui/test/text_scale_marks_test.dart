@@ -26,7 +26,7 @@ void main() {
       await tester.pumpWidget(
         _at(
           scale,
-          const ApplianceTag('In stock', tone: ApplianceTagTone.ready),
+          const ApplianceTag(Text('In stock'), tone: ApplianceTagTone.ready),
         ),
       );
       await tester.pumpAndSettle();
@@ -88,17 +88,17 @@ void main() {
                   children: [
                     ApplianceListTile(
                       leading: Icon(LucideIcons.bell, key: ValueKey('row')),
-                      title: 'Order updates',
+                      title: Text('Order updates'),
                     ),
                   ],
                 ),
                 ApplianceButton(
-                  'Add',
                   icon: const Icon(LucideIcons.plus, key: ValueKey('key')),
                   onPressed: () {},
+                  child: const Text('Add'),
                 ),
                 ApplianceChip(
-                  'On offer',
+                  const Text('On offer'),
                   icon: const Icon(LucideIcons.tag, key: ValueKey('chip')),
                   onSelected: (_) {},
                 ),

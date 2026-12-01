@@ -33,10 +33,10 @@ void main() {
     await _show(
       tester,
       ApplianceListTile(
-        title: 'Proof the studio map',
+        title: const Text('Proof the studio map'),
         onTap: () {},
         trailing: const ApplianceTag(
-          'Waiting on the print shop for the second proof',
+          Text('Waiting on the print shop for the second proof'),
         ),
       ),
     );
@@ -55,9 +55,12 @@ void main() {
     await _show(
       tester,
       ApplianceListTile(
-        title: 'Proof the studio map',
+        title: const Text('Proof the studio map'),
         onTap: () {},
-        trailing: const ApplianceTag('Waiting', tone: ApplianceTagTone.signal),
+        trailing: const ApplianceTag(
+          Text('Waiting'),
+          tone: ApplianceTagTone.signal,
+        ),
       ),
     );
     // The row's words merge up into its node.
@@ -73,7 +76,7 @@ void main() {
 
   testWidgets('a tag alone is said as written', (tester) async {
     final semantics = tester.ensureSemantics();
-    await _show(tester, const ApplianceTag('Ready'));
+    await _show(tester, const ApplianceTag(Text('Ready')));
     expect(find.bySemanticsLabel('Ready'), findsOneWidget);
     expect(find.bySemanticsLabel('READY'), findsNothing);
     semantics.dispose();
@@ -86,8 +89,8 @@ void main() {
     await _show(
       tester,
       ApplianceListTile(
-        title: 'Ada Lovelace',
-        subtitle: 'Owner',
+        title: const Text('Ada Lovelace'),
+        subtitle: const Text('Owner'),
         leading: const ApplianceAvatar(name: 'Ada Lovelace', size: 32),
         onTap: () {},
       ),

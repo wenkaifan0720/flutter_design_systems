@@ -49,7 +49,7 @@ void main() {
         await _app(
           tester,
           ApplianceListGroup(
-            children: [ApplianceListTile(title: label, onTap: () {})],
+            children: [ApplianceListTile(title: Text(label), onTap: () {})],
           ),
           direction: direction,
         );
@@ -92,8 +92,10 @@ void main() {
               RawMenuEntry(label: label, onPressed: () {}),
               RawMenuEntry(label: 'Rename', onPressed: () {}),
             ],
-            builder: (context, anchor) =>
-                ApplianceButton.filled('More', onPressed: anchor.toggle),
+            builder: (context, anchor) => ApplianceButton.filled(
+              onPressed: anchor.toggle,
+              child: const Text('More'),
+            ),
           ),
           direction: direction,
         );
@@ -116,8 +118,8 @@ void main() {
             labelText: 'Sort by',
             value: 'new',
             items: [
-              const ApplianceSelectItem(value: 'new', label: 'Newest'),
-              ApplianceSelectItem(value: 'long', label: label),
+              const ApplianceSelectItem(value: 'new', label: Text('Newest')),
+              ApplianceSelectItem(value: 'long', label: Text(label)),
             ],
             onChanged: (_) {},
           ),
@@ -140,8 +142,8 @@ void main() {
           tester,
           ApplianceTabBar<String>(
             tabs: [
-              const ApplianceSegment(value: 'open', label: 'Open'),
-              ApplianceSegment(value: 'long', label: label),
+              const ApplianceSegment(value: 'open', label: Text('Open')),
+              ApplianceSegment(value: 'long', label: Text(label)),
             ],
             value: 'open',
             onChanged: (_) {},

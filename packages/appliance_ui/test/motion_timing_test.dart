@@ -9,10 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   for (final (name, token) in [
-    ("a key's press", ApplianceMotion.press),
-    ("a key's release", ApplianceMotion.release),
-    ("a switch's snap", ApplianceMotion.snap),
-    ('a lamp, a tick or a print changing colour', ApplianceMotion.lamp),
+    ("a key's press", applianceSpringOf(ApplianceMotion.standard.press)),
+    ("a key's release", applianceSpringOf(ApplianceMotion.standard.release)),
+    ("a switch's snap", applianceSpringOf(ApplianceMotion.standard.snap)),
+    (
+      'a lamp, a tick or a print changing colour',
+      applianceSpringOf(ApplianceMotion.standard.lamp),
+    ),
   ]) {
     test('$name settles within 150 ms', () {
       final spring = const RawMotionPolicy().spatial(
