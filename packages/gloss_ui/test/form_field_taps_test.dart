@@ -55,9 +55,9 @@ class _FormState extends State<_Form> {
         child: GlossSegmentedButton<String>(
           semanticLabel: 'Priority',
           segments: const [
-            GlossSegment(value: 'low', label: 'Low'),
-            GlossSegment(value: 'normal', label: 'Normal'),
-            GlossSegment(value: 'high', label: 'High'),
+            GlossSegment(value: 'low', label: Text('Low')),
+            GlossSegment(value: 'normal', label: Text('Normal')),
+            GlossSegment(value: 'high', label: Text('High')),
           ],
           selected: _priority,
           onChanged: (v) {
@@ -73,7 +73,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               GlossChip(
-                label: l,
+                label: Text(l),
                 selected: _labels.contains(l),
                 onSelected: (_) {
                   _say('label $l');

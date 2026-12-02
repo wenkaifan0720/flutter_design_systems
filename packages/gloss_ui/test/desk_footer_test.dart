@@ -23,9 +23,12 @@ void main() {
           home: GlossAppShell(
             header: const GlossBrand('Shelf'),
             destinations: const [
-              GlossDestination(label: 'Books', icon: Icon(LucideIcons.book)),
               GlossDestination(
-                label: 'Settings',
+                label: Text('Books'),
+                icon: Icon(LucideIcons.book),
+              ),
+              GlossDestination(
+                label: Text('Settings'),
                 icon: Icon(LucideIcons.settings),
               ),
             ],
@@ -33,9 +36,12 @@ void main() {
             onDestinationSelected: (_) {},
             branches: [
               (context) => GlossScreen(
-                topBar: const GlossTopBar(title: 'New book'),
+                topBar: const GlossTopBar(title: Text('New book')),
                 body: GlossTextFormField(key: field, labelText: 'Title'),
-                footer: GlossButton.filled('Save', onPressed: () {}),
+                footer: GlossButton.filled(
+                  child: const Text('Save'),
+                  onPressed: () {},
+                ),
               ),
               (context) => const SizedBox(),
             ],

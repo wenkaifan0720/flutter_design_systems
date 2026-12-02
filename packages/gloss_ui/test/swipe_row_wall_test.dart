@@ -23,19 +23,21 @@ Widget _app(TextDirection direction) => MaterialApp(
         children: [
           for (final title in _titles)
             GlossSwipeRow(
-              startActions: [GlossSwipeAction(label: 'Pin', onPressed: () {})],
+              startActions: [
+                GlossSwipeAction(label: const Text('Pin'), onPressed: () {}),
+              ],
               endActions: [
                 GlossSwipeAction(
-                  label: 'Delete',
+                  label: const Text('Delete'),
                   isDestructiveAction: true,
                   onPressed: () {},
                 ),
               ],
               child: GlossListTile(
                 leading: const Icon(LucideIcons.book),
-                title: title,
-                subtitle: 'Charlotte Brontë',
-                trailingText: 'Today',
+                title: Text(title),
+                subtitle: const Text('Charlotte Brontë'),
+                value: const Text('Today'),
                 onTap: () {},
               ),
             ),

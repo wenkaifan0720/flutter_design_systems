@@ -8,10 +8,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../kit.dart';
 
 const _places = [
-  GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'),
-  GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Recipes'),
-  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
-  GlossDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'List'),
+  GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')),
+  GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes')),
+  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: Text('Plan')),
+  GlossDestination(icon: Icon(LucideIcons.shoppingBasket), label: Text('List')),
 ];
 
 /// The navigation page.
@@ -72,7 +72,7 @@ class _BarsState extends State<_Bars> {
       children: [
         framed(
           GlossTopBar(
-            title: 'Miso aubergine',
+            title: const Text('Miso aubergine'),
             onBack: () {},
             actions: [
               GlossIconButton.plain(
@@ -85,7 +85,7 @@ class _BarsState extends State<_Bars> {
         ),
         const SizedBox(height: GlossSpacing.large),
         GlossTabBar(
-          tabs: const ['Ingredients', 'Method', 'Notes'],
+          tabs: const [Text('Ingredients'), Text('Method'), Text('Notes')],
           selectedIndex: _tab,
           onTap: (i) => setState(() => _tab = i),
         ),
@@ -146,9 +146,9 @@ class _TrailState extends State<_Trail> {
     children: [
       GlossBreadcrumb(
         crumbs: [
-          GlossCrumb('Recipes', onPressed: () {}),
-          GlossCrumb('Mains', onPressed: () {}),
-          const GlossCrumb('Lemon risotto'),
+          GlossCrumb(const Text('Recipes'), onPressed: () {}),
+          GlossCrumb(const Text('Mains'), onPressed: () {}),
+          const GlossCrumb(Text('Lemon risotto')),
         ],
       ),
       const SizedBox(height: GlossSpacing.large),
@@ -185,7 +185,7 @@ class _StepsState extends State<_Steps> {
       ),
       const SizedBox(height: GlossSpacing.medium),
       GlossButton.text(
-        'Next step',
+        child: const Text('Next step'),
         onPressed: () => setState(() => _step = (_step + 1) % 4),
       ),
       const SizedBox(height: GlossSpacing.large),
@@ -204,14 +204,22 @@ class _Menus extends StatelessWidget {
   @override
   Widget build(BuildContext context) => GlossMenuBar(
     menus: [
-      GlossMenuBarMenu('Plan', [
-        GlossMenuItem(label: 'New week', shortcut: 'Ctrl N', onPressed: () {}),
-        GlossMenuItem(label: 'Print the week', onPressed: () {}),
-      ]),
-      GlossMenuBarMenu('Edit', [
-        GlossMenuItem(label: 'Undo', shortcut: 'Ctrl Z', onPressed: () {}),
+      GlossMenuBarMenu(const Text('Plan'), [
         GlossMenuItem(
-          label: 'Clear the week',
+          label: const Text('New week'),
+          shortcut: 'Ctrl N',
+          onPressed: () {},
+        ),
+        GlossMenuItem(label: const Text('Print the week'), onPressed: () {}),
+      ]),
+      GlossMenuBarMenu(const Text('Edit'), [
+        GlossMenuItem(
+          label: const Text('Undo'),
+          shortcut: 'Ctrl Z',
+          onPressed: () {},
+        ),
+        GlossMenuItem(
+          label: const Text('Clear the week'),
           isDestructiveAction: true,
           onPressed: () {},
         ),
@@ -230,19 +238,19 @@ class _Palette extends StatelessWidget {
       hintText: 'Type a command',
       commands: [
         GlossCommand(
-          label: 'Find a recipe',
+          label: const Text('Find a recipe'),
           group: 'Go',
           icon: const Icon(LucideIcons.search),
           onPressed: () {},
         ),
         GlossCommand(
-          label: 'Open the plan',
+          label: const Text('Open the plan'),
           group: 'Go',
           icon: const Icon(LucideIcons.calendarDays),
           onPressed: () {},
         ),
         GlossCommand(
-          label: 'New shopping list',
+          label: const Text('New shopping list'),
           group: 'Make',
           icon: const Icon(LucideIcons.shoppingBasket),
           shortcut: 'Ctrl L',

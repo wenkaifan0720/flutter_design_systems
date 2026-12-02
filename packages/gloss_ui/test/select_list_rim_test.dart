@@ -26,7 +26,7 @@ void main() {
               value: 0,
               items: [
                 for (var i = 0; i < 30; i++)
-                  GlossSelectItem(value: i, label: 'Shelf ${i + 1}'),
+                  GlossSelectItem(value: i, label: Text('Shelf ${i + 1}')),
               ],
               onChanged: (_) {},
             ),

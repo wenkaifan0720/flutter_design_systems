@@ -45,7 +45,7 @@ final _cases = <_Case>[
   _Case(
     'disclosure',
     (open) => GlossDisclosure(
-      title: 'Storage',
+      title: const Text('Storage'),
       initiallyExpanded: open,
       child: const Text('Keeps three days in the fridge.'),
     ),
@@ -57,8 +57,8 @@ final _cases = <_Case>[
       labelText: 'Channel',
       value: 'bravo',
       items: const [
-        GlossSelectItem(value: 'alpha', label: 'Alpha'),
-        GlossSelectItem(value: 'bravo', label: 'Bravo'),
+        GlossSelectItem(value: 'alpha', label: Text('Alpha')),
+        GlossSelectItem(value: 'bravo', label: Text('Bravo')),
       ],
       onChanged: (_) {},
     ),

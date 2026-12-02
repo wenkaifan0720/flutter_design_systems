@@ -79,7 +79,7 @@ class _SimmerSearchState extends State<SimmerSearch> {
             for (final words in _recent)
               GlossListTile(
                 leading: const Icon(LucideIcons.history),
-                title: words,
+                title: Text(words),
                 onTap: () => _search(words),
               ),
           ],
@@ -91,8 +91,12 @@ class _SimmerSearchState extends State<SimmerSearch> {
         GlossStateView(
           state: GlossState.empty,
           icon: const Icon(LucideIcons.searchX),
-          title: '\u2066Nothing for “\u2068${_field.text.trim()}\u2069”\u2069',
-          message: 'No recipe has that in its name or its ingredients. Try something in your cupboard.',
+          title: Text(
+            '\u2066Nothing for “\u2068${_field.text.trim()}\u2069”\u2069',
+          ),
+          message: const Text(
+            'No recipe has that in its name or its ingredients. Try something in your cupboard.',
+          ),
           actions: [
             Wrap(
               alignment: WrapAlignment.center,
@@ -101,7 +105,7 @@ class _SimmerSearchState extends State<SimmerSearch> {
               children: [
                 for (final words in _tryInstead)
                   GlossChip(
-                    label: words,
+                    label: Text(words),
                     selected: false,
                     onSelected: (_) => _search(words),
                   ),
@@ -141,8 +145,8 @@ class _SimmerSearchState extends State<SimmerSearch> {
                     child: ClipOval(child: SimmerDish(recipe: r, radius: 20)),
                   ),
                 ),
-                title: r.name,
-                subtitle: simmerRecipeSummary(context, r),
+                title: Text(r.name),
+                subtitle: Text(simmerRecipeSummary(context, r)),
                 onTap: () => frame.push(SimmerRecipePage(recipe: r)),
               ),
           ],
@@ -155,12 +159,14 @@ class _SimmerSearchState extends State<SimmerSearch> {
               for (final MapEntry(key: name, value: n) in ingredients.entries)
                 GlossListTile(
                   leading: Icon(_glyphOf(name)),
-                  title: name,
-                  trailingText: kitPlural(
-                    context,
-                    n,
-                    one: 'In 1 recipe',
-                    other: 'In $n recipes',
+                  title: Text(name),
+                  value: Text(
+                    kitPlural(
+                      context,
+                      n,
+                      one: 'In 1 recipe',
+                      other: 'In $n recipes',
+                    ),
                   ),
                   showChevron: false,
                 ),

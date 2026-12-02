@@ -69,7 +69,7 @@ void main() {
     }
   });
 
-  test('a scheme past the bands is held to them', () {
+  test('an app can make the corners square or increase every radius', () {
     final low = GlossThemeData.jade(Brightness.light)
         .copyWith(
           shapeScheme: _scheme(
@@ -81,7 +81,7 @@ void main() {
           ),
         )
         .shapeScheme;
-    expect(_steps(low), [5, 8, 12, 14, 18]);
+    expect(_steps(low), [0, 0, 0, 0, 0]);
     final high = GlossThemeData(
       colors: const GlossColors.light(),
       shapeScheme: _scheme(
@@ -92,10 +92,10 @@ void main() {
         extraLarge: 99,
       ),
     ).shapeScheme;
-    expect(_steps(high), [9, 16, 22, 24, 32]);
+    expect(_steps(high), [99, 99, 99, 99, 99]);
   });
 
-  test('scaled(3) ends at the most of each band', () {
+  test('scaling preserves each requested radius', () {
     final s = GlossThemeData.jade(Brightness.light)
         .copyWith(
           shapeScheme: GlossThemeData.defaultShapeScheme.copyWith(
@@ -103,18 +103,18 @@ void main() {
           ),
         )
         .shapeScheme;
-    expect(_steps(s), [9, 16, 22, 24, 32]);
+    expect(_steps(s), [21, 36, 48, 54, 72]);
   });
 
-  test('corners stay round, and Gloss opens no stroke and no depth', () {
+  test('corner style, stroke and depth are preserved', () {
     for (final style in RawCornerStyle.values) {
       final s = GlossThemeData(
         colors: const GlossColors.light(),
         shapeScheme: _scheme(style: style, stroke: 2, depth: 1.25),
       ).shapeScheme;
-      expect(s.corners.style, RawCornerStyle.round, reason: style.name);
-      expect(s.stroke, isNull);
-      expect(s.depth, isNull);
+      expect(s.corners.style, style, reason: style.name);
+      expect(s.stroke, 2);
+      expect(s.depth, 1.25);
     }
   });
 
@@ -154,7 +154,7 @@ void main() {
                   children: [
                     const GlossWell(
                       key: Key('well'),
-                      children: [GlossListTile(title: 'Basil')],
+                      children: [GlossListTile(title: Text('Basil'))],
                     ),
                     const GlossCard(
                       key: Key('card'),
@@ -162,9 +162,9 @@ void main() {
                     ),
                     const GlossTextField(key: Key('field'), hintText: 'Name'),
                     GlossButton.filled(
-                      'Save',
                       key: const Key('key'),
                       onPressed: () {},
+                      child: const Text('Save'),
                     ),
                   ],
                 ),
@@ -192,9 +192,9 @@ void main() {
       'key': null,
     });
     expect(await radii(_scheme(small: 99, medium: 99, large: 99)), {
-      'well': 22,
-      'card': 24,
-      'field': 16,
+      'well': 99,
+      'card': 99,
+      'field': 99,
       'key': null,
     });
   });

@@ -37,10 +37,14 @@ void main() {
       segments: const [
         GlossSegment(
           value: 0,
-          label: 'Grid',
+          label: Text('Grid'),
           icon: Icon(LucideIcons.layoutGrid),
         ),
-        GlossSegment(value: 1, label: 'List', icon: Icon(LucideIcons.list)),
+        GlossSegment(
+          value: 1,
+          label: Text('List'),
+          icon: Icon(LucideIcons.list),
+        ),
       ],
       selected: 0,
       onChanged: (_) {},
@@ -54,7 +58,7 @@ void main() {
 
   testWidgets("a tag's glyph grows with its words", (t) async {
     const part = GlossTag(
-      'Vegetarian',
+      Text('Vegetarian'),
       tone: GlossTagTone.accent,
       icon: Icon(LucideIcons.leaf),
     );

@@ -4,6 +4,8 @@
 /// gel.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +21,8 @@ import 'parts/glaze_state.dart';
 import 'parts/menu_parts.dart' show glossRowGlaze;
 import 'parts/socket_rim.dart';
 import 'surface.dart';
+import 'parts/content.dart';
+import 'parts/glyph.dart';
 import 'theme.dart';
 import 'wayfinding.dart';
 import 'parts/corners.dart';
@@ -29,6 +33,7 @@ class GlossDataColumn<R> extends RawDataColumn<R> {
   const GlossDataColumn({
     required super.id,
     required super.label,
+    super.labelWidget,
     super.sortKey,
     super.numeric,
     this.flex = 1,
@@ -65,7 +70,7 @@ Widget _tick(
         ? GlossFace.gel(c, radius: corner).copyWith(lift: 0.4)
         : GlossFace.well(c, radius: corner).copyWith(edge: glossSocketRim(c)),
     child: on
-        ? Icon(LucideIcons.check, size: 14, color: c.onJade)
+        ? GlossRoleIcon(LucideIcons.check, size: 14, color: c.onJade)
         : some
         ? Center(
             child: SizedBox(
@@ -86,11 +91,15 @@ Widget _tick(
 /// GlossDataTable<({String name, int minutes})>(controller: controller, cell: (recipe, column) => column == 'name' ? recipe.name : '${recipe.minutes} min')
 /// ```
 class GlossDataTable<R> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A table over [controller].
   const GlossDataTable({
     super.key,
     required this.controller,
-    required this.cell,
+    this.cell,
+    this.cellBuilder,
     this.selectable = true,
     this.onActivate,
     this.emptyText,
@@ -101,7 +110,10 @@ class GlossDataTable<R> extends StatelessWidget {
   final GlossTableController<R> controller;
 
   /// A cell's words.
-  final String Function(R row, String columnId) cell;
+  final String Function(R row, String columnId)? cell;
+
+  /// Builds a custom cell, over its text formatter.
+  final Widget Function(BuildContext, R, String)? cellBuilder;
 
   /// Whether rows can be chosen.
   final bool selectable;
@@ -113,12 +125,23 @@ class GlossDataTable<R> extends StatelessWidget {
   final String? emptyText;
 
   /// Its own style, over [GlossThemeData.dataTableStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   static const double _box = 48;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).dataTableStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
@@ -247,8 +270,9 @@ class GlossDataTable<R> extends StatelessWidget {
       },
       cellBuilder: (context, row, column) => Padding(
         padding: pad,
-        child: Text(
-          cell(row, column.id),
+        child: glossContent(
+          cellBuilder?.call(context, row, column.id) ??
+              Text(cell?.call(row, column.id) ?? ''),
           textAlign: column.numeric ? TextAlign.end : TextAlign.start,
           style: t.body
               .copyWith(
@@ -431,6 +455,9 @@ class GlossDataTable<R> extends StatelessWidget {
 /// GlossScrollArea(controller: scroll, child: Column(children: rows))
 /// ```
 class GlossScrollArea extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A scroll area over [child], scrolled by [controller].
   const GlossScrollArea({
     super.key,
@@ -454,10 +481,21 @@ class GlossScrollArea extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its own style, over [GlossThemeData.scrollAreaStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).scrollAreaStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layers = [style, theme.scrollAreaStyle];
@@ -528,6 +566,9 @@ class GlossScrollArea extends StatelessWidget {
 /// GlossSplitView(first: RecipeList(), second: RecipeDetail())
 /// ```
 class GlossSplitView extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// Two panes side by side (or one over the other).
   const GlossSplitView({
     super.key,
@@ -567,13 +608,24 @@ class GlossSplitView extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its own style, over [GlossThemeData.splitViewStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   static const double _line = 2;
   static const double _reach = 16;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).splitViewStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layers = [style, theme.splitViewStyle];
@@ -665,8 +717,20 @@ class GlossSplitView extends StatelessWidget {
 /// GlossCarousel(itemCount: 3, itemBuilder: (context, i) => photos[i])
 /// ```
 class GlossCarousel extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.carouselStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A carousel of [itemCount] slides.
   const GlossCarousel({
+    this.style,
     super.key,
     required this.itemCount,
     required this.itemBuilder,
@@ -691,7 +755,13 @@ class GlossCarousel extends StatelessWidget {
   final ValueChanged<int>? onPageChanged;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).carouselStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -730,7 +800,7 @@ class GlossCarousel extends StatelessWidget {
               GlossIconButton(
                 onPressed: controls.previous,
                 tooltip: words.previousPageTooltip,
-                icon: Icon(
+                icon: GlossRoleIcon(
                   rtl ? LucideIcons.chevronRight : LucideIcons.chevronLeft,
                 ),
               ),
@@ -746,7 +816,7 @@ class GlossCarousel extends StatelessWidget {
               GlossIconButton(
                 onPressed: controls.next,
                 tooltip: words.nextPageTooltip,
-                icon: Icon(
+                icon: GlossRoleIcon(
                   rtl ? LucideIcons.chevronLeft : LucideIcons.chevronRight,
                 ),
               ),
@@ -775,8 +845,20 @@ class GlossCarousel extends StatelessWidget {
 /// GlossReorderableList<String>(items: steps, labelOf: (s) => s, onReorder: (from, to) {}, itemBuilder: (context, s) => Text(s))
 /// ```
 class GlossReorderableList<T extends Object> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.reorderableListStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A list of [items] in their order.
   const GlossReorderableList({
+    this.style,
     super.key,
     required this.items,
     required this.onReorder,
@@ -801,7 +883,13 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
   final bool shrinkWrap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).reorderableListStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final rowHeight = theme.controlHeight + 8;
@@ -846,7 +934,7 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
                           child: SizedBox(
                             width: 48,
                             height: rowHeight,
-                            child: Icon(
+                            child: GlossRoleIcon(
                               LucideIcons.gripVertical,
                               size: 20,
                               color: c.inkSecondary,
@@ -889,13 +977,20 @@ class GlossSwipeAction {
   /// An action [label]led that does [onPressed].
   const GlossSwipeAction({
     required this.label,
+    this.semanticLabel,
     required this.onPressed,
     this.icon,
     this.isDestructiveAction = false,
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// What it does.
   final VoidCallback onPressed;
@@ -921,11 +1016,23 @@ class GlossSwipeAction {
 /// screen reader offers them as the row's actions.
 ///
 /// ```dart
-/// GlossSwipeRow(endActions: [GlossSwipeAction(label: 'Delete', isDestructiveAction: true, onPressed: () {})], child: const GlossListTile(title: 'Lemon risotto'))
+/// GlossSwipeRow(endActions: [GlossSwipeAction(label: Text('Delete'), isDestructiveAction: true, onPressed: () {})], child: const GlossListTile(title: Text('Lemon risotto')))
 /// ```
 class GlossSwipeRow extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.swipeRowStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A row over its actions.
   const GlossSwipeRow({
+    this.style,
     super.key,
     required this.child,
     this.startActions = const [],
@@ -942,13 +1049,20 @@ class GlossSwipeRow extends StatelessWidget {
   final List<GlossSwipeAction> endActions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).swipeRowStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     RawSwipeAction wrap(GlossSwipeAction a) => RawSwipeAction(
-      label: a.label,
+      label: a.spokenLabel,
+      labelWidget: a.label,
       onPressed: a.onPressed,
-      destructive: a.isDestructiveAction,
+      isDestructiveAction: a.isDestructiveAction,
       data: a,
     );
     // The key a row's action is: the danger key's ruby gel (jade for one
@@ -972,8 +1086,8 @@ class GlossSwipeRow extends StatelessWidget {
         actionExtent: 88,
         // The row opens and settles on Gloss's panel spring; a scroll of
         // the list round it closes it (ui_core's).
-        dampingRatio: GlossMotion.panelDamping,
-        stiffness: GlossMotion.panelStiffness,
+        dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+        stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
         actionBuilder: (context, action, details) {
           final a = action.data! as GlossSwipeAction;
           final pressed = details.states.contains(WidgetState.pressed);
@@ -1010,7 +1124,7 @@ class GlossSwipeRow extends StatelessWidget {
                           ),
                           child: a.icon!,
                         ),
-                      Text(
+                      glossContent(
                         a.label,
                         maxLines: 1,
                         style: theme.textTheme.caption.copyWith(
@@ -1082,8 +1196,20 @@ class _InsideTheWall extends CustomClipper<Rect> {
 /// GlossPullToRefresh(onRefresh: sync, child: ListView(children: rows))
 /// ```
 class GlossPullToRefresh extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.pullToRefreshStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// Pull to refresh over [child] (a scrollable).
   const GlossPullToRefresh({
+    this.style,
     super.key,
     required this.onRefresh,
     required this.child,
@@ -1096,7 +1222,13 @@ class GlossPullToRefresh extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).pullToRefreshStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     return RawRefreshIndicator(
       onRefresh: onRefresh,
@@ -1162,12 +1294,16 @@ class GlossTreeController<T extends Object> extends RawTreeController<T> {
 /// GlossTree<String>(controller: controller, labelOf: (folder) => folder)
 /// ```
 class GlossTree<T extends Object> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A tree over [controller].
   const GlossTree({
     super.key,
     required this.controller,
     required this.labelOf,
     this.iconOf,
+    this.itemBuilder,
     this.onActivate,
     this.semanticLabel,
     this.style,
@@ -1178,6 +1314,9 @@ class GlossTree<T extends Object> extends StatelessWidget {
 
   /// A node's words.
   final String Function(T node) labelOf;
+
+  /// A custom label for this node.
+  final Widget Function(BuildContext, T)? itemBuilder;
 
   /// A node's glyph: an [Icon] (sized and inked by the row), an SVG, a
   /// painted mark.
@@ -1190,10 +1329,21 @@ class GlossTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its own style, over [GlossThemeData.treeStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).treeStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layers = [style, theme.treeStyle];
@@ -1242,6 +1392,10 @@ class GlossTree<T extends Object> extends StatelessWidget {
         }
         // An app's corners for the rows' plates.
         plate = plate.copyWith(
+          shape: glossMould(layered, theme),
+          side: layered.side,
+          depth: layered.depth,
+          shadows: layered.shadows,
           corners: glossCornersOf(
             theme,
             layered,
@@ -1338,8 +1492,9 @@ class GlossTree<T extends Object> extends StatelessWidget {
                         const SizedBox(width: GlossSpacing.small),
                       ],
                       Expanded(
-                        child: Text(
-                          labelOf(item.row.node),
+                        child: glossContent(
+                          itemBuilder?.call(context, item.row.node) ??
+                              Text(labelOf(item.row.node)),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.body

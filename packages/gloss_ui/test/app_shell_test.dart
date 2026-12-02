@@ -27,22 +27,28 @@ Widget _app() => MaterialApp(
       onPressed: () {},
     ),
     destinations: const [
-      GlossDestination(label: 'Books', icon: Icon(LucideIcons.bookOpen)),
-      GlossDestination(label: 'Reading', icon: Icon(LucideIcons.bookmark)),
-      GlossDestination(label: 'Settings', icon: Icon(LucideIcons.settings)),
+      GlossDestination(label: Text('Books'), icon: Icon(LucideIcons.bookOpen)),
+      GlossDestination(
+        label: Text('Reading'),
+        icon: Icon(LucideIcons.bookmark),
+      ),
+      GlossDestination(
+        label: Text('Settings'),
+        icon: Icon(LucideIcons.settings),
+      ),
     ],
     branches: [
       (context) => GlossScreen(
-        topBar: const GlossTopBar(title: 'Books'),
+        topBar: const GlossTopBar(title: Text('Books')),
         body: Column(
           children: [
             GlossButton(
-              'Open',
+              child: const Text('Open'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => GlossScreen(
                     topBar: GlossTopBar(
-                      title: 'Dune',
+                      title: const Text('Dune'),
                       onBack: () => Navigator.of(context).maybePop(),
                     ),
                     body: const Text('Detail'),
@@ -52,8 +58,8 @@ Widget _app() => MaterialApp(
             ),
             Builder(
               builder: (context) => GlossButton(
-                'Toast',
-                onPressed: () => showGlossToast(context, 'Saved'),
+                child: const Text('Toast'),
+                onPressed: () => showGlossToast(context, const Text('Saved')),
               ),
             ),
           ],

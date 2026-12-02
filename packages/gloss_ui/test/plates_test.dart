@@ -148,9 +148,9 @@ void main() {
           width,
           GlossSegmentedButton<String>(
             segments: const [
-              GlossSegment(value: 'day', label: 'Day'),
-              GlossSegment(value: 'week', label: 'Week'),
-              GlossSegment(value: 'month', label: 'Month'),
+              GlossSegment(value: 'day', label: Text('Day')),
+              GlossSegment(value: 'week', label: Text('Week')),
+              GlossSegment(value: 'month', label: Text('Month')),
             ],
             expanded: false,
             selected: end ? 'month' : 'day',
@@ -169,7 +169,7 @@ void main() {
           tester,
           width,
           GlossTabBar(
-            tabs: const ['Method', 'Ingredients', 'Notes'],
+            tabs: const [Text('Method'), Text('Ingredients'), Text('Notes')],
             selectedIndex: end ? 2 : 0,
             onTap: (_) {},
           ),
@@ -187,8 +187,8 @@ void main() {
         GlossToggleGroup<String>(
           semanticLabel: 'Diet',
           toggles: const [
-            GlossToggle(value: 'veg', label: 'Vegan'),
-            GlossToggle(value: 'gf', label: 'Gluten-free'),
+            GlossToggle(value: 'veg', label: Text('Vegan')),
+            GlossToggle(value: 'gf', label: Text('Gluten-free')),
           ],
           selected: const {'veg'},
           onSelectionChanged: (_) {},

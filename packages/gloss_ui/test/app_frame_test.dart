@@ -13,8 +13,8 @@ const _out = ValueKey<String>('out');
 Widget _root(String brand) => GlossPreview(
   brand: brand,
   tabs: const [
-    GlossTab(LucideIcons.house, 'Today'),
-    GlossTab(LucideIcons.bookOpen, 'Recipes'),
+    GlossTab(Icon(LucideIcons.house), Text('Today')),
+    GlossTab(Icon(LucideIcons.bookOpen), Text('Recipes')),
   ],
   action: GlossShellAction(
     icon: LucideIcons.plus,
@@ -30,7 +30,7 @@ Widget _page(GlossPresentation presentation) => GlossPreview(
   child: Builder(
     builder: (context) => GlossScreen(
       topBar: GlossTopBar(
-        title: 'Recipe',
+        title: const Text('Recipe'),
         leading: GlossTopBar.autoLeading(context, key: _out),
       ),
       body: const Text('Serves two.'),

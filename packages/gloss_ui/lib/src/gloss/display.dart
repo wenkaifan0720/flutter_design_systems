@@ -4,6 +4,8 @@
 /// meter.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +19,7 @@ import 'parts/chevron.dart';
 import 'parts/menu_parts.dart' show glossRowGlaze;
 import 'parts/socket_rim.dart';
 import 'surface.dart';
+import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
@@ -24,9 +27,12 @@ import 'parts/corners.dart';
 /// small pearl bead turning over as it opens.
 ///
 /// ```dart
-/// GlossDisclosure(title: 'Storage', child: Text('Keeps three days in the fridge.'))
+/// GlossDisclosure(title: Text('Storage'), child: Text('Keeps three days in the fridge.'))
 /// ```
 class GlossDisclosure extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A disclosure titled [title] over [child].
   const GlossDisclosure({
     super.key,
@@ -40,10 +46,10 @@ class GlossDisclosure extends StatefulWidget {
   });
 
   /// What it is about.
-  final String title;
+  final Widget title;
 
   /// A line under the title.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// What it opens to.
   final Widget child;
@@ -58,6 +64,11 @@ class GlossDisclosure extends StatefulWidget {
   final ValueChanged<bool>? onExpansionChanged;
 
   /// Its own style, over [GlossThemeData.disclosureStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -67,7 +78,7 @@ class GlossDisclosure extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Object?>('title', title))
       ..add(
         DiagnosticsProperty<bool>('expanded', expanded, defaultValue: null),
       );
@@ -86,7 +97,16 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      widget.style,
+      GlossTheme.of(context).disclosureStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -97,7 +117,7 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
         RawButton(
           onPressed: _toggle,
           expanded: _open,
-          semanticLabel: widget.title,
+          semanticLabel: glossLabelText(widget.title),
           builder: (context, states, _) {
             final layered = RawStyleOf([
               widget.style,
@@ -144,14 +164,14 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            glossContent(
                               widget.title,
                               style: theme.textTheme.label
                                   .copyWith(color: c.ink)
                                   .merge(layered.textStyle),
                             ),
                             if (widget.subtitle != null)
-                              Text(
+                              glossContent(
                                 widget.subtitle!,
                                 style: theme.textTheme.secondary,
                               ),
@@ -219,17 +239,34 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
 /// Disclosures stacked in one well, engraved lines between them.
 ///
 /// ```dart
-/// GlossDisclosureGroup(children: [GlossDisclosure(title: 'Storage', child: Text('Three days.')), GlossDisclosure(title: 'Freezing', child: Text('A month.'))])
+/// GlossDisclosureGroup(children: [GlossDisclosure(title: Text('Storage'), child: Text('Three days.')), GlossDisclosure(title: Text('Freezing'), child: Text('A month.'))])
 /// ```
 class GlossDisclosureGroup extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.disclosureGroupStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A group of [children].
-  const GlossDisclosureGroup({super.key, required this.children});
+  const GlossDisclosureGroup({this.style, super.key, required this.children});
 
   /// The disclosures.
   final List<GlossDisclosure> children;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).disclosureGroupStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     // A group sits in a well below the page (law 3), not on a raised card.
@@ -265,13 +302,32 @@ class GlossDisclosureGroup extends StatelessWidget {
 /// const GlossDivider()
 /// ```
 class GlossDivider extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.dividerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A level line, [indent] in from its start and [endIndent] from its end.
-  const GlossDivider({super.key, this.indent = 0, this.endIndent = 0})
-    : _axis = Axis.horizontal;
+  const GlossDivider({
+    this.style,
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+  }) : _axis = Axis.horizontal;
 
   /// An upright line.
-  const GlossDivider.vertical({super.key, this.indent = 0, this.endIndent = 0})
-    : _axis = Axis.vertical;
+  const GlossDivider.vertical({
+    this.style,
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+  }) : _axis = Axis.vertical;
 
   /// Room before the line.
   final double indent;
@@ -282,7 +338,13 @@ class GlossDivider extends StatelessWidget {
   final Axis _axis;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).dividerStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     final cut = ColoredBox(color: c.hairline);
     final lip = ColoredBox(color: c.lip.withValues(alpha: c.lip.a * 0.8));
@@ -340,7 +402,7 @@ class GlossTableColumn {
   const GlossTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
   /// Its heading.
-  final String label;
+  final Widget label;
 
   /// Whether it holds figures: set at its end, in even widths.
   final bool numeric;
@@ -354,15 +416,19 @@ class GlossTableColumn {
 /// it scrolls sideways.
 ///
 /// ```dart
-/// GlossTable(columns: const [GlossTableColumn('Day'), GlossTableColumn('Minutes', numeric: true)], rows: const [['Monday', '35'], ['Tuesday', '20']])
+/// GlossTable(columns: const [GlossTableColumn(Text('Day')), GlossTableColumn(Text('Minutes'), numeric: true)], rows: const [['Monday', '35'], ['Tuesday', '20']])
 /// ```
 class GlossTable extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A table of [rows] under [columns].
   const GlossTable({
     super.key,
     required this.columns,
     required this.rows,
     this.minColumnWidth = 112,
+    this.cellBuilder,
     this.style,
   });
 
@@ -375,11 +441,25 @@ class GlossTable extends StatelessWidget {
   /// The narrowest a column gets before the table scrolls.
   final double minColumnWidth;
 
+  /// Replaces the displayed cell.
+  final Widget Function(BuildContext, List<String>, int)? cellBuilder;
+
   /// Its own style, over [GlossThemeData.tableStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).tableStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tableStyle], const {});
@@ -387,6 +467,10 @@ class GlossTable extends StatelessWidget {
     var card = GlossFace.well(c, radius: glossCorner(theme, RawCorner.medium));
     if (layered.fill != null) card = card.glazed(layered.fill!);
     card = card.copyWith(
+      shape: glossMould(layered, theme),
+      side: layered.side,
+      depth: layered.depth,
+      shadows: layered.shadows,
       corners: glossCornersOf(
         theme,
         layered,
@@ -394,14 +478,14 @@ class GlossTable extends StatelessWidget {
         Directionality.of(context),
       ),
     );
-    Widget cell(String text, GlossTableColumn col, {bool head = false}) =>
+    Widget cell(Widget text, GlossTableColumn col, {bool head = false}) =>
         Expanded(
           flex: (col.flex * 100).round(),
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: GlossSpacing.medium,
             ),
-            child: Text(
+            child: glossContent(
               text,
               textAlign: col.numeric ? TextAlign.end : TextAlign.start,
               maxLines: head ? 1 : 2,
@@ -460,7 +544,11 @@ class GlossTable extends StatelessWidget {
                       child: Row(
                         children: [
                           for (final (i, col) in columns.indexed)
-                            cell(i < row.length ? row[i] : '', col),
+                            cell(
+                              cellBuilder?.call(context, row, i) ??
+                                  Text(i < row.length ? row[i] : ''),
+                              col,
+                            ),
                         ],
                       ),
                     ),
@@ -495,27 +583,44 @@ class GlossDescription {
   const GlossDescription(this.term, this.detail);
 
   /// What is described.
-  final String term;
+  final Widget term;
 
   /// What it is.
-  final String detail;
+  final Widget detail;
 }
 
 /// Facts as term and detail, a line each, in a well with engraved lines
 /// between: on a phone the detail under its term, wider beside it.
 ///
 /// ```dart
-/// GlossDescriptionList(entries: const [GlossDescription('Serves', '4'), GlossDescription('Time', '35 min')])
+/// GlossDescriptionList(entries: const [GlossDescription(Text('Serves'), Text('4')), GlossDescription(Text('Time'), Text('35 min'))])
 /// ```
 class GlossDescriptionList extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.descriptionListStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A list of [entries].
-  const GlossDescriptionList({super.key, required this.entries});
+  const GlossDescriptionList({this.style, super.key, required this.entries});
 
   /// The lines.
   final List<GlossDescription> entries;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).descriptionListStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     // The facts are a group, so they sit in a well, the lines between them
@@ -547,13 +652,13 @@ class GlossDescriptionList extends StatelessWidget {
                               children: [
                                 SizedBox(
                                   width: box.maxWidth * 0.36,
-                                  child: Text(
+                                  child: glossContent(
                                     e.term,
                                     style: theme.textTheme.secondary,
                                   ),
                                 ),
                                 Expanded(
-                                  child: Text(
+                                  child: glossContent(
                                     e.detail,
                                     style: theme.textTheme.body.copyWith(
                                       color: c.ink,
@@ -565,9 +670,12 @@ class GlossDescriptionList extends StatelessWidget {
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(e.term, style: theme.textTheme.secondary),
+                                glossContent(
+                                  e.term,
+                                  style: theme.textTheme.secondary,
+                                ),
                                 const SizedBox(height: GlossMetrics.lineGap),
-                                Text(
+                                glossContent(
                                   e.detail,
                                   style: theme.textTheme.body.copyWith(
                                     color: c.ink,
@@ -605,13 +713,13 @@ class GlossTimelineEntry {
   });
 
   /// What happened or will.
-  final String title;
+  final Widget title;
 
   /// When, as words.
-  final String? time;
+  final Widget? time;
 
   /// More about it.
-  final String? body;
+  final Widget? body;
 
   /// Whether it has happened.
   final bool done;
@@ -621,17 +729,34 @@ class GlossTimelineEntry {
 /// each; the ones done hold a jade gel bead.
 ///
 /// ```dart
-/// GlossTimeline(entries: const [GlossTimelineEntry(title: 'Soak the beans', time: '08:00', done: true), GlossTimelineEntry(title: 'Simmer', time: '18:30')])
+/// GlossTimeline(entries: const [GlossTimelineEntry(title: Text('Soak the beans'), time: Text('08:00'), done: true), GlossTimelineEntry(title: Text('Simmer'), time: Text('18:30'))])
 /// ```
 class GlossTimeline extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.timelineStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A timeline of [entries].
-  const GlossTimeline({super.key, required this.entries});
+  const GlossTimeline({this.style, super.key, required this.entries});
 
   /// The events, in order.
   final List<GlossTimelineEntry> entries;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).timelineStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     const bead = 18.0;
@@ -715,7 +840,7 @@ class GlossTimeline extends StatelessWidget {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               Expanded(
-                                child: Text(
+                                child: glossContent(
                                   e.title,
                                   style: theme.textTheme.label.copyWith(
                                     color: e.done ? c.inkSecondary : c.ink,
@@ -723,7 +848,7 @@ class GlossTimeline extends StatelessWidget {
                                 ),
                               ),
                               if (e.time != null)
-                                Text(
+                                glossContent(
                                   e.time!,
                                   style: theme.textTheme.caption.copyWith(
                                     color: c.inkSecondary,
@@ -739,7 +864,7 @@ class GlossTimeline extends StatelessWidget {
                               padding: const EdgeInsets.only(
                                 top: GlossMetrics.lineGap,
                               ),
-                              child: Text(
+                              child: glossContent(
                                 e.body!,
                                 style: theme.textTheme.secondary,
                               ),
@@ -778,11 +903,15 @@ String _initials(String name) {
 /// const GlossAvatar(name: 'Noa Ferreira')
 /// ```
 class GlossAvatar extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// An avatar for [name].
   const GlossAvatar({
     super.key,
     required this.name,
     this.image,
+    this.child,
     this.size = 40,
     this.style,
   });
@@ -793,14 +922,28 @@ class GlossAvatar extends StatelessWidget {
   /// Their picture.
   final ImageProvider? image;
 
+  /// Custom avatar content over the pearl.
+  final Widget? child;
+
   /// Its width and height.
   final double size;
 
   /// Its own style, over [GlossThemeData.avatarStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).avatarStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.avatarStyle], const {});
@@ -817,7 +960,12 @@ class GlossAvatar extends StatelessWidget {
       excludeSemantics: true,
       child: SizedBox.square(
         dimension: size,
-        child: image == null
+        child: child != null
+            ? GlossSurface(
+                face: face,
+                child: Center(child: child),
+              )
+            : image == null
             ? GlossSurface(
                 face: face.copyWith(foreground: layered.foreground ?? c.ink),
                 // The initials are the disc's picture, sized to the disc as
@@ -900,8 +1048,20 @@ Widget _pictureClip(
 /// const GlossAvatarGroup(avatars: [GlossAvatar(name: 'Noa Ferreira'), GlossAvatar(name: 'Ivo Matos')])
 /// ```
 class GlossAvatarGroup extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.avatarGroupStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A group of [avatars].
   const GlossAvatarGroup({
+    this.style,
     super.key,
     required this.avatars,
     this.max = 4,
@@ -918,7 +1078,13 @@ class GlossAvatarGroup extends StatelessWidget {
   final double size;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).avatarGroupStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final shown = avatars.take(max).toList();
@@ -993,6 +1159,9 @@ class GlossAvatarGroup extends StatelessWidget {
 /// GlossBadge(count: 3, child: Icon(LucideIcons.bell))
 /// ```
 class GlossBadge extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A badge counting [count].
   const GlossBadge({
     super.key,
@@ -1016,16 +1185,34 @@ class GlossBadge extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its own style, over [GlossThemeData.badgeStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).badgeStyle], const {}),
+    _buildPart,
+    decorate: false,
+    pad: false,
+    size: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.badgeStyle], const {});
     var face = GlossFace.ruby(c).copyWith(lift: 0.6);
     if (layered.fill != null) face = face.glazed(layered.fill!);
     face = face.copyWith(
+      shape: glossMould(layered, theme),
+      side: layered.side,
+      depth: layered.depth,
+      shadows: layered.shadows,
       corners: glossCornersOf(
         theme,
         layered,
@@ -1041,25 +1228,29 @@ class GlossBadge extends StatelessWidget {
       label: semanticLabel ?? words,
       excludeSemantics: true,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+        constraints: glossConstraints(layered, minimum: const Size.square(20)),
         child: GlossSurface(
           face: face.copyWith(foreground: layered.foreground ?? c.onDanger),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: GlossSpacing.tight + GlossMetrics.rimRoom,
-            ),
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(
+                  horizontal: GlossSpacing.tight + GlossMetrics.rimRoom,
+                ),
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
               child: Text(
                 words,
-                style: theme.textTheme.caption.copyWith(
-                  color: layered.foreground ?? c.onDanger,
-                  fontWeight: FontWeight.w700,
-                  fontVariations: glossWeightAxis(FontWeight.w700),
-                  height: 20 / 13,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+                style: theme.textTheme.caption
+                    .copyWith(
+                      color: layered.foreground ?? c.onDanger,
+                      fontWeight: FontWeight.w700,
+                      fontVariations: glossWeightAxis(FontWeight.w700),
+                      height: 20 / 13,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    )
+                    .merge(layered.textStyle),
               ),
             ),
           ),
@@ -1184,15 +1375,8 @@ bool _successIsLeaf(GlossColors c) {
 }
 
 Color _successInk(GlossColors c) => _successIsLeaf(c)
-    ? RawPalette.readableTone(
-        c.brightness == Brightness.light ? _leafInk : _leafInkNight,
-        on: [glossSuccessPlate(c)],
-      )
-    // Jade's ink, as a success banner's, walked until it reads on its plate.
-    : RawPalette.readableTone(
-        glossToneInk(c, GlossBannerTone.success),
-        on: [glossSuccessPlate(c)],
-      );
+    ? (c.brightness == Brightness.light ? _leafInk : _leafInkNight)
+    : glossToneInk(c, GlossBannerTone.success);
 
 double _hueGap(double a, double b) {
   final gap = (a - b).abs() % 360;
@@ -1228,9 +1412,12 @@ Color _palePlate(
 /// 3 left).
 ///
 /// ```dart
-/// const GlossTag('Vegetarian', tone: GlossTagTone.accent)
+/// const GlossTag(Text('Vegetarian'), tone: GlossTagTone.accent)
 /// ```
 class GlossTag extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A tag reading [label].
   const GlossTag(
     this.label, {
@@ -1241,7 +1428,7 @@ class GlossTag extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Its glaze.
   final GlossTagTone tone;
@@ -1251,10 +1438,22 @@ class GlossTag extends StatelessWidget {
   final Widget? icon;
 
   /// Its own style, over [GlossThemeData.tagStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).tagStyle], const {}),
+    _buildPart,
+    decorate: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tagStyle], const {});
@@ -1273,6 +1472,10 @@ class GlossTag extends StatelessWidget {
     };
     if (layered.fill != null) face = face.glazed(layered.fill!);
     face = face.copyWith(
+      shape: glossMould(layered, theme),
+      side: layered.side,
+      depth: layered.depth,
+      shadows: layered.shadows,
       corners: glossCornersOf(
         theme,
         layered,
@@ -1318,7 +1521,7 @@ class GlossTag extends StatelessWidget {
               Flexible(
                 child: RawCapCenter(
                   capHeightFactor: glossCapHeightFactor,
-                  child: Text(
+                  child: glossContent(
                     label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1339,7 +1542,7 @@ class GlossTag extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Object?>('label', label))
       ..add(EnumProperty<GlossTagTone>('tone', tone));
   }
 }
@@ -1351,8 +1554,20 @@ class GlossTag extends StatelessWidget {
 /// const GlossMedia(image: null, semanticLabel: 'Lemon risotto in a bowl')
 /// ```
 class GlossMedia extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.mediaStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A frame for [image].
   const GlossMedia({
+    this.style,
     super.key,
     required this.image,
     required this.semanticLabel,
@@ -1378,7 +1593,13 @@ class GlossMedia extends StatelessWidget {
   final double? radius;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).mediaStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final corner = radius ?? glossCorner(theme, RawCorner.large);
@@ -1452,8 +1673,25 @@ class GlossMedia extends StatelessWidget {
 /// const GlossSkeleton(width: 200)
 /// ```
 class GlossSkeleton extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.skeletonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A skeleton [width] by [height].
-  const GlossSkeleton({super.key, this.width, this.height = 16, this.radius});
+  const GlossSkeleton({
+    this.style,
+    super.key,
+    this.width,
+    this.height = 16,
+    this.radius,
+  });
 
   /// Its width; null: the room it has.
   final double? width;
@@ -1494,7 +1732,13 @@ class _GlossSkeletonState extends State<GlossSkeleton>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([widget.style, GlossTheme.of(context).skeletonStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     final well = GlossFace.well(c, radius: widget.radius).copyWith(lift: -0.5);
     final light = c.brightness == Brightness.light;
@@ -1537,9 +1781,12 @@ class _GlossSkeletonState extends State<GlossSkeleton>
 /// ruby past [high]. Its label and value read above it.
 ///
 /// ```dart
-/// const GlossMeter(value: 0.6, label: 'Pantry space')
+/// const GlossMeter(value: 0.6, label: Text('Pantry space'))
 /// ```
 class GlossMeter extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A meter at [value] of [max].
   const GlossMeter({
     super.key,
@@ -1555,7 +1802,7 @@ class GlossMeter extends StatelessWidget {
   final double value;
 
   /// What it measures.
-  final String label;
+  final Widget label;
 
   /// Full.
   final double max;
@@ -1564,20 +1811,32 @@ class GlossMeter extends StatelessWidget {
   final double? high;
 
   /// The value as words; null: a percentage.
-  final String? valueText;
+  final Widget? valueText;
 
   /// Its own style, over [GlossThemeData.meterStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).meterStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.meterStyle], const {});
     final share = max <= 0 ? 0.0 : (value / max).clamp(0.0, 1.0);
     final over = high != null && value > high!;
     final said =
-        valueText ?? RawWidgetsLocalizations.of(context).formatPercent(share);
+        valueText ??
+        Text(RawWidgetsLocalizations.of(context).formatPercent(share));
     // An app's corners for the groove, the gel inside concentric with it.
     final groove = glossCornersOf(
       theme,
@@ -1591,8 +1850,8 @@ class GlossMeter extends StatelessWidget {
     );
     if (layered.fill != null) gel = gel.glazed(layered.fill!);
     return Semantics(
-      label: label,
-      value: said,
+      label: glossLabelText(label),
+      value: glossLabelText(said),
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1601,12 +1860,12 @@ class GlossMeter extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
+                child: glossContent(
                   label,
                   style: theme.textTheme.label.copyWith(color: c.ink),
                 ),
               ),
-              Text(
+              glossContent(
                 said,
                 style: theme.textTheme.secondary.copyWith(
                   color: over ? c.danger : c.inkSecondary,
@@ -1665,6 +1924,6 @@ class GlossMeter extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('max', max))
-      ..add(StringProperty('label', label));
+      ..add(DiagnosticsProperty<Object?>('label', label));
   }
 }

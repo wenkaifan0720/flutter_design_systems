@@ -36,8 +36,8 @@ class SimmerHome extends StatelessWidget {
             header: 'Tonight · ${simmerDays[simmerToday]}',
             children: [
               GlossListTile(
-                title: 'Night off',
-                subtitle: 'Plan a dinner for tonight',
+                title: const Text('Night off'),
+                subtitle: const Text('Plan a dinner for tonight'),
                 onTap: () => frame.push(const SimmerPlanner()),
               ),
             ],
@@ -88,14 +88,14 @@ class SimmerHome extends StatelessWidget {
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           GlossButton.filled(
-                            'Start cooking',
                             icon: const Icon(LucideIcons.cookingPot),
                             onPressed: () => frame.push(
                               SimmerRecipePage(recipe: tonight, cooking: true),
                             ),
+                            child: const Text('Start cooking'),
                           ),
                           GlossButton.text(
-                            'Swap',
+                            child: const Text('Swap'),
                             onPressed: () => frame.go(SimmerPlace.recipes),
                           ),
                         ],
@@ -112,10 +112,12 @@ class SimmerHome extends StatelessWidget {
         for (final (i, id) in frame.week.indexed)
           GlossListTile(
             leading: _DayBead(day: simmerDays[i], today: i == simmerToday),
-            title: id == null ? 'Night off' : simmerRecipe(id).name,
-            subtitle: id == null
-                ? simmerDays[i]
-                : '${simmerDays[i]} · ${simmerMinutes(simmerRecipe(id).minutes)}',
+            title: Text(id == null ? 'Night off' : simmerRecipe(id).name),
+            subtitle: Text(
+              id == null
+                  ? simmerDays[i]
+                  : '${simmerDays[i]} · ${simmerMinutes(simmerRecipe(id).minutes)}',
+            ),
             selected: i == simmerToday,
             onTap: id == null
                 ? null
@@ -128,13 +130,15 @@ class SimmerHome extends StatelessWidget {
       children: [
         GlossListTile(
           leading: const Icon(LucideIcons.shoppingBasket),
-          title: kitPlural(
-            context,
-            left,
-            one: '1 thing to buy',
-            other: '$left things to buy',
+          title: Text(
+            kitPlural(
+              context,
+              left,
+              one: '1 thing to buy',
+              other: '$left things to buy',
+            ),
           ),
-          subtitle: 'For the rest of the week, by aisle',
+          subtitle: const Text('For the rest of the week, by aisle'),
           onTap: () => frame.go(SimmerPlace.shopping),
         ),
       ],

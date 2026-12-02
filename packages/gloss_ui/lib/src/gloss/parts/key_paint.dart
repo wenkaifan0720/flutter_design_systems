@@ -6,7 +6,6 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../fonts.dart';
 import 'corners.dart';
 import '../surface.dart';
 import '../theme.dart';
@@ -33,15 +32,21 @@ GlossStyle? glossKeyTheme(GlossThemeData theme, GlossKeyKind kind) =>
 
 /// The face of a key of [kind] in [states]: gel (ruby when [destructive])
 /// or pearl, [style] over its part theme.
+///
+/// [style] reads only `fill`, `foreground`, `edge` and `side`.
 GlossFace glossKeyFace(
   GlossThemeData theme,
   Set<WidgetState> states, {
   required GlossKeyKind kind,
   bool destructive = false,
   GlossStyle? style,
+  GlossStyle? partStyle,
 }) {
   final c = theme.colors;
-  final layered = RawStyleOf([style, glossKeyTheme(theme, kind)], states);
+  final layered = RawStyleOf([
+    style,
+    partStyle ?? glossKeyTheme(theme, kind),
+  ], states);
   final disabled = states.contains(WidgetState.disabled);
   final pressed = states.contains(WidgetState.pressed);
   final focus = glossGlazeOf(c, states);
@@ -95,11 +100,7 @@ GlossFace glossKeyFace(
 GlossFace _pearlKey(GlossColors c, {required bool destructive}) {
   final pearl = GlossFace.pearl(c);
   if (!destructive) return pearl.copyWith(foreground: c.ink);
-  if (RawPalette.contrastRatio(
-        c.danger,
-        Color.lerp(pearl.top, pearl.middle, 0.4)!,
-      ) >=
-      4.5) {
+  if (c.brightness == Brightness.light) {
     return pearl.copyWith(foreground: c.danger);
   }
   Color smoked(Color tone) => Color.lerp(tone, c.page, 0.45)!;
@@ -108,34 +109,46 @@ GlossFace _pearlKey(GlossColors c, {required bool destructive}) {
     top: top,
     middle: middle,
     bottom: smoked(pearl.bottom),
-    foreground: RawPalette.readableTone(c.danger, on: [top, middle]),
+    foreground: c.danger == const GlossColors.dark().danger
+        ? const Color(0xffff999c)
+        : c.danger,
   );
 }
 
 /// A pearl or gel key of [kind] reading [label] (after [icon]), painted in
 /// [states]; the pressable round it is the caller's.
+///
+/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `depth`, `shadows`,
+/// `tapTargetSize` and `motion`.
 Widget glossKeyPaint(
   BuildContext context,
   Set<WidgetState> states, {
   required GlossKeyKind kind,
-  required String label,
+  required Widget label,
   Widget? icon,
   bool destructive = false,
   GlossStyle? style,
+  GlossStyle? partStyle,
 }) {
   final theme = GlossTheme.of(context);
-  final layered = RawStyleOf([style, glossKeyTheme(theme, kind)], states);
+  final layered = RawStyleOf([
+    style,
+    partStyle ?? glossKeyTheme(theme, kind),
+  ], states);
   final face = glossKeyFace(
     theme,
     states,
     kind: kind,
     destructive: destructive,
     style: style,
+    partStyle: partStyle,
   );
   final padding =
       layered.padding(Directionality.of(context)) ??
       EdgeInsets.symmetric(horizontal: 22 + theme.density.paddingDelta);
-  final minimum = layered.minimumSize ?? Size(0, theme.controlHeight);
+
   // At large text sizes a key's words take a second line and the key
   // grows round them, rather than losing their end.
   final large = MediaQuery.textScalerOf(context).scale(10) >= 15;
@@ -164,22 +177,29 @@ Widget glossKeyPaint(
       // beside the words, not at the key's far end.
       textWidthBasis: TextWidthBasis.longestLine,
       overflow: TextOverflow.ellipsis,
-      child: RawCapCenter(
-        capHeightFactor: glossCapHeightFactor,
-        child: Text(label),
-      ),
+      child: RawLabel(capHeightFactor: theme.typeface.capHeight, child: label),
     ),
   );
   return RawTapTargetPadding(
+    minSize: glossHitSize(context, layered),
     child: ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: minimum.width,
-        minHeight: minimum.height,
+      constraints: glossConstraints(
+        layered,
+        minimum: Size(0, theme.controlHeight),
       ),
       child: AnimatedGlossSurface(
+        motion: layered.motion,
         // An app's corners for the key (its style's `corners`, or a `shape`
         // as given), else the pill.
         face: face.copyWith(
+          shape: glossMould(layered, theme),
+          side:
+              layered.side ??
+              (glossShapeStyle(layered).shape?.side == BorderSide.none
+                  ? null
+                  : glossShapeStyle(layered).shape?.side),
+          depth: layered.depth,
+          shadows: layered.shadows,
           corners: glossCornersOf(
             theme,
             layered,
@@ -194,7 +214,8 @@ Widget glossKeyPaint(
               : padding,
           // As tall as its words need (with the floor above): left
           // open, it would stretch to fill a bar's whole height.
-          child: Center(
+          child: Align(
+            alignment: layered.alignment ?? Alignment.center,
             widthFactor: 1,
             heightFactor: 1,
             child: Row(
@@ -202,7 +223,10 @@ Widget glossKeyPaint(
               children: [
                 if (icon != null) ...[
                   IconTheme.merge(
-                    data: IconThemeData(size: layered.iconSize ?? 20),
+                    data: IconThemeData(
+                      size: layered.iconSize ?? 20,
+                      color: layered.iconColor,
+                    ),
                     child: icon,
                   ),
                   const SizedBox(width: GlossSpacing.small),

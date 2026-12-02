@@ -26,7 +26,7 @@ Future<Map<GlossTagTone, GlossFace>> _faces(
         child: Column(
           children: [
             for (final tone in GlossTagTone.values)
-              GlossTag(tone.name, tone: tone),
+              GlossTag(Text(tone.name), tone: tone),
           ],
         ),
       ),

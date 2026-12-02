@@ -43,9 +43,11 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
     setState(() => frame.planDinner(day, id));
     showGlossToast(
       context,
-      id == null
-          ? '${simmerDays[day]} is a night off'
-          : '${simmerRecipe(id).name} on ${simmerDays[day]}',
+      Text(
+        id == null
+            ? '${simmerDays[day]} is a night off'
+            : '${simmerRecipe(id).name} on ${simmerDays[day]}',
+      ),
     );
   }
 
@@ -54,7 +56,7 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
       isAlert: true,
       context: context,
       builder: (context) => GlossDialog(
-        title: 'Delete this week’s plan?',
+        title: const Text('Delete this week’s plan?'),
         content: Text(
           kitPlural(
             context,
@@ -66,11 +68,11 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
         ),
         actions: [
           GlossDialogAction(
-            label: 'Keep',
+            label: const Text('Keep'),
             onPressed: () => Navigator.of(context).pop(false),
           ),
           GlossDialogAction(
-            label: 'Delete plan',
+            label: const Text('Delete plan'),
             isDefaultAction: true,
             isDestructiveAction: true,
             onPressed: () => Navigator.of(context).pop(true),
@@ -84,8 +86,8 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
     setState(() => frame.replaceWeek(List.filled(before.length, null)));
     showGlossToast(
       context,
-      'The week is clear',
-      actionLabel: 'Undo',
+      const Text('The week is clear'),
+      actionLabel: const Text('Undo'),
       onAction: () {
         if (!frame.mounted) return;
         frame.replaceWeek(before);
@@ -132,8 +134,8 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
                   longPress: false,
                   child: GlossListTile(
                     leading: _Thumb(recipe: r),
-                    title: r.name,
-                    subtitle: simmerMinutes(r.minutes),
+                    title: Text(r.name),
+                    subtitle: Text(simmerMinutes(r.minutes)),
                     trailing: Icon(
                       LucideIcons.gripVertical,
                       color: c.inkSecondary,
@@ -161,7 +163,6 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
             ),
           );
     final makeList = GlossButton.filled(
-      'Make the shopping list',
       icon: const Icon(LucideIcons.shoppingBasket),
       onPressed: _planned == 0
           ? null
@@ -172,19 +173,22 @@ class _SimmerPlannerState extends State<SimmerPlanner> {
               frame.makeShoppingList(servings);
               showGlossToast(
                 context,
-                kitPlural(
-                  context,
-                  count,
-                  one: 'The list has 1 dinner in it',
-                  other: 'The list has $count dinners in it',
+                Text(
+                  kitPlural(
+                    context,
+                    count,
+                    one: 'The list has 1 dinner in it',
+                    other: 'The list has $count dinners in it',
+                  ),
                 ),
               );
             },
+      child: const Text('Make the shopping list'),
     );
     final clear = GlossButton.text(
-      'Clear',
       isDestructiveAction: true,
       onPressed: _planned == 0 ? null : _confirmClear,
+      child: const Text('Clear'),
     );
     return SimmerPage(
       title: 'This week',
@@ -235,14 +239,16 @@ class _DayRow extends StatelessWidget {
           leading: r == null
               ? const Icon(LucideIcons.moon)
               : _Thumb(recipe: r, size: 32),
-          title: over
-              ? 'Drop on $name'
-              : r == null
-              ? 'Night off'
-              : r.name,
-          subtitle: r == null || over
-              ? name
-              : '$name · ${simmerMinutes(r.minutes)}',
+          title: Text(
+            over
+                ? 'Drop on $name'
+                : r == null
+                ? 'Night off'
+                : r.name,
+          ),
+          subtitle: Text(
+            r == null || over ? name : '$name · ${simmerMinutes(r.minutes)}',
+          ),
           selected: over || day == simmerToday,
           showChevron: false,
           trailing: GlossMenu(
@@ -251,12 +257,12 @@ class _DayRow extends StatelessWidget {
             items: [
               for (final option in simmerRecipes)
                 GlossMenuItem(
-                  label: option.name,
+                  label: Text(option.name),
                   onPressed: () => onPut(option.id),
                 ),
               if (r != null)
                 GlossMenuItem(
-                  label: 'Night off',
+                  label: const Text('Night off'),
                   icon: const Icon(LucideIcons.moon),
                   onPressed: () => onPut(null),
                 ),

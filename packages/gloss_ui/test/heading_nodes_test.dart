@@ -32,7 +32,10 @@ SemanticsNode _node(String words) {
 
 void main() {
   for (final (name, heading) in [
-    ('the look\'s section header', const GlossSectionHeader('Tide tables')),
+    (
+      'the look\'s section header',
+      const GlossSectionHeader(child: Text('Tide tables')),
+    ),
     (
       'a header the app marks',
       Semantics(header: true, child: const Text('Tide tables')),
@@ -49,10 +52,13 @@ void main() {
                 GlossHost(theme: GlossThemeData.light(), child: child!),
             home: GlossAppShell(
               destinations: const [
-                GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'),
+                GlossDestination(
+                  icon: Icon(LucideIcons.house),
+                  label: Text('Today'),
+                ),
                 GlossDestination(
                   icon: Icon(LucideIcons.bookOpen),
-                  label: 'Recipes',
+                  label: Text('Recipes'),
                 ),
               ],
               onDestinationSelected: (_) {},

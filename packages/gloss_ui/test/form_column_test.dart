@@ -47,8 +47,8 @@ void main() {
           helperText: 'The colour of the gel in every place',
           value: 'jade',
           items: const [
-            GlossSelectItem(value: 'jade', label: 'Jade'),
-            GlossSelectItem(value: 'rose', label: 'Rose'),
+            GlossSelectItem(value: 'jade', label: Text('Jade')),
+            GlossSelectItem(value: 'rose', label: Text('Rose')),
           ],
           onChanged: (_) {},
         ),

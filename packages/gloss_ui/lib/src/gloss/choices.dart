@@ -4,6 +4,8 @@
 /// stepper, the slider's groove and bead, and the latching chip.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -16,6 +18,9 @@ import 'fonts.dart';
 import 'parts/glaze_state.dart';
 import 'parts/socket_rim.dart';
 import 'surface.dart';
+import 'parts/content.dart';
+import 'parts/glyph.dart';
+
 import 'theme.dart';
 import 'parts/corners.dart';
 
@@ -25,11 +30,13 @@ class _Sprung extends StatefulWidget {
   const _Sprung({
     required this.target,
     required this.builder,
-    this.damping = GlossMotion.snapDamping,
-    this.stiffness = GlossMotion.snapStiffness,
+    this.motion,
+    this.damping = .72,
+    this.stiffness = 700,
   });
 
   final double target;
+  final RawMotion? motion;
   final double damping;
   final double stiffness;
   final Widget Function(BuildContext context, double t) builder;
@@ -48,11 +55,16 @@ class _SprungState extends State<_Sprung> with SingleTickerProviderStateMixin {
   void didUpdateWidget(_Sprung old) {
     super.didUpdateWidget(old);
     if (old.target != widget.target) {
-      _t.springTo(
-        widget.target,
-        RawMotionPolicy.of(context)
-            .spatial(dampingRatio: widget.damping, stiffness: widget.stiffness),
-      );
+      final theme = GlossTheme.of(context);
+      final motion =
+          widget.motion ??
+          (identical(theme.motion, GlossMotion.standard)
+              ? RawMotion.spring(
+                  dampingRatio: widget.damping,
+                  stiffness: widget.stiffness,
+                )
+              : theme.motion.snap);
+      motion.drive(_t, widget.target, mode: RawMotionPolicy.of(context).mode);
     }
   }
 
@@ -79,6 +91,9 @@ class _SprungState extends State<_Sprung> with SingleTickerProviderStateMixin {
 /// GlossCheckbox(value: true, onChanged: (value) {})
 /// ```
 class GlossCheckbox extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A checkbox at [value].
   const GlossCheckbox({
     super.key,
@@ -109,6 +124,10 @@ class GlossCheckbox extends StatelessWidget {
   final String? semanticLabel;
 
   /// This checkbox's own style, over [GlossThemeData.checkboxStyle].
+  ///
+  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
+  /// `shadows`, `tapTargetSize` and `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -143,18 +162,21 @@ class GlossCheckbox extends StatelessWidget {
         final layered = RawStyleOf([style, theme.checkboxStyle], states);
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
-        final size = layered.minimumSize?.width ?? 24;
+        final size = glossBodySize(layered, const Size.square(24));
         final on = value != false;
-        final socket = SizedBox.square(
-          dimension: size,
+        final socket = SizedBox.fromSize(
+          size: size,
           child: _Sprung(
             target: on ? 1 : 0,
-            damping: GlossMotion.pressDamping,
-            stiffness: GlossMotion.snapStiffness,
+            motion: layered.motion,
+            damping: .78,
+            stiffness: 700,
             builder: (context, t) => glossAnimatedGlazePaint(
               context,
               glossGlazeOf(c, states),
               (light) => _SocketPainter(
+                styles: layered,
+                theme: theme,
                 rtl: Directionality.of(context) == TextDirection.rtl,
                 colors: c,
                 corner: glossCorner(
@@ -167,6 +189,9 @@ class GlossCheckbox extends StatelessWidget {
                   layered,
                   RawCorner.extraSmall,
                   Directionality.of(context),
+                ),
+                drawMark: !theme.glyphs.has(
+                  value == null ? RawGlyph.indeterminate : RawGlyph.check,
                 ),
                 t: t,
                 round: false,
@@ -181,7 +206,26 @@ class GlossCheckbox extends StatelessWidget {
             ),
           ),
         );
-        return RawTapTargetPadding(child: socket);
+        final role = value == null ? RawGlyph.indeterminate : RawGlyph.check;
+        final customMark = on && theme.glyphs.has(role);
+        return RawTapTargetPadding(
+          minSize: glossHitSize(context, layered),
+          child: customMark
+              ? Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    socket,
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: layered.iconSize ?? size.shortestSide * .57,
+                        color: layered.iconColor ?? c.onJade,
+                      ),
+                      child: theme.glyphs.build(context, role),
+                    ),
+                  ],
+                )
+              : socket,
+        );
       },
     );
   }
@@ -204,6 +248,9 @@ class GlossCheckbox extends StatelessWidget {
 /// GlossRadio<String>(value: 'metric', groupValue: units, onChanged: (v) {})
 /// ```
 class GlossRadio<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// The radio for [value] in a group whose choice is [groupValue].
   const GlossRadio({
     super.key,
@@ -229,6 +276,10 @@ class GlossRadio<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// This radio's own style, over [GlossThemeData.radioStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -250,6 +301,10 @@ class GlossRadio<T> extends StatelessWidget {
       inMutuallyExclusiveGroup: true,
       semanticLabel: semanticLabel,
       builder: (context, states, _) => RawTapTargetPadding(
+        minSize: glossHitSize(
+          context,
+          RawStyleOf([style, GlossTheme.of(context).radioStyle], states),
+        ),
         child: _RadioSocket(chosen: chosen, style: style, states: states),
       ),
     );
@@ -285,18 +340,27 @@ class _RadioSocket extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.radioStyle], states);
-    final size = layered.minimumSize?.width ?? 24;
-    return SizedBox.square(
-      dimension: size,
+    final size = glossBodySize(layered, const Size.square(24));
+    return SizedBox.fromSize(
+      size: size,
       child: _Sprung(
         target: chosen ? 1 : 0,
+        motion: layered.motion,
         builder: (context, t) => glossAnimatedGlazePaint(
           context,
           glossGlazeOf(c, states),
           (light) => _SocketPainter(
+            styles: layered,
+            theme: theme,
             rtl: Directionality.of(context) == TextDirection.rtl,
             colors: c,
             corner: glossCorner(GlossTheme.of(context), RawCorner.extraSmall),
+            corners: glossCornersOf(
+              theme,
+              layered,
+              RawCorner.full,
+              Directionality.of(context),
+            ),
             t: t,
             round: true,
             mixed: false,
@@ -328,6 +392,9 @@ class _RadioSocket extends StatelessWidget {
 /// GlossRadioGroup<String>(options: const ['metric', 'imperial'], groupValue: units, labelOf: (u) => u == 'metric' ? 'Metric' : 'Imperial', onChanged: (u) {})
 /// ```
 class GlossRadioGroup<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A group of [options], [groupValue] chosen.
   const GlossRadioGroup({
     super.key,
@@ -369,10 +436,22 @@ class GlossRadioGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// The sockets' style, over [GlossThemeData.radioStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) => _GlossRadioGroupBody<T>(group: this);
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).radioGroupStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) =>
+      _GlossRadioGroupBody<T>(group: this);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -436,7 +515,10 @@ class _GlossRadioGroupBodyState<T> extends State<_GlossRadioGroupBody<T>> {
     final value = group.groupValue;
     final labelOf = group.labelOf;
     final direction = group.direction;
-    final style = group.style;
+    final style = GlossStyle.layered([
+      group.style,
+      GlossTheme.of(context).radioGroupStyle,
+    ]);
     final current = options.toSet();
     final gone = [
       for (final option in _nodes.keys)
@@ -648,24 +730,11 @@ BorderRadius _scaledCorners(BorderRadius radii, double scale) {
   );
 }
 
-// A segmented control's slot at [t] (0 the first of [count]) in a trough
-// whose corners an app gave: toward an end, its outer corners ease to the
-// trough's [ends]; between, its own [own] (a pill's), so the thumb keeps
-// its curve at the joins and slides with no snap.
-BorderRadius _slotCorners(BorderRadius ends, Radius own, double t, int count) {
-  final s = (1 - t).clamp(0.0, 1.0);
-  final e = (t - (count - 2)).clamp(0.0, 1.0);
-  Radius at(Radius end, double k) => Radius.lerp(own, end, k)!;
-  return BorderRadius.only(
-    topLeft: at(ends.topLeft, s),
-    bottomLeft: at(ends.bottomLeft, s),
-    topRight: at(ends.topRight, e),
-    bottomRight: at(ends.bottomRight, e),
-  );
-}
-
 class _SocketPainter extends CustomPainter {
   _SocketPainter({
+    this.drawMark = true,
+    required this.styles,
+    required this.theme,
     this.rtl = false,
     required this.colors,
     required this.t,
@@ -682,6 +751,9 @@ class _SocketPainter extends CustomPainter {
   });
 
   final GlossColors colors;
+  final RawStyleOf styles;
+  final GlossThemeData theme;
+  final bool drawMark;
   // A checkbox's socket corner: the theme's extraSmall step.
   final double corner;
   // The socket's corners an app gave (start on the left), over [corner].
@@ -702,7 +774,11 @@ class _SocketPainter extends CustomPainter {
     final rect = Offset.zero & size;
     final radius = round ? null : corner;
     var socket = GlossFace.well(colors, radius: radius).copyWith(
-      corners: round ? null : corners,
+      corners: corners,
+      shape: glossMould(styles, theme),
+      side: glossStateSide(styles, colors.danger),
+      depth: styles.depth,
+      shadows: styles.shadows,
       lift: disabled ? -0.5 : (pressed ? -1 : -0.85),
       // A fine rim round the socket's mouth, so an empty one (a box not
       // ticked, a dot not chosen) reads on a well's floor, day and night.
@@ -723,6 +799,8 @@ class _SocketPainter extends CustomPainter {
         rect,
         socket,
         brightness: colors.brightness,
+        glaze: theme.glaze,
+        wellDepth: theme.wellDepth,
         highContrast: highContrast,
       ),
     );
@@ -740,13 +818,17 @@ class _SocketPainter extends CustomPainter {
     );
     var gel = disabled
         ? GlossFace.pearlOff(colors).copyWith(lift: 0.2)
-        : GlossFace.gel(colors, radius: round ? null : corner - inset);
+        : GlossFace.gel(
+            colors,
+            radius: round ? null : math.max(0, corner - inset),
+          );
     if (fill != null && !disabled) gel = gel.glazed(fill!);
-    final own = round ? null : glossCornersInset(corners, inset);
+    final own = glossCornersInset(corners, inset);
     gel = gel.copyWith(
       focus: focus,
       lift: 0.35,
-      radius: round ? null : (corner - inset) * scale,
+      radius: round ? null : math.max(0, corner - inset) * scale,
+      shape: glossInsetMould(glossMould(styles, theme), inset),
       corners: own == null ? null : _scaledCorners(own, scale),
     );
     canvas.saveLayer(
@@ -762,10 +844,12 @@ class _SocketPainter extends CustomPainter {
         seat,
         gel,
         brightness: colors.brightness,
+        glaze: theme.glaze,
+        wellDepth: theme.wellDepth,
         highContrast: highContrast,
       ),
     );
-    if (!round) {
+    if (!round && drawMark) {
       final mark = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.2
@@ -794,6 +878,12 @@ class _SocketPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SocketPainter old) =>
+      old.drawMark != drawMark ||
+      old.styles.side != styles.side ||
+      old.styles.shape != styles.shape ||
+      old.styles.depth != styles.depth ||
+      old.styles.shadows != styles.shadows ||
+      old.theme != theme ||
       old.corner != corner ||
       old.corners != corners ||
       old.colors != colors ||
@@ -817,6 +907,9 @@ class _SocketPainter extends CustomPainter {
 /// GlossSwitch(value: true, onChanged: (value) {})
 /// ```
 class GlossSwitch extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A switch at [value].
   const GlossSwitch({
     super.key,
@@ -838,6 +931,10 @@ class GlossSwitch extends StatefulWidget {
   final String? semanticLabel;
 
   /// This switch's own style, over [GlossThemeData.switchStyle].
+  ///
+  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
+  /// `tapTargetSize` and `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -864,8 +961,6 @@ class _GlossSwitchState extends State<GlossSwitch>
     with SingleTickerProviderStateMixin {
   static const double _width = 52;
   static const double _height = 30;
-  static const double _bead = 26;
-  static const double _travel = _width - _bead - 4;
 
   late final AnimationController _position = AnimationController.unbounded(
     vsync: this,
@@ -880,20 +975,17 @@ class _GlossSwitchState extends State<GlossSwitch>
   }
 
   void _settle(bool on) {
-    _position.springTo(
-      on ? 1 : 0,
-      RawMotionPolicy.of(context).spatial(
-        dampingRatio: GlossMotion.snapDamping,
-        stiffness: GlossMotion.snapStiffness,
-      ),
-    );
+    final theme = GlossTheme.of(context);
+    (RawStyleOf([widget.style, theme.switchStyle], const {}).motion ??
+            theme.motion.snap)
+        .drive(_position, on ? 1 : 0, mode: RawMotionPolicy.of(context).mode);
   }
 
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
 
-  void _dragUpdate(DragUpdateDetails details) {
+  void _dragUpdate(DragUpdateDetails details, double travel) {
     final dx = details.primaryDelta ?? 0;
-    _position.value = (_position.value + (_rtl ? -dx : dx) / _travel).clamp(
+    _position.value = (_position.value + (_rtl ? -dx : dx) / travel).clamp(
       0.0,
       1.0,
     );
@@ -928,15 +1020,27 @@ class _GlossSwitchState extends State<GlossSwitch>
       semanticLabel: widget.semanticLabel,
       builder: (context, states, _) {
         final layered = RawStyleOf([widget.style, theme.switchStyle], states);
+        final size = glossBodySize(layered, const Size(_width, _height));
         final disabled = states.contains(WidgetState.disabled);
         final pressed = states.contains(WidgetState.pressed);
         return RawTapTargetPadding(
+          minSize: glossHitSize(context, layered),
           child: GestureDetector(
             excludeFromSemantics: true,
             onHorizontalDragStart: enabled
                 ? (_) => setState(() => _dragging = true)
                 : null,
-            onHorizontalDragUpdate: enabled ? _dragUpdate : null,
+            onHorizontalDragUpdate: enabled
+                ? (d) => _dragUpdate(
+                    d,
+                    math.max(
+                      1,
+                      size.width -
+                          4 -
+                          math.min(size.height - 4, (size.width - 4) * 26 / 48),
+                    ),
+                  )
+                : null,
             onHorizontalDragEnd: enabled ? _dragEnd : null,
             child: MouseRegion(
               cursor: enabled
@@ -945,14 +1049,22 @@ class _GlossSwitchState extends State<GlossSwitch>
                         : SystemMouseCursors.click)
                   : SystemMouseCursors.basic,
               child: SizedBox(
-                width: _width,
-                height: _height,
+                width: size.width,
+                height: size.height,
                 child: AnimatedBuilder(
                   animation: _position,
                   builder: (context, _) => glossAnimatedGlazePaint(
                     context,
                     glossGlazeOf(c, states),
                     (light) => _SwitchPainter(
+                      styles: layered,
+                      theme: theme,
+                      corners: glossCornersOf(
+                        theme,
+                        layered,
+                        RawCorner.full,
+                        Directionality.of(context),
+                      ),
                       colors: c,
                       t: _position.value,
                       rtl: _rtl,
@@ -975,7 +1087,13 @@ class _GlossSwitchState extends State<GlossSwitch>
 }
 
 class _SwitchPainter extends CustomPainter {
+  final RawStyleOf styles;
+  final GlossThemeData theme;
+  final BorderRadius? corners;
   _SwitchPainter({
+    required this.styles,
+    required this.theme,
+    this.corners,
     required this.colors,
     required this.t,
     required this.rtl,
@@ -1009,10 +1127,17 @@ class _SwitchPainter extends CustomPainter {
         canvas,
         rect,
         GlossFace.well(colors).copyWith(
+          corners: corners,
+          shape: glossMould(styles, theme),
+          side: styles.side,
+          depth: styles.depth,
+          shadows: styles.shadows,
           lift: disabled ? -0.5 : -1,
           edge: highContrast ? colors.ink : const Color(0x00000000),
         ),
         brightness: colors.brightness,
+        glaze: theme.glaze,
+        wellDepth: theme.wellDepth,
         highContrast: highContrast,
       ),
     );
@@ -1049,15 +1174,25 @@ class _SwitchPainter extends CustomPainter {
       () => paintGlossFace(
         canvas,
         rect.deflate(2),
-        gel.copyWith(edge: highContrast ? colors.ink : null, focus: focus),
+        gel.copyWith(
+          corners: glossCornersInset(corners, 2),
+          shape: glossInsetMould(glossMould(styles, theme), 2),
+          edge: highContrast ? colors.ink : null,
+          focus: focus,
+        ),
         brightness: colors.brightness,
+        glaze: theme.glaze,
+        wellDepth: theme.wellDepth,
         highContrast: highContrast,
       ),
     );
     // The bead.
-    const bead = _GlossSwitchState._bead;
+    final bead = math.max(
+      0.0,
+      math.min(size.height - 4, (size.width - 4) * 26 / 48),
+    );
     final travel = rtl ? 1 - t : t;
-    final x = 2 + travel * _GlossSwitchState._travel;
+    final x = 2 + travel * math.max(0, size.width - bead - 4);
     final beadRect = Rect.fromLTWH(x, (size.height - bead) / 2, bead, bead);
     // By night the bead is the brightest thing on the gel, as by day.
     // By night the bead a finger carries is moonlit pearl: light against
@@ -1070,6 +1205,8 @@ class _SwitchPainter extends CustomPainter {
         ? Color.lerp(Color(tone), colors.page, 0.5)
         : Color(tone);
     final pearl = GlossFace.pearl(colors).copyWith(
+      corners: glossCornersInset(corners, 2),
+      shape: glossInsetMould(glossMould(styles, theme), 2),
       focus: focus,
       top: moonlit(0xFFD5DADF),
       middle: moonlit(0xFFBCC3CA),
@@ -1096,6 +1233,8 @@ class _SwitchPainter extends CustomPainter {
         shaped,
         pearl,
         brightness: colors.brightness,
+        glaze: theme.glaze,
+        wellDepth: theme.wellDepth,
         highContrast: highContrast,
       ),
     );
@@ -1103,6 +1242,12 @@ class _SwitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SwitchPainter old) =>
+      old.theme != theme ||
+      old.styles.side != styles.side ||
+      old.styles.shape != styles.shape ||
+      old.corners != corners ||
+      old.styles.depth != styles.depth ||
+      old.styles.shadows != styles.shadows ||
       old.colors != colors ||
       old.t != t ||
       old.rtl != rtl ||
@@ -1117,13 +1262,24 @@ class _SwitchPainter extends CustomPainter {
 @immutable
 class GlossSegment<T> {
   /// The choice [value], shown as [label] (and [icon]).
-  const GlossSegment({required this.value, required this.label, this.icon});
+  const GlossSegment({
+    required this.value,
+    required this.label,
+    this.semanticLabel,
+    this.icon,
+  });
 
   /// The value it stands for.
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// A glyph before its words: an [Icon] (sized and inked by the segment),
   /// an SVG, a painted mark.
@@ -1144,9 +1300,12 @@ class GlossSegment<T> {
 /// [expanded] says otherwise.
 ///
 /// ```dart
-/// GlossSegmentedButton<String>(segments: const [GlossSegment(value: 'day', label: 'Daily'), GlossSegment(value: 'week', label: 'Weekly')], selected: 'week', onChanged: (value) {})
+/// GlossSegmentedButton<String>(segments: const [GlossSegment(value: 'day', label: Text('Daily')), GlossSegment(value: 'week', label: Text('Weekly'))], selected: 'week', onChanged: (value) {})
 /// ```
 class GlossSegmentedButton<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A control over [segments], [selected] chosen.
   const GlossSegmentedButton({
     super.key,
@@ -1174,17 +1333,31 @@ class GlossSegmentedButton<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// This control's own style, over [GlossThemeData.segmentedButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `tapTargetSize` and `motion`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).segmentedButtonStyle], const {}),
+    _buildPart,
+    decorate: false,
+    interactive: true,
+  );
+
+  Widget _buildPart(BuildContext context) {
     assert(
       segments.length >= 2,
       'A segmented button has two segments or more.',
     );
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final height = theme.controlHeight;
+    final group = RawStyleOf([style, theme.segmentedButtonStyle], const {});
+    final height = glossBodySize(group, Size(0, theme.controlHeight)).height;
     final fill = expanded ?? MediaQuery.sizeOf(context).width < 600;
     final index = math.max(0, segments.indexWhere((s) => s.value == selected));
     final label = theme.textTheme.label.copyWith(fontSize: 15);
@@ -1192,7 +1365,7 @@ class GlossSegmentedButton<T> extends StatelessWidget {
     final painter = TextPainter(textDirection: TextDirection.ltr);
     var widest = 0.0;
     for (final s in segments) {
-      painter.text = TextSpan(text: s.label, style: label);
+      painter.text = TextSpan(text: s.spokenLabel, style: label);
       painter.layout();
       widest = math.max(widest, painter.width + (s.icon == null ? 0 : 24));
     }
@@ -1202,107 +1375,149 @@ class GlossSegmentedButton<T> extends StatelessWidget {
     const inset = 3.0;
     Widget body = LayoutBuilder(
       builder: (context, box) {
-        final width = fill && box.hasBoundedWidth
+        final natural =
+            !fill &&
+            segments.any(
+              (t) => t.label is! Text || t.icon != null && t.icon is! Icon,
+            );
+        final width = natural
+            ? null
+            : fill && box.hasBoundedWidth
             ? box.maxWidth
             : math.min(
                 slot * segments.length + 2 * inset,
                 box.hasBoundedWidth ? box.maxWidth : double.infinity,
               );
-        final each = (width - 2 * inset) / segments.length;
+        final each = width == null
+            ? null
+            : (width - 2 * inset) / segments.length;
         final rtl = Directionality.of(context) == TextDirection.rtl;
         // An app's corners for the trough (the style's `corners` or
         // `shape`): the slots at its ends take them, concentric; the joins
         // between slots keep the thumb's own curve.
-        final ends = glossCornersInset(
-          glossCornersOf(
-            theme,
-            RawStyleOf([style, theme.segmentedButtonStyle], const {}),
-            RawCorner.full,
-            Directionality.of(context),
-          ),
-          inset,
+        final outer = glossCornersOf(
+          theme,
+          group,
+          RawCorner.full,
+          Directionality.of(context),
         );
-        final own = Radius.circular((height - inset * 2) / 2);
-        BorderRadius? slotCorners(double t) =>
-            ends == null ? null : _slotCorners(ends, own, t, segments.length);
+        final ends = glossCornersInset(outer, inset);
         // A trough that hugs its slots stands at the start of a wider room
         // (a stretched column would otherwise pull it wide under its thumb).
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          widthFactor: 1,
-          heightFactor: 1,
-          child: SizedBox(
-            width: width,
-            height: height,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: GlossSurface(
-                    face: GlossFace.well(c).copyWith(
-                      lift: onChanged == null ? -0.5 : -1,
-                      corners: glossCornersInset(ends, -inset),
+        final strip = Padding(
+          padding: const EdgeInsets.symmetric(horizontal: inset),
+          // Flutter's radio group, with ui_core's keyboard fix inside
+          // it (the arrows follow the reading direction); each slot
+          // a RawRadio.
+          child: RadioGroup<int>(
+            groupValue: index < 0 ? null : index,
+            onChanged: (i) {
+              if (i != null && i != index) {
+                onChanged?.call(segments[i].value);
+              }
+            },
+            child: RawRadioGroupTraversal<int>(
+              child: Row(
+                children: [
+                  for (var i = 0; i < segments.length; i++)
+                    Expanded(
+                      child: _Segment<T>(
+                        index: i,
+                        segment: segments[i],
+                        chosen: i == index,
+                        enabled: onChanged != null,
+                        style: label,
+                        height: height - inset * 2,
+                        layered: style,
+                        corners: ends,
+                      ),
                     ),
-                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        final bar = SizedBox(
+          width: width,
+          height: height,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Positioned.fill(
+                child: GlossSurface(
+                  face:
+                      (group.fill == null
+                              ? GlossFace.well(c)
+                              : GlossFace.well(c).glazed(group.fill!))
+                          .copyWith(
+                            lift: onChanged == null ? -0.5 : -1,
+                            corners: outer,
+                            shape: glossMould(group, theme),
+                            side: group.side,
+                            edge: group.edge,
+                            depth: group.depth,
+                            shadows: group.shadows,
+                          ),
                 ),
-                _Sprung(
-                  target: index.toDouble(),
-                  damping: 0.8,
-                  stiffness: 600,
-                  builder: (context, t) {
-                    final at = rtl ? segments.length - 1 - t : t;
+              ),
+              _Sprung(
+                target: index.toDouble(),
+                motion: group.motion,
+                damping: 0.8,
+                stiffness: 600,
+                builder: (context, t) {
+                  final at = rtl ? segments.length - 1 - t : t;
+                  final thumb = GlossSurface(
+                    face:
+                        (onChanged == null
+                                ? GlossFace.pearlOff(c)
+                                      .copyWith(foreground: c.ink)
+                                : GlossFace.pearl(c).copyWith(lift: 0.7))
+                            .copyWith(
+                              corners: ends,
+                              shape: glossInsetMould(
+                                glossMould(group, theme),
+                                inset,
+                              ),
+                            ),
+                  );
+                  if (each != null) {
                     return Positioned(
                       left: inset + at * each,
                       top: inset,
                       width: each,
                       height: height - inset * 2,
-                      child: GlossSurface(
-                        face:
-                            (onChanged == null
-                                    ? GlossFace.pearlOff(c)
-                                          .copyWith(foreground: c.ink)
-                                    : GlossFace.pearl(c).copyWith(lift: 0.7))
-                                .copyWith(corners: slotCorners(t)),
-                      ),
+                      child: thumb,
                     );
-                  },
-                ),
-                Positioned.fill(
-                  left: inset,
-                  right: inset,
-                  // Flutter's radio group, with ui_core's keyboard fix inside
-                  // it (the arrows follow the reading direction); each slot
-                  // a RawRadio.
-                  child: RadioGroup<int>(
-                    groupValue: index < 0 ? null : index,
-                    onChanged: (i) {
-                      if (i != null && i != index) {
-                        onChanged?.call(segments[i].value);
-                      }
-                    },
-                    child: RawRadioGroupTraversal<int>(
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < segments.length; i++)
-                            Expanded(
-                              child: _Segment<T>(
-                                index: i,
-                                segment: segments[i],
-                                chosen: i == index,
-                                enabled: onChanged != null,
-                                style: label,
-                                height: height - inset * 2,
-                                layered: style,
-                                corners: slotCorners(i.toDouble()),
-                              ),
-                            ),
-                        ],
+                  }
+                  return Positioned.fill(
+                    left: inset,
+                    right: inset,
+                    top: inset,
+                    bottom: inset,
+                    child: Align(
+                      alignment: Alignment(
+                        2 * at / (segments.length - 1) - 1,
+                        0,
+                      ),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / segments.length,
+                        heightFactor: 1,
+                        child: thumb,
                       ),
                     ),
-                  ),
-                ),
-              ],
-            ),
+                  );
+                },
+              ),
+              if (natural) strip else Positioned.fill(child: strip),
+            ],
           ),
+        );
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: natural ? IntrinsicWidth(child: bar) : bar,
         );
       },
     );
@@ -1313,7 +1528,12 @@ class GlossSegmentedButton<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('segments', segments.map((s) => s.label)))
+      ..add(
+        IterableProperty<String>(
+          'segments',
+          segments.map((s) => s.spokenLabel),
+        ),
+      )
       ..add(DiagnosticsProperty<T>('selected', selected))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
@@ -1327,7 +1547,9 @@ class GlossSegmentedButton<T> extends StatelessWidget {
 // on the pearl's crown, the lightest of its glaze, behind the tops of the
 // words.
 Color _jadeOnPearl(GlossColors c) =>
-    RawPalette.readableTone(c.jadeInk, on: [GlossFace.pearl(c).top]);
+    c.jadeInk == const GlossColors.dark().jadeInk
+    ? const Color(0xff94ffd2)
+    : c.jadeInk;
 
 // A slot of a GlossSegmentedButton: a radio of the control's group, checked
 // when chosen, not a button. The chosen slot keeps its focus; a press on it
@@ -1386,7 +1608,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
       groupRegistry: RadioGroup.maybeOf<int>(context),
       enabled: widget.enabled,
       builder: (context, radio) => Semantics(
-        label: widget.segment.label,
+        label: widget.segment.spokenLabel,
         child: ExcludeSemantics(
           // All of its box takes a press, its gaps too:
           // RawRadio's detector finds only what the face
@@ -1459,7 +1681,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
                       fit: BoxFit.scaleDown,
                       child: RawCapCenter(
                         capHeightFactor: glossCapHeightFactor,
-                        child: Text(
+                        child: glossContent(
                           segment.label,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -1492,6 +1714,9 @@ class _SegmentState<T> extends State<_Segment<T>> {
 /// GlossStepper(value: 4, min: 1, max: 12, onChanged: (value) {})
 /// ```
 class GlossStepper extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A stepper at [value], between [min] and [max].
   const GlossStepper({
     super.key,
@@ -1530,13 +1755,25 @@ class GlossStepper extends StatelessWidget {
   final String Function(int value)? format;
 
   /// This stepper's own style, over [GlossThemeData.stepperStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).stepperStyle], const {}),
+    _buildPart,
+    interactive: true,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
@@ -1578,7 +1815,7 @@ class GlossStepper extends StatelessWidget {
                           travel: states.contains(WidgetState.pressed) ? 1 : 0,
                         )
                       : GlossFace.pearlOff(c),
-                  child: Center(child: Icon(glyph, size: 18)),
+                  child: Center(child: GlossRoleIcon(glyph, size: 18)),
                 ),
               ),
             ),
@@ -1690,8 +1927,7 @@ class _RollingState extends State<_Rolling>
       _roll.value = widget.value > old.value ? 1 : -1;
       _roll.springTo(
         0,
-        RawMotionPolicy.of(context)
-            .spatial(dampingRatio: GlossMotion.snapDamping, stiffness: 900),
+        RawMotionPolicy.of(context).spatial(dampingRatio: .72, stiffness: 900),
       );
     }
   }
@@ -1726,6 +1962,9 @@ class _RollingState extends State<_Rolling>
 /// GlossSlider(value: 0.6, onChanged: (value) {}, semanticLabel: 'Volume')
 /// ```
 class GlossSlider extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A slider at [value], between [min] and [max].
   const GlossSlider({
     super.key,
@@ -1739,6 +1978,8 @@ class GlossSlider extends StatefulWidget {
     this.semanticLabel,
     this.semanticFormatterCallback,
     this.style,
+    this.thumbStyle,
+    this.trackStyle,
     this.focusNode,
     this.autofocus = false,
   }) : assert(min < max),
@@ -1772,7 +2013,18 @@ class GlossSlider extends StatefulWidget {
   final String Function(double value)? semanticFormatterCallback;
 
   /// This slider's own style, over [GlossThemeData.sliderStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
+
+  /// Style of the moving bead, over the theme's slider thumb.
+  final GlossStyle? thumbStyle;
+
+  /// Style of the recessed track, over the theme's slider track.
+  final GlossStyle? trackStyle;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -1798,7 +2050,6 @@ class GlossSlider extends StatefulWidget {
 }
 
 class _GlossSliderState extends State<GlossSlider> {
-  static const double _bead = 28;
   bool _dragging = false;
 
   double _snap(double v) {
@@ -1813,32 +2064,58 @@ class _GlossSliderState extends State<GlossSlider> {
   // share, and the bead travels with its own edge on them: at either end it
   // stands flush with the column, over the groove's round end. A range
   // slider's beads run between the same ends.
-  double _valueAt(Offset local, double width) {
-    final usable = width - _bead;
-    var x = ((local.dx - _bead / 2) / usable).clamp(0.0, 1.0);
+  double _valueAt(Offset local, double width, double beadWidth) {
+    final usable = math.max(0.0, width - beadWidth);
+    if (usable == 0) return widget.min;
+    var x = ((local.dx - beadWidth / 2) / usable).clamp(0.0, 1.0);
     if (Directionality.of(context) == TextDirection.rtl) x = 1 - x;
     return _snap(widget.min + x * (widget.max - widget.min));
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([widget.style, GlossTheme.of(context).sliderStyle], const {}),
+    _buildPart,
+    interactive: true,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
+    final direction = Directionality.of(context);
+    final thumb = RawStyleOf([
+      widget.thumbStyle,
+      theme.sliderThumbStyle,
+    ], const {});
+    final trackStyleOf = RawStyleOf([
+      widget.trackStyle,
+      theme.sliderTrackStyle,
+    ], const {});
+    final bead = glossBodySize(thumb, const Size.square(28));
+    final grooveHeight = glossBodySize(trackStyleOf, const Size(0, 10)).height;
+    final trackFace = glossStyledFace(
+      GlossFace.well(c),
+      theme,
+      trackStyleOf,
+      direction,
+    );
+
     final enabled = widget.onChanged != null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final fraction = (widget.value - widget.min) / (widget.max - widget.min);
     // A slider stands a finger's height (the touch floor, on every input, so
     // it keeps one height beside the fields round it); its groove and bead
     // are centred in it.
-    final slot = RawTapTargets.of(context).touch.height;
+    final slot = math.max(RawTapTargets.of(context).touch.height, bead.height);
     return LayoutBuilder(
       builder: (context, box) {
         final width = box.hasBoundedWidth ? box.maxWidth : 240.0;
-        final usable = width - _bead;
+        final usable = math.max(0.0, width - bead.width);
         void start(Offset at) {
           setState(() => _dragging = true);
           widget.onChangeStart?.call(widget.value);
-          final v = _valueAt(at, width);
+          final v = _valueAt(at, width, bead.width);
           if (v != widget.value) widget.onChanged?.call(v);
         }
 
@@ -1858,7 +2135,7 @@ class _GlossSliderState extends State<GlossSlider> {
                 : null,
             onHorizontalDragUpdate: enabled
                 ? (d) {
-                    final v = _valueAt(d.localPosition, width);
+                    final v = _valueAt(d.localPosition, width, bead.width);
                     if (v != widget.value) widget.onChanged?.call(v);
                   }
                 : null,
@@ -1878,11 +2155,13 @@ class _GlossSliderState extends State<GlossSlider> {
                   Positioned(
                     left: 0,
                     right: 0,
-                    top: (slot - 10) / 2,
-                    height: 10,
+                    top: (slot - grooveHeight) / 2,
+                    height: grooveHeight,
                     child: CustomPaint(
                       painter: _GroovePainter(
                         colors: c,
+                        groove: trackFace,
+                        beadWidth: bead.width,
                         fraction: fraction,
                         rtl: rtl,
                         enabled: enabled,
@@ -1897,7 +2176,7 @@ class _GlossSliderState extends State<GlossSlider> {
                   ),
                   PositionedDirectional(
                     start: fraction * usable,
-                    top: (slot - _bead) / 2,
+                    top: (slot - bead.height) / 2,
                     child: RawValueHandle(
                       value: widget.value,
                       min: widget.min,
@@ -1914,16 +2193,23 @@ class _GlossSliderState extends State<GlossSlider> {
                           widget.semanticFormatterCallback,
                       focusNode: widget.focusNode,
                       autofocus: widget.autofocus,
-                      minimumSize: const Size(_bead, _bead),
-                      builder: (context, states) => SizedBox.square(
-                        dimension: _bead,
+                      minimumSize: bead,
+                      builder: (context, states) => SizedBox.fromSize(
+                        size: bead,
                         child: AnimatedGlossSurface(
-                          face: GlossFace.pearl(c).copyWith(
-                            travel: _dragging ? 0.6 : 0,
-                            lens: enabled ? null : 0.3,
-                            lift: enabled ? null : 0.4,
-                            focus: glossGlazeOf(c, states),
-                          ),
+                          motion: thumb.at(states).motion,
+                          face:
+                              glossStyledFace(
+                                GlossFace.pearl(c),
+                                theme,
+                                thumb.at(states),
+                                direction,
+                              ).copyWith(
+                                travel: _dragging ? 0.6 : 0,
+                                lens: enabled ? null : 0.3,
+                                lift: enabled ? null : 0.4,
+                                focus: glossGlazeOf(c, states),
+                              ),
                         ),
                       ),
                     ),
@@ -1941,6 +2227,8 @@ class _GlossSliderState extends State<GlossSlider> {
 class _GroovePainter extends CustomPainter {
   _GroovePainter({
     required this.colors,
+    required this.groove,
+    required this.beadWidth,
     required this.fraction,
     required this.rtl,
     required this.enabled,
@@ -1949,6 +2237,8 @@ class _GroovePainter extends CustomPainter {
   });
 
   final GlossColors colors;
+  final GlossFace groove;
+  final double beadWidth;
   final double fraction;
   final bool rtl;
   final bool enabled;
@@ -1965,7 +2255,7 @@ class _GroovePainter extends CustomPainter {
       () => paintGlossFace(
         canvas,
         rect,
-        GlossFace.well(colors).copyWith(
+        groove.copyWith(
           lift: enabled ? -1 : -0.5,
           edge: highContrast ? colors.ink : const Color(0x00000000),
         ),
@@ -1973,12 +2263,12 @@ class _GroovePainter extends CustomPainter {
       ),
     );
     // The lit part, from the start to the value (the bead's centre).
-    const half = _GlossSliderState._bead / 2;
+    final half = beadWidth / 2;
     final lit = half + fraction * (size.width - 2 * half);
     final litRect = rtl
         ? Rect.fromLTRB(size.width - lit, 0, size.width, size.height)
         : Rect.fromLTRB(0, 0, lit, size.height);
-    var face = GlossFace.well(colors).copyWith(
+    var face = groove.copyWith(
       top: colors.jadeBottom,
       middle: colors.jade,
       bottom: colors.jadeTop,
@@ -2003,6 +2293,8 @@ class _GroovePainter extends CustomPainter {
   @override
   bool shouldRepaint(_GroovePainter old) =>
       old.colors != colors ||
+      old.groove != groove ||
+      old.beadWidth != beadWidth ||
       old.fraction != fraction ||
       old.rtl != rtl ||
       old.enabled != enabled ||
@@ -2014,9 +2306,12 @@ class _GroovePainter extends CustomPainter {
 /// pressed in, its words and check lit jade.
 ///
 /// ```dart
-/// GlossChip(label: 'Vegetarian', selected: true, onSelected: (on) {})
+/// GlossChip(label: Text('Vegetarian'), selected: true, onSelected: (on) {})
 /// ```
 class GlossChip extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A chip reading [label].
   const GlossChip({
     super.key,
@@ -2029,7 +2324,7 @@ class GlossChip extends StatelessWidget {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// Whether it is latched in.
   final bool selected;
@@ -2041,13 +2336,26 @@ class GlossChip extends StatelessWidget {
   final Widget? icon;
 
   /// This chip's own style, over [GlossThemeData.chipStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).chipStyle], const {}),
+    _buildPart,
+    decorate: false,
+    interactive: true,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     return RawButton(
@@ -2134,7 +2442,7 @@ class GlossChip extends StatelessWidget {
                     ),
                     RawCapCenter(
                       capHeightFactor: glossCapHeightFactor,
-                      child: Text(
+                      child: glossContent(
                         label,
                         maxLines: 1,
                         style: theme.textTheme.label
@@ -2156,7 +2464,7 @@ class GlossChip extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Object?>('label', label))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(
         FlagProperty('enabled', value: onSelected != null, ifFalse: 'disabled'),

@@ -4,6 +4,8 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'package:ui_core/ui_core.dart';
+
 import '../surface.dart';
 import '../theme.dart';
 
@@ -28,10 +30,16 @@ class GlossChevron extends StatelessWidget {
     curve: Curves.easeOutBack,
     builder: (context, turns, _) => Transform.rotate(
       angle: turns * 6.283185307179586,
-      child: CustomPaint(
-        size: const Size(10, 6),
-        painter: _ChevronPainter(color),
-      ),
+      child: GlossTheme.of(context).glyphs.has(RawGlyph.dropdown)
+          ? IconTheme.merge(
+              data: IconThemeData(size: 12, color: color),
+              child: GlossTheme.of(context).glyphs
+                  .build(context, RawGlyph.dropdown),
+            )
+          : CustomPaint(
+              size: const Size(10, 6),
+              painter: _ChevronPainter(color),
+            ),
     ),
   );
 }

@@ -65,7 +65,7 @@ void main() {
   testWidgets("a meter's share is written as the reader writes one", (
     tester,
   ) async {
-    await _pump(tester, const GlossMeter(value: 0.6, label: 'Vorrat'));
+    await _pump(tester, const GlossMeter(value: 0.6, label: Text('Vorrat')));
     final share = _words(tester, GlossMeter).formatPercent(0.6);
     expect(share, isNot('60%'));
     expect(find.text(share), findsOneWidget);

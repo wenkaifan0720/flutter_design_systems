@@ -31,8 +31,8 @@ import 'package:gloss_ui/gloss_ui.dart';
 void main() => runApp(
   const GlossApp(
     home: GlossScreen(
-      topBar: GlossTopBar(title: 'Books', large: true),
-      body: GlossWell(children: [GlossListTile(title: 'Middlemarch')]),
+      topBar: GlossTopBar(title: Text('Books'), large: true),
+      body: GlossWell(children: [GlossListTile(title: Text('Middlemarch'))]),
     ),
   ),
 );
@@ -65,11 +65,8 @@ Gloss's own colours are the default: jade, a deep green gel on the glazed off-wh
 objects in low light by night (`GlossThemeData.light()` and `GlossThemeData.dark()`, or `GlossThemeData.jade(brightness)`),
 which `GlossApp` and `GlossHost` use when you give no theme.
 
-**Your own.** `GlossThemeData.from(gel: color, brightness: brightness)` moulds the glossy buttons (Gloss calls their
-colour the gel) in any colour, at the nearest shade a white label reads on (5.3:1 on the gel's middle), and `finish:`
-tints the porcelain and the pale secondary surfaces toward a hue at the look's own tones. Words, links, the focus and
-errors move to the nearest tone that reads on every ground they stand on (the page, a bar, a well, a porcelain tile:
-4.5:1, the focus 3:1), whatever colours you give. Hand the two to the app:
+Set the gel directly with `GlossThemeData.from(gel: …)`. The middle of a filled key uses that exact colour.
+The finish tints the porcelain and `bodyTone` shifts its lightness. Each face keeps a lit top edge and a darker foot.
 
 ```dart
 GlossApp(
@@ -79,17 +76,14 @@ GlossApp(
     brightness: Brightness.dark,
   ),
   home: const GlossScreen(
-    topBar: GlossTopBar(title: 'Books'),
-    body: GlossWell(children: [GlossListTile(title: 'Middlemarch')]),
+    topBar: GlossTopBar(title: Text('Books')),
+    body: GlossWell(children: [GlossListTile(title: Text('Middlemarch'))]),
   ),
 )
 ```
 
 Success stays green in every theme (`GlossTagTone.success`, `GlossBannerTone.success`), so it never reads as the gel;
 in jade's own a success tag takes a yellower green.
-
-**Checking it.** ui_core_test's contrast and tone checks hold a theme to the same bars in a widget test: run them over
-every page of your app in both appearances, as this package's own tests do for jade and five gels of their own.
 
 **A palette picker.** A picker is a `GlossRadioGroup<RawNamedPalette>` with
 `trailingOf: (palette) => GlossPaletteSwatch(palette)`, as the example's settings do: a `RawNamedPalette` holds an
@@ -100,27 +94,212 @@ gels as code to copy: sapphire, amethyst, amber, rose and teal.
 
 ## Make it yours
 
-- **Light and dark.** `GlossApp(brightness:)` left null follows the platform; `Brightness.light` or `Brightness.dark`
-  pins it. The app eases every change of theme or appearance.
-- **Density.** `GlossApp(density:)` sets how tight the controls stand, by day and by night, over the
-  themes' own. Left null it follows the platform (`GlossDensity.adaptivePlatformDensity`): `GlossDensity.compact`
-  on a desktop, `GlossDensity.standard` on a phone; `GlossDensity.comfortable` is one step tighter than standard and
-  compact two. The window's width changes none of this: the parts follow the width themselves.
-- **Corners.** `GlossThemeData.shapeScheme` holds five corner radii, 7, 12, 16, 18 and 24 (a checkbox, a field, a
-  panel of rows, a card, a dialog), and `GlossThemeData.shapeLimits` holds each to the range where it still looks like
-  Gloss (5 to 9, 8 to 16, 12 to 22, 14 to 24, 18 to 32). `GlossThemeData.defaultShapeScheme.corners.scaled(1.25)` in
-  `copyWith(shapeScheme:)` makes every part rounder within them. Buttons, slider thumbs, switches and chips stay
-  pill-shaped, and a change of corners eases across with the theme.
-- **One part, or one subtree.** Each part's `style:` takes a `GlossStyle` over its theme default
-  (`GlossThemeData.buttonStyle`, `GlossThemeData.listTileStyle` and the rest). `GlossTheme(data:)` themes a subtree
-  and `AnimatedGlossTheme` eases between two; `GlossTheme.of(context)` (or `context.glossTheme`) reads the theme in
-  scope, and its `textTheme.secondary` is the style for supporting words.
-- **Pages.** `GlossApp` pushes every page on a `GlossPageRoute`, so a push moves as Gloss's pages do, the iOS
-  swipe back included; under another app, give its `pageRouteBuilder` (or a `Navigator`'s pages) a `GlossPageRoute`.
-- **Parts of your own.** A `GlossSurface` draws a `GlossFace`: raised like a button, level, or sunken like a field, as
-  Gloss's own parts do. `glossLetterpress` gives text the pressed-in look of Gloss's titles, `glossWeightAxis` the
-  variable face's weight for a style that changes `fontWeight`, `paintGlossFace` paints a face on a canvas of your
-  own, `package:gloss_ui/gloss_parts.dart`'s `glossToneInk` the text colour for a status tone, and `GlossSpacing` (on a 4 px grid) and `GlossMetrics` the sizes and breakpoints.
+Jade is the default. Copy an edition from `example/lib/presets/porcelain.dart` and pass it to `GlossApp` as both a day and a night theme.
+
+| Edition | Porcelain and mould |
+| --- | --- |
+| Parlour | Plum on warm cream with a fine rim and moderately deep wells. |
+| Toybox | Raspberry candy glaze, tall keys, broad corners and heavy lettering. |
+| Instrument | Navy satin on brushed blue-grey, short controls, tight corners and tracked labels. |
+| Tidepool | Sky gel with capsule keys and a horizontal pinstripe ground. |
+| Matte | Clay gel over linen with a diffuse finish and shallow wells. |
+
+The five recipes share their rim and lettering construction. Load the example’s bundled IBM Plex Sans face before using Instrument.
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+
+enum PorcelainEdition { jade, parlour, toybox, instrument, tidepool, matte }
+
+/// Build the edition in the current brightness.
+GlossThemeData porcelainEdition(
+  PorcelainEdition edition,
+  Brightness brightness,
+) {
+  if (edition == PorcelainEdition.jade) return GlossThemeData.jade(brightness);
+  final (
+    gel,
+    finish,
+    glaze,
+    texture,
+    height,
+    corner,
+    depth,
+    stroke,
+    weight,
+    spacing,
+  ) = switch (edition) {
+    PorcelainEdition.parlour => (
+      0xff783f74,
+      0xffe1cdb8,
+      GlossGlaze.glossy,
+      GlossPageTexture.plain,
+      46.0,
+      10.0,
+      1.25,
+      1.4,
+      FontWeight.w600,
+      .15,
+    ),
+    PorcelainEdition.toybox => (
+      0xffc62b6d,
+      0xffeac6c9,
+      GlossGlaze.candy,
+      GlossPageTexture.plain,
+      54.0,
+      19.0,
+      1.45,
+      2.0,
+      FontWeight.w800,
+      .4,
+    ),
+    PorcelainEdition.instrument => (
+      0xff284c70,
+      0xff617e91,
+      GlossGlaze.satin,
+      GlossPageTexture.brushed,
+      40.0,
+      4.0,
+      .82,
+      1.5,
+      FontWeight.w600,
+      .7,
+    ),
+    PorcelainEdition.tidepool => (
+      0xff3079ab,
+      0xffbbdce5,
+      GlossGlaze.candy,
+      GlossPageTexture.pinstripes(),
+      48.0,
+      24.0,
+      1.10,
+      1.0,
+      FontWeight.w700,
+      .1,
+    ),
+    PorcelainEdition.matte => (
+      0xff965d46,
+      0xffd3c4ac,
+      GlossGlaze.matte,
+      GlossPageTexture.linen,
+      44.0,
+      7.0,
+      .55,
+      1.0,
+      FontWeight.w500,
+      .45,
+    ),
+    _ => throw StateError('Jade uses the published theme'),
+  };
+  final base = GlossThemeData.from(
+    gel: Color(gel),
+    finish: Color(finish),
+    brightness: brightness,
+    typeface: edition == PorcelainEdition.instrument
+        ? const RawTypeface(family: 'IBM Plex Sans', fallback: ['sans-serif'])
+        : null,
+  );
+  final c = base.colors;
+  final side = BorderSide(
+    width: stroke,
+    color: Color.lerp(
+      c.ink,
+      c.page,
+      brightness == Brightness.light ? .57 : .64,
+    )!,
+  );
+  final border = RoundedRectangleBorder(
+    borderRadius: BorderRadius.circular(corner),
+  );
+  final key = GlossButton.styleFrom(
+    shape: border,
+    side: side,
+    depth: depth,
+    padding: EdgeInsets.symmetric(
+      horizontal: edition == PorcelainEdition.instrument ? 13 : 20,
+    ),
+  );
+  final choice = GlossCheckbox.styleFrom(
+    fixedSize: Size.square(
+      edition == PorcelainEdition.toybox
+          ? 31
+          : edition == PorcelainEdition.instrument
+          ? 21
+          : 26,
+    ),
+    borderRadius: BorderRadius.circular(corner * .45),
+    side: side,
+  );
+  final label = base.textTheme.label.copyWith(
+    fontWeight: weight,
+    letterSpacing: spacing,
+    fontVariations: glossWeightAxis(weight),
+  );
+  return base.copyWith(
+    glaze: glaze,
+    pageTexture: texture,
+    wellDepth: depth,
+    controlHeight: height,
+    textTheme: base.textTheme.copyWith(
+      label: label,
+      title: base.textTheme.title.copyWith(
+        fontWeight: weight,
+        letterSpacing: spacing,
+        fontVariations: glossWeightAxis(weight),
+      ),
+    ),
+    shapeScheme: base.shapeScheme.copyWith(
+      corners: base.shapeScheme.corners.scaled(corner / 12),
+    ),
+    buttonStyle: key,
+    filledButtonStyle: key,
+    checkboxStyle: choice,
+    radioStyle: GlossRadio.styleFrom(
+      fixedSize: choice.fixedSize?.resolve({}),
+      side: side,
+    ),
+    textFieldStyle: GlossTextField.styleFrom(shape: border, side: side),
+    segmentedButtonStyle: GlossSegmentedButton.styleFrom(
+      shape: border,
+      side: side,
+    ),
+  );
+}
+```
+
+Each widget reads its own style first, followed by its part theme and the Gloss default. A small choice can keep a generous touch area. Text children inherit the look's type and icon children inherit the surrounding size and ink. A custom widget can carry its own semantics. Supply `semanticLabel` on a menu or choice item when its label has no words.
+
+```dart
+import 'package:gloss_ui/gloss_ui.dart';
+
+GlossThemeData workshop(Brightness brightness) => GlossThemeData.from(
+  gel: const Color(0xff284c70),
+  finish: const Color(0xff617e91),
+  brightness: brightness,
+).copyWith(
+  glaze: GlossGlaze.satin,
+  pageTexture: GlossPageTexture.brushed,
+  wellDepth: .8,
+  controlHeight: 40,
+  checkboxStyle: GlossCheckbox.styleFrom(
+    fixedSize: const Size.square(28),
+    borderRadius: BorderRadius.circular(12),
+    side: const BorderSide(width: 2, color: Color(0xff62788b)),
+  ),
+);
+
+Widget save(VoidCallback onSave) => GlossButton.filled(
+  onPressed: onSave,
+  style: GlossButton.styleFrom(
+    shape: const ContinuousRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(16)),
+    ),
+  ),
+  child: const Text('Save'),
+);
+```
+
+A `GlossFace` accepts an outlined border, a `BorderSide` and custom shadows. The glaze follows the mould; inner fills follow its inset. `GlossThemeData.glyphs` replaces built-in roles, `typeface` carries the family's cap height, and `GlossMotion.none` settles controls immediately. Use a decoration with `GlossPageTexture.decoration` to put a bundled image on the page.
 
 ## Good to know
 
@@ -187,7 +366,7 @@ gels as code to copy: sapphire, amethyst, amber, rose and teal.
   and give `semanticFormatterCallback` the same words, since a screen reader otherwise hears the slider's position in
   its range as a percentage.
 - **Motion and touch.** Dialogs, sheets, tabs and toasts respect reduced motion. Controls stand at ui_core's touch
-  floor of 40 by 40, or at an app's `RawTapTargetScope`. Charts expose their values to screen readers and scale their
+  floor of 40 by 40 for touch and 24 by 24 for a pointer. A larger app target takes precedence. Charts expose their values to screen readers and scale their
   axis labels with the text size.
 - **Languages and right to left.** Controls follow the ambient `Directionality`, the light and its shadows included.
   `GlossApp` carries ui_core's words and each language's reading direction: give it
@@ -198,7 +377,7 @@ gels as code to copy: sapphire, amethyst, amber, rose and teal.
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. gloss_ui depends on ui_core
-^1.0.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
+^2.0.0 and re-exports it, so `RawWidgetsLocalizations`, `RawNamedPalette` and the `Raw*` parts come with the one
 import; it builds on material_ui, cupertino_ui and lucide_icons_flutter.
 
 ## Licence and notices

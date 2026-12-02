@@ -21,13 +21,13 @@ Future<void> _show(WidgetTester t, double width, TextDirection dir) async {
         child: GlossTheme(
           data: testTheme('jade', Brightness.light),
           child: GlossScreen(
-            topBar: const GlossTopBar(title: 'Books'),
+            topBar: const GlossTopBar(title: Text('Books')),
             body: const SizedBox(
               key: _words,
               width: double.infinity,
               height: 40,
             ),
-            footer: GlossButton('Save', onPressed: () {}),
+            footer: GlossButton(child: const Text('Save'), onPressed: () {}),
           ),
         ),
       ),

@@ -23,7 +23,10 @@ void main() {
                 const Text('Overlays'),
                 GlossTooltip(
                   message: _tip,
-                  child: GlossButton('Save', onPressed: () {}),
+                  child: GlossButton(
+                    child: const Text('Save'),
+                    onPressed: () {},
+                  ),
                 ),
               ],
             ),

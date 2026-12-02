@@ -15,13 +15,15 @@ void main() {
           const label = 'Duplicate';
           final control = switch (kind) {
             'menu' => GlossMenuList(
-              items: [GlossMenuItem(label: label, onPressed: () {})],
+              items: [
+                GlossMenuItem(label: const Text(label), onPressed: () {}),
+              ],
               close: () {},
             ),
             'select' => GlossSelect<String>(
               value: null,
               hintText: 'Actions',
-              items: const [GlossSelectItem(value: 'copy', label: label)],
+              items: const [GlossSelectItem(value: 'copy', label: Text(label))],
               onChanged: (_) {},
             ),
             _ => GlossCombobox<String>(

@@ -65,15 +65,15 @@ class _SimmerShoppingState extends State<SimmerShopping> {
     // (in the title strip on a desk), the words in the middle of the page.
     final key = switch (state) {
       SimmerListState.failed => GlossButton.filled(
-        'Try again',
         icon: const Icon(LucideIcons.refreshCw),
         onPressed: _tryAgain,
+        child: const Text('Try again'),
       ),
       SimmerListState.loading => null,
       _ => GlossButton.filled(
-        'Plan more dinners',
         icon: const Icon(LucideIcons.calendarDays),
         onPressed: () => frame.push(const SimmerPlanner()),
+        child: const Text('Plan more dinners'),
       ),
     };
     // A state stands in the middle of the whole page, not of the list's
@@ -89,18 +89,22 @@ class _SimmerShoppingState extends State<SimmerShopping> {
           SimmerListState.failed => const GlossStateView(
             state: GlossState.error,
             icon: Icon(LucideIcons.cloudOff),
-            title: 'Your list did not load',
-            message: 'Simmer could not reach its server to fetch your list. It is kept there; try again once you are\u00A0online.',
+            title: Text('Your list did not load'),
+            message: Text(
+              'Simmer could not reach its server to fetch your list. It is kept there; try again once you are\u00A0online.',
+            ),
           ),
           SimmerListState.loading => const GlossStateView(
             state: GlossState.loading,
-            title: 'Syncing your list',
+            title: Text('Syncing your list'),
           ),
           _ => const GlossStateView(
             state: GlossState.empty,
             icon: Icon(LucideIcons.shoppingBasket),
-            title: 'The list is clear',
-            message: 'Everything for this week’s dinners is in the basket. Plan more and Simmer adds them, aisle by aisle.',
+            title: Text('The list is clear'),
+            message: Text(
+              'Everything for this week’s dinners is in the basket. Plan more and Simmer adds them, aisle by aisle.',
+            ),
           ),
         },
       ],
@@ -114,7 +118,7 @@ class _SimmerShoppingState extends State<SimmerShopping> {
       () => _items.add(SimmerItem(name, '1', 'Other', addedByHand: true)),
     );
     _adding.clear();
-    showGlossToast(context, 'Added $name');
+    showGlossToast(context, Text('Added $name'));
   }
 
   @override
@@ -205,7 +209,8 @@ class _SimmerShoppingState extends State<SimmerShopping> {
       maxWidth: wide ? 1000 : GlossMetrics.readingWidth,
       actions: [
         GlossIconButton(
-          onPressed: () => showGlossToast(context, 'List shared with Sam'),
+          onPressed: () =>
+              showGlossToast(context, const Text('List shared with Sam')),
           tooltip: 'Share list',
           icon: const Icon(LucideIcons.share2),
         ),
@@ -245,16 +250,14 @@ class _ItemRow extends StatelessWidget {
       onChanged: onChanged,
       title: item.name,
       trailingText: item.amount,
+      titleStyle: item.bought
+          ? TextStyle(
+              decoration: TextDecoration.lineThrough,
+              decorationColor: c.inkSecondary,
+            )
+          : null,
       style: GlossStyle(
         foreground: WidgetStatePropertyAll(item.bought ? c.inkSecondary : null),
-        textStyle: WidgetStatePropertyAll(
-          item.bought
-              ? TextStyle(
-                  decoration: TextDecoration.lineThrough,
-                  decorationColor: c.inkSecondary,
-                )
-              : null,
-        ),
       ),
     );
   }

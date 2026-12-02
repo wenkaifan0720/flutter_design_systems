@@ -11,6 +11,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'finish.dart';
+export 'finish.dart';
 import 'fonts.dart';
 import 'parts/platform_words.dart';
 import 'page_transitions.dart';
@@ -31,6 +33,54 @@ export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 /// ```
 typedef GlossStyle = RawStyle;
 
+/// Creates the normal, disabled and interactive styles for a moulded part.
+GlossStyle glossStyleFrom({
+  Color? fill,
+  Color? foreground,
+  Color? iconColor,
+  Color? edge,
+  BorderSide? side,
+  OutlinedBorder? shape,
+  BorderRadiusGeometry? borderRadius,
+  RawCorners? corners,
+  EdgeInsetsGeometry? padding,
+  Size? fixedSize,
+  Size? minimumSize,
+  Size? maximumSize,
+  AlignmentGeometry? alignment,
+  TextStyle? textStyle,
+  double? iconSize,
+  MouseCursor? enabledMouseCursor,
+  MouseCursor? disabledMouseCursor,
+  double? depth,
+  List<BoxShadow>? shadows,
+  Size? tapTargetSize,
+  RawMotion? motion,
+}) => RawStyle.from(
+  fill: fill,
+  foreground: foreground,
+  iconColor: iconColor,
+  edge: edge,
+  side: side,
+  shape: shape,
+  borderRadius: borderRadius,
+  corners: corners,
+  padding: padding,
+  fixedSize: fixedSize,
+  minimumSize: minimumSize,
+  maximumSize: maximumSize,
+  alignment: alignment,
+  textStyle: textStyle,
+  iconSize: iconSize,
+  enabledMouseCursor: enabledMouseCursor,
+  disabledMouseCursor: disabledMouseCursor,
+  depth: depth,
+  shadows: shadows,
+  tapTargetSize: tapTargetSize,
+  motion: motion,
+  tones: const RawStateTones.tone(),
+);
+
 /// How tight Gloss's controls stand: [RawDensity.standard] (a 48 px
 /// control), [RawDensity.comfortable] (44) or [RawDensity.compact] (40).
 /// The default adapts: compact on a desktop, standard on touch. A control's
@@ -40,7 +90,7 @@ typedef GlossDensity = RawDensity;
 /// The look's constants: its sizes, its depths and its light. They are not
 /// settings: one light from the top and parts moulded at these depths are
 /// what Gloss is. Its corners are on the theme
-/// ([GlossThemeData.shapeScheme]), within Gloss's bands.
+/// ([GlossThemeData.shapeScheme]), using the app's scale.
 abstract final class GlossMetrics {
   /// A control's height at [RawDensity.standard], before density.
   static const double controlHeight = 48;
@@ -138,28 +188,85 @@ abstract final class GlossSpacing {
 /// Gloss's motion: springs, run through `RawMotionPolicy`, which honours
 /// Reduce Motion. Moulded parts settle: a key returns with a small give, a
 /// bead snaps through and settles, a panel rises and stops.
-abstract final class GlossMotion {
-  /// A key's press and return: a little give on the way back.
-  static const double pressDamping = 0.78;
+@immutable
+class GlossMotion {
+  /// Springs for the key, the bead, colour changes and panel arrivals.
+  const GlossMotion({
+    this.press = const RawMotion.spring(dampingRatio: .78, stiffness: 2200),
+    this.snap = const RawMotion.spring(dampingRatio: .72, stiffness: 700),
+    this.colour = const RawMotion.spring(dampingRatio: 1, stiffness: 2200),
+    this.panel = const RawMotion.spring(dampingRatio: .9, stiffness: 520),
+  });
 
-  /// A key's press and return: within 1% of where it goes by 140 ms.
-  static const double pressStiffness = 2200;
+  /// Published springs.
+  static const standard = GlossMotion();
 
-  /// A bead or a thumb snapping to its new place.
-  static const double snapDamping = 0.72;
+  /// Land every part immediately.
+  static const none = GlossMotion(
+    press: RawMotion.none,
+    snap: RawMotion.none,
+    colour: RawMotion.none,
+    panel: RawMotion.none,
+  );
 
-  /// A bead or a thumb snapping to its new place.
-  static const double snapStiffness = 700;
+  /// Press and return.
+  final RawMotion press;
 
-  /// A glaze, a light or a word changing colour: no overshoot, within 1% of
-  /// where it goes by 141 ms.
-  static const double colorStiffness = 2200;
+  /// Bead movement.
+  final RawMotion snap;
 
-  /// A dialog, a sheet, a menu or a toast arriving or leaving.
-  static const double panelDamping = 0.9;
+  /// A light or a word changing colour.
+  final RawMotion colour;
 
-  /// A dialog, a sheet, a menu or a toast arriving or leaving.
-  static const double panelStiffness = 520;
+  /// Panel arrival and departure.
+  final RawMotion panel;
+
+  /// Spring parameters for ui_core panels that expose a physics controller.
+  /// A timed panel settles over its requested duration; a spring retains both coefficients.
+  RawSpringMotion get panelSpring {
+    final value = panel;
+    if (value is RawSpringMotion) return value;
+    final millis = RawMotion.durationOf(value).inMicroseconds / 1000;
+    final seconds = math.max(1.0, millis) / 1000;
+    return RawSpringMotion(
+      dampingRatio: 1,
+      stiffness: math.pow(9 / seconds, 2).toDouble(),
+    );
+  }
+
+  /// Copies the selected motions.
+  GlossMotion copyWith({
+    RawMotion? press,
+    RawMotion? snap,
+    RawMotion? colour,
+    RawMotion? panel,
+  }) => GlossMotion(
+    press: press ?? this.press,
+    snap: snap ?? this.snap,
+    colour: colour ?? this.colour,
+    panel: panel ?? this.panel,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlossMotion &&
+      other.press == press &&
+      other.snap == snap &&
+      other.colour == colour &&
+      other.panel == panel;
+  @override
+  int get hashCode => Object.hash(press, snap, colour, panel);
+
+  /// Interpolate between two sets of springs.
+  static GlossMotion lerp(GlossMotion a, GlossMotion b, double t) =>
+      identical(a, b)
+      ? a
+      : GlossMotion(
+          press: RawMotion.lerp(a.press, b.press, t)!,
+          snap: RawMotion.lerp(a.snap, b.snap, t)!,
+          colour: RawMotion.lerp(a.colour, b.colour, t)!,
+          panel: RawMotion.lerp(a.panel, b.panel, t)!,
+        );
 }
 
 /// Gloss's colours, by role: the glazes its parts are moulded in, and the
@@ -632,9 +739,14 @@ class GlossTextTheme with Diagnosticable {
     GlossColors colors, {
     String? fontFamily,
     String? fontPackage,
+    RawTypeface? typeface,
   }) {
-    final family = fontFamily ?? glossFontFamily;
-    final package = fontFamily == null ? glossFontPackage : fontPackage;
+    final family = typeface?.family ?? fontFamily ?? glossFontFamily;
+    final package = typeface?.family != null
+        ? typeface!.package
+        : fontFamily == null
+        ? glossFontPackage
+        : fontPackage;
     TextStyle face(
       double size,
       double height,
@@ -644,6 +756,9 @@ class GlossTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: family,
+      fontFamilyFallback: typeface?.fallback.isEmpty == false
+          ? typeface!.fallback
+          : null,
       package: package,
       fontSize: size,
       height: height / size,
@@ -767,6 +882,19 @@ class GlossThemeData with Diagnosticable {
     GlossTextTheme? textTheme,
     GlossDensity? density,
     RawShapeScheme? shapeScheme,
+    this.glaze = GlossGlaze.glossy,
+    this.wellDepth = 1,
+    this.pageTexture = GlossPageTexture.plain,
+    this.motion = GlossMotion.standard,
+    this.glyphs = RawGlyphs.empty,
+    this.tapTargets = RawTapTargets.fallback,
+    this.typeface = const RawTypeface(
+      family: glossFontFamily,
+      package: glossFontPackage,
+      capHeight: glossCapHeightFactor,
+    ),
+    Iterable<RawThemeExtension<dynamic>> extensions = const [],
+    this._controlHeight,
     this.buttonStyle,
     this.filledButtonStyle,
     this.textButtonStyle,
@@ -775,6 +903,24 @@ class GlossThemeData with Diagnosticable {
     this.selectStyle,
     this.checkboxStyle,
     this.radioStyle,
+    this.sliderThumbStyle,
+    this.sliderTrackStyle,
+    this.progressBarStyle,
+    this.radioGroupStyle,
+    this.lineChartStyle,
+    this.barChartStyle,
+    this.rangeSliderStyle,
+    this.menuRowStyle,
+    this.menuListStyle,
+    this.hoverCardStyle,
+    this.paletteSwatchStyle,
+    this.navigationBarStyle,
+    this.navigationRailStyle,
+    this.sidebarStyle,
+    this.textAreaStyle,
+    this.passwordFieldStyle,
+    this.inputGroupStyle,
+    this.textFormFieldStyle,
     this.switchStyle,
     this.segmentedButtonStyle,
     this.sliderStyle,
@@ -818,12 +964,46 @@ class GlossThemeData with Diagnosticable {
     this.scrollAreaStyle,
     this.splitViewStyle,
     this.treeStyle,
-  }) : textTheme = textTheme ?? GlossTextTheme.from(colors),
+    this.topBarStyle,
+    this.sliverTopBarStyle,
+    this.wellStyle,
+    this.sectionHeaderStyle,
+    this.timelineStyle,
+    this.skeletonStyle,
+    this.ratingStyle,
+    this.fileDropStyle,
+    this.datePickerStyle,
+    this.dateRangePickerStyle,
+    this.timePickerStyle,
+    this.wheelPickerStyle,
+    this.colorPickerStyle,
+    this.dividerStyle,
+    this.descriptionListStyle,
+    this.avatarGroupStyle,
+    this.carouselStyle,
+    this.swipeRowStyle,
+    this.stateViewStyle,
+    this.spinnerStyle,
+    this.reorderableListStyle,
+    this.pullToRefreshStyle,
+    this.appShellStyle,
+    this.screenStyle,
+    this.formFieldStyle,
+    this.pieChartStyle,
+    this.sparklineStyle,
+    this.mediaStyle,
+    this.disclosureGroupStyle,
+    this.brandStyle,
+    this.actKeyStyle,
+    this.menuPanelStyle,
+    this.fieldLabelStyle,
+    this.fieldMessageStyle,
+    this.barStyle,
+    this.engravedLineStyle,
+  }) : textTheme = textTheme ?? GlossTextTheme.from(colors, typeface: typeface),
+       extensions = RawThemeExtensions(extensions),
        density = density ?? GlossDensity.adaptivePlatformDensity,
-       shapeScheme = shapeLimits.clamp(
-         shapeScheme ?? defaultShapeScheme,
-         look: 'Gloss',
-       );
+       shapeScheme = shapeScheme ?? defaultShapeScheme;
 
   /// Gloss's own, jade, by day.
   factory GlossThemeData.light({GlossDensity? density}) =>
@@ -839,14 +1019,8 @@ class GlossThemeData with Diagnosticable {
       ? GlossThemeData.dark(density: density)
       : GlossThemeData.light(density: density);
 
-  /// A brand's Gloss: the gel moulded in [gel] (its middle, where white
-  /// words sit, the gel's nearest tone they read on at 4.5:1, by day and by
-  /// night), and the porcelain and pearl in [finish]'s hue at the look's own
-  /// tones when given. The words, links, focus and errors read on every ground
-  /// they stand on: the page, a bar, a well (its floor and the rim's shadow at
-  /// its top) and a porcelain tile at 4.5:1 (focus 3:1), and a pearl part's
-  /// crown and foot at 3:1 at least (the ink's at 4.5:1). Corners, the light
-  /// and the depths stay the look's.
+  /// Moulds the gel in the colour given and tints the porcelain with [finish].
+  /// [bodyTone] shifts the porcelain's lightness in HCT tone units.
   ///
   /// ```dart
   /// final plum = GlossThemeData.from(gel: const Color(0xFF7A3E8E));
@@ -854,21 +1028,31 @@ class GlossThemeData with Diagnosticable {
   factory GlossThemeData.from({
     required Color gel,
     Color? finish,
+    double bodyTone = 0,
+    RawTypeface? typeface,
     Brightness brightness = Brightness.light,
     GlossDensity? density,
   }) => GlossThemeData(
-    colors: _moulded(gel: gel, finish: finish, brightness: brightness),
+    colors: _moulded(
+      gel: gel,
+      finish: finish,
+      brightness: brightness,
+      bodyTone: bodyTone,
+    ),
+    typeface:
+        typeface ??
+        const RawTypeface(
+          family: glossFontFamily,
+          package: glossFontPackage,
+          capHeight: glossCapHeightFactor,
+        ),
     density: density,
   );
-
-  /// How well a gel's words read on its middle: as on jade's own by night
-  /// (5.6:1 by day), so they hold where the glaze lightens toward the gel's
-  /// crown and foot.
-  static const double _gelWords = 5.3;
 
   static GlossColors _moulded({
     required Color gel,
     required Color? finish,
+    required double bodyTone,
     required Brightness brightness,
   }) {
     final base = brightness == Brightness.dark
@@ -877,9 +1061,14 @@ class GlossThemeData with Diagnosticable {
     // The finish's hue at each glaze's own tone: a dark finish by day still
     // gives a light porcelain, a light one by night a dark one.
     final neutral = finish == null ? null : RawNeutralTones.of(finish);
-    Color tint(Color c) => neutral == null
-        ? c
-        : neutral.tone(RawHct.fromColor(c).tone).withValues(alpha: c.a);
+    Color tint(Color c) {
+      if (neutral == null && bodyTone == 0) return c;
+      final original = RawHct.fromColor(c);
+      final tone = (original.tone + bodyTone).clamp(0.0, 100.0);
+      return (neutral?.tone(tone) ?? original.withTone(tone).toColor())
+          .withValues(alpha: c.a);
+    }
+
     final colors = base.copyWith(
       page: tint(base.page),
       barTop: tint(base.barTop),
@@ -888,67 +1077,23 @@ class GlossThemeData with Diagnosticable {
       pearlTop: tint(base.pearlTop),
       pearlBottom: tint(base.pearlBottom),
     );
-    // The gel carries white words by day and by night: it glows.
-    final accent = RawPalette.accentFill(gel, brightness: Brightness.light);
-    final fill = RawPalette.readableTone(
-      accent.fill,
-      on: [accent.ink],
-      ratio: _gelWords,
-    );
-    final middle = RawHct.fromColor(fill);
-    Color shade(double by) =>
-        middle.withTone((middle.tone + by).clamp(0, 100)).toColor();
-    return _guarded(
-      colors.copyWith(
-        jadeTop: shade(12),
-        jade: fill,
-        jadeBottom: shade(-9),
-        jadeEdge: shade(-15),
-        jadeGlow: RawHct.fromColor(gel)
-            .withTone(80)
-            .toColor()
-            .withValues(alpha: 0.5),
-        onJade: accent.ink,
-        jadeInk: gel,
-        focus: gel,
+    final middle = RawHct.fromColor(gel);
+    Color shade(double delta) =>
+        middle.withTone((middle.tone + delta).clamp(0, 100)).toColor();
+    return colors.copyWith(
+      jadeTop: shade(12),
+      jade: gel,
+      jadeBottom: shade(-9),
+      jadeEdge: shade(-15),
+      jadeGlow: middle.withTone(80).toColor().withValues(alpha: .5),
+      onJade: RawPalette.mostReadable(
+        [const Color(0xffffffff), colors.ink],
+        on: [gel],
       ),
-    );
-  }
-
-  /// [c] with its words, links, focus and errors each at its nearest tone
-  /// that reads on every ground it stands on.
-  static GlossColors _guarded(GlossColors c) {
-    // The level grounds as GlossFace paints them: the page, a bar, a well's
-    // floor and the rim's shadow at its top, a porcelain tile's crown and face.
-    final level = [
-      c.page,
-      c.barTop,
-      c.barMiddle,
-      c.barBottom,
-      c.well,
-      Color.lerp(c.well, c.shadow, 0.035)!,
-      if (c.brightness == Brightness.light) ...const [
-        Color(0xFFFFFFFF),
-        Color(0xFFF8F9FA),
-      ] else ...const [Color(0xFF30363C), Color(0xFF2A2F35)],
-    ];
-    final pearl = [c.pearlTop, c.pearlBottom];
-    // Words where they stand, then glyph-strength on a pearl part's crown.
-    Color words(Color color) => RawPalette.readableTone(
-      RawPalette.readableTone(color, on: level),
-      on: pearl,
-      ratio: 3,
-    );
-    return c.copyWith(
-      ink: RawPalette.readableTone(c.ink, on: [...level, ...pearl]),
-      inkSecondary: words(c.inkSecondary),
-      jadeInk: words(c.jadeInk),
-      danger: RawPalette.readableTone(c.danger, on: level),
-      focus: RawPalette.readableTone(
-        c.focus,
-        on: [...level, ...pearl],
-        ratio: 3,
-      ),
+      jadeInk: middle
+          .withTone(brightness == Brightness.light ? 37 : 85)
+          .toColor(),
+      focus: gel,
     );
   }
 
@@ -961,18 +1106,8 @@ class GlossThemeData with Diagnosticable {
   /// How tight the controls stand.
   final GlossDensity density;
 
-  /// The corners an app can change, held to [shapeLimits]. Each part takes
-  /// the step that fits its size: a checkbox's socket, a key cap and a
-  /// link's focus [RawCorner.extraSmall]; a field, a select, a segmented
-  /// trough and a sidebar's chosen plate [RawCorner.small]; a well of rows, a
-  /// floating list and a chart's tray [RawCorner.medium]; a card and a
-  /// picture's frame [RawCorner.large]; a dialog, a sheet's top and the
-  /// calendar's panel [RawCorner.extraLarge]. What stands inside a part (a
-  /// row's plate in its well) keeps its corner in proportion. Keys, beads,
-  /// switches, chips and the toast stay pills and circles: a moulded key is
-  /// round-ended. Gloss's edges are light (a rim of highlight and an inner
-  /// shade) and its three depths are its light, so it opens no stroke and no
-  /// depth.
+  /// The corners an app can change. Each part takes
+  /// the step that fits its size. A part style can set its own outline and rim.
   ///
   /// ```dart
   /// GlossThemeData.jade(Brightness.light).copyWith(shapeScheme: GlossThemeData.defaultShapeScheme.copyWith(corners: GlossThemeData.defaultShapeScheme.corners.scaled(1.25)))
@@ -990,30 +1125,42 @@ class GlossThemeData with Diagnosticable {
     ),
   );
 
-  /// The bands Gloss holds a [shapeScheme] to, so that every end still reads
-  /// as moulded porcelain: round corners alone (the glaze's highlight and the
-  /// rim run concentric with a round fillet; a bevel, a notch or a stair
-  /// would cut the glaze, and a continuous corner moves its highlight off
-  /// the rim), each step within about a third of its own (a socket from 5,
-  /// still a square socket, to 9, short of a radio's round one; a field up to
-  /// 16, short of the search field's pill), no stroke and no depth.
-  ///
-  /// A part's corners each take their own step (cornerFreedom perCorner): a
-  /// style's `corners` can round a card's top corners a step more than its
-  /// foot's, since a glaze runs concentric with any round fillet and
-  /// a square corner is one Gloss already draws (a grouped well's inner
-  /// rows, a split key's join). Every step is open, a square corner and a
-  /// pill's end among them. A bead stays round (a radio's, a switch's and a
-  /// slider's, a page's dot, a step's): Gloss's bead is a sphere of glass,
-  /// and Material's Radio and Switch take no shape either.
-  static const RawShapeLimits shapeLimits = RawShapeLimits(
+  /// The published round mould's usual sizes, for design reference.
+  static const shapeRanges = RawShapeRanges(
     extraSmall: RawBand(5, 9),
     small: RawBand(8, 16),
     medium: RawBand(12, 22),
     large: RawBand(14, 24),
     extraLarge: RawBand(18, 32),
-    cornerFreedom: RawCornerFreedom.perCorner,
   );
+
+  /// The material highlight on moulded faces.
+  final GlossGlaze glaze;
+
+  /// Depth of recessed faces relative to the published wells.
+  final double wellDepth;
+
+  /// The texture over the porcelain ground.
+  final GlossPageTexture pageTexture;
+
+  /// How keys, beads and panels move.
+  final GlossMotion motion;
+
+  /// App glyphs by role, over the moulded defaults.
+  final RawGlyphs glyphs;
+
+  /// Minimum interaction areas.
+  final RawTapTargets tapTargets;
+
+  /// The family and its cap-height metrics.
+  final RawTypeface typeface;
+
+  /// App tokens installed in this theme.
+  final RawThemeExtensions extensions;
+
+  /// The app token of type [T].
+  T? extension<T>() => extensions.get<T>();
+  final double? _controlHeight;
 
   /// The pearl key's part theme ([GlossButton]).
   final GlossStyle? buttonStyle;
@@ -1038,6 +1185,60 @@ class GlossThemeData with Diagnosticable {
 
   /// The radio's part theme (`GlossRadio`).
   final GlossStyle? radioStyle;
+
+  /// The thumb of a value or range slider.
+  final GlossStyle? sliderThumbStyle;
+
+  /// The track of a value or range slider.
+  final GlossStyle? sliderTrackStyle;
+
+  /// Style for the progress bar.
+  final GlossStyle? progressBarStyle;
+
+  /// Style for the radio group.
+  final GlossStyle? radioGroupStyle;
+
+  /// Style for the line chart.
+  final GlossStyle? lineChartStyle;
+
+  /// Style for the bar chart.
+  final GlossStyle? barChartStyle;
+
+  /// Style for the range slider.
+  final GlossStyle? rangeSliderStyle;
+
+  /// Style for the menu row.
+  final GlossStyle? menuRowStyle;
+
+  /// Style for the menu list.
+  final GlossStyle? menuListStyle;
+
+  /// Style for the hover card.
+  final GlossStyle? hoverCardStyle;
+
+  /// Style for the palette swatch.
+  final GlossStyle? paletteSwatchStyle;
+
+  /// Style for the navigation bar.
+  final GlossStyle? navigationBarStyle;
+
+  /// Style for the navigation rail.
+  final GlossStyle? navigationRailStyle;
+
+  /// Style for the sidebar.
+  final GlossStyle? sidebarStyle;
+
+  /// Style for the text area.
+  final GlossStyle? textAreaStyle;
+
+  /// Style for the password field.
+  final GlossStyle? passwordFieldStyle;
+
+  /// Style for the input group.
+  final GlossStyle? inputGroupStyle;
+
+  /// Style for the text form field.
+  final GlossStyle? textFormFieldStyle;
 
   /// The switch's part theme (`GlossSwitch`).
   final GlossStyle? switchStyle;
@@ -1171,11 +1372,120 @@ class GlossThemeData with Diagnosticable {
   /// The tree: fill glazes a chosen row; foreground its words.
   final GlossStyle? treeStyle;
 
+  /// Style for [GlossTopBar].
+  final GlossStyle? topBarStyle;
+
+  /// Style for [GlossSliverTopBar].
+  final GlossStyle? sliverTopBarStyle;
+
+  /// Style for [GlossWell].
+  final GlossStyle? wellStyle;
+
+  /// Style for [GlossSectionHeader].
+  final GlossStyle? sectionHeaderStyle;
+
+  /// Style for [GlossTimeline].
+  final GlossStyle? timelineStyle;
+
+  /// Style for [GlossSkeleton].
+  final GlossStyle? skeletonStyle;
+
+  /// Style for [GlossRating].
+  final GlossStyle? ratingStyle;
+
+  /// Style for [GlossFileDrop].
+  final GlossStyle? fileDropStyle;
+
+  /// Style for [GlossDatePicker].
+  final GlossStyle? datePickerStyle;
+
+  /// Style for [GlossDateRangePicker].
+  final GlossStyle? dateRangePickerStyle;
+
+  /// Style for [GlossTimePicker].
+  final GlossStyle? timePickerStyle;
+
+  /// Style for [GlossWheelPicker].
+  final GlossStyle? wheelPickerStyle;
+
+  /// Style for [GlossColorPicker].
+  final GlossStyle? colorPickerStyle;
+
+  /// Style for [GlossDivider].
+  final GlossStyle? dividerStyle;
+
+  /// Style for [GlossDescriptionList].
+  final GlossStyle? descriptionListStyle;
+
+  /// Style for [GlossAvatarGroup].
+  final GlossStyle? avatarGroupStyle;
+
+  /// Style for [GlossCarousel].
+  final GlossStyle? carouselStyle;
+
+  /// Style for [GlossSwipeRow].
+  final GlossStyle? swipeRowStyle;
+
+  /// Style for [GlossStateView].
+  final GlossStyle? stateViewStyle;
+
+  /// Style for [GlossSpinner].
+  final GlossStyle? spinnerStyle;
+
+  /// Style for [GlossReorderableList].
+  final GlossStyle? reorderableListStyle;
+
+  /// Style for [GlossPullToRefresh].
+  final GlossStyle? pullToRefreshStyle;
+
+  /// Style for [GlossAppShell].
+  final GlossStyle? appShellStyle;
+
+  /// Style for [GlossScreen].
+  final GlossStyle? screenStyle;
+
+  /// Style for [GlossFormField].
+  final GlossStyle? formFieldStyle;
+
+  /// Style for [GlossPieChart].
+  final GlossStyle? pieChartStyle;
+
+  /// Style for [GlossSparkline].
+  final GlossStyle? sparklineStyle;
+
+  /// Style for [GlossMedia].
+  final GlossStyle? mediaStyle;
+
+  /// Style for [GlossDisclosureGroup].
+  final GlossStyle? disclosureGroupStyle;
+
+  /// Style for [GlossBrand].
+  final GlossStyle? brandStyle;
+
+  /// Style for [GlossActKey].
+  final GlossStyle? actKeyStyle;
+
+  /// Style for [GlossMenuPanel].
+  final GlossStyle? menuPanelStyle;
+
+  /// Style for [GlossFieldLabel].
+  final GlossStyle? fieldLabelStyle;
+
+  /// Style for [GlossFieldMessage].
+  final GlossStyle? fieldMessageStyle;
+
+  /// Style for [GlossBar].
+  final GlossStyle? barStyle;
+
+  /// Style for [GlossEngravedLine].
+  final GlossStyle? engravedLineStyle;
+
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
   /// A control's height at this [density].
-  double get controlHeight => density.height(GlossMetrics.controlHeight);
+  double get controlHeight =>
+      _controlHeight ?? density.height(GlossMetrics.controlHeight);
 
   /// A list row's least height at this [density].
   double get rowHeight => density.height(GlossMetrics.rowHeight);
@@ -1187,6 +1497,15 @@ class GlossThemeData with Diagnosticable {
     GlossTextTheme? textTheme,
     GlossDensity? density,
     RawShapeScheme? shapeScheme,
+    GlossGlaze? glaze,
+    double? wellDepth,
+    GlossPageTexture? pageTexture,
+    GlossMotion? motion,
+    RawGlyphs? glyphs,
+    RawTapTargets? tapTargets,
+    RawTypeface? typeface,
+    Iterable<RawThemeExtension<dynamic>>? extensions,
+    double? controlHeight,
     GlossStyle? buttonStyle,
     GlossStyle? filledButtonStyle,
     GlossStyle? textButtonStyle,
@@ -1195,6 +1514,24 @@ class GlossThemeData with Diagnosticable {
     GlossStyle? selectStyle,
     GlossStyle? checkboxStyle,
     GlossStyle? radioStyle,
+    GlossStyle? sliderThumbStyle,
+    GlossStyle? sliderTrackStyle,
+    GlossStyle? progressBarStyle,
+    GlossStyle? radioGroupStyle,
+    GlossStyle? lineChartStyle,
+    GlossStyle? barChartStyle,
+    GlossStyle? rangeSliderStyle,
+    GlossStyle? menuRowStyle,
+    GlossStyle? menuListStyle,
+    GlossStyle? hoverCardStyle,
+    GlossStyle? paletteSwatchStyle,
+    GlossStyle? navigationBarStyle,
+    GlossStyle? navigationRailStyle,
+    GlossStyle? sidebarStyle,
+    GlossStyle? textAreaStyle,
+    GlossStyle? passwordFieldStyle,
+    GlossStyle? inputGroupStyle,
+    GlossStyle? textFormFieldStyle,
     GlossStyle? switchStyle,
     GlossStyle? segmentedButtonStyle,
     GlossStyle? sliderStyle,
@@ -1238,13 +1575,63 @@ class GlossThemeData with Diagnosticable {
     GlossStyle? scrollAreaStyle,
     GlossStyle? splitViewStyle,
     GlossStyle? treeStyle,
+    GlossStyle? topBarStyle,
+    GlossStyle? sliverTopBarStyle,
+    GlossStyle? wellStyle,
+    GlossStyle? sectionHeaderStyle,
+    GlossStyle? timelineStyle,
+    GlossStyle? skeletonStyle,
+    GlossStyle? ratingStyle,
+    GlossStyle? fileDropStyle,
+    GlossStyle? datePickerStyle,
+    GlossStyle? dateRangePickerStyle,
+    GlossStyle? timePickerStyle,
+    GlossStyle? wheelPickerStyle,
+    GlossStyle? colorPickerStyle,
+    GlossStyle? dividerStyle,
+    GlossStyle? descriptionListStyle,
+    GlossStyle? avatarGroupStyle,
+    GlossStyle? carouselStyle,
+    GlossStyle? swipeRowStyle,
+    GlossStyle? stateViewStyle,
+    GlossStyle? spinnerStyle,
+    GlossStyle? reorderableListStyle,
+    GlossStyle? pullToRefreshStyle,
+    GlossStyle? appShellStyle,
+    GlossStyle? screenStyle,
+    GlossStyle? formFieldStyle,
+    GlossStyle? pieChartStyle,
+    GlossStyle? sparklineStyle,
+    GlossStyle? mediaStyle,
+    GlossStyle? disclosureGroupStyle,
+    GlossStyle? brandStyle,
+    GlossStyle? actKeyStyle,
+    GlossStyle? menuPanelStyle,
+    GlossStyle? fieldLabelStyle,
+    GlossStyle? fieldMessageStyle,
+    GlossStyle? barStyle,
+    GlossStyle? engravedLineStyle,
   }) => GlossThemeData(
     colors: colors ?? this.colors,
     textTheme:
         textTheme ??
-        (colors == null ? this.textTheme : GlossTextTheme.from(colors)),
+        (colors == null && typeface == null
+            ? this.textTheme
+            : GlossTextTheme.from(
+                colors ?? this.colors,
+                typeface: typeface ?? this.typeface,
+              )),
     density: density ?? this.density,
     shapeScheme: shapeScheme ?? this.shapeScheme,
+    glaze: glaze ?? this.glaze,
+    wellDepth: wellDepth ?? this.wellDepth,
+    pageTexture: pageTexture ?? this.pageTexture,
+    motion: motion ?? this.motion,
+    glyphs: glyphs ?? this.glyphs,
+    tapTargets: tapTargets ?? this.tapTargets,
+    typeface: typeface ?? this.typeface,
+    extensions: extensions ?? this.extensions.values,
+    controlHeight: controlHeight ?? _controlHeight,
     buttonStyle: buttonStyle ?? this.buttonStyle,
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     textButtonStyle: textButtonStyle ?? this.textButtonStyle,
@@ -1253,6 +1640,24 @@ class GlossThemeData with Diagnosticable {
     selectStyle: selectStyle ?? this.selectStyle,
     checkboxStyle: checkboxStyle ?? this.checkboxStyle,
     radioStyle: radioStyle ?? this.radioStyle,
+    sliderThumbStyle: sliderThumbStyle ?? this.sliderThumbStyle,
+    sliderTrackStyle: sliderTrackStyle ?? this.sliderTrackStyle,
+    progressBarStyle: progressBarStyle ?? this.progressBarStyle,
+    radioGroupStyle: radioGroupStyle ?? this.radioGroupStyle,
+    lineChartStyle: lineChartStyle ?? this.lineChartStyle,
+    barChartStyle: barChartStyle ?? this.barChartStyle,
+    rangeSliderStyle: rangeSliderStyle ?? this.rangeSliderStyle,
+    menuRowStyle: menuRowStyle ?? this.menuRowStyle,
+    menuListStyle: menuListStyle ?? this.menuListStyle,
+    hoverCardStyle: hoverCardStyle ?? this.hoverCardStyle,
+    paletteSwatchStyle: paletteSwatchStyle ?? this.paletteSwatchStyle,
+    navigationBarStyle: navigationBarStyle ?? this.navigationBarStyle,
+    navigationRailStyle: navigationRailStyle ?? this.navigationRailStyle,
+    sidebarStyle: sidebarStyle ?? this.sidebarStyle,
+    textAreaStyle: textAreaStyle ?? this.textAreaStyle,
+    passwordFieldStyle: passwordFieldStyle ?? this.passwordFieldStyle,
+    inputGroupStyle: inputGroupStyle ?? this.inputGroupStyle,
+    textFormFieldStyle: textFormFieldStyle ?? this.textFormFieldStyle,
     switchStyle: switchStyle ?? this.switchStyle,
     segmentedButtonStyle: segmentedButtonStyle ?? this.segmentedButtonStyle,
     sliderStyle: sliderStyle ?? this.sliderStyle,
@@ -1296,6 +1701,42 @@ class GlossThemeData with Diagnosticable {
     scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
     splitViewStyle: splitViewStyle ?? this.splitViewStyle,
     treeStyle: treeStyle ?? this.treeStyle,
+    topBarStyle: topBarStyle ?? this.topBarStyle,
+    sliverTopBarStyle: sliverTopBarStyle ?? this.sliverTopBarStyle,
+    wellStyle: wellStyle ?? this.wellStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    ratingStyle: ratingStyle ?? this.ratingStyle,
+    fileDropStyle: fileDropStyle ?? this.fileDropStyle,
+    datePickerStyle: datePickerStyle ?? this.datePickerStyle,
+    dateRangePickerStyle: dateRangePickerStyle ?? this.dateRangePickerStyle,
+    timePickerStyle: timePickerStyle ?? this.timePickerStyle,
+    wheelPickerStyle: wheelPickerStyle ?? this.wheelPickerStyle,
+    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
+    dividerStyle: dividerStyle ?? this.dividerStyle,
+    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
+    avatarGroupStyle: avatarGroupStyle ?? this.avatarGroupStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    swipeRowStyle: swipeRowStyle ?? this.swipeRowStyle,
+    stateViewStyle: stateViewStyle ?? this.stateViewStyle,
+    spinnerStyle: spinnerStyle ?? this.spinnerStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    pullToRefreshStyle: pullToRefreshStyle ?? this.pullToRefreshStyle,
+    appShellStyle: appShellStyle ?? this.appShellStyle,
+    screenStyle: screenStyle ?? this.screenStyle,
+    formFieldStyle: formFieldStyle ?? this.formFieldStyle,
+    pieChartStyle: pieChartStyle ?? this.pieChartStyle,
+    sparklineStyle: sparklineStyle ?? this.sparklineStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    disclosureGroupStyle: disclosureGroupStyle ?? this.disclosureGroupStyle,
+    brandStyle: brandStyle ?? this.brandStyle,
+    actKeyStyle: actKeyStyle ?? this.actKeyStyle,
+    menuPanelStyle: menuPanelStyle ?? this.menuPanelStyle,
+    fieldLabelStyle: fieldLabelStyle ?? this.fieldLabelStyle,
+    fieldMessageStyle: fieldMessageStyle ?? this.fieldMessageStyle,
+    barStyle: barStyle ?? this.barStyle,
+    engravedLineStyle: engravedLineStyle ?? this.engravedLineStyle,
   );
 
   List<GlossStyle?> get _styles => [
@@ -1307,6 +1748,24 @@ class GlossThemeData with Diagnosticable {
     selectStyle,
     checkboxStyle,
     radioStyle,
+    sliderThumbStyle,
+    sliderTrackStyle,
+    progressBarStyle,
+    radioGroupStyle,
+    lineChartStyle,
+    barChartStyle,
+    rangeSliderStyle,
+    menuRowStyle,
+    menuListStyle,
+    hoverCardStyle,
+    paletteSwatchStyle,
+    navigationBarStyle,
+    navigationRailStyle,
+    sidebarStyle,
+    textAreaStyle,
+    passwordFieldStyle,
+    inputGroupStyle,
+    textFormFieldStyle,
     switchStyle,
     segmentedButtonStyle,
     sliderStyle,
@@ -1350,6 +1809,42 @@ class GlossThemeData with Diagnosticable {
     scrollAreaStyle,
     splitViewStyle,
     treeStyle,
+    topBarStyle,
+    sliverTopBarStyle,
+    wellStyle,
+    sectionHeaderStyle,
+    timelineStyle,
+    skeletonStyle,
+    ratingStyle,
+    fileDropStyle,
+    datePickerStyle,
+    dateRangePickerStyle,
+    timePickerStyle,
+    wheelPickerStyle,
+    colorPickerStyle,
+    dividerStyle,
+    descriptionListStyle,
+    avatarGroupStyle,
+    carouselStyle,
+    swipeRowStyle,
+    stateViewStyle,
+    spinnerStyle,
+    reorderableListStyle,
+    pullToRefreshStyle,
+    appShellStyle,
+    screenStyle,
+    formFieldStyle,
+    pieChartStyle,
+    sparklineStyle,
+    mediaStyle,
+    disclosureGroupStyle,
+    brandStyle,
+    actKeyStyle,
+    menuPanelStyle,
+    fieldLabelStyle,
+    fieldMessageStyle,
+    barStyle,
+    engravedLineStyle,
   ];
 
   static const List<String> _styleNames = [
@@ -1361,6 +1856,24 @@ class GlossThemeData with Diagnosticable {
     'selectStyle',
     'checkboxStyle',
     'radioStyle',
+    'sliderThumbStyle',
+    'sliderTrackStyle',
+    'progressBarStyle',
+    'radioGroupStyle',
+    'lineChartStyle',
+    'barChartStyle',
+    'rangeSliderStyle',
+    'menuRowStyle',
+    'menuListStyle',
+    'hoverCardStyle',
+    'paletteSwatchStyle',
+    'navigationBarStyle',
+    'navigationRailStyle',
+    'sidebarStyle',
+    'textAreaStyle',
+    'passwordFieldStyle',
+    'inputGroupStyle',
+    'textFormFieldStyle',
     'switchStyle',
     'segmentedButtonStyle',
     'sliderStyle',
@@ -1404,68 +1917,284 @@ class GlossThemeData with Diagnosticable {
     'scrollAreaStyle',
     'splitViewStyle',
     'treeStyle',
+    'topBarStyle',
+    'sliverTopBarStyle',
+    'wellStyle',
+    'sectionHeaderStyle',
+    'timelineStyle',
+    'skeletonStyle',
+    'ratingStyle',
+    'fileDropStyle',
+    'datePickerStyle',
+    'dateRangePickerStyle',
+    'timePickerStyle',
+    'wheelPickerStyle',
+    'colorPickerStyle',
+    'dividerStyle',
+    'descriptionListStyle',
+    'avatarGroupStyle',
+    'carouselStyle',
+    'swipeRowStyle',
+    'stateViewStyle',
+    'spinnerStyle',
+    'reorderableListStyle',
+    'pullToRefreshStyle',
+    'appShellStyle',
+    'screenStyle',
+    'formFieldStyle',
+    'pieChartStyle',
+    'sparklineStyle',
+    'mediaStyle',
+    'disclosureGroupStyle',
+    'brandStyle',
+    'actKeyStyle',
+    'menuPanelStyle',
+    'fieldLabelStyle',
+    'fieldMessageStyle',
+    'barStyle',
+    'engravedLineStyle',
   ];
 
   /// Between [a] and [b] at [t]. Part themes switch half way.
   static GlossThemeData lerp(GlossThemeData a, GlossThemeData b, double t) {
     if (identical(a, b)) return a;
-    final s = t < 0.5 ? a : b;
     return GlossThemeData(
       colors: GlossColors.lerp(a.colors, b.colors, t),
       textTheme: GlossTextTheme.lerp(a.textTheme, b.textTheme, t),
       density: GlossDensity.lerp(a.density, b.density, t),
       shapeScheme: RawShapeScheme.lerp(a.shapeScheme, b.shapeScheme, t),
-      buttonStyle: s.buttonStyle,
-      filledButtonStyle: s.filledButtonStyle,
-      textButtonStyle: s.textButtonStyle,
-      iconButtonStyle: s.iconButtonStyle,
-      textFieldStyle: s.textFieldStyle,
-      selectStyle: s.selectStyle,
-      checkboxStyle: s.checkboxStyle,
-      radioStyle: s.radioStyle,
-      switchStyle: s.switchStyle,
-      segmentedButtonStyle: s.segmentedButtonStyle,
-      sliderStyle: s.sliderStyle,
-      stepperStyle: s.stepperStyle,
-      chipStyle: s.chipStyle,
-      listTileStyle: s.listTileStyle,
-      cardStyle: s.cardStyle,
-      tabBarStyle: s.tabBarStyle,
-      navigationStyle: s.navigationStyle,
-      dialogStyle: s.dialogStyle,
-      toastStyle: s.toastStyle,
-      buttonGroupStyle: s.buttonGroupStyle,
-      toggleGroupStyle: s.toggleGroupStyle,
-      splitButtonStyle: s.splitButtonStyle,
-      linkStyle: s.linkStyle,
-      kbdStyle: s.kbdStyle,
-      searchFieldStyle: s.searchFieldStyle,
-      otpFieldStyle: s.otpFieldStyle,
-      comboboxStyle: s.comboboxStyle,
-      tagInputStyle: s.tagInputStyle,
-      menuStyle: s.menuStyle,
-      popoverStyle: s.popoverStyle,
-      tooltipStyle: s.tooltipStyle,
-      breadcrumbStyle: s.breadcrumbStyle,
-      paginationStyle: s.paginationStyle,
-      stepProgressStyle: s.stepProgressStyle,
-      pageDotsStyle: s.pageDotsStyle,
-      menuBarStyle: s.menuBarStyle,
-      commandPaletteStyle: s.commandPaletteStyle,
-      disclosureStyle: s.disclosureStyle,
-      tableStyle: s.tableStyle,
-      avatarStyle: s.avatarStyle,
-      badgeStyle: s.badgeStyle,
-      tagStyle: s.tagStyle,
-      meterStyle: s.meterStyle,
-      bannerStyle: s.bannerStyle,
-      progressStyle: s.progressStyle,
-      chartStyle: s.chartStyle,
-      calendarStyle: s.calendarStyle,
-      dataTableStyle: s.dataTableStyle,
-      scrollAreaStyle: s.scrollAreaStyle,
-      splitViewStyle: s.splitViewStyle,
-      treeStyle: s.treeStyle,
+      glaze: GlossGlaze.lerp(a.glaze, b.glaze, t),
+      wellDepth: a.wellDepth + (b.wellDepth - a.wellDepth) * t,
+      pageTexture: t < .5 ? a.pageTexture : b.pageTexture,
+      motion: GlossMotion.lerp(a.motion, b.motion, t),
+      glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
+      tapTargets: RawTapTargets.lerp(a.tapTargets, b.tapTargets, t),
+      typeface: RawTypeface.lerp(a.typeface, b.typeface, t),
+      extensions: RawThemeExtensions.lerp(a.extensions, b.extensions, t).values,
+      controlHeight: a._controlHeight == b._controlHeight
+          ? a._controlHeight
+          : a.controlHeight + (b.controlHeight - a.controlHeight) * t,
+      buttonStyle: RawStyle.lerp(a.buttonStyle, b.buttonStyle, t),
+      filledButtonStyle: RawStyle.lerp(
+        a.filledButtonStyle,
+        b.filledButtonStyle,
+        t,
+      ),
+      textButtonStyle: RawStyle.lerp(a.textButtonStyle, b.textButtonStyle, t),
+      iconButtonStyle: RawStyle.lerp(a.iconButtonStyle, b.iconButtonStyle, t),
+      textFieldStyle: RawStyle.lerp(a.textFieldStyle, b.textFieldStyle, t),
+      selectStyle: RawStyle.lerp(a.selectStyle, b.selectStyle, t),
+      checkboxStyle: RawStyle.lerp(a.checkboxStyle, b.checkboxStyle, t),
+      radioStyle: RawStyle.lerp(a.radioStyle, b.radioStyle, t),
+      sliderThumbStyle: RawStyle.lerp(
+        a.sliderThumbStyle,
+        b.sliderThumbStyle,
+        t,
+      ),
+      sliderTrackStyle: RawStyle.lerp(
+        a.sliderTrackStyle,
+        b.sliderTrackStyle,
+        t,
+      ),
+      progressBarStyle: RawStyle.lerp(
+        a.progressBarStyle,
+        b.progressBarStyle,
+        t,
+      ),
+      radioGroupStyle: RawStyle.lerp(a.radioGroupStyle, b.radioGroupStyle, t),
+      lineChartStyle: RawStyle.lerp(a.lineChartStyle, b.lineChartStyle, t),
+      barChartStyle: RawStyle.lerp(a.barChartStyle, b.barChartStyle, t),
+      rangeSliderStyle: RawStyle.lerp(
+        a.rangeSliderStyle,
+        b.rangeSliderStyle,
+        t,
+      ),
+      menuRowStyle: RawStyle.lerp(a.menuRowStyle, b.menuRowStyle, t),
+      menuListStyle: RawStyle.lerp(a.menuListStyle, b.menuListStyle, t),
+      hoverCardStyle: RawStyle.lerp(a.hoverCardStyle, b.hoverCardStyle, t),
+      paletteSwatchStyle: RawStyle.lerp(
+        a.paletteSwatchStyle,
+        b.paletteSwatchStyle,
+        t,
+      ),
+      navigationBarStyle: RawStyle.lerp(
+        a.navigationBarStyle,
+        b.navigationBarStyle,
+        t,
+      ),
+      navigationRailStyle: RawStyle.lerp(
+        a.navigationRailStyle,
+        b.navigationRailStyle,
+        t,
+      ),
+      sidebarStyle: RawStyle.lerp(a.sidebarStyle, b.sidebarStyle, t),
+      textAreaStyle: RawStyle.lerp(a.textAreaStyle, b.textAreaStyle, t),
+      passwordFieldStyle: RawStyle.lerp(
+        a.passwordFieldStyle,
+        b.passwordFieldStyle,
+        t,
+      ),
+      inputGroupStyle: RawStyle.lerp(a.inputGroupStyle, b.inputGroupStyle, t),
+      textFormFieldStyle: RawStyle.lerp(
+        a.textFormFieldStyle,
+        b.textFormFieldStyle,
+        t,
+      ),
+      switchStyle: RawStyle.lerp(a.switchStyle, b.switchStyle, t),
+      segmentedButtonStyle: RawStyle.lerp(
+        a.segmentedButtonStyle,
+        b.segmentedButtonStyle,
+        t,
+      ),
+      sliderStyle: RawStyle.lerp(a.sliderStyle, b.sliderStyle, t),
+      stepperStyle: RawStyle.lerp(a.stepperStyle, b.stepperStyle, t),
+      chipStyle: RawStyle.lerp(a.chipStyle, b.chipStyle, t),
+      listTileStyle: RawStyle.lerp(a.listTileStyle, b.listTileStyle, t),
+      cardStyle: RawStyle.lerp(a.cardStyle, b.cardStyle, t),
+      tabBarStyle: RawStyle.lerp(a.tabBarStyle, b.tabBarStyle, t),
+      navigationStyle: RawStyle.lerp(a.navigationStyle, b.navigationStyle, t),
+      dialogStyle: RawStyle.lerp(a.dialogStyle, b.dialogStyle, t),
+      toastStyle: RawStyle.lerp(a.toastStyle, b.toastStyle, t),
+      buttonGroupStyle: RawStyle.lerp(
+        a.buttonGroupStyle,
+        b.buttonGroupStyle,
+        t,
+      ),
+      toggleGroupStyle: RawStyle.lerp(
+        a.toggleGroupStyle,
+        b.toggleGroupStyle,
+        t,
+      ),
+      splitButtonStyle: RawStyle.lerp(
+        a.splitButtonStyle,
+        b.splitButtonStyle,
+        t,
+      ),
+      linkStyle: RawStyle.lerp(a.linkStyle, b.linkStyle, t),
+      kbdStyle: RawStyle.lerp(a.kbdStyle, b.kbdStyle, t),
+      searchFieldStyle: RawStyle.lerp(
+        a.searchFieldStyle,
+        b.searchFieldStyle,
+        t,
+      ),
+      otpFieldStyle: RawStyle.lerp(a.otpFieldStyle, b.otpFieldStyle, t),
+      comboboxStyle: RawStyle.lerp(a.comboboxStyle, b.comboboxStyle, t),
+      tagInputStyle: RawStyle.lerp(a.tagInputStyle, b.tagInputStyle, t),
+      menuStyle: RawStyle.lerp(a.menuStyle, b.menuStyle, t),
+      popoverStyle: RawStyle.lerp(a.popoverStyle, b.popoverStyle, t),
+      tooltipStyle: RawStyle.lerp(a.tooltipStyle, b.tooltipStyle, t),
+      breadcrumbStyle: RawStyle.lerp(a.breadcrumbStyle, b.breadcrumbStyle, t),
+      paginationStyle: RawStyle.lerp(a.paginationStyle, b.paginationStyle, t),
+      stepProgressStyle: RawStyle.lerp(
+        a.stepProgressStyle,
+        b.stepProgressStyle,
+        t,
+      ),
+      pageDotsStyle: RawStyle.lerp(a.pageDotsStyle, b.pageDotsStyle, t),
+      menuBarStyle: RawStyle.lerp(a.menuBarStyle, b.menuBarStyle, t),
+      commandPaletteStyle: RawStyle.lerp(
+        a.commandPaletteStyle,
+        b.commandPaletteStyle,
+        t,
+      ),
+      disclosureStyle: RawStyle.lerp(a.disclosureStyle, b.disclosureStyle, t),
+      tableStyle: RawStyle.lerp(a.tableStyle, b.tableStyle, t),
+      avatarStyle: RawStyle.lerp(a.avatarStyle, b.avatarStyle, t),
+      badgeStyle: RawStyle.lerp(a.badgeStyle, b.badgeStyle, t),
+      tagStyle: RawStyle.lerp(a.tagStyle, b.tagStyle, t),
+      meterStyle: RawStyle.lerp(a.meterStyle, b.meterStyle, t),
+      bannerStyle: RawStyle.lerp(a.bannerStyle, b.bannerStyle, t),
+      progressStyle: RawStyle.lerp(a.progressStyle, b.progressStyle, t),
+      chartStyle: RawStyle.lerp(a.chartStyle, b.chartStyle, t),
+      calendarStyle: RawStyle.lerp(a.calendarStyle, b.calendarStyle, t),
+      dataTableStyle: RawStyle.lerp(a.dataTableStyle, b.dataTableStyle, t),
+      scrollAreaStyle: RawStyle.lerp(a.scrollAreaStyle, b.scrollAreaStyle, t),
+      splitViewStyle: RawStyle.lerp(a.splitViewStyle, b.splitViewStyle, t),
+      treeStyle: RawStyle.lerp(a.treeStyle, b.treeStyle, t),
+      topBarStyle: RawStyle.lerp(a.topBarStyle, b.topBarStyle, t),
+      sliverTopBarStyle: RawStyle.lerp(
+        a.sliverTopBarStyle,
+        b.sliverTopBarStyle,
+        t,
+      ),
+      wellStyle: RawStyle.lerp(a.wellStyle, b.wellStyle, t),
+      sectionHeaderStyle: RawStyle.lerp(
+        a.sectionHeaderStyle,
+        b.sectionHeaderStyle,
+        t,
+      ),
+      timelineStyle: RawStyle.lerp(a.timelineStyle, b.timelineStyle, t),
+      skeletonStyle: RawStyle.lerp(a.skeletonStyle, b.skeletonStyle, t),
+      ratingStyle: RawStyle.lerp(a.ratingStyle, b.ratingStyle, t),
+      fileDropStyle: RawStyle.lerp(a.fileDropStyle, b.fileDropStyle, t),
+      datePickerStyle: RawStyle.lerp(a.datePickerStyle, b.datePickerStyle, t),
+      dateRangePickerStyle: RawStyle.lerp(
+        a.dateRangePickerStyle,
+        b.dateRangePickerStyle,
+        t,
+      ),
+      timePickerStyle: RawStyle.lerp(a.timePickerStyle, b.timePickerStyle, t),
+      wheelPickerStyle: RawStyle.lerp(
+        a.wheelPickerStyle,
+        b.wheelPickerStyle,
+        t,
+      ),
+      colorPickerStyle: RawStyle.lerp(
+        a.colorPickerStyle,
+        b.colorPickerStyle,
+        t,
+      ),
+      dividerStyle: RawStyle.lerp(a.dividerStyle, b.dividerStyle, t),
+      descriptionListStyle: RawStyle.lerp(
+        a.descriptionListStyle,
+        b.descriptionListStyle,
+        t,
+      ),
+      avatarGroupStyle: RawStyle.lerp(
+        a.avatarGroupStyle,
+        b.avatarGroupStyle,
+        t,
+      ),
+      carouselStyle: RawStyle.lerp(a.carouselStyle, b.carouselStyle, t),
+      swipeRowStyle: RawStyle.lerp(a.swipeRowStyle, b.swipeRowStyle, t),
+      stateViewStyle: RawStyle.lerp(a.stateViewStyle, b.stateViewStyle, t),
+      spinnerStyle: RawStyle.lerp(a.spinnerStyle, b.spinnerStyle, t),
+      reorderableListStyle: RawStyle.lerp(
+        a.reorderableListStyle,
+        b.reorderableListStyle,
+        t,
+      ),
+      pullToRefreshStyle: RawStyle.lerp(
+        a.pullToRefreshStyle,
+        b.pullToRefreshStyle,
+        t,
+      ),
+      appShellStyle: RawStyle.lerp(a.appShellStyle, b.appShellStyle, t),
+      screenStyle: RawStyle.lerp(a.screenStyle, b.screenStyle, t),
+      formFieldStyle: RawStyle.lerp(a.formFieldStyle, b.formFieldStyle, t),
+      pieChartStyle: RawStyle.lerp(a.pieChartStyle, b.pieChartStyle, t),
+      sparklineStyle: RawStyle.lerp(a.sparklineStyle, b.sparklineStyle, t),
+      mediaStyle: RawStyle.lerp(a.mediaStyle, b.mediaStyle, t),
+      disclosureGroupStyle: RawStyle.lerp(
+        a.disclosureGroupStyle,
+        b.disclosureGroupStyle,
+        t,
+      ),
+      brandStyle: RawStyle.lerp(a.brandStyle, b.brandStyle, t),
+      actKeyStyle: RawStyle.lerp(a.actKeyStyle, b.actKeyStyle, t),
+      menuPanelStyle: RawStyle.lerp(a.menuPanelStyle, b.menuPanelStyle, t),
+      fieldLabelStyle: RawStyle.lerp(a.fieldLabelStyle, b.fieldLabelStyle, t),
+      fieldMessageStyle: RawStyle.lerp(
+        a.fieldMessageStyle,
+        b.fieldMessageStyle,
+        t,
+      ),
+      barStyle: RawStyle.lerp(a.barStyle, b.barStyle, t),
+      engravedLineStyle: RawStyle.lerp(
+        a.engravedLineStyle,
+        b.engravedLineStyle,
+        t,
+      ),
     );
   }
 
@@ -1475,6 +2204,15 @@ class GlossThemeData with Diagnosticable {
       other.colors == colors &&
       other.textTheme == textTheme &&
       other.density == density &&
+      other.glaze == glaze &&
+      other.wellDepth == wellDepth &&
+      other.pageTexture == pageTexture &&
+      other.motion == motion &&
+      other.glyphs == glyphs &&
+      other.tapTargets == tapTargets &&
+      other.typeface == typeface &&
+      other.extensions == extensions &&
+      other._controlHeight == _controlHeight &&
       other.shapeScheme == shapeScheme &&
       listEquals(other._styles, _styles);
 
@@ -1484,6 +2222,17 @@ class GlossThemeData with Diagnosticable {
     textTheme,
     density,
     shapeScheme,
+    Object.hashAll([
+      glaze,
+      wellDepth,
+      pageTexture,
+      motion,
+      glyphs,
+      tapTargets,
+      typeface,
+      extensions,
+      _controlHeight,
+    ]),
     Object.hashAll(_styles),
   );
 
@@ -1532,10 +2281,6 @@ class GlossTheme extends StatelessWidget {
   /// What the theme is for.
   final Widget child;
 
-  /// Gloss's tap floors, ui_core's defaults: 40 by 40 for a finger, 24 by 24
-  /// for a pointer. An app's RawTapTargetScope round its pages raises them.
-  static const RawTapTargets tapTargets = RawTapTargets.fallback;
-
   static final GlossThemeData _fallback = GlossThemeData.light();
 
   /// The theme above [context], or Gloss's own, jade, by day when there is none.
@@ -1569,7 +2314,7 @@ class GlossTheme extends StatelessWidget {
           // Gloss keeps ui_core's 4 px grid.
           spacing: RawSpacing.fallback,
           child: RawTapTargetScope(
-            targets: tapTargets,
+            targets: data.tapTargets,
             child: DefaultSelectionStyle(
               cursorColor: colors.jadeInk,
               selectionColor: colors.jadeTop.withValues(alpha: 0.32),
@@ -1585,6 +2330,10 @@ class GlossTheme extends StatelessWidget {
         ),
       ),
     );
+    under = RawTypefaceScope.merge(typefaces: [data.typeface], child: under);
+    if (data.motion == GlossMotion.none) {
+      under = RawMotionScope(mode: RawMotionMode.off, child: under);
+    }
     // Gloss's text field asks for the words of the Material library it is
     // built on, and its menu on iOS for Cupertino's. An app with neither gets
     // Gloss's own (English), never a throw; an app that has them keeps its

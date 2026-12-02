@@ -22,12 +22,12 @@ Widget kitOverlaysDemo(Brightness brightness) => kitScreen(
         // A picture of one: its safe key takes no focus from the page.
         ExcludeFocus(
           child: GlossDialog(
-            title: 'Delete this week’s plan?',
+            title: Text('Delete this week’s plan?'),
             content: Text('The 7 dinners in it go back to your recipes.'),
             actions: [
-              GlossDialogAction(label: 'Keep', onPressed: _none),
+              GlossDialogAction(label: Text('Keep'), onPressed: _none),
               GlossDialogAction(
-                label: 'Delete',
+                label: Text('Delete'),
                 onPressed: _none,
                 isDefaultAction: true,
                 isDestructiveAction: true,
@@ -50,19 +50,19 @@ class _Open extends StatelessWidget {
   Widget build(BuildContext context) => KitRow(
     children: [
       GlossButton(
-        'Dialog',
+        child: const Text('Dialog'),
         onPressed: () => showGlossDialog<void>(
           context: context,
           builder: (context) => GlossDialog(
-            title: 'Delete this week’s plan?',
+            title: const Text('Delete this week’s plan?'),
             content: const Text('The 7 dinners in it go back to your recipes.'),
             actions: [
               GlossDialogAction(
-                label: 'Keep',
+                label: const Text('Keep'),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               GlossDialogAction(
-                label: 'Delete',
+                label: const Text('Delete'),
                 isDefaultAction: true,
                 isDestructiveAction: true,
                 onPressed: () => Navigator.of(context).pop(),
@@ -72,40 +72,40 @@ class _Open extends StatelessWidget {
         ),
       ),
       GlossButton(
-        'Sheet',
+        child: const Text('Sheet'),
         onPressed: () => showGlossSheet<void>(
           context: context,
-          title: 'Filters',
+          title: const Text('Filters'),
           builder: (context) => const Text('Diets, time and cuisine.'),
         ),
       ),
       GlossButton(
-        'Toast',
+        child: const Text('Toast'),
         onPressed: () => showGlossToast(
           context,
-          'Added to Thursday',
-          actionLabel: 'Undo',
+          const Text('Added to Thursday'),
+          actionLabel: const Text('Undo'),
           onAction: () {},
         ),
       ),
       GlossButton(
-        'Side sheet',
+        child: const Text('Side sheet'),
         onPressed: () => showGlossSideSheet<void>(
           context: context,
-          title: 'Filters',
+          title: const Text('Filters'),
           builder: (context) => const Text('Courses, time, diet'),
         ),
       ),
       GlossButton(
-        'Action sheet',
+        child: const Text('Action sheet'),
         onPressed: () => showGlossActionSheet<String>(
           context: context,
-          title: 'Lemon risotto',
+          title: const Text('Lemon risotto'),
           actions: const [
-            GlossSheetAction(label: 'Add to plan', value: 'plan'),
-            GlossSheetAction(label: 'Share', value: 'share'),
+            GlossSheetAction(label: Text('Add to plan'), value: 'plan'),
+            GlossSheetAction(label: Text('Share'), value: 'share'),
             GlossSheetAction(
-              label: 'Delete',
+              label: Text('Delete'),
               value: 'delete',
               isDestructiveAction: true,
             ),
@@ -127,20 +127,20 @@ class _Anchored extends StatelessWidget {
     children: [
       GlossMenu(
         items: [
-          GlossMenuItem(label: 'Share', onPressed: () {}),
-          GlossMenuItem(label: 'Duplicate', onPressed: () {}),
+          GlossMenuItem(label: const Text('Share'), onPressed: () {}),
+          GlossMenuItem(label: const Text('Duplicate'), onPressed: () {}),
           GlossMenuItem(
-            label: 'Delete',
+            label: const Text('Delete'),
             isDestructiveAction: true,
             onPressed: () {},
           ),
         ],
         builder: (context, toggle, open) =>
-            GlossButton('More', onPressed: toggle),
+            GlossButton(onPressed: toggle, child: const Text('More')),
       ),
       GlossPopover(
         builder: (context, toggle, open) =>
-            GlossButton('Servings', onPressed: toggle),
+            GlossButton(onPressed: toggle, child: const Text('Servings')),
         content: (context, close) => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,7 +163,7 @@ class _Anchored extends StatelessWidget {
           const Text('Point at '),
           GlossHoverCard(
             content: (context) => const Text('35 min, serves 4. Keeps 3 days.'),
-            child: GlossLink('Lemon risotto', onPressed: () {}),
+            child: GlossLink(const Text('Lemon risotto'), onPressed: () {}),
           ),
           const Text(' for its card'),
         ],

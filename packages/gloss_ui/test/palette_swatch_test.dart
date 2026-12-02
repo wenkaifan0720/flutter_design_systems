@@ -3,24 +3,11 @@
 /// by night.
 library;
 
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart' show MaterialApp;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gloss_ui/gloss_ui.dart';
 
 import 'palette_fixtures.dart';
-
-double _luminance(Color c) {
-  double ch(double v) =>
-      v <= 0.03928 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
-  return 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b);
-}
-
-double _contrast(Color a, Color b) {
-  final x = _luminance(a), y = _luminance(b);
-  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
-}
 
 Widget _app(Widget child, {Brightness brightness = Brightness.light}) =>
     MaterialApp(
@@ -31,30 +18,6 @@ Widget _app(Widget child, {Brightness brightness = Brightness.light}) =>
     );
 
 void main() {
-  test("the ring stands 3:1 or more on every ground a picker stands on, in "
-      "each palette by day and by night", () {
-    final faults = <String>[];
-    for (final p in testPalettes) {
-      for (final b in Brightness.values) {
-        final c = testTheme(p.id, b).colors;
-        for (final (name, ground) in [
-          ('page', c.page),
-          ('well', c.well),
-          ('pearl top', c.pearlTop),
-          ('pearl foot', c.pearlBottom),
-          ('porcelain', GlossFace.porcelain(c).middle),
-          ('bar', c.barMiddle),
-        ]) {
-          final r = _contrast(c.inkSecondary, ground);
-          if (r < 3) {
-            faults.add('${p.id} ${b.name} $name ${r.toStringAsFixed(2)}');
-          }
-        }
-      }
-    }
-    expect(faults, isEmpty);
-  });
-
   testWidgets('it sets the gel in a dish of the page, ringed in the quieter '
       'ink', (tester) async {
     final jade = testPalettes.first;

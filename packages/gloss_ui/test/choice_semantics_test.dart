@@ -91,15 +91,15 @@ void main() {
   });
 
   const toggles = [
-    GlossToggle(value: 'd', label: 'Day'),
-    GlossToggle(value: 'w', label: 'Week'),
+    GlossToggle(value: 'd', label: Text('Day')),
+    GlossToggle(value: 'w', label: Text('Week')),
   ];
   final cases = <String, (Widget, ({_Flags on, _Flags off}))>{
     'GlossSegmentedButton': (
       GlossSegmentedButton<String>(
         segments: const [
-          GlossSegment(value: 'd', label: 'Day'),
-          GlossSegment(value: 'w', label: 'Week'),
+          GlossSegment(value: 'd', label: Text('Day')),
+          GlossSegment(value: 'w', label: Text('Week')),
         ],
         selected: 'd',
         semanticLabel: 'View',
@@ -138,8 +138,16 @@ void main() {
     'GlossChip, one by one': (
       Row(
         children: [
-          GlossChip(label: 'Day', selected: true, onSelected: (_) {}),
-          GlossChip(label: 'Week', selected: false, onSelected: (_) {}),
+          GlossChip(
+            label: const Text('Day'),
+            selected: true,
+            onSelected: (_) {},
+          ),
+          GlossChip(
+            label: const Text('Week'),
+            selected: false,
+            onSelected: (_) {},
+          ),
         ],
       ),
       _toggle,

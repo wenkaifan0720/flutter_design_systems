@@ -85,7 +85,7 @@ class _KitPage extends StatelessWidget {
       scroll: false,
       fullBleed: true,
       topBar: GlossTopBar(
-        title: title,
+        title: Text(title),
         onBack: route?.canPop ?? false
             ? () => Navigator.of(context).maybePop()
             : null,

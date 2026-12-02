@@ -37,7 +37,7 @@ void main() {
                     crumbs: [
                       for (final (i, p) in places.indexed)
                         GlossCrumb(
-                          p,
+                          Text(p),
                           onPressed: i < places.length - 1 ? () {} : null,
                         ),
                     ],

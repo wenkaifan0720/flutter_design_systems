@@ -156,9 +156,9 @@ void main() {
           GlossSelect<String>(
             labelText: 'Due',
             items: const [
-              GlossSelectItem(value: 'today', label: 'Today'),
-              GlossSelectItem(value: 'week', label: 'This week'),
-              GlossSelectItem(value: 'later', label: 'Later'),
+              GlossSelectItem(value: 'today', label: Text('Today')),
+              GlossSelectItem(value: 'week', label: Text('This week')),
+              GlossSelectItem(value: 'later', label: Text('Later')),
             ],
             value: 'today',
             onChanged: (_) {},

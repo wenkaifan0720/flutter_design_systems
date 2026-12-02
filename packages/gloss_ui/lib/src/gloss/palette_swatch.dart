@@ -3,6 +3,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:ui_core/ui_core.dart';
+
+import 'parts/corners.dart';
+
 import 'surface.dart';
 import 'theme.dart';
 
@@ -31,10 +35,21 @@ import 'theme.dart';
 /// )
 /// ```
 class GlossPaletteSwatch extends StatelessWidget {
+  /// Builds the swatch style from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// This swatch’s style, over [GlossThemeData.paletteSwatchStyle].
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
+  /// and `shadows`.
+  final GlossStyle? style;
+
   /// The swatch of [palette].
   const GlossPaletteSwatch(
     this.palette, {
     this.size,
+    this.style,
     this.brightness,
     this.semanticLabel,
     super.key,
@@ -55,12 +70,24 @@ class GlossPaletteSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = GlossTheme.of(context).colors;
-    final side = size ?? IconTheme.of(context).size ?? 24;
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final layers = RawStyleOf([style, theme.paletteSwatchStyle], const {});
+    final direction = Directionality.of(context);
+    final side = size ?? layers.iconSize ?? IconTheme.of(context).size ?? 24;
     final colours = palette.swatchesFor(brightness ?? c.brightness);
     final gel = colours.isEmpty ? c.jade : colours.first;
     final page = colours.length > 1 ? colours[1] : c.page;
     final hsl = HSLColor.fromColor(gel);
+    final extent = glossBodySize(layers, Size.square(side));
+    final padding =
+        layers.padding(direction) ?? EdgeInsets.all(extent.shortestSide * .2);
+    final radius = glossCornersOf(theme, layers, RawCorner.full, direction);
+    final outer =
+        glossShapeStyle(layers).shape ??
+        (radius == null
+            ? const CircleBorder()
+            : RoundedRectangleBorder(borderRadius: radius));
     final bead = GlossFace.gel(c)
         .glazed(gel)
         .copyWith(
@@ -72,17 +99,24 @@ class GlossPaletteSwatch extends StatelessWidget {
             const Color(0xFFFFFFFF),
             0.5,
           )!.withValues(alpha: 0.4),
-          lift: 0.5,
+          lift: .5,
+          corners: glossCornersInset(radius, padding.left),
+          shape: glossInsetMould(glossMould(layers, theme), padding.left),
+          depth: layers.depth,
+          shadows: layers.shadows,
         );
-    final swatch = SizedBox.square(
-      dimension: side,
+    final swatch = SizedBox.fromSize(
+      size: extent,
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: page,
-          shape: CircleBorder(side: BorderSide(color: c.inkSecondary)),
+          color: layers.fill ?? page,
+          shape: outer.copyWith(
+            side:
+                layers.side ?? BorderSide(color: layers.edge ?? c.inkSecondary),
+          ),
         ),
         child: Padding(
-          padding: EdgeInsets.all(side * 0.2),
+          padding: padding,
           child: GlossSurface(face: bead),
         ),
       ),

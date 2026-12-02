@@ -117,7 +117,7 @@ void main() {
         value: 3,
         items: [
           for (var i = 1; i <= 6; i++)
-            GlossSelectItem(value: i, label: 'Row $i'),
+            GlossSelectItem(value: i, label: Text('Row $i')),
         ],
         onChanged: (_) {},
       ),

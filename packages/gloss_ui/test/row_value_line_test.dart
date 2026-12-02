@@ -36,12 +36,12 @@ void main() {
                   child: GlossWell(
                     children: [
                       GlossListTile(
-                        title: 'Name',
-                        trailingText: 'Noa Ferreira',
+                        title: Text('Name'),
+                        value: Text('Noa Ferreira'),
                       ),
                       GlossListTile(
-                        title: 'Email',
-                        trailingText: 'noa@example.com',
+                        title: Text('Email'),
+                        value: Text('noa@example.com'),
                       ),
                     ],
                   ),

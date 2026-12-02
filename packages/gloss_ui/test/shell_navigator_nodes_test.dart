@@ -54,8 +54,14 @@ void main() {
               data: GlossThemeData.light(),
               child: GlossAppShell(
                 destinations: const [
-                  GlossDestination(icon: Icon(IconData(0x41)), label: 'Team'),
-                  GlossDestination(icon: Icon(IconData(0x42)), label: 'Inbox'),
+                  GlossDestination(
+                    icon: Icon(IconData(0x41)),
+                    label: Text('Team'),
+                  ),
+                  GlossDestination(
+                    icon: Icon(IconData(0x42)),
+                    label: Text('Inbox'),
+                  ),
                 ],
                 selectedIndex: 0,
                 onDestinationSelected: (_) {},

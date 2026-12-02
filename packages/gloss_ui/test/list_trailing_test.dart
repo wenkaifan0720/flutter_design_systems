@@ -35,8 +35,8 @@ void main() {
       GlossWell(
         children: [
           GlossListTile(
-            title: 'Dune',
-            subtitle: 'Frank Herbert',
+            title: const Text('Dune'),
+            subtitle: const Text('Frank Herbert'),
             onTap: () => row++,
             trailing: GlossIconButton(
               icon: const Icon(LucideIcons.ellipsis),
@@ -68,7 +68,7 @@ void main() {
       const GlossWell(
         children: [
           GlossListTile(
-            title: 'Palette',
+            title: Text('Palette'),
             trailing: Text(
               'A long chosen value that runs on and on past any row',
               maxLines: 1,
@@ -95,8 +95,8 @@ void main() {
       GlossWell(
         children: [
           GlossListTile(
-            title: 'Cooking for',
-            subtitle: 'Scales every recipe',
+            title: const Text('Cooking for'),
+            subtitle: const Text('Scales every recipe'),
             trailing: stepper(),
           ),
         ],
@@ -114,8 +114,8 @@ void main() {
       t,
       const GlossWell(
         children: [
-          GlossListTile(title: 'One', trailingText: '12'),
-          GlossListTile(title: 'Two', trailingText: '34'),
+          GlossListTile(title: Text('One'), value: Text('12')),
+          GlossListTile(title: Text('Two'), value: Text('34')),
         ],
       ),
     );

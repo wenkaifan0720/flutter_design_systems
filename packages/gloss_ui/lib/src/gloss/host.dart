@@ -17,7 +17,7 @@ import 'theme.dart';
 /// and the key on its cell.
 ///
 /// ```dart
-/// GlossTab(LucideIcons.house, 'Today', ValueKey('open-today'))
+/// GlossTab(Icon(LucideIcons.house), Text('Today'), ValueKey('open-today'))
 /// ```
 @immutable
 class GlossTab {
@@ -25,17 +25,17 @@ class GlossTab {
   const GlossTab(this.icon, this.label, [this.key]);
 
   /// Its glyph.
-  final IconData icon;
+  final Widget icon;
 
   /// Its name.
-  final String label;
+  final Widget label;
 
   /// The key on its cell.
   final Key? key;
 
   /// This place as a [GlossAppShell]'s destination, its [key] on its cell.
   GlossDestination get destination =>
-      GlossDestination(icon: Icon(icon), label: label, key: key);
+      GlossDestination(icon: icon, label: label, key: key);
 }
 
 /// A host's act ([action], a [GlossShellAction] or ui_core's [ShellAction])

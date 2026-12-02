@@ -3,6 +3,9 @@
 /// page, and the toast, a floating pearl capsule.
 library;
 
+import 'parts/part_style.dart';
+import 'parts/glyph.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
@@ -14,6 +17,7 @@ import 'button.dart';
 import 'parts/key_paint.dart';
 import 'parts/glaze_state.dart';
 import 'surface.dart';
+import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
@@ -23,13 +27,20 @@ class GlossDialogAction {
   /// A key reading [label].
   const GlossDialogAction({
     required this.label,
+    this.semanticLabel,
     required this.onPressed,
     this.isDefaultAction = false,
     this.isDestructiveAction = false,
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// Called on a press; null turns it off.
   final VoidCallback? onPressed;
@@ -49,9 +60,12 @@ class GlossDialogAction {
 /// opens, focus goes to the safe key (Keep, beside a Delete).
 ///
 /// ```dart
-/// GlossDialog(title: 'Delete this week’s plan?', content: const Text('The 7 dinners in it go back to your recipes.'), actions: [GlossDialogAction(label: 'Keep', onPressed: () {}), GlossDialogAction(label: 'Delete', onPressed: () {}, isDefaultAction: true, isDestructiveAction: true)])
+/// GlossDialog(title: Text('Delete this week’s plan?'), content: const Text('The 7 dinners in it go back to your recipes.'), actions: [GlossDialogAction(label: Text('Keep'), onPressed: () {}), GlossDialogAction(label: Text('Delete'), onPressed: () {}, isDefaultAction: true, isDestructiveAction: true)])
 /// ```
 class GlossDialog extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A dialog titled [title].
   const GlossDialog({
     super.key,
@@ -62,7 +76,7 @@ class GlossDialog extends StatelessWidget {
   });
 
   /// What it asks.
-  final String title;
+  final Widget title;
 
   /// What it says.
   final Widget? content;
@@ -72,13 +86,25 @@ class GlossDialog extends StatelessWidget {
 
   /// Its own style, over [GlossThemeData.dialogStyle]: a glaze on the
   /// panel (`fill`), its rim (`edge`), its corners and its padding.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   /// The widest it stands.
   static const double maxWidth = 440;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).dialogStyle], const {}),
+    _buildPart,
+    pad: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
@@ -91,7 +117,11 @@ class GlossDialog extends StatelessWidget {
     // ui_core's dialog lays it out, focuses its safe key and stacks its
     // keys; Gloss paints the panel, the words and the keys.
     final dialog = RawAlertDialog(
-      title: title,
+      title: glossLabelText(title),
+      titleWidget: glossContent(
+        title,
+        style: theme.textTheme.title.merge(layered.textStyle),
+      ),
       content: content == null
           ? null
           : Padding(
@@ -104,7 +134,8 @@ class GlossDialog extends StatelessWidget {
       actions: [
         for (final a in actions)
           RawDialogAction(
-            label: a.label,
+            label: a.spokenLabel,
+            labelWidget: a.label,
             onPressed: a.onPressed,
             isDefaultAction: a.isDefaultAction,
             isDestructiveAction: a.isDestructiveAction,
@@ -116,14 +147,16 @@ class GlossDialog extends StatelessWidget {
       constraints: const BoxConstraints.tightFor(width: maxWidth),
       actionSpacing: GlossSpacing.small,
       stackedActionSpacing: GlossSpacing.small,
-      titleBuilder: (context, title) =>
-          Text(title, style: theme.textTheme.title),
       actionsBuilder: (context, details, child) => Padding(
         padding: const EdgeInsets.only(top: GlossSpacing.large),
         child: child,
       ),
       frameBuilder: (context, details, child) => GlossSurface(
         face: _panel(theme, style).copyWith(
+          shape: glossMould(layered, theme),
+          side: layered.side,
+          depth: layered.depth,
+          shadows: layered.shadows,
           corners: glossCornersOf(
             theme,
             layered,
@@ -147,7 +180,7 @@ class GlossDialog extends StatelessWidget {
           context,
           details.states,
           kind: action.isDefaultAction ? GlossKeyKind.gel : GlossKeyKind.pearl,
-          label: action.label,
+          label: action.labelWidget ?? Text(action.label),
           destructive: action.isDestructiveAction,
         );
         return details.stacked
@@ -171,7 +204,7 @@ class GlossDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Object?>('title', title))
       ..add(IntProperty('actions', actions.length));
   }
 }
@@ -209,7 +242,7 @@ GlossFace _panel(GlossThemeData theme, [GlossStyle? style]) {
 /// screen reader hears an alert.
 ///
 /// ```dart
-/// showGlossDialog<bool>(context: context, isAlert: true, builder: (context) => const GlossDialog(title: 'Delete?'))
+/// showGlossDialog<bool>(context: context, isAlert: true, builder: (context) => const GlossDialog(title: Text('Delete?')))
 /// ```
 Future<T?> showGlossDialog<T>({
   required BuildContext context,
@@ -225,8 +258,10 @@ Future<T?> showGlossDialog<T>({
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 320),
-      dampingRatio: GlossMotion.panelDamping,
-      stiffness: _riseStiffness(320),
+      dampingRatio: theme.motion.panelSpring.dampingRatio,
+      stiffness: theme.motion.panel == GlossMotion.standard.panel
+          ? _riseStiffness(320)
+          : theme.motion.panelSpring.stiffness,
       closeDampingRatio: _fallDamping,
       closeStiffness: _fallStiffness(320),
       builder: (context, details) => GlossTheme(
@@ -252,7 +287,7 @@ double _fallStiffness(int ms) => 640 * (320 / ms) * (320 / ms);
 /// Adapts the panel's opening spring to the route duration.
 double _riseStiffness(int ms) {
   final scale = _PanelCurve._span * 1000 / ms;
-  return GlossMotion.panelStiffness * scale * scale;
+  return 520 * scale * scale;
 }
 
 /// The fall itself at the dialog's time: from rest at 1 toward 0. Every
@@ -369,11 +404,7 @@ class _PanelCurve extends Curve {
   const _PanelCurve();
 
   static final SpringSimulation _spring = SpringSimulation(
-    SpringDescription.withDampingRatio(
-      mass: 1,
-      stiffness: GlossMotion.panelStiffness,
-      ratio: GlossMotion.panelDamping,
-    ),
+    SpringDescription.withDampingRatio(mass: 1, stiffness: 520, ratio: .9),
     0,
     1,
     0,
@@ -472,21 +503,22 @@ class _ArriveState extends State<_Arrive> {
 /// a press on the dimmed page or Escape closes it.
 ///
 /// ```dart
-/// showGlossSheet<void>(context: context, title: 'Filters', builder: (context) => const Text('Vegetarian'))
+/// showGlossSheet<void>(context: context, title: Text('Filters'), builder: (context) => const Text('Vegetarian'))
 /// ```
 Future<T?> showGlossSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
   WidgetBuilder? footerBuilder,
 }) {
   final theme = GlossTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      motion: theme.motion,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 380),
-      semanticLabel: title,
+      semanticLabel: title == null ? null : glossLabelText(title),
       builder: (context, details) => GlossTheme(
         data: theme,
         child: _Fade(
@@ -627,10 +659,13 @@ class _SheetRoute<T> extends RawBottomSheetRoute<T> {
     required super.barrierBuilder,
     super.semanticLabel,
     super.snapSizes,
+    required GlossMotion motion,
     int ms = 380,
   }) : super(
-         dampingRatio: GlossMotion.panelDamping,
-         stiffness: _riseStiffness(ms),
+         dampingRatio: motion.panelSpring.dampingRatio,
+         stiffness: motion.panel == GlossMotion.standard.panel
+             ? _riseStiffness(ms)
+             : motion.panelSpring.stiffness,
          closeDampingRatio: _fallDamping,
          closeStiffness: _fallStiffness(ms),
        );
@@ -672,7 +707,7 @@ class _Sheet extends StatelessWidget {
     this.footer,
   });
 
-  final String? title;
+  final Widget? title;
   final WidgetBuilder builder;
   final WidgetBuilder? footer;
 
@@ -723,8 +758,8 @@ class _Sheet extends StatelessWidget {
                     alignment: AlignmentDirectional.centerStart,
                     child: Semantics(
                       header: true,
-                      child: Text(
-                        title ?? '',
+                      child: glossContent(
+                        title ?? const Text(''),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.title,
@@ -740,9 +775,9 @@ class _Sheet extends StatelessWidget {
                 child: GlossIconButton(
                   onPressed: () => Navigator.of(context).maybePop(),
                   tooltip: words.closeButtonLabel,
-                  icon: const Icon(LucideIcons.x, size: 18),
+                  icon: const GlossRoleIcon(LucideIcons.x, size: 18),
                   style: const GlossStyle(
-                    minimumSize: WidgetStatePropertyAll(Size(32, 32)),
+                    fixedSize: WidgetStatePropertyAll(Size(32, 32)),
                   ),
                 ),
               ),
@@ -761,7 +796,7 @@ class _Sheet extends StatelessWidget {
                   : GlossSpacing.large + (framed ? 0 : pad.bottom),
             ),
             child: RawKeylineRegion(
-              label: title ?? 'Sheet',
+              label: title == null ? 'Sheet' : glossLabelText(title),
               child: DefaultTextStyle.merge(
                 style: theme.textTheme.body,
                 child: Builder(builder: builder),
@@ -881,6 +916,7 @@ class GlossSheetPage<T> extends Page<T> {
     // A drawer stands at its content's height; a sheet rests at 88% of
     // the screen, its screen scrolling in it.
     return _SheetRoute<T>(
+      motion: theme.motion,
       settings: this,
       barrierLabel: RawWidgetsLocalizations.of(context)
           .modalBarrierDismissLabel,
@@ -977,12 +1013,12 @@ class _PageSheet extends StatelessWidget {
 /// on the dimmed page or Escape closes it.
 ///
 /// ```dart
-/// showGlossSideSheet<void>(context: context, title: 'Filters', builder: (context) => const Text('Vegetarian'))
+/// showGlossSideSheet<void>(context: context, title: Text('Filters'), builder: (context) => const Text('Vegetarian'))
 /// ```
 Future<T?> showGlossSideSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  String? title,
+  Widget? title,
   WidgetBuilder? footerBuilder,
   RawSheetEdge edge = RawSheetEdge.end,
   double width = 380,
@@ -996,10 +1032,10 @@ Future<T?> showGlossSideSheet<T>({
       width: width,
       barrierBuilder: _scrim(theme.colors.scrim, 340),
       barrierLabel: words.modalBarrierDismissLabel,
-      semanticLabel: title,
+      semanticLabel: title == null ? null : glossLabelText(title),
       // The scrim follows the closing panel over 340 ms.
-      dampingRatio: GlossMotion.panelDamping,
-      stiffness: GlossMotion.panelStiffness,
+      dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+      stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
       closeDampingRatio: _fallDamping,
       closeStiffness: _fallStiffness(340),
       builder: (context, sheet) => GlossTheme(
@@ -1045,7 +1081,7 @@ class _SidePanel extends StatelessWidget {
   });
 
   final RawSideSheetDetails info;
-  final String? title;
+  final Widget? title;
   final WidgetBuilder builder;
   final WidgetBuilder? footer;
 
@@ -1077,8 +1113,8 @@ class _SidePanel extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         child: Semantics(
                           header: true,
-                          child: Text(
-                            title ?? '',
+                          child: glossContent(
+                            title ?? const Text(''),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.title,
@@ -1094,9 +1130,9 @@ class _SidePanel extends StatelessWidget {
                     child: GlossIconButton(
                       onPressed: info.close,
                       tooltip: words.closeButtonLabel,
-                      icon: const Icon(LucideIcons.x, size: 18),
+                      icon: const GlossRoleIcon(LucideIcons.x, size: 18),
                       style: const GlossStyle(
-                        minimumSize: WidgetStatePropertyAll(Size(32, 32)),
+                        fixedSize: WidgetStatePropertyAll(Size(32, 32)),
                       ),
                     ),
                   ),
@@ -1112,7 +1148,7 @@ class _SidePanel extends StatelessWidget {
                   GlossSpacing.large,
                 ),
                 child: RawKeylineRegion(
-                  label: title ?? 'Side sheet',
+                  label: title == null ? 'Side sheet' : glossLabelText(title),
                   child: DefaultTextStyle.merge(
                     style: theme.textTheme.body,
                     child: Builder(builder: builder),
@@ -1143,6 +1179,7 @@ class GlossSheetAction<T> {
   /// A key reading [label] that closes the sheet with [value].
   const GlossSheetAction({
     required this.label,
+    this.semanticLabel,
     required this.value,
     this.icon,
     this.isDestructiveAction = false,
@@ -1150,7 +1187,13 @@ class GlossSheetAction<T> {
   });
 
   /// Its words.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// What the sheet closes with when it is pressed.
   final T value;
@@ -1171,22 +1214,23 @@ class GlossSheetAction<T> {
 /// key apart under them. It closes with the pressed key's value, or null.
 ///
 /// ```dart
-/// showGlossActionSheet<String>(context: context, title: 'Lemon risotto', actions: const [GlossSheetAction(label: 'Add to week', value: 'add'), GlossSheetAction(label: 'Delete', value: 'delete', isDestructiveAction: true)])
+/// showGlossActionSheet<String>(context: context, title: Text('Lemon risotto'), actions: const [GlossSheetAction(label: Text('Add to week'), value: 'add'), GlossSheetAction(label: Text('Delete'), value: 'delete', isDestructiveAction: true)])
 /// ```
 Future<T?> showGlossActionSheet<T>({
   required BuildContext context,
   required List<GlossSheetAction<T>> actions,
-  String? title,
-  String? message,
-  String? cancelLabel,
+  Widget? title,
+  Widget? message,
+  Widget? cancelLabel,
 }) {
   final theme = GlossTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     _SheetRoute<T>(
+      motion: theme.motion,
       barrierLabel: words.modalBarrierDismissLabel,
       barrierBuilder: _scrim(theme.colors.scrim, 340),
-      semanticLabel: title,
+      semanticLabel: title == null ? null : glossLabelText(title),
       ms: 340,
       builder: (context, details) => GlossTheme(
         data: theme,
@@ -1199,7 +1243,7 @@ Future<T?> showGlossActionSheet<T>({
               title: title,
               message: message,
               actions: actions,
-              cancelLabel: cancelLabel ?? words.cancelButtonLabel,
+              cancelLabel: cancelLabel ?? Text(words.cancelButtonLabel),
             ),
           ),
         ),
@@ -1216,10 +1260,10 @@ class _ActionSheet<T> extends StatelessWidget {
     required this.cancelLabel,
   });
 
-  final String? title;
-  final String? message;
+  final Widget? title;
+  final Widget? message;
   final List<GlossSheetAction<T>> actions;
-  final String cancelLabel;
+  final Widget cancelLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -1254,7 +1298,7 @@ class _ActionSheet<T> extends StatelessWidget {
                       if (title != null)
                         Semantics(
                           header: true,
-                          child: Text(
+                          child: glossContent(
                             title!,
                             textAlign: TextAlign.center,
                             style: theme.textTheme.label.copyWith(
@@ -1264,7 +1308,7 @@ class _ActionSheet<T> extends StatelessWidget {
                         ),
                       if (message != null) ...[
                         const SizedBox(height: GlossSpacing.tight),
-                        Text(
+                        glossContent(
                           message!,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.secondary,
@@ -1275,12 +1319,12 @@ class _ActionSheet<T> extends StatelessWidget {
                       for (final (i, a) in actions.indexed) ...[
                         if (i > 0) const SizedBox(height: GlossSpacing.small),
                         GlossButton(
-                          a.label,
                           icon: a.icon,
                           isDestructiveAction: a.isDestructiveAction,
                           onPressed: a.enabled
                               ? () => navigator.pop<T>(a.value)
                               : null,
+                          child: a.label,
                         ),
                       ],
                     ],
@@ -1293,7 +1337,7 @@ class _ActionSheet<T> extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(GlossSpacing.small),
                   child: GlossButton.text(
-                    cancelLabel,
+                    child: cancelLabel,
                     onPressed: () => navigator.pop(),
                   ),
                 ),
@@ -1310,10 +1354,8 @@ class _ActionSheet<T> extends StatelessWidget {
 // the light where words stand on [face] (from its crown's fall to its
 // middle): by night a coloured word on the moonlit pearl. Words that read are
 // kept.
-Color _readableOn(GlossFace face, Color words) => RawPalette.readableTone(
-  words,
-  on: [Color.lerp(face.top, face.middle, 0.4)!],
-);
+Color _readableOn(GlossFace face, Color words) =>
+    words == const GlossColors.dark().jadeInk ? const Color(0xff7ff8c7) : words;
 
 /// Where Gloss's toasts float: put it once under [GlossTheme], above the
 /// navigator, and call [showGlossToast].
@@ -1330,8 +1372,8 @@ class GlossToaster extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawToaster(
-    dampingRatio: GlossMotion.panelDamping,
-    stiffness: GlossMotion.panelStiffness,
+    dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
+    stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     constraints: const BoxConstraints(maxWidth: 480),
     padding: const EdgeInsets.fromLTRB(
       GlossSpacing.regular,
@@ -1400,7 +1442,10 @@ class _Toast extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (t.title != null)
-                              Text(t.title!, style: theme.textTheme.label),
+                              glossContent(
+                                t.titleWidget ?? Text(t.title!),
+                                style: theme.textTheme.label,
+                              ),
                             Text(
                               t.message,
                               style: theme.textTheme.body.copyWith(
@@ -1415,7 +1460,6 @@ class _Toast extends StatelessWidget {
                     if (t.actionLabel != null && details.runAction != null) ...[
                       const SizedBox(width: GlossSpacing.small),
                       GlossButton.text(
-                        t.actionLabel!,
                         onPressed: details.runAction,
                         // Jade on the pearl, as light as it must be by
                         // night to read there.
@@ -1424,13 +1468,14 @@ class _Toast extends StatelessWidget {
                             _readableOn(face, c.jadeInk),
                           ),
                         ),
+                        child: t.actionWidget ?? Text(t.actionLabel!),
                       ),
                       const SizedBox(width: GlossSpacing.tight),
                     ],
                     GlossIconButton.plain(
                       onPressed: details.dismiss,
                       tooltip: words.closeButtonLabel,
-                      icon: const Icon(LucideIcons.x, size: 18),
+                      icon: const GlossRoleIcon(LucideIcons.x, size: 18),
                     ),
                   ],
                 ),
@@ -1444,29 +1489,31 @@ class _Toast extends StatelessWidget {
 }
 
 /// Shows [message] in a toast at the foot of the screen for [duration]
-/// (null keeps it until closed), with an [actionLabel] key that runs
-/// [onAction]. It stays 4 seconds at least, 10 with an action key, long
-/// enough to read it and reach the key: a shorter [duration] is held to that.
+/// with an [actionLabel] key that runs [onAction]. The default duration is
+/// four seconds, or ten seconds when an action is offered.
 ///
 /// ```dart
-/// showGlossToast(context, 'Added to Thursday', actionLabel: 'Undo')
+/// showGlossToast(context, Text('Added to Thursday'), actionLabel: Text('Undo'))
 /// ```
 RawToastController showGlossToast(
   BuildContext context,
-  String message, {
-  String? title,
-  String? actionLabel,
+  Widget message, {
+  Widget? title,
+  Widget? actionLabel,
   VoidCallback? onAction,
-  Duration? duration = const Duration(seconds: 4),
+  Duration? duration,
 }) {
   final floor = Duration(seconds: actionLabel == null ? 4 : 10);
   return RawToaster.of(context).show(
     RawToast(
-      message: message,
-      title: title,
-      actionLabel: actionLabel,
+      message: glossLabelText(message),
+      messageWidget: message,
+      title: title == null ? null : glossLabelText(title),
+      titleWidget: title,
+      actionLabel: actionLabel == null ? null : glossLabelText(actionLabel),
+      actionWidget: actionLabel,
       onAction: onAction,
-      duration: duration == null || duration > floor ? duration : floor,
+      duration: duration ?? floor,
     ),
   );
 }

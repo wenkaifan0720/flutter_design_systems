@@ -38,9 +38,9 @@ Widget _app(double scale, TextDirection direction) => MaterialApp(
         for (final (title, author, status) in _books)
           GlossListTile(
             leading: Icon(LucideIcons.book, key: ValueKey('glyph $title')),
-            title: title,
-            subtitle: author,
-            trailing: GlossTag(status, key: ValueKey('end $title')),
+            title: Text(title),
+            subtitle: Text(author),
+            trailing: GlossTag(Text(status), key: ValueKey('end $title')),
             onTap: () {},
           ),
         GlossListTile(
@@ -48,7 +48,7 @@ Widget _app(double scale, TextDirection direction) => MaterialApp(
             LucideIcons.bell,
             key: ValueKey('glyph Reminders'),
           ),
-          title: 'Reminders',
+          title: const Text('Reminders'),
           trailing: GlossSwitch(
             key: const ValueKey('end Reminders'),
             value: true,

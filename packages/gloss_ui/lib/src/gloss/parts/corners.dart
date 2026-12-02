@@ -26,26 +26,23 @@ const double glossFullCorner = 1e6;
 /// face's own frame (start on the left: a face's painter turns right to
 /// left), or null when it gives none and the part keeps its own.
 ///
-/// A style's `shape` wins as given, outside Gloss's limits, as Material's
-/// ButtonStyle.shape does: a rounded rectangle, a stadium or a circle (Gloss
-/// draws round fillets; another kind of border is not drawn). Else its
-/// `corners` name a step per corner over [own], held to
-/// [GlossThemeData.shapeLimits] and drawn in [theme]'s scale.
+/// Shape, explicit radius, then corner steps determine the round outline.
 BorderRadius? glossCornersOf(
   GlossThemeData theme,
   RawStyleOf layered,
   RawCorner own,
   TextDirection direction,
 ) {
-  final shape = layered.shape;
+  final chosen = glossShapeStyle(layered);
+  final shape = chosen.shape;
   if (shape != null) return _radiiOf(shape, direction);
-  final override = layered.corners;
+  final radius = chosen.borderRadius;
+  if (radius != null) {
+    return _radiiOf(RoundedRectangleBorder(borderRadius: radius), direction);
+  }
+  final override = chosen.corners;
   if (override == null) return null;
-  final held = GlossThemeData.shapeLimits.clampCorners(
-    override,
-    base: RawCorners.all(own),
-    look: 'Gloss',
-  );
+  final held = override.over(RawCorners.all(own));
   final scale = theme.shapeScheme.corners;
   Radius at(RawCorner? step) => switch (step ?? RawCorner.none) {
     RawCorner.none => Radius.zero,
@@ -186,4 +183,116 @@ class GlossCornerClipper extends CustomClipper<RRect> {
   @override
   bool shouldReclip(GlossCornerClipper oldClipper) =>
       oldClipper.radii != radii || oldClipper.direction != direction;
+}
+
+/// The first layer that specifies an outline, including radius shorthands.
+RawStyleOf glossShapeStyle(RawStyleOf styles) {
+  for (final style in styles.layers) {
+    if (style == null) continue;
+    final layer = RawStyleOf([style], styles.states);
+    if (layer.shape != null ||
+        layer.borderRadius != null ||
+        layer.corners != null) {
+      return layer;
+    }
+  }
+  return const RawStyleOf([], {});
+}
+
+/// The part's resolved outline for a free-form painter. Round outlines also
+/// expose their radii to the original mould, preserving its light and shadow.
+OutlinedBorder? glossMould(RawStyleOf styles, GlossThemeData theme) {
+  final shape = glossShapeStyle(styles).shape;
+  if (theme.shapeScheme.corners.style != RawCornerStyle.round ||
+      (shape != null && shape.side != BorderSide.none)) {
+    return shape;
+  }
+  if (shape is RoundedRectangleBorder ||
+      shape is StadiumBorder ||
+      shape is CircleBorder) {
+    return null;
+  }
+  return shape;
+}
+
+/// Insets the same mould for a seated insert.
+OutlinedBorder? glossInsetMould(OutlinedBorder? shape, double inset) =>
+    RawCornerBorder.maybeFrom(shape)?.inset(EdgeInsets.all(inset)) ?? shape;
+
+/// Resolved size limits for the visible control. Infinite fixed axes stay flexible.
+BoxConstraints glossConstraints(
+  RawStyleOf styles, {
+  Size minimum = Size.zero,
+  Size maximum = Size.infinite,
+}) {
+  final min = styles.minimumSize ?? minimum;
+  final max = styles.maximumSize ?? maximum;
+  final limits = BoxConstraints(
+    minWidth: math.min(min.width, max.width),
+    minHeight: math.min(min.height, max.height),
+    maxWidth: max.width,
+    maxHeight: max.height,
+  );
+  final fixed = styles.fixedSize;
+  return fixed == null
+      ? limits
+      : limits.tighten(
+          width: fixed.width.isFinite ? fixed.width : null,
+          height: fixed.height.isFinite ? fixed.height : null,
+        );
+}
+
+/// The painted size for a part that hugs a default size.
+Size glossBodySize(RawStyleOf styles, Size own) =>
+    glossConstraints(styles).constrain(own);
+
+/// Minimum hit area for a styled part, independently of the painted body.
+Size glossHitSize(BuildContext context, RawStyleOf styles) {
+  final targets = RawTapTargets.of(context);
+  final input = targets.inputOn();
+  final floor = targets.floorFor(input);
+  final standard = RawTapTargets.fallback.floorFor(input);
+  final requested = styles.tapTargetSize ?? Size.zero;
+  return Size(
+    math.max(standard.width, math.max(floor.width, requested.width)),
+    math.max(standard.height, math.max(floor.height, requested.height)),
+  );
+}
+
+/// Carries a group's mould to the inset plates it contains.
+class GlossGroupMould extends InheritedWidget {
+  /// Provides the outer corners in the painter's reading direction.
+  const GlossGroupMould({
+    super.key,
+    required this.corners,
+    required this.shape,
+    required super.child,
+  });
+
+  /// The group's round corners.
+  final BorderRadius corners;
+
+  /// The group's free-form mould.
+  final OutlinedBorder? shape;
+
+  /// The closest mould around a row.
+  static GlossGroupMould? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlossGroupMould>();
+
+  @override
+  bool updateShouldNotify(GlossGroupMould oldWidget) =>
+      oldWidget.corners != corners || oldWidget.shape != shape;
+}
+
+/// Resolves an invalid part's rim. An explicit error-state side supplies its
+/// own ink. A plain side keeps its geometry and uses the look's error ink.
+BorderSide? glossStateSide(RawStyleOf styles, Color errorInk) {
+  final side = styles.side;
+  if (side == null || !styles.states.contains(WidgetState.error)) return side;
+  final normal = styles.at({...styles.states}..remove(WidgetState.error));
+  if (normal.side != side) return side;
+  final edge = styles.edge;
+  return side.copyWith(
+    color: edge != normal.edge ? edge ?? errorInk : errorInk,
+  );
 }

@@ -2,6 +2,9 @@
 /// floor, the label above it and help or an error under it.
 library;
 
+import 'parts/part_style.dart';
+import 'parts/content.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -20,8 +23,24 @@ import 'parts/corners.dart';
 /// const GlossFieldLabel('Servings')
 /// ```
 class GlossFieldLabel extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.fieldLabelStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// The label [text].
-  const GlossFieldLabel(this.text, {super.key, this.enabled = true});
+  const GlossFieldLabel(
+    this.text, {
+    this.style,
+    super.key,
+    this.enabled = true,
+  });
 
   /// The words.
   final String text;
@@ -30,7 +49,13 @@ class GlossFieldLabel extends StatelessWidget {
   final bool enabled;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).fieldLabelStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: GlossSpacing.small),
@@ -54,33 +79,66 @@ class GlossFieldLabel extends StatelessWidget {
 /// const GlossFieldMessage(helperText: 'As it shows on the recipe')
 /// ```
 class GlossFieldMessage extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.fieldMessageStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// The [helperText] or the [errorText] under a field.
-  const GlossFieldMessage({super.key, this.helperText, this.errorText});
+  const GlossFieldMessage({
+    this.style,
+    super.key,
+    this.helperText,
+    this.errorText,
+    this.helper,
+    this.error,
+  });
 
   /// Help under the field.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong; it replaces [helperText].
   final String? errorText;
 
+  /// Custom error content.
+  final Widget? error;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).fieldMessageStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final style = theme.textTheme.secondary;
-    if (errorText != null) {
+    if (error != null || errorText != null) {
       return Padding(
         padding: const EdgeInsets.only(top: GlossSpacing.small),
         child: Semantics(
           liveRegion: true,
-          child: Text(errorText!, style: style.copyWith(color: c.danger)),
+          child: glossContent(
+            error ?? Text(errorText!),
+            style: style.copyWith(color: c.danger),
+          ),
         ),
       );
     }
-    if (helperText != null) {
+    if (helper != null || helperText != null) {
       return Padding(
         padding: const EdgeInsets.only(top: GlossSpacing.small),
-        child: Text(helperText!, style: style),
+        child: glossContent(helper ?? Text(helperText!), style: style),
       );
     }
     return const SizedBox.shrink();
@@ -106,14 +164,21 @@ class GlossFieldMessage extends StatelessWidget {
 /// GlossTextField(labelText: 'Name', hintText: 'Your name', onChanged: (value) {})
 /// ```
 class GlossTextField extends StatefulWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A field, [labelText] above it.
   const GlossTextField({
     super.key,
     this.controller,
     this.focusNode,
+    this.label,
     this.labelText,
+    this.hint,
     this.hintText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.prefixIcon,
     this.suffix,
@@ -143,14 +208,26 @@ class GlossTextField extends StatefulWidget {
   /// The label above the field.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// A format or an example in the empty field; never the label.
   final String? hintText;
+
+  /// Custom hint content.
+  final Widget? hint;
 
   /// Help under the field.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong with the words, under the field in ruby.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// A glyph at the field's start (a search's lens).
   final Widget? prefixIcon;
@@ -201,6 +278,10 @@ class GlossTextField extends StatefulWidget {
   final String? semanticLabel;
 
   /// This field's own style, over [GlossThemeData.textFieldStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final GlossStyle? style;
 
   @override
@@ -268,12 +349,14 @@ class _GlossTextFieldState extends State<GlossTextField> {
     final states = <WidgetState>{
       if (!widget.enabled) WidgetState.disabled,
       if (focused) WidgetState.focused,
-      if (widget.errorText != null) WidgetState.error,
+      if (widget.error != null || widget.errorText != null) WidgetState.error,
     };
     final layered = RawStyleOf([widget.style, theme.textFieldStyle], states);
     final words = theme.textTheme.body
         .merge(layered.textStyle)
-        .copyWith(color: widget.enabled ? c.ink : c.inkDisabled);
+        .copyWith(
+          color: layered.foreground ?? (widget.enabled ? c.ink : c.inkDisabled),
+        );
     final oneLine = widget.maxLines == 1;
     // The well every Gloss field is typed in: lit jade from inside when
     // focused, rimmed in ruby while its error shows (as the search,
@@ -287,6 +370,10 @@ class _GlossTextFieldState extends State<GlossTextField> {
           radius: glossCorner(theme, RawCorner.small),
         ).copyWith(
           // An app's corners for the well, else its own small step.
+          shape: glossMould(layered, theme),
+          side: glossStateSide(layered, theme.colors.danger),
+          depth: layered.depth,
+          shadows: layered.shadows,
           corners: glossCornersOf(
             theme,
             layered,
@@ -295,10 +382,18 @@ class _GlossTextFieldState extends State<GlossTextField> {
           ),
         );
     final entry = RawTextEntryBox(
-      minHeight: theme.controlHeight,
+      minHeight: glossConstraints(
+        layered,
+        minimum: Size(0, theme.controlHeight),
+      ).minHeight,
       controller: _controller,
       maxLines: widget.maxLines,
-      hint: widget.hintText == null
+      hint: widget.hint != null
+          ? glossContent(
+              widget.hint!,
+              style: words.copyWith(color: c.inkSecondary),
+            )
+          : widget.hintText == null
           ? null
           : Text(
               widget.hintText!,
@@ -361,8 +456,10 @@ class _GlossTextFieldState extends State<GlossTextField> {
                   ),
                   child: IconTheme.merge(
                     data: IconThemeData(
-                      size: 20,
-                      color: widget.enabled ? c.inkSecondary : c.inkDisabled,
+                      size: layered.iconSize ?? 20,
+                      color:
+                          layered.iconColor ??
+                          (widget.enabled ? c.inkSecondary : c.inkDisabled),
                     ),
                     child: widget.prefixIcon!,
                   ),
@@ -371,12 +468,14 @@ class _GlossTextFieldState extends State<GlossTextField> {
                 child: Padding(
                   // After a glyph the words start as close as in the
                   // search field's well.
-                  padding: EdgeInsetsDirectional.only(
-                    start: widget.prefixIcon == null
-                        ? GlossSpacing.regular
-                        : GlossSpacing.small,
-                    end: GlossSpacing.regular,
-                  ),
+                  padding:
+                      layered.padding(Directionality.of(context)) ??
+                      EdgeInsetsDirectional.only(
+                        start: widget.prefixIcon == null
+                            ? GlossSpacing.regular
+                            : GlossSpacing.small,
+                        end: GlossSpacing.regular,
+                      ),
                   child: oneLine
                       ? RawCapCenter(
                           capHeightFactor: glossCapHeightFactor,
@@ -408,11 +507,14 @@ class _GlossTextFieldState extends State<GlossTextField> {
       ),
     );
     return GlossFieldFrame(
+      label: widget.label,
+      helper: widget.helper,
+      error: widget.error,
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
       enabled: widget.enabled,
-      child: box,
+      child: ConstrainedBox(constraints: glossConstraints(layered), child: box),
     );
   }
 }
@@ -438,6 +540,10 @@ class GlossTextFormField extends FormField<String> {
     this.controller,
     String? initialValue,
     FocusNode? focusNode,
+    Widget? label,
+    Widget? hint,
+    Widget? helper,
+    Widget? error,
     String? labelText,
     String? hintText,
     String? helperText,
@@ -474,6 +580,10 @@ class GlossTextFormField extends FormField<String> {
            return GlossTextField(
              controller: state._controller,
              focusNode: focusNode,
+             label: label,
+             hint: hint,
+             helper: helper,
+             error: error,
              labelText: labelText,
              hintText: hintText,
              helperText: helperText,
@@ -491,7 +601,10 @@ class GlossTextFormField extends FormField<String> {
              autofocus: autofocus,
              maxLines: maxLines,
              minLines: minLines,
-             style: style,
+             style: GlossStyle.layered([
+               style,
+               GlossTheme.of(field.context).textFormFieldStyle,
+             ]),
              onChanged: (text) {
                field.didChange(text);
                onChanged?.call(text);

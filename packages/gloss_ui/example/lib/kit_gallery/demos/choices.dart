@@ -122,9 +122,9 @@ class _AllState extends State<_All> {
         const SizedBox(height: GlossSpacing.large),
         GlossSegmentedButton<String>(
           segments: const [
-            GlossSegment(value: 'day', label: 'Day'),
-            GlossSegment(value: 'week', label: 'Week'),
-            GlossSegment(value: 'month', label: 'Month'),
+            GlossSegment(value: 'day', label: Text('Day')),
+            GlossSegment(value: 'week', label: Text('Week')),
+            GlossSegment(value: 'month', label: Text('Month')),
           ],
           selected: _segment,
           onChanged: (v) => setState(() => _segment = v),
@@ -158,13 +158,13 @@ class _AllState extends State<_All> {
           children: [
             for (final d in ['Vegetarian', 'Vegan', 'Gluten-free', 'Quick'])
               GlossChip(
-                label: d,
+                label: Text(d),
                 selected: _diets.contains(d),
                 onSelected: (on) =>
                     setState(() => on ? _diets.add(d) : _diets.remove(d)),
               ),
             const GlossChip(
-              label: 'Sold out',
+              label: Text('Sold out'),
               selected: false,
               onSelected: null,
             ),

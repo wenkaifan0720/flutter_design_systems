@@ -27,11 +27,20 @@ int _settleMs(double ratio, double stiffness) {
 void main() {
   test('a press and a colour change settle within 150 ms', () {
     expect(
-      _settleMs(GlossMotion.pressDamping, GlossMotion.pressStiffness),
+      _settleMs(
+        (GlossMotion.standard.press as RawSpringMotion).dampingRatio,
+        (GlossMotion.standard.press as RawSpringMotion).stiffness,
+      ),
       lessThanOrEqualTo(150),
     );
-    expect(_settleMs(1, GlossMotion.pressStiffness), lessThanOrEqualTo(150));
-    expect(_settleMs(1, GlossMotion.colorStiffness), lessThanOrEqualTo(150));
+    expect(
+      _settleMs(1, (GlossMotion.standard.press as RawSpringMotion).stiffness),
+      lessThanOrEqualTo(150),
+    );
+    expect(
+      _settleMs(1, (GlossMotion.standard.colour as RawSpringMotion).stiffness),
+      lessThanOrEqualTo(150),
+    );
   });
 
   for (final action in [null, 'Undo']) {
@@ -54,20 +63,21 @@ void main() {
           if (asked == null) {
             showGlossToast(
               at,
-              'Moved to Archive',
-              actionLabel: action,
+              const Text('Moved to Archive'),
+              actionLabel: action == null ? null : Text(action),
               onAction: action == null ? null : () {},
             );
           } else {
             showGlossToast(
               at,
-              'Moved to Archive',
-              actionLabel: action,
+              const Text('Moved to Archive'),
+              actionLabel: action == null ? null : Text(action),
               onAction: action == null ? null : () {},
               duration: asked,
             );
           }
-          final floor = action == null ? 4000 : 10000;
+          final floor =
+              asked?.inMilliseconds ?? (action == null ? 4000 : 10000);
           await tester.pump();
           await tester.pump(Duration(milliseconds: floor - 100));
           expect(find.text('Moved to Archive'), findsOneWidget);

@@ -3,6 +3,8 @@
 /// names a key.
 library;
 
+import 'parts/part_style.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -13,6 +15,7 @@ import 'parts/menu_parts.dart';
 import 'parts/corners.dart';
 import 'popovers.dart';
 import 'surface.dart';
+import 'parts/content.dart';
 import 'theme.dart';
 
 /// The inset between a trough and the keys set in it, all round.
@@ -24,13 +27,20 @@ class GlossButtonGroupItem {
   /// A key named [label] that does [onPressed]; null disables it.
   const GlossButtonGroupItem({
     required this.label,
+    this.semanticLabel,
     required this.onPressed,
     this.icon,
   });
 
   /// What the key says; with [GlossButtonGroup.iconsOnly], what a screen
   /// reader and the tooltip say.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// What the key does; null disables it.
   final VoidCallback? onPressed;
@@ -46,9 +56,12 @@ class GlossButtonGroupItem {
 /// a control's height, so a group sits level with the fields beside it.
 ///
 /// ```dart
-/// GlossButtonGroup(items: [GlossButtonGroupItem(label: 'Copy', onPressed: () {}), GlossButtonGroupItem(label: 'Share', onPressed: () {})])
+/// GlossButtonGroup(items: [GlossButtonGroupItem(label: Text('Copy'), onPressed: () {}), GlossButtonGroupItem(label: Text('Share'), onPressed: () {})])
 /// ```
 class GlossButtonGroup extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A trough of [items].
   const GlossButtonGroup({
     super.key,
@@ -64,10 +77,21 @@ class GlossButtonGroup extends StatelessWidget {
   final bool iconsOnly;
 
   /// This group's own style, over [GlossThemeData.buttonGroupStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).buttonGroupStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final height = theme.controlHeight;
@@ -158,7 +182,7 @@ class _GroupKey extends StatelessWidget {
     final c = theme.colors;
     return RawButton(
       onPressed: item.onPressed,
-      semanticLabel: iconOnly ? item.label : null,
+      semanticLabel: iconOnly ? item.spokenLabel : null,
       builder: (context, states, _) {
         final layered = RawStyleOf([style, theme.buttonGroupStyle], states);
         final disabled = states.contains(WidgetState.disabled);
@@ -205,7 +229,7 @@ class _GroupKey extends StatelessWidget {
                           child: Builder(
                             builder: (context) => RawCapCenter(
                               capHeightFactor: glossCapHeightFactor,
-                              child: Text(
+                              child: glossContent(
                                 item.label,
                                 style: TextStyle(
                                   color: DefaultTextStyle.of(context)
@@ -235,6 +259,7 @@ class GlossToggle<T> {
   const GlossToggle({
     required this.value,
     required this.label,
+    this.semanticLabel,
     this.icon,
     this.enabled = true,
   });
@@ -244,7 +269,13 @@ class GlossToggle<T> {
 
   /// What it says; with [GlossToggleGroup.iconsOnly], what a screen reader
   /// says.
-  final String label;
+  final Widget label;
+
+  /// Spoken name for content that has no plain text.
+  final String? semanticLabel;
+
+  /// The name used for announcements and keyboard matching.
+  String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// Its glyph: an [Icon] (sized and inked by the toggle), an SVG, a
   /// painted mark.
@@ -259,9 +290,12 @@ class GlossToggle<T> {
 /// of several.
 ///
 /// ```dart
-/// GlossToggleGroup<String>(toggles: const [GlossToggle(value: 'veg', label: 'Vegetarian'), GlossToggle(value: 'gf', label: 'Gluten-free')], selected: const {'veg'}, onSelectionChanged: (next) {})
+/// GlossToggleGroup<String>(toggles: const [GlossToggle(value: 'veg', label: Text('Vegetarian')), GlossToggle(value: 'gf', label: Text('Gluten-free'))], selected: const {'veg'}, onSelectionChanged: (next) {})
 /// ```
 class GlossToggleGroup<T> extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A trough of [toggles], [selected] on.
   const GlossToggleGroup({
     super.key,
@@ -297,10 +331,21 @@ class GlossToggleGroup<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// This group's own style, over [GlossThemeData.toggleGroupStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).toggleGroupStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final corner = glossCorner(theme, RawCorner.small) + _troughInset;
@@ -330,7 +375,7 @@ class GlossToggleGroup<T> extends StatelessWidget {
             emptySelectionAllowed: emptySelectionAllowed,
             isEnabled: (v) =>
                 onSelectionChanged != null && (byValue[v]?.enabled ?? true),
-            labelOf: (v) => byValue[v]?.label ?? '$v',
+            labelOf: (v) => byValue[v]?.spokenLabel ?? '$v',
             semanticLabel: semanticLabel,
             minimumSize: Size(0, theme.controlHeight - 2 * _troughInset),
             // Toggles too wide for their row scroll along the trough
@@ -416,7 +461,7 @@ class GlossToggleGroup<T> extends StatelessWidget {
                             Builder(
                               builder: (context) => RawCapCenter(
                                 capHeightFactor: glossCapHeightFactor,
-                                child: Text(
+                                child: glossContent(
                                   toggle.label,
                                   maxLines: 1,
                                   style: theme.textTheme.label
@@ -466,9 +511,12 @@ typedef GlossSplitAction = RawSplitAction;
 /// otherwise.
 ///
 /// ```dart
-/// GlossSplitButton(label: 'Add to week', onPressed: () {}, actions: [GlossSplitAction(label: 'Add to next week', onPressed: () {})])
+/// GlossSplitButton(label: Text('Add to week'), onPressed: () {}, actions: [GlossSplitAction(label: 'Add to next week', onPressed: () {})])
 /// ```
 class GlossSplitButton extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A pearl split key.
   const GlossSplitButton({
     super.key,
@@ -490,7 +538,7 @@ class GlossSplitButton extends StatelessWidget {
   }) : filled = true;
 
   /// The main action's words.
-  final String label;
+  final Widget label;
 
   /// The main action; null disables the main key (the menu stays).
   final VoidCallback? onPressed;
@@ -505,10 +553,21 @@ class GlossSplitButton extends StatelessWidget {
   final bool filled;
 
   /// This key's own style, over [GlossThemeData.splitButtonStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).splitButtonStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final height = theme.controlHeight;
@@ -516,7 +575,8 @@ class GlossSplitButton extends StatelessWidget {
     return SizedBox(
       height: height,
       child: RawSplitButton(
-        label: label,
+        label: glossLabelText(label),
+        labelWidget: label,
         onPressed: onPressed,
         actions: actions,
         menuLabel: menuLabel,
@@ -580,7 +640,7 @@ class GlossSplitButton extends StatelessWidget {
                     child: Builder(
                       builder: (context) => RawCapCenter(
                         capHeightFactor: glossCapHeightFactor,
-                        child: Text(
+                        child: glossContent(
                           label,
                           maxLines: 1,
                           style: theme.textTheme.label
@@ -616,8 +676,10 @@ class GlossSplitButton extends StatelessWidget {
             ),
           );
         },
-        itemBuilder: (context, action, states) =>
-            GlossMenuRow(label: action.label, states: states),
+        itemBuilder: (context, action, states) => GlossMenuRow(
+          label: action.labelWidget ?? Text(action.label),
+          states: states,
+        ),
         surfaceBuilder: (context, info, items) => GlossSurface(
           face: glossPanelFace(
             c,
@@ -642,7 +704,7 @@ class GlossSplitButton extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Object?>('label', label))
       ..add(FlagProperty('filled', value: filled, ifTrue: 'gel'))
       ..add(IntProperty('actions', actions.length));
   }
@@ -653,9 +715,12 @@ class GlossSplitButton extends StatelessWidget {
 /// line fills. Its glaze deepens under keyboard focus.
 ///
 /// ```dart
-/// GlossLink('Forgot your password?', onPressed: () {})
+/// GlossLink(Text('Forgot your password?'), onPressed: () {})
 /// ```
 class GlossLink extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A link named [label] that does [onPressed]; null disables it.
   const GlossLink(
     this.label, {
@@ -666,7 +731,7 @@ class GlossLink extends StatelessWidget {
   });
 
   /// The words.
-  final String label;
+  final Widget label;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
@@ -675,10 +740,22 @@ class GlossLink extends StatelessWidget {
   final FocusNode? focusNode;
 
   /// This link's own style, over [GlossThemeData.linkStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).linkStyle], const {}),
+    _buildPart,
+    interactive: true,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     return RawButton(
@@ -728,7 +805,7 @@ class GlossLink extends StatelessWidget {
                   horizontal: GlossMetrics.rimRoom,
                   vertical: 5,
                 ),
-                child: Text(
+                child: glossContent(
                   label,
                   style: theme.textTheme.body
                       .copyWith(
@@ -753,7 +830,7 @@ class GlossLink extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Object?>('label', label))
       ..add(
         FlagProperty('enabled', value: onPressed != null, ifFalse: 'disabled'),
       );
@@ -767,6 +844,9 @@ class GlossLink extends StatelessWidget {
 /// Row(children: [GlossKbd('⌘'), SizedBox(width: 4), GlossKbd('K')])
 /// ```
 class GlossKbd extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A keycap reading [label].
   const GlossKbd(this.label, {super.key, this.semanticLabel, this.style});
 
@@ -777,10 +857,21 @@ class GlossKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// This cap's own style, over [GlossThemeData.kbdStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).kbdStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.kbdStyle], const {});
@@ -789,6 +880,10 @@ class GlossKbd extends StatelessWidget {
           c,
           radius: glossCorner(theme, RawCorner.extraSmall, 6),
         ).copyWith(
+          shape: glossMould(layered, theme),
+          side: layered.side,
+          depth: layered.depth,
+          shadows: layered.shadows,
           corners: glossCornersOf(
             theme,
             layered,
@@ -840,6 +935,6 @@ class GlossKbd extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label));
+    properties.add(DiagnosticsProperty<Object?>('label', label));
   }
 }

@@ -140,8 +140,8 @@ void main() {
               children: [
                 for (final title in ['Dune', 'Middlemarch', 'Beloved'])
                   GlossListTile(
-                    title: title,
-                    subtitle: 'Mary Ann Evans',
+                    title: Text(title),
+                    subtitle: const Text('Mary Ann Evans'),
                     onTap: () {},
                   ),
               ],
@@ -219,7 +219,7 @@ void main() {
           brightness,
           TextDirection.ltr,
           const GlossDisclosure(
-            title: 'Storage',
+            title: Text('Storage'),
             child: Text('Keeps three days in the fridge.'),
           ),
         ),

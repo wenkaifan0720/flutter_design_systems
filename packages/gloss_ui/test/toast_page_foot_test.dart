@@ -25,8 +25,11 @@ Widget _app({required TextDirection direction, required Widget home}) =>
 
 Widget _page({Key? key}) => GlossScreen(
   key: key,
-  topBar: const GlossTopBar(title: 'Task details'),
-  footer: GlossButton.filled('Save changes', onPressed: () {}),
+  topBar: const GlossTopBar(title: Text('Task details')),
+  footer: GlossButton.filled(
+    child: const Text('Save changes'),
+    onPressed: () {},
+  ),
   body: const Text('Proof the studio map'),
 );
 
@@ -68,7 +71,7 @@ void main() {
         expect(rule, lessThanOrEqualTo(save.top), reason: 'the foot');
         final handle = showGlossToast(
           page.currentContext!,
-          'Changes saved',
+          const Text('Changes saved'),
           duration: null,
         );
         await tester.pumpAndSettle();
@@ -109,7 +112,7 @@ void main() {
     final rule = _foot(tester);
     final handle = showGlossToast(
       page.currentContext!,
-      'Changes saved',
+      const Text('Changes saved'),
       duration: null,
     );
     await tester.pumpAndSettle();
@@ -121,7 +124,7 @@ void main() {
     await tester.pumpAndSettle();
     final again = showGlossToast(
       home.currentContext!,
-      'Changes saved',
+      const Text('Changes saved'),
       duration: null,
     );
     await tester.pumpAndSettle();

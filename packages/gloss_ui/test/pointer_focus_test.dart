@@ -49,7 +49,10 @@ Future<Uint8List> _pixels(WidgetTester tester) async {
 
 void main() {
   final parts = <String, Widget>{
-    'GlossButton': GlossButton.filled('Plan', onPressed: () {}),
+    'GlossButton': GlossButton.filled(
+      child: const Text('Plan'),
+      onPressed: () {},
+    ),
     'GlossIconButton': GlossIconButton(
       onPressed: () {},
       icon: const Icon(LucideIcons.heart),
@@ -67,28 +70,32 @@ void main() {
     ),
     'GlossSegmentedButton': GlossSegmentedButton<String>(
       segments: const [
-        GlossSegment(value: 'd', label: 'Day'),
-        GlossSegment(value: 'w', label: 'Week'),
+        GlossSegment(value: 'd', label: Text('Day')),
+        GlossSegment(value: 'w', label: Text('Week')),
       ],
       selected: 'd',
       onChanged: (_) {},
     ),
     'GlossToggleGroup': GlossToggleGroup<String>(
       toggles: const [
-        GlossToggle(value: 'd', label: 'Day'),
-        GlossToggle(value: 'w', label: 'Week'),
+        GlossToggle(value: 'd', label: Text('Day')),
+        GlossToggle(value: 'w', label: Text('Week')),
       ],
       selected: const {'d'},
       onSelectionChanged: (_) {},
     ),
-    'GlossChip': GlossChip(label: 'Vegan', selected: true, onSelected: (_) {}),
+    'GlossChip': GlossChip(
+      label: const Text('Vegan'),
+      selected: true,
+      onSelected: (_) {},
+    ),
     'GlossRadioGroup': GlossRadioGroup<String>(
       options: const ['d', 'w'],
       groupValue: 'd',
       labelOf: (v) => v == 'd' ? 'Day' : 'Week',
       onChanged: (_) {},
     ),
-    'GlossListTile': GlossListTile(title: 'Pantry', onTap: () {}),
+    'GlossListTile': GlossListTile(title: const Text('Pantry'), onTap: () {}),
     'GlossCard': GlossCard(onTap: () {}, child: const Text('Miso aubergine')),
   };
   for (final MapEntry(key: name, value: part) in parts.entries) {

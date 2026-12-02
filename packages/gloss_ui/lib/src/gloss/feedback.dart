@@ -4,6 +4,8 @@
 /// progress bar, gel filling a groove.
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -14,6 +16,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'surface.dart';
+import 'parts/content.dart';
+import 'parts/glyph.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
@@ -46,12 +50,10 @@ Color glossToneInk(GlossColors colors, GlossBannerTone tone) =>
 
 Color _toneInk(GlossColors c, GlossBannerTone tone) => switch (tone) {
   GlossBannerTone.info => c.inkSecondary,
-  GlossBannerTone.success => RawPalette.readableTone(
+  GlossBannerTone.success =>
     c.brightness == Brightness.light
         ? const GlossColors.light().jadeInk
         : const GlossColors.dark().jadeInk,
-    on: [c.page, c.well],
-  ),
   GlossBannerTone.warning =>
     c.brightness == Brightness.light
         ? const Color(0xFF8A5A00)
@@ -89,9 +91,12 @@ IconData _toneGlyph(GlossBannerTone tone) => switch (tone) {
 /// the tone's sign, and keys at its foot. A danger banner is announced as it appears.
 ///
 /// ```dart
-/// GlossBanner(title: 'Your week did not sync', message: 'Changes stay on this phone until it does.', tone: GlossBannerTone.danger, actions: [GlossButton('Try again', onPressed: () {})])
+/// GlossBanner(title: Text('Your week did not sync'), message: Text('Changes stay on this phone until it does.'), tone: GlossBannerTone.danger, actions: [GlossButton(child: Text('Try again'), onPressed: () {})])
 /// ```
 class GlossBanner extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   // The title's capitals stand level with the middle of the 32 bead beside
   // it: the label's line is 22 tall, so it drops 5.
   static const double _titleDrop = 5;
@@ -109,10 +114,10 @@ class GlossBanner extends StatelessWidget {
   });
 
   /// The news.
-  final String title;
+  final Widget title;
 
   /// More about it.
-  final String? message;
+  final Widget? message;
 
   /// What kind of news.
   final GlossBannerTone tone;
@@ -128,10 +133,21 @@ class GlossBanner extends StatelessWidget {
   final bool? live;
 
   /// Its own style, over [GlossThemeData.bannerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).bannerStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.bannerStyle], const {});
@@ -143,6 +159,10 @@ class GlossBanner extends StatelessWidget {
           c,
           radius: glossCorner(theme, RawCorner.large),
         ).copyWith(
+          shape: glossMould(layered, theme),
+          side: layered.side,
+          depth: layered.depth,
+          shadows: layered.shadows,
           corners: glossCornersOf(
             theme,
             layered,
@@ -188,7 +208,7 @@ class GlossBanner extends StatelessWidget {
                   child: Center(
                     child: IconTheme.merge(
                       data: IconThemeData(size: 18, color: bead.foreground),
-                      child: icon ?? Icon(_toneGlyph(tone)),
+                      child: icon ?? GlossRoleIcon(_toneGlyph(tone)),
                     ),
                   ),
                 ),
@@ -200,7 +220,7 @@ class GlossBanner extends StatelessWidget {
                   children: [
                     Padding(
                       padding: const EdgeInsets.only(top: _titleDrop),
-                      child: Text(
+                      child: glossContent(
                         title,
                         style: theme.textTheme.label
                             .copyWith(color: c.ink)
@@ -209,7 +229,7 @@ class GlossBanner extends StatelessWidget {
                     ),
                     if (message != null) ...[
                       const SizedBox(height: GlossMetrics.lineGap),
-                      Text(message!, style: theme.textTheme.secondary),
+                      glossContent(message!, style: theme.textTheme.secondary),
                     ],
                     if (actions.isNotEmpty) ...[
                       // Words-only actions carry their own room in their
@@ -242,7 +262,7 @@ class GlossBanner extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(DiagnosticsProperty<Object?>('title', title))
       ..add(EnumProperty<GlossBannerTone>('tone', tone));
   }
 }
@@ -267,11 +287,23 @@ enum GlossState {
 /// loading), what it means, and what to do.
 ///
 /// ```dart
-/// GlossStateView(state: GlossState.empty, title: 'No recipes yet', message: 'Save one and it lands here.')
+/// GlossStateView(state: GlossState.empty, title: Text('No recipes yet'), message: Text('Save one and it lands here.'))
 /// ```
 class GlossStateView extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.stateViewStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A view of [state].
   const GlossStateView({
+    this.style,
     super.key,
     required this.state,
     required this.title,
@@ -284,10 +316,10 @@ class GlossStateView extends StatelessWidget {
   final GlossState state;
 
   /// What it means.
-  final String title;
+  final Widget title;
 
   /// More about it.
-  final String? message;
+  final Widget? message;
 
   /// The bead's glyph; null: the state's.
   final Widget? icon;
@@ -296,7 +328,13 @@ class GlossStateView extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).stateViewStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final bead = switch (state) {
@@ -334,7 +372,7 @@ class GlossStateView extends StatelessWidget {
                                 size: 30,
                                 color: bead.foreground,
                               ),
-                              child: icon ?? Icon(glyph),
+                              child: icon ?? GlossRoleIcon(glyph),
                             ),
                           ),
                         ),
@@ -342,7 +380,7 @@ class GlossStateView extends StatelessWidget {
                 const SizedBox(height: GlossSpacing.regular),
                 Semantics(
                   header: true,
-                  child: Text(
+                  child: glossContent(
                     title,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.title,
@@ -350,7 +388,7 @@ class GlossStateView extends StatelessWidget {
                 ),
                 if (message != null) ...[
                   const SizedBox(height: GlossSpacing.tight + 2),
-                  Text(
+                  glossContent(
                     message!,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.body.copyWith(color: c.inkSecondary),
@@ -378,7 +416,7 @@ class GlossStateView extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<GlossState>('state', state))
-      ..add(StringProperty('title', title));
+      ..add(DiagnosticsProperty<Object?>('title', title));
   }
 }
 
@@ -432,8 +470,24 @@ class _TurningState extends State<_Turning>
 /// const GlossSpinner()
 /// ```
 class GlossSpinner extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.spinnerStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A spinner [size] across.
-  const GlossSpinner({super.key, this.size = 24, this.semanticLabel});
+  const GlossSpinner({
+    this.style,
+    super.key,
+    this.size = 24,
+    this.semanticLabel,
+  });
 
   /// Its width and height.
   final double size;
@@ -442,7 +496,13 @@ class GlossSpinner extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).spinnerStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     return Semantics(
       label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
@@ -537,6 +597,9 @@ class _RingPainter extends CustomPainter {
 /// const GlossProgressBar(value: 0.4)
 /// ```
 class GlossProgressBar extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   /// A bar at [value] (0 to 1); null: under way, how far unknown.
   const GlossProgressBar({
     super.key,
@@ -555,14 +618,34 @@ class GlossProgressBar extends StatelessWidget {
   /// Its height.
   final double height;
 
-  /// Its own style, over [GlossThemeData.progressStyle].
+  /// Its own style, over [GlossThemeData.progressBarStyle] and [GlossThemeData.progressStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).progressBarStyle,
+      GlossTheme.of(context).progressStyle,
+    ], const {}),
+    _buildPart,
+    decorate: false,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.progressStyle], const {});
+    final layered = RawStyleOf([
+      style,
+      theme.progressBarStyle,
+      theme.progressStyle,
+    ], const {});
     // An app's corners for the groove, the gel inside concentric with it.
     final groove = glossCornersOf(
       theme,

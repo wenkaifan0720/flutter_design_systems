@@ -70,18 +70,21 @@ Widget _app(Brightness brightness, TextDirection direction) => MaterialApp(
                 for (final title in _titles)
                   GlossSwipeRow(
                     startActions: [
-                      GlossSwipeAction(label: 'Pin', onPressed: () {}),
+                      GlossSwipeAction(
+                        label: const Text('Pin'),
+                        onPressed: () {},
+                      ),
                     ],
                     endActions: [
                       GlossSwipeAction(
-                        label: 'Delete',
+                        label: const Text('Delete'),
                         isDestructiveAction: true,
                         onPressed: () {},
                       ),
                     ],
                     child: GlossListTile(
-                      title: title,
-                      subtitle: 'Mary Ann Evans',
+                      title: Text(title),
+                      subtitle: const Text('Mary Ann Evans'),
                       onTap: () {},
                     ),
                   ),

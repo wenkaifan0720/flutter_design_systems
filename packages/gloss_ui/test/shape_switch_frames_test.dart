@@ -32,7 +32,7 @@ void main() {
                   width: 240,
                   child: GlossWell(
                     key: Key('well'),
-                    children: [GlossListTile(title: 'Basil')],
+                    children: [GlossListTile(title: Text('Basil'))],
                   ),
                 ),
               ),

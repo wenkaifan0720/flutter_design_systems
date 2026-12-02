@@ -1,3 +1,19 @@
+## 2.0.0
+
+### Moving from 1.x
+
+- Pass content as widgets. Use `GlossButton(child: Text('Save'), onPressed: save)` and `GlossSectionHeader(child: Text('Week'))`. Wrap labels, titles, options, tab names and sheet messages in `Text`.
+- Dart fix migrates the unnamed button, section header and trailing value. For the named `.filled` and `.text` constructors, pass `child: Text(previousLabel)` explicitly.
+- Rename `GlossListTile.trailingText` to `value` and wrap its previous string in `Text`. A `GlossTab` icon takes `Icon(data)`.
+- Use the size, outline, rim width, padding, lettering, depth and shadow slots on a part or its matching theme. Remove references to `shapeLimits`. Arbitrary moulds and the full width of a supplied side now paint.
+- For apps upgrading from the pre-0.3 field vocabulary, use the `*Text` name for a string or wrap it in `Text` for the widget slot.
+- Supply motion tokens on `GlossThemeData.motion` and tap floors on `GlossThemeData.tapTargets`. Use `GlossTheme.of(context).motion.press` in place of the static press constants.
+- A gel's middle uses the given colour. Pass the previously resolved shade to reproduce an older brand theme. Jade keeps the published colours.
+- A toast uses the time supplied. Omitting the time selects four seconds, or ten for an action.
+- When reading a tooltip, handle a null `GlossTooltip.message` if `richMessage` supplies its content. A data table using `cellBuilder` can have a null `GlossDataTable.cell`.
+- In copied parts, pass a widget as the `glossKeyPaint` label. Wrap an action sheet’s `cancelLabel` and a toast’s message, title and action label in `Text` when migrating strings.
+- The package and its tests use ui_core 2.0.0. See the README for glaze, well and texture options and the five editions.
+
 ## 1.0.0
 
 - **1.0.** Gloss's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It needs

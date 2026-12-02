@@ -1,3 +1,5 @@
+import 'content.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -30,8 +32,11 @@ class GlossFieldFrame extends StatelessWidget {
   const GlossFieldFrame({
     super.key,
     required this.child,
+    this.label,
     this.labelText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.enabled = true,
   });
@@ -42,18 +47,32 @@ class GlossFieldFrame extends StatelessWidget {
   /// The label over it.
   final String? labelText;
 
+  /// Custom label content.
+  final Widget? label;
+
   /// Help under it.
   final String? helperText;
 
+  /// Custom helper content.
+  final Widget? helper;
+
   /// What is wrong, under it.
   final String? errorText;
+
+  /// Custom error content.
+  final Widget? error;
 
   /// Whether the control is on; off, the label is clouded.
   final bool enabled;
 
   @override
   Widget build(BuildContext context) {
-    if (labelText == null && helperText == null && errorText == null) {
+    if (label == null &&
+        helper == null &&
+        error == null &&
+        labelText == null &&
+        helperText == null &&
+        errorText == null) {
       // Laid out as a framed one is: as tall as the control.
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -62,12 +81,14 @@ class GlossFieldFrame extends StatelessWidget {
       );
     }
     return RawInputDecorator(
-      labelText: labelText,
-      helperText: helperText,
-      errorText: errorText,
+      labelText: label != null ? glossLabelText(label) : labelText,
+      helperText: helper != null ? glossLabelText(helper) : helperText,
+      errorText: error != null ? glossLabelText(error) : errorText,
       enabled: enabled,
       builder: (context, parts) {
         final message = GlossFieldMessage(
+          helper: helper,
+          error: error,
           helperText: helperText,
           errorText: errorText,
         );
@@ -75,9 +96,22 @@ class GlossFieldFrame extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (labelText != null)
+            if (label != null || labelText != null)
               ExcludeSemantics(
-                child: GlossFieldLabel(labelText!, enabled: enabled),
+                child: label == null
+                    ? GlossFieldLabel(labelText!, enabled: enabled)
+                    : Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: GlossSpacing.small,
+                        ),
+                        child: glossContent(
+                          label!,
+                          style: glossFieldLabelStyle(
+                            GlossTheme.of(context),
+                            enabled: enabled,
+                          ),
+                        ),
+                      ),
               ),
             parts.control,
             if (parts.errorText != null &&

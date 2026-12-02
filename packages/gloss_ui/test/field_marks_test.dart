@@ -77,8 +77,8 @@ void main() {
               GlossSelect<String>(
                 key: const Key('select'),
                 items: const [
-                  GlossSelectItem(value: 'a', label: 'Open studio'),
-                  GlossSelectItem(value: 'b', label: 'Field guide'),
+                  GlossSelectItem(value: 'a', label: Text('Open studio')),
+                  GlossSelectItem(value: 'b', label: Text('Field guide')),
                 ],
                 value: 'a',
                 onChanged: (_) {},
@@ -174,8 +174,8 @@ void main() {
       tester,
       GlossSelect<String>(
         items: const [
-          GlossSelectItem(value: 'a', label: 'Open studio'),
-          GlossSelectItem(value: 'b', label: 'Field guide'),
+          GlossSelectItem(value: 'a', label: Text('Open studio')),
+          GlossSelectItem(value: 'b', label: Text('Field guide')),
         ],
         value: 'a',
         onChanged: (_) {},

@@ -2,9 +2,12 @@
 /// in, and the input itself, with no decoration of its own.
 library;
 
+import 'package:ui_core/ui_core.dart';
+
+import 'content.dart';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../fonts.dart';
 import '../surface.dart';
@@ -53,6 +56,7 @@ class GlossEntryText extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     this.hint,
+    this.hintWidget,
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
@@ -78,6 +82,9 @@ class GlossEntryText extends StatelessWidget {
 
   /// What the empty field says.
   final String? hint;
+
+  /// Widget shown when the entry is empty.
+  final Widget? hintWidget;
 
   /// Each change of the words.
   final ValueChanged<String>? onChanged;
@@ -145,7 +152,12 @@ class GlossEntryText extends StatelessWidget {
       child: RawTextEntryBox(
         minHeight: minHeight ?? theme.controlHeight,
         controller: controller,
-        hint: hint == null
+        hint: hintWidget != null
+            ? glossContent(
+                hintWidget!,
+                style: words.copyWith(color: c.inkSecondary),
+              )
+            : hint == null
             ? null
             : Text(
                 hint!,
@@ -194,6 +206,7 @@ class GlossEntryWell extends StatelessWidget {
   const GlossEntryWell({
     super.key,
     required this.face,
+    this.styles = const RawStyleOf([], {}),
     required this.child,
     this.focusNode,
     this.enabled = true,
@@ -204,6 +217,9 @@ class GlossEntryWell extends StatelessWidget {
 
   /// How the well is painted.
   final GlossFace face;
+
+  /// Resolved field styles.
+  final RawStyleOf styles;
 
   /// The words ([GlossEntryText]).
   final Widget child;
@@ -234,7 +250,13 @@ class GlossEntryWell extends StatelessWidget {
         excludeFromSemantics: true,
         onTap: enabled ? focusNode?.requestFocus : null,
         child: SizedBox(
-          height: height ?? theme.controlHeight,
+          height: glossBodySize(
+            styles,
+            Size(0, height ?? theme.controlHeight),
+          ).height,
+          width: styles.fixedSize?.width.isFinite == true
+              ? styles.fixedSize!.width
+              : null,
           child: GlossGlazePointerSurface(
             enabled: enabled,
             face: face,
@@ -247,7 +269,7 @@ class GlossEntryWell extends StatelessWidget {
                     ),
                     child: IconTheme.merge(
                       data: IconThemeData(
-                        size: 20,
+                        size: styles.iconSize ?? 20,
                         color: enabled ? c.inkSecondary : c.inkDisabled,
                       ),
                       child: leading!,
@@ -255,14 +277,16 @@ class GlossEntryWell extends StatelessWidget {
                   ),
                 Expanded(
                   child: Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: leading == null
-                          ? GlossSpacing.regular
-                          : GlossSpacing.small,
-                      end: trailing == null
-                          ? GlossSpacing.regular
-                          : GlossSpacing.tight,
-                    ),
+                    padding:
+                        styles.padding(Directionality.of(context)) ??
+                        EdgeInsetsDirectional.only(
+                          start: leading == null
+                              ? GlossSpacing.regular
+                              : GlossSpacing.small,
+                          end: trailing == null
+                              ? GlossSpacing.regular
+                              : GlossSpacing.tight,
+                        ),
                     child: child,
                   ),
                 ),

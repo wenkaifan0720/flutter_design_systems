@@ -38,7 +38,10 @@ Future<GlossFace> _dialogFace(
       key: UniqueKey(),
       theme: theme,
       home: Center(
-        child: GlossDialog(title: 'Delete this plan?', style: style),
+        child: GlossDialog(
+          title: const Text('Delete this plan?'),
+          style: style,
+        ),
       ),
     ),
   );
@@ -82,8 +85,9 @@ void main() {
           home: Builder(
             builder: (context) => Center(
               child: GlossButton(
-                'Save',
-                onPressed: () => showGlossToast(context, 'Saved to Thursday'),
+                child: const Text('Save'),
+                onPressed: () =>
+                    showGlossToast(context, const Text('Saved to Thursday')),
               ),
             ),
           ),

@@ -387,11 +387,14 @@ class SimmerFrameState extends State<SimmerFrame> {
   });
 
   static const _places = [
-    GlossDestination(icon: Icon(LucideIcons.sparkles), label: 'Gloss'),
-    GlossDestination(icon: Icon(LucideIcons.house), label: 'Today'),
-    GlossDestination(icon: Icon(LucideIcons.bookOpen), label: 'Recipes'),
-    GlossDestination(icon: Icon(LucideIcons.shoppingBasket), label: 'List'),
-    GlossDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+    GlossDestination(icon: Icon(LucideIcons.sparkles), label: Text('Gloss')),
+    GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')),
+    GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes')),
+    GlossDestination(
+      icon: Icon(LucideIcons.shoppingBasket),
+      label: Text('List'),
+    ),
+    GlossDestination(icon: Icon(LucideIcons.settings), label: Text('Settings')),
   ];
 
   @override
@@ -430,12 +433,14 @@ class SimmerFrameState extends State<SimmerFrame> {
         children: [
           GlossListTile(
             leading: const SimmerAvatar(size: 32),
-            title: simmerOwner.name,
-            subtitle: kitPlural(
-              context,
-              week.whereType<String>().length,
-              one: 'This week: 1 dinner',
-              other: 'This week: ${week.whereType<String>().length} dinners',
+            title: Text(simmerOwner.name),
+            subtitle: Text(
+              kitPlural(
+                context,
+                week.whereType<String>().length,
+                one: 'This week: 1 dinner',
+                other: 'This week: ${week.whereType<String>().length} dinners',
+              ),
             ),
             showChevron: false,
             semanticLabel: 'Account, ${simmerOwner.name}',
@@ -515,7 +520,7 @@ class SimmerPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           GlossTopBar(
-            title: title,
+            title: Text(title),
             large: large && !canPop,
             onBack: canPop ? () => Navigator.of(context).maybePop() : null,
             actions: [
@@ -705,6 +710,7 @@ class SimmerCheckRow extends StatelessWidget {
     required this.onChanged,
     required this.title,
     this.trailingText,
+    this.titleStyle,
     this.style,
   });
 
@@ -716,6 +722,9 @@ class SimmerCheckRow extends StatelessWidget {
 
   /// The row's words.
   final String title;
+
+  /// Lettering applied only to the item name.
+  final TextStyle? titleStyle;
 
   /// A quantity at the row's end.
   final String? trailingText;
@@ -733,8 +742,8 @@ class SimmerCheckRow extends StatelessWidget {
           onChanged: (v) => onChanged(v ?? false),
         ),
       ),
-      title: title,
-      trailingText: trailingText,
+      title: Text(title, style: titleStyle),
+      value: trailingText == null ? null : Text(trailingText!),
       showChevron: false,
       style: style,
     ),

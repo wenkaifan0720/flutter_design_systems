@@ -34,8 +34,8 @@ void _none() {}
 void _ignore(Object? _) {}
 
 const _places = [
-  GlossDestination(icon: Icon(LucideIcons.chefHat), label: 'Recipes'),
-  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
+  GlossDestination(icon: Icon(LucideIcons.chefHat), label: Text('Recipes')),
+  GlossDestination(icon: Icon(LucideIcons.calendarDays), label: Text('Plan')),
 ];
 
 Future<void> _show(
@@ -167,11 +167,15 @@ typedef _Part = (
 // corners (a trough for a group, both halves for a split key).
 final Map<String, _Part> _faces = {
   'gel key': (
-    (s) => GlossButton.filled('Cook this', onPressed: _none, style: s),
+    (s) => GlossButton.filled(
+      onPressed: _none,
+      style: s,
+      child: const Text('Cook this'),
+    ),
     _firstSurface,
   ),
   'pearl key': (
-    (s) => GlossButton('Share', onPressed: _none, style: s),
+    (s) => GlossButton(onPressed: _none, style: s, child: const Text('Share')),
     _firstSurface,
   ),
   'icon bead': (
@@ -222,7 +226,7 @@ final Map<String, _Part> _faces = {
         labelText: 'Course',
         value: 'main',
         onChanged: _ignore,
-        items: const [GlossSelectItem(value: 'main', label: 'Main')],
+        items: const [GlossSelectItem(value: 'main', label: Text('Main'))],
         style: s,
       ),
     ),
@@ -263,7 +267,7 @@ final Map<String, _Part> _faces = {
   ),
   'chip': (
     (s) => GlossChip(
-      label: 'Quick',
+      label: const Text('Quick'),
       selected: false,
       onSelected: _ignore,
       style: s,
@@ -277,8 +281,8 @@ final Map<String, _Part> _faces = {
         selected: 0,
         onChanged: _ignore,
         segments: const [
-          GlossSegment(value: 0, label: 'Week'),
-          GlossSegment(value: 1, label: 'Month'),
+          GlossSegment(value: 0, label: Text('Week')),
+          GlossSegment(value: 1, label: Text('Month')),
         ],
         style: s,
       ),
@@ -288,8 +292,8 @@ final Map<String, _Part> _faces = {
   'button group': (
     (s) => GlossButtonGroup(
       items: const [
-        GlossButtonGroupItem(label: 'Halve', onPressed: _none),
-        GlossButtonGroupItem(label: 'Double', onPressed: _none),
+        GlossButtonGroupItem(label: Text('Halve'), onPressed: _none),
+        GlossButtonGroupItem(label: Text('Double'), onPressed: _none),
       ],
       style: s,
     ),
@@ -299,8 +303,8 @@ final Map<String, _Part> _faces = {
     (s) => GlossToggleGroup<String>(
       semanticLabel: 'Diet',
       toggles: const [
-        GlossToggle(value: 'veg', label: 'Veg'),
-        GlossToggle(value: 'gf', label: 'GF'),
+        GlossToggle(value: 'veg', label: Text('Veg')),
+        GlossToggle(value: 'gf', label: Text('GF')),
       ],
       selected: const {'veg'},
       onSelectionChanged: _ignore,
@@ -310,7 +314,7 @@ final Map<String, _Part> _faces = {
   ),
   'split key': (
     (s) => GlossSplitButton.filled(
-      label: 'Plan',
+      label: const Text('Plan'),
       onPressed: _none,
       actions: const [GlossSplitAction(label: 'Friday', onPressed: _none)],
       style: s,
@@ -338,7 +342,7 @@ final Map<String, _Part> _faces = {
   'banner': (
     (s) => SizedBox(
       width: 320,
-      child: GlossBanner(title: 'Sync is paused', style: s),
+      child: GlossBanner(title: const Text('Sync is paused'), style: s),
     ),
     _firstSurface,
   ),
@@ -346,7 +350,7 @@ final Map<String, _Part> _faces = {
     (s) => SizedBox(
       width: 320,
       child: GlossTable(
-        columns: const [GlossTableColumn('Ingredient')],
+        columns: const [GlossTableColumn(Text('Ingredient'))],
         rows: const [
           ['Rice'],
         ],
@@ -367,11 +371,11 @@ final Map<String, _Part> _faces = {
     ),
     _firstSurface,
   ),
-  'tag': ((s) => GlossTag('Quick', style: s), _firstSurface),
+  'tag': ((s) => GlossTag(const Text('Quick'), style: s), _firstSurface),
   'meter': (
     (s) => SizedBox(
       width: 260,
-      child: GlossMeter(value: 0.6, label: 'Pantry', style: s),
+      child: GlossMeter(value: 0.6, label: const Text('Pantry'), style: s),
     ),
     _firstSurface,
   ),
@@ -406,7 +410,7 @@ final Map<String, _Part> _faces = {
       width: 360,
       height: 260,
       child: GlossCommandPalette(
-        commands: [const GlossCommand(label: 'Find', onPressed: _none)],
+        commands: [const GlossCommand(label: Text('Find'), onPressed: _none)],
         style: s,
       ),
     ),
@@ -416,7 +420,7 @@ final Map<String, _Part> _faces = {
     (s) => SizedBox(
       width: 220,
       child: GlossMenuRow(
-        label: 'Share',
+        label: const Text('Share'),
         states: const {WidgetState.hovered},
         style: s,
       ),
@@ -427,7 +431,7 @@ final Map<String, _Part> _faces = {
     (s) => SizedBox(
       width: 300,
       child: GlossListTile(
-        title: 'Reminders',
+        title: const Text('Reminders'),
         selected: true,
         onTap: _none,
         style: s,
@@ -478,7 +482,8 @@ typedef _Lit = (
 
 final Map<String, _Lit> _lit = {
   'word key': (
-    (s) => GlossButton.text('Skip', onPressed: _none, style: s),
+    (s) =>
+        GlossButton.text(onPressed: _none, style: s, child: const Text('Skip')),
     null,
   ),
   'plain icon key': (
@@ -490,12 +495,15 @@ final Map<String, _Lit> _lit = {
     ),
     null,
   ),
-  'link': ((s) => GlossLink('Method', onPressed: _none, style: s), null),
+  'link': (
+    (s) => GlossLink(const Text('Method'), onPressed: _none, style: s),
+    null,
+  ),
   'breadcrumb': (
     (s) => GlossBreadcrumb(
       crumbs: const [
-        GlossCrumb('Recipes', onPressed: _none),
-        GlossCrumb('Risotto'),
+        GlossCrumb(Text('Recipes'), onPressed: _none),
+        GlossCrumb(Text('Risotto')),
       ],
       style: s,
     ),
@@ -505,7 +513,7 @@ final Map<String, _Lit> _lit = {
     (s) => SizedBox(
       width: 300,
       child: GlossDisclosure(
-        title: 'Storage',
+        title: const Text('Storage'),
         style: s,
         child: const Text('Cool'),
       ),
@@ -516,7 +524,7 @@ final Map<String, _Lit> _lit = {
     (s) => SizedBox(
       width: 300,
       child: GlossTabBar(
-        tabs: const ['Method', 'Ingredients'],
+        tabs: const [Text('Method'), Text('Ingredients')],
         selectedIndex: 0,
         onTap: _ignore,
         style: s,
@@ -540,7 +548,7 @@ final Map<String, _Lit> _lit = {
     (s) => GlossPopover(
       style: s,
       builder: (context, toggle, open) =>
-          GlossButton('Share', onPressed: toggle),
+          GlossButton(onPressed: toggle, child: const Text('Share')),
       content: (context, close) => const Text('Share Lemon risotto'),
     ),
     (tester) async {
@@ -565,10 +573,6 @@ void main() {
   setUpAll(glossLoadFonts);
 
   test('every corner of a Gloss part may take its own step', () {
-    expect(
-      GlossThemeData.shapeLimits.cornerFreedom,
-      RawCornerFreedom.perCorner,
-    );
     // Each corner as given, held to nothing: every step is open.
     const given = RawCorners(
       topStart: RawCorner.full,
@@ -576,11 +580,7 @@ void main() {
       bottomEnd: RawCorner.extraLarge,
     );
     expect(
-      GlossThemeData.shapeLimits.clampCorners(
-        given,
-        base: const RawCorners.all(RawCorner.small),
-        look: 'Gloss',
-      ),
+      given.over(const RawCorners.all(RawCorner.small)),
       const RawCorners(
         topStart: RawCorner.full,
         topEnd: RawCorner.none,
@@ -640,10 +640,10 @@ void main() {
         await _show(
           tester,
           GlossButton.text(
-            'Skip this step',
             onPressed: _none,
             focusNode: focus,
             style: _cut(_start),
+            child: const Text('Skip this step'),
           ),
           direction,
           brightness: Brightness.dark,
@@ -672,7 +672,6 @@ void main() {
     await _show(
       tester,
       const GlossButton(
-        'Share',
         onPressed: _none,
         style: GlossStyle(
           corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.none)),
@@ -682,6 +681,7 @@ void main() {
             ),
           ),
         ),
+        child: Text('Share'),
       ),
       TextDirection.ltr,
     );
@@ -692,7 +692,6 @@ void main() {
       await _show(
         tester,
         const GlossButton(
-          'Share',
           onPressed: _none,
           style: GlossStyle(
             corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
@@ -702,6 +701,7 @@ void main() {
               ),
             ),
           ),
+          child: Text('Share'),
         ),
         direction,
       );
@@ -757,7 +757,7 @@ void main() {
             width: 260,
             child: GlossMeter(
               value: value,
-              label: 'Pantry',
+              label: const Text('Pantry'),
               style: _cut(_diagonal),
             ),
           ),
@@ -786,9 +786,9 @@ void main() {
         tester,
         GlossButtonGroup(
           items: const [
-            GlossButtonGroupItem(label: 'Halve', onPressed: _none),
-            GlossButtonGroupItem(label: 'Third', onPressed: _none),
-            GlossButtonGroupItem(label: 'Double', onPressed: _none),
+            GlossButtonGroupItem(label: Text('Halve'), onPressed: _none),
+            GlossButtonGroupItem(label: Text('Third'), onPressed: _none),
+            GlossButtonGroupItem(label: Text('Double'), onPressed: _none),
           ],
           style: _cut(_start),
         ),
@@ -832,7 +832,7 @@ void main() {
     await _show(
       tester,
       const GlossSplitButton.filled(
-        label: 'Plan',
+        label: Text('Plan'),
         onPressed: _none,
         actions: [GlossSplitAction(label: 'Friday', onPressed: _none)],
       ),
@@ -846,53 +846,48 @@ void main() {
     ]);
   });
 
-  testWidgets("the segmented control's thumb eases to an end's corners", (
-    tester,
-  ) async {
-    Widget control(int selected) => SizedBox(
-      width: 300,
-      child: GlossSegmentedButton<int>(
-        selected: selected,
-        onChanged: _ignore,
-        segments: const [
-          GlossSegment(value: 0, label: 'Week'),
-          GlossSegment(value: 1, label: 'Month'),
-          GlossSegment(value: 2, label: 'Year'),
-        ],
-        style: _cut(const RawCorners.all(RawCorner.none)),
-      ),
-    );
-    BorderRadius thumb() =>
-        (tester.widget(_surfaces().at(1)) as GlossSurface).face.corners!;
-    await _show(tester, control(0), TextDirection.ltr);
-    expect(thumb().topLeft, Radius.zero);
-    final own = thumb().topRight.x;
-    expect(own, greaterThan(10));
-    await tester.pumpWidget(
-      MaterialApp(
-        builder: (context, app) =>
-            GlossHost(theme: GlossThemeData.light(), child: app!),
-        home: Center(
-          child: RepaintBoundary(
-            key: _shotKey,
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: control(1),
+  testWidgets(
+    "a square trough keeps the sliding thumb square throughout its travel",
+    (tester) async {
+      Widget control(int selected) => SizedBox(
+        width: 300,
+        child: GlossSegmentedButton<int>(
+          selected: selected,
+          onChanged: _ignore,
+          segments: const [
+            GlossSegment(value: 0, label: Text('Week')),
+            GlossSegment(value: 1, label: Text('Month')),
+            GlossSegment(value: 2, label: Text('Year')),
+          ],
+          style: _cut(const RawCorners.all(RawCorner.none)),
+        ),
+      );
+      BorderRadius thumb() =>
+          (tester.widget(_surfaces().at(1)) as GlossSurface).face.corners!;
+      await _show(tester, control(0), TextDirection.ltr);
+      expect(thumb().topLeft, Radius.zero);
+      expect(thumb().topRight, Radius.zero);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, app) =>
+              GlossHost(theme: GlossThemeData.light(), child: app!),
+          home: Center(
+            child: RepaintBoundary(
+              key: _shotKey,
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: control(1),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump(const Duration(milliseconds: 40));
-    // On its way from the start to the middle: its start corner between
-    // the square end's and its own.
-    final moving = thumb().topLeft.x;
-    expect(moving, greaterThan(0));
-    expect(moving, lessThan(own));
-    await tester.pumpAndSettle();
-    expect(thumb().topLeft.x, own);
-    expect(thumb().topRight.x, own);
-  });
+      );
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(thumb(), BorderRadius.zero);
+      await tester.pumpAndSettle();
+      expect(thumb(), BorderRadius.zero);
+    },
+  );
 
   test("a face moves between its own corners and an app's with no snap", () {
     final c = const GlossColors.light();

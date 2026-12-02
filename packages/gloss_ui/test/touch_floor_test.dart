@@ -238,9 +238,9 @@ void main() {
       width: 1024,
       GlossBreadcrumb(
         crumbs: [
-          GlossCrumb('Recipes', onPressed: () {}),
-          GlossCrumb('Risotto', onPressed: () {}),
-          const GlossCrumb('Lemon risotto'),
+          GlossCrumb(const Text('Recipes'), onPressed: () {}),
+          GlossCrumb(const Text('Risotto'), onPressed: () {}),
+          const GlossCrumb(Text('Lemon risotto')),
         ],
       ),
     );

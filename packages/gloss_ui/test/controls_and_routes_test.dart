@@ -16,8 +16,12 @@ Widget _app(Widget home, {Brightness brightness = Brightness.light}) =>
 
 /// A key that opens what [open] shows.
 Widget _opener(void Function(BuildContext context) open) => Builder(
-  builder: (context) =>
-      Center(child: GlossButton('Open', onPressed: () => open(context))),
+  builder: (context) => Center(
+    child: GlossButton(
+      child: const Text('Open'),
+      onPressed: () => open(context),
+    ),
+  ),
 );
 
 /// Sizes the test's window to [width] by 900 logical pixels.
@@ -39,15 +43,15 @@ void main() {
             (context) => showGlossDialog<void>(
               context: context,
               builder: (context) => GlossDialog(
-                title: 'Delete the plan?',
+                title: const Text('Delete the plan?'),
                 content: const Text('Its seven dinners go with it.'),
                 actions: [
                   GlossDialogAction(
-                    label: 'Keep',
+                    label: const Text('Keep'),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   GlossDialogAction(
-                    label: 'Delete',
+                    label: const Text('Delete'),
                     isDestructiveAction: true,
                     isDefaultAction: true,
                     onPressed: () {
@@ -87,10 +91,10 @@ void main() {
             context: context,
             isAlert: true,
             builder: (context) => GlossDialog(
-              title: 'Leave without saving?',
+              title: const Text('Leave without saving?'),
               actions: [
                 GlossDialogAction(
-                  label: 'Stay',
+                  label: const Text('Stay'),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -162,7 +166,8 @@ void main() {
                     )
                   : showGlossDialog<void>(
                       context: context,
-                      builder: (context) => const GlossDialog(title: 'Delete?'),
+                      builder: (context) =>
+                          const GlossDialog(title: Text('Delete?')),
                     ),
             ),
           ),
@@ -219,7 +224,8 @@ void main() {
             (context) => kind == 'dialog'
                 ? showGlossDialog<void>(
                     context: context,
-                    builder: (context) => const GlossDialog(title: 'Delete?'),
+                    builder: (context) =>
+                        const GlossDialog(title: Text('Delete?')),
                   )
                 : showGlossSideSheet<void>(
                     context: context,
@@ -310,7 +316,7 @@ void main() {
             (context) => switch (kind) {
               'dialog' => showGlossDialog<void>(
                 context: context,
-                builder: (context) => const GlossDialog(title: 'Delete?'),
+                builder: (context) => const GlossDialog(title: Text('Delete?')),
               ),
               'sheet' => showGlossSheet<void>(
                 context: context,
@@ -319,7 +325,7 @@ void main() {
               'action sheet' => showGlossActionSheet<int>(
                 context: context,
                 actions: const [
-                  GlossSheetAction<int>(label: 'Share', value: 1),
+                  GlossSheetAction<int>(label: Text('Share'), value: 1),
                 ],
               ),
               _ => showGlossSideSheet<void>(
@@ -388,7 +394,7 @@ void main() {
         Center(
           child: StatefulBuilder(
             builder: (context, setState) => GlossTabBar(
-              tabs: const ['Ingredients', 'Method', 'Notes'],
+              tabs: const [Text('Ingredients'), Text('Method'), Text('Notes')],
               selectedIndex: chosen.isEmpty ? 0 : chosen.last,
               onTap: (i) => setState(() => chosen.add(i)),
             ),
@@ -501,9 +507,18 @@ void main() {
           StatefulBuilder(
             builder: (context, setState) => GlossAppShell(
               destinations: const [
-                GlossDestination(icon: Icon(IconData(0x41)), label: 'Today'),
-                GlossDestination(icon: Icon(IconData(0x42)), label: 'Recipes'),
-                GlossDestination(icon: Icon(IconData(0x43)), label: 'Plan'),
+                GlossDestination(
+                  icon: Icon(IconData(0x41)),
+                  label: Text('Today'),
+                ),
+                GlossDestination(
+                  icon: Icon(IconData(0x42)),
+                  label: Text('Recipes'),
+                ),
+                GlossDestination(
+                  icon: Icon(IconData(0x43)),
+                  label: Text('Plan'),
+                ),
               ],
               selectedIndex: place,
               onDestinationSelected: (i) => setState(() => place = i),
@@ -547,8 +562,13 @@ void main() {
             (context) => showGlossDialog<void>(
               context: context,
               builder: (context) => GlossDialog(
-                title: 'Delete?',
-                actions: [GlossDialogAction(label: 'Keep', onPressed: () {})],
+                title: const Text('Delete?'),
+                actions: [
+                  GlossDialogAction(
+                    label: const Text('Keep'),
+                    onPressed: () {},
+                  ),
+                ],
               ),
             ),
           ),
@@ -571,8 +591,13 @@ void main() {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 GlossDialog(
-                  title: 'Delete?',
-                  actions: [GlossDialogAction(label: 'Keep', onPressed: () {})],
+                  title: const Text('Delete?'),
+                  actions: [
+                    GlossDialogAction(
+                      label: const Text('Keep'),
+                      onPressed: () {},
+                    ),
+                  ],
                 ),
               ],
             ),

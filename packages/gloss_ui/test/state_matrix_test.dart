@@ -55,22 +55,29 @@ void _none() {}
 final _parts = <_Part>[
   _Part(
     'Button',
-    (s, d, e) => GlossButton('Share', onPressed: d ? null : _none),
+    (s, d, e) =>
+        GlossButton(onPressed: d ? null : _none, child: const Text('Share')),
   ),
   _Part(
     'Button, filled',
-    (s, d, e) => GlossButton.filled('Cook this', onPressed: d ? null : _none),
+    (s, d, e) => GlossButton.filled(
+      onPressed: d ? null : _none,
+      child: const Text('Cook this'),
+    ),
   ),
   _Part(
     'Button, text',
-    (s, d, e) => GlossButton.text('Later', onPressed: d ? null : _none),
+    (s, d, e) => GlossButton.text(
+      onPressed: d ? null : _none,
+      child: const Text('Later'),
+    ),
   ),
   _Part(
     'Button, destructive',
     (s, d, e) => GlossButton(
-      'Delete the plan',
       isDestructiveAction: true,
       onPressed: d ? null : _none,
+      child: const Text('Delete the plan'),
     ),
   ),
   _Part(
@@ -83,7 +90,10 @@ final _parts = <_Part>[
     ),
     states: _all.difference({'error'}),
   ),
-  _Part('Link', (s, d, e) => GlossLink('See all', onPressed: d ? null : _none)),
+  _Part(
+    'Link',
+    (s, d, e) => GlossLink(const Text('See all'), onPressed: d ? null : _none),
+  ),
   _Part(
     'Checkbox',
     (s, d, e) => GlossCheckbox(
@@ -115,17 +125,20 @@ final _parts = <_Part>[
   ),
   _Part(
     'Chip',
-    (s, d, e) =>
-        GlossChip(label: 'Quick', selected: s, onSelected: d ? null : (_) {}),
+    (s, d, e) => GlossChip(
+      label: const Text('Quick'),
+      selected: s,
+      onSelected: d ? null : (_) {},
+    ),
     states: _all.difference({'error'}),
   ),
   _Part(
     'Segmented button',
     (s, d, e) => GlossSegmentedButton<String>(
       segments: const [
-        GlossSegment(value: 'day', label: 'Day'),
-        GlossSegment(value: 'week', label: 'Week'),
-        GlossSegment(value: 'month', label: 'Month'),
+        GlossSegment(value: 'day', label: Text('Day')),
+        GlossSegment(value: 'week', label: Text('Week')),
+        GlossSegment(value: 'month', label: Text('Month')),
       ],
       expanded: false,
       selected: s ? 'week' : 'day',
@@ -140,8 +153,8 @@ final _parts = <_Part>[
     (s, d, e) => GlossToggleGroup<String>(
       semanticLabel: 'Diet',
       toggles: [
-        GlossToggle(value: 'veg', label: 'Vegetarian', enabled: !d),
-        GlossToggle(value: 'gf', label: 'Gluten-free', enabled: !d),
+        GlossToggle(value: 'veg', label: const Text('Vegetarian'), enabled: !d),
+        GlossToggle(value: 'gf', label: const Text('Gluten-free'), enabled: !d),
       ],
       selected: s ? const {'veg'} : const {},
       onSelectionChanged: (_) {},
@@ -152,7 +165,7 @@ final _parts = <_Part>[
   _Part(
     'Tab bar',
     (s, d, e) => GlossTabBar(
-      tabs: const ['Method', 'Ingredients'],
+      tabs: const [Text('Method'), Text('Ingredients')],
       selectedIndex: s ? 1 : 0,
       onTap: (_) {},
     ),
@@ -165,9 +178,18 @@ final _parts = <_Part>[
     'Navigation bar',
     (s, d, e) => GlossNavigationBar(
       destinations: const [
-        GlossDestination(icon: Icon(LucideIcons.chefHat), label: 'Recipes'),
-        GlossDestination(icon: Icon(LucideIcons.calendarDays), label: 'Plan'),
-        GlossDestination(icon: Icon(LucideIcons.settings), label: 'Settings'),
+        GlossDestination(
+          icon: Icon(LucideIcons.chefHat),
+          label: Text('Recipes'),
+        ),
+        GlossDestination(
+          icon: Icon(LucideIcons.calendarDays),
+          label: Text('Plan'),
+        ),
+        GlossDestination(
+          icon: Icon(LucideIcons.settings),
+          label: Text('Settings'),
+        ),
       ],
       selectedIndex: s ? 1 : 0,
       onDestinationSelected: (_) {},
@@ -182,9 +204,9 @@ final _parts = <_Part>[
     (s, d, e) => GlossWell(
       children: [
         GlossListTile(
-          title: 'Lemon risotto',
-          subtitle: '35 min',
-          trailingText: 'Serves 4',
+          title: const Text('Lemon risotto'),
+          subtitle: const Text('35 min'),
+          value: const Text('Serves 4'),
           showChevron: true,
           selected: s,
           enabled: !d,
@@ -206,7 +228,7 @@ final _parts = <_Part>[
   _Part(
     'Disclosure',
     (s, d, e) => GlossDisclosure(
-      title: 'Storage',
+      title: const Text('Storage'),
       expanded: s,
       onExpansionChanged: d ? null : (_) {},
       child: const Text('Keeps three days in the fridge.'),
@@ -243,8 +265,8 @@ final _parts = <_Part>[
       value: 'main',
       errorText: e ? 'Pick a course.' : null,
       items: const [
-        GlossSelectItem(value: 'main', label: 'Main'),
-        GlossSelectItem(value: 'side', label: 'Side'),
+        GlossSelectItem(value: 'main', label: Text('Main')),
+        GlossSelectItem(value: 'side', label: Text('Side')),
       ],
       onChanged: d ? null : (_) {},
     ),

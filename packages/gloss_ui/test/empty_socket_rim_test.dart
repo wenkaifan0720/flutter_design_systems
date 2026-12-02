@@ -68,8 +68,8 @@ void main() {
                     const GlossTimeline(
                       entries: [
                         GlossTimelineEntry(
-                          title: 'Stir in the lemon',
-                          time: '18:30',
+                          title: Text('Stir in the lemon'),
+                          time: Text('18:30'),
                         ),
                       ],
                     ),

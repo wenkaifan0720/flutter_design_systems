@@ -1430,3 +1430,165 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'GlossGlazeHighlight'
+
+
+  - title: "Migrate GlossButton. to a Text child"
+    date: 2026-12-01
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossButton'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'child'
+        style: required_named
+        argumentValue:
+          expression: 'Text({% label %})'
+      - kind: 'removeParameter'
+        index: 0
+    variables:
+      label:
+        kind: 'fragment'
+        value: 'arguments[0]'
+
+  - title: "Migrate GlossButton.filled to a Text child"
+    date: 2026-12-01
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: 'filled'
+      inClass: 'GlossButton'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'child'
+        style: required_named
+        argumentValue:
+          expression: 'Text({% label %})'
+      - kind: 'removeParameter'
+        index: 0
+    variables:
+      label:
+        kind: 'fragment'
+        value: 'arguments[0]'
+
+  - title: "Migrate GlossButton.text to a Text child"
+    date: 2026-12-01
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: 'text'
+      inClass: 'GlossButton'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'child'
+        style: required_named
+        argumentValue:
+          expression: 'Text({% label %})'
+      - kind: 'removeParameter'
+        index: 0
+    variables:
+      label:
+        kind: 'fragment'
+        value: 'arguments[0]'
+
+  - title: "Migrate GlossSectionHeader. to a Text child"
+    date: 2026-12-01
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossSectionHeader'
+    changes:
+      - kind: 'addParameter'
+        index: 0
+        name: 'child'
+        style: required_named
+        argumentValue:
+          expression: 'Text({% label %})'
+      - kind: 'removeParameter'
+        index: 0
+    variables:
+      label:
+        kind: 'fragment'
+        value: 'arguments[0]'
+
+  - title: "Use a widget for the trailing value"
+    date: 2026-12-01
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart']
+      constructor: ''
+      inClass: 'GlossListTile'
+    changes:
+      - kind: 'addParameter'
+        index: 4
+        name: 'value'
+        style: optional_named
+        argumentValue:
+          expression: 'Text({% label %})'
+          requiredIf: "label != ''"
+      - kind: 'removeParameter'
+        name: 'trailingText'
+    variables:
+      label:
+        kind: 'fragment'
+        value: 'arguments[trailingText]'
+
+  - title: "Rename to 'RawRadioGroupTraversal'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      class: 'RadioGroupKeyboardFix'
+    changes:
+      - kind: 'rename'
+        newName: 'RawRadioGroupTraversal'
+  - title: "Rename to 'RawTooltipFocusTrigger'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      class: 'RawTooltipFocusFix'
+    changes:
+      - kind: 'rename'
+        newName: 'RawTooltipFocusTrigger'
+  - title: "Rename to 'RawTapTargetPadding'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      class: 'TapTargetPadding'
+    changes:
+      - kind: 'rename'
+        newName: 'RawTapTargetPadding'
+  - title: "Rename to 'RawRoutePresentation'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      class: 'RoutePresentation'
+    changes:
+      - kind: 'rename'
+        newName: 'RawRoutePresentation'
+  - title: "Rename to 'RawRoutePresentationScope'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      class: 'RoutePresentationScope'
+    changes:
+      - kind: 'rename'
+        newName: 'RawRoutePresentationScope'
+  - title: "Rename to 'onSubmitted'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      constructor: ''
+      inClass: 'RawForm'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'onSubmit'
+        newName: 'onSubmitted'
+  - title: "Rename to 'onFocusChange'"
+    date: 2026-11-29
+    element:
+      uris: ['gloss_ui.dart', 'gloss_parts.dart', 'gloss_host.dart']
+      method: 'focused'
+      inClass: 'RawFocusShown'
+    changes:
+      - kind: 'rename'
+        newName: 'onFocusChange'

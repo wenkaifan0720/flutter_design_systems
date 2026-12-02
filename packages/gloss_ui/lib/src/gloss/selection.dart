@@ -3,6 +3,8 @@
 /// drop (a deep tray to put files in).
 library;
 
+import 'parts/part_style.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -17,6 +19,7 @@ import 'lists.dart';
 import 'parts/glaze_state.dart';
 import 'surface.dart';
 import 'text_field.dart';
+import 'parts/glyph.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
@@ -50,11 +53,12 @@ class GlossRangeValues {
 /// GlossRangeSlider(values: const GlossRangeValues(15, 45), max: 90, onChanged: (values) {})
 /// ```
 class GlossRangeSlider extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
   // The groove's depth; it runs the column's width.
-  static const double _groove = 10;
 
   // A bead's width; its target is the touch floor's.
-  static const double _bead = 28;
 
   /// A range slider at [values].
   const GlossRangeSlider({
@@ -68,6 +72,8 @@ class GlossRangeSlider extends StatelessWidget {
     this.endLabel,
     this.semanticFormatterCallback,
     this.style,
+    this.thumbStyle,
+    this.trackStyle,
   });
 
   /// The range.
@@ -94,15 +100,55 @@ class GlossRangeSlider extends StatelessWidget {
   /// A value as words, for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its own style, over [GlossThemeData.sliderStyle].
+  /// Its own style, over [GlossThemeData.rangeSliderStyle] and [GlossThemeData.sliderStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
   final GlossStyle? style;
 
+  /// Style of the moving bead, over the theme's slider thumb.
+  final GlossStyle? thumbStyle;
+
+  /// Style of the recessed track, over the theme's slider track.
+  final GlossStyle? trackStyle;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([
+      style,
+      GlossTheme.of(context).rangeSliderStyle,
+      GlossTheme.of(context).sliderStyle,
+    ], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
+    final direction = Directionality.of(context);
+    final thumb = RawStyleOf([thumbStyle, theme.sliderThumbStyle], const {});
+    final trackStyleOf = RawStyleOf([
+      trackStyle,
+      theme.sliderTrackStyle,
+    ], const {});
+    final bead = glossBodySize(thumb, const Size.square(28));
+    final grooveHeight = glossBodySize(trackStyleOf, const Size(0, 10)).height;
+    final trackFace = glossStyledFace(
+      GlossFace.well(c),
+      theme,
+      trackStyleOf,
+      direction,
+    );
+
     final enabled = onChanged != null;
-    final fill = RawStyleOf([style, theme.sliderStyle], const {}).fill;
+    final fill = RawStyleOf([
+      style,
+      theme.rangeSliderStyle,
+      theme.sliderStyle,
+    ], const {}).fill;
     final high = MediaQuery.maybeHighContrastOf(context) ?? false;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // Each bead keeps a finger's square to press (the touch floor), but it
@@ -110,7 +156,7 @@ class GlossRangeSlider extends StatelessWidget {
     // target's spare width past each side, and the groove runs on to the
     // column's edges, its round ends under the beads at the ends.
     final touch = RawTapTargets.of(context).touch;
-    final spare = (touch.width - _bead) / 2;
+    final spare = math.max(0.0, touch.width - bead.width) / 2;
     return SizedBox(
       height: touch.height,
       child: Stack(
@@ -135,11 +181,13 @@ class GlossRangeSlider extends StatelessWidget {
               // A bead's target: a finger's square (the touch floor) on every input.
               thumbSize: Size.square(touch.height),
               trackBuilder: (context, track) => SizedBox(
-                height: _groove,
+                height: grooveHeight,
                 child: CustomPaint(
                   size: Size.infinite,
                   painter: _RangeGroove(
                     c: c,
+                    grooveFace: trackFace,
+                    beadWidth: bead.width,
                     start: track.start,
                     end: track.end,
                     enabled: enabled,
@@ -150,15 +198,24 @@ class GlossRangeSlider extends StatelessWidget {
                 ),
               ),
               thumbBuilder: (context, index, states) => Center(
-                child: SizedBox.square(
-                  dimension: 28,
+                child: SizedBox.fromSize(
+                  size: bead,
                   child: AnimatedGlossSurface(
-                    face: GlossFace.pearl(c).copyWith(
-                      travel: states.contains(WidgetState.pressed) ? 0.6 : 0,
-                      lens: enabled ? null : 0.3,
-                      lift: enabled ? null : 0.4,
-                      focus: glossGlazeOf(c, states),
-                    ),
+                    motion: thumb.at(states).motion,
+                    face:
+                        glossStyledFace(
+                          GlossFace.pearl(c),
+                          theme,
+                          thumb.at(states),
+                          direction,
+                        ).copyWith(
+                          travel: states.contains(WidgetState.pressed)
+                              ? 0.6
+                              : 0,
+                          lens: enabled ? null : 0.3,
+                          lift: enabled ? null : 0.4,
+                          focus: glossGlazeOf(c, states),
+                        ),
                   ),
                 ),
               ),
@@ -198,6 +255,8 @@ void _fromStart(Canvas canvas, Rect rect, bool rtl, VoidCallback paint) {
 class _RangeGroove extends CustomPainter {
   _RangeGroove({
     required this.c,
+    required this.grooveFace,
+    required this.beadWidth,
     required this.start,
     required this.end,
     required this.enabled,
@@ -207,6 +266,8 @@ class _RangeGroove extends CustomPainter {
   });
 
   final GlossColors c;
+  final GlossFace grooveFace;
+  final double beadWidth;
   final double start;
   final double end;
   final bool enabled;
@@ -220,7 +281,7 @@ class _RangeGroove extends CustomPainter {
     // The core track spans from the first bead's centre at the start to
     // the last one's at the end; the groove runs on a bead's half past each,
     // to the column's edges.
-    const reach = GlossRangeSlider._bead / 2;
+    final reach = beadWidth / 2;
     final groove = Rect.fromLTRB(-reach, 0, size.width + reach, size.height);
     _fromStart(
       canvas,
@@ -229,7 +290,7 @@ class _RangeGroove extends CustomPainter {
       () => paintGlossFace(
         canvas,
         groove,
-        GlossFace.well(c).copyWith(
+        grooveFace.copyWith(
           lift: enabled ? -1 : -0.5,
           edge: highContrast ? c.ink : const Color(0x00000000),
         ),
@@ -242,7 +303,7 @@ class _RangeGroove extends CustomPainter {
         ? Rect.fromLTRB(size.width - b, 0, size.width - a, size.height)
         : Rect.fromLTRB(a, 0, b, size.height);
     if (lit.width <= 0) return;
-    var face = GlossFace.well(c).copyWith(
+    var face = grooveFace.copyWith(
       top: c.jadeBottom,
       middle: c.jade,
       bottom: c.jadeTop,
@@ -267,6 +328,8 @@ class _RangeGroove extends CustomPainter {
   @override
   bool shouldRepaint(_RangeGroove old) =>
       old.start != start ||
+      old.grooveFace != grooveFace ||
+      old.beadWidth != beadWidth ||
       old.end != end ||
       old.enabled != enabled ||
       old.fill != fill ||
@@ -285,8 +348,20 @@ class _RangeGroove extends CustomPainter {
 /// GlossRating(value: 4, onChanged: (stars) {})
 /// ```
 class GlossRating extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.ratingStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A rating of [value] out of [max].
   const GlossRating({
+    this.style,
     super.key,
     required this.value,
     required this.onChanged,
@@ -311,7 +386,14 @@ class GlossRating extends StatelessWidget {
   final String? semanticLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).ratingStyle], const {}),
+    _buildPart,
+    interactive: true,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final c = GlossTheme.of(context).colors;
     final change = onChanged;
     final enabled = change != null;
@@ -534,8 +616,20 @@ String _size(RawWidgetsLocalizations words, int bytes) {
 /// GlossFileDrop(labelText: 'Photos', chooseLabel: 'Choose photos', onChoose: () {}, files: const [GlossFile(name: 'risotto.jpg', bytes: 240000)])
 /// ```
 class GlossFileDrop extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.fileDropStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A file drop.
   const GlossFileDrop({
+    this.style,
     super.key,
     required this.onChoose,
     this.files = const [],
@@ -565,7 +659,13 @@ class GlossFileDrop extends StatelessWidget {
   final String? chooseLabel;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).fileDropStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -582,7 +682,7 @@ class GlossFileDrop extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                GlossRoleIcon(
                   LucideIcons.upload,
                   size: 28,
                   color: enabled ? c.inkSecondary : c.inkDisabled,
@@ -603,9 +703,9 @@ class GlossFileDrop extends StatelessWidget {
                 ],
                 const SizedBox(height: GlossSpacing.regular),
                 GlossButton(
-                  chooseLabel ?? 'Choose files',
                   onPressed: onChoose,
-                  icon: const Icon(LucideIcons.paperclip),
+                  icon: const GlossRoleIcon(LucideIcons.paperclip),
+                  child: Text(chooseLabel ?? 'Choose files'),
                 ),
               ],
             ),
@@ -628,7 +728,11 @@ class GlossFileDrop extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Icon(LucideIcons.file, size: 18, color: c.inkSecondary),
+                      GlossRoleIcon(
+                        LucideIcons.file,
+                        size: 18,
+                        color: c.inkSecondary,
+                      ),
                       const SizedBox(width: GlossSpacing.medium),
                       Expanded(
                         child: Column(
@@ -665,7 +769,7 @@ class GlossFileDrop extends StatelessWidget {
                         GlossIconButton.plain(
                           onPressed: () => onRemove!(file),
                           tooltip: '${words.deleteButtonTooltip} ${file.name}',
-                          icon: const Icon(LucideIcons.x),
+                          icon: const GlossRoleIcon(LucideIcons.x),
                         ),
                     ],
                   ),

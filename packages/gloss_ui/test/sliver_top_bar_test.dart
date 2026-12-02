@@ -21,7 +21,7 @@ void main() {
             controller: controller,
             slivers: [
               const GlossSliverTopBar(
-                bar: GlossTopBar(title: 'Books', large: true),
+                bar: GlossTopBar(title: Text('Books'), large: true),
               ),
               SliverList.list(
                 children: [
@@ -67,7 +67,7 @@ void main() {
           body: CustomScrollView(
             controller: controller,
             slivers: [
-              const GlossSliverTopBar(bar: GlossTopBar(title: 'Book')),
+              const GlossSliverTopBar(bar: GlossTopBar(title: Text('Book'))),
               SliverList.list(
                 children: [
                   for (var i = 0; i < 40; i++)

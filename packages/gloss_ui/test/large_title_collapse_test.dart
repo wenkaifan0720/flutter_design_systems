@@ -11,7 +11,7 @@ Widget _page(ScrollController controller) => MaterialApp(
   builder: (context, child) => GlossHost(child: child!),
   home: GlossScreen(
     scrollController: controller,
-    topBar: const GlossTopBar(title: 'Books', large: true),
+    topBar: const GlossTopBar(title: Text('Books'), large: true),
     body: Column(
       children: [
         for (var i = 0; i < 40; i++)

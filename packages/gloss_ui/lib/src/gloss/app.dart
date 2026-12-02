@@ -5,10 +5,13 @@
 /// `GlossSheetPage`).
 library;
 
+import 'package:ui_core/ui_core.dart';
+
+import 'parts/part_style.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/host.dart';
-import 'package:ui_core/ui_core.dart';
 
 import 'display.dart';
 import 'navigation.dart';
@@ -35,8 +38,8 @@ import 'theme.dart';
 /// void main() => runApp(
 ///   const GlossApp(
 ///     home: GlossScreen(
-///       topBar: GlossTopBar(title: 'Recipes'),
-///       body: GlossListTile(title: 'Risotto'),
+///       topBar: GlossTopBar(title: Text('Recipes')),
+///       body: GlossListTile(title: Text('Risotto')),
 ///     ),
 ///   ),
 /// );
@@ -632,9 +635,9 @@ class GlossHost extends StatelessWidget {
         child: Builder(
           builder: (context) {
             final eased = GlossTheme.of(context);
-            return ColoredBox(
-              color: eased.colors.page,
-              child: DefaultTextStyle(
+            return eased.pageTexture.page(
+              eased.colors.page,
+              DefaultTextStyle(
                 style: eased.textTheme.body.copyWith(color: eased.colors.ink),
                 child: child,
               ),
@@ -685,11 +688,23 @@ class GlossHost extends StatelessWidget {
 /// into the bar as the page scrolls.
 ///
 /// ```dart
-/// GlossScreen(topBar: GlossTopBar(title: 'Recipe', leading: GlossTopBar.autoLeading(context)), body: const Text('Serves two.'))
+/// GlossScreen(topBar: GlossTopBar(title: Text('Recipe'), leading: GlossTopBar.autoLeading(context)), body: const Text('Serves two.'))
 /// ```
 class GlossScreen extends StatelessWidget {
+  /// Builds the style for this part from Flutter values.
+  static final styleFrom = glossStyleFrom;
+
+  /// Instance style over [GlossThemeData.screenStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows` and `tapTargetSize`.
+  final GlossStyle? style;
+
   /// A page of [body].
   const GlossScreen({
+    this.style,
     super.key,
     required this.body,
     this.topBar,
@@ -720,7 +735,13 @@ class GlossScreen extends StatelessWidget {
   final ScrollController? scrollController;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => glossPartBody(
+    context,
+    RawStyleOf([style, GlossTheme.of(context).screenStyle], const {}),
+    _buildPart,
+  );
+
+  Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final media = MediaQuery.of(context);
@@ -834,7 +855,7 @@ class GlossScreen extends StatelessWidget {
       ),
     );
     // A sheet's glaze is its route's; a page stands on the porcelain.
-    return sheet ? laid : ColoredBox(color: c.page, child: laid);
+    return sheet ? laid : GlossTheme.of(context).pageTexture.page(c.page, laid);
   }
 
   @override
@@ -950,10 +971,8 @@ class GlossPageRoute<T> extends PageRoute<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: ColoredBox(
-      color: GlossTheme.of(context).colors.page,
-      child: builder(context),
-    ),
+    child: GlossTheme.of(context).pageTexture
+        .page(GlossTheme.of(context).colors.page, builder(context)),
   );
 
   @override
