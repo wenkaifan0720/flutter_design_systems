@@ -56,10 +56,43 @@ class RawTypeface with Diagnosticable {
 
   /// [style] in this face: its family and fallbacks; the rest as it was. The
   /// platform's face (no [family]) leaves the style's family as it was.
-  TextStyle apply(TextStyle style) => style.copyWith(
-    fontFamily: fontFamily,
-    fontFamilyFallback: fallback.isEmpty ? null : fallback,
-  );
+  ///
+  /// A style that names a package (a look's packaged face) takes this face's
+  /// own: [TextStyle.copyWith] would keep the style's package and prefix the
+  /// new family and fallbacks with it, so the result is a new style that
+  /// carries every other field.
+  TextStyle apply(TextStyle style) => fontFamily == null && fallback.isEmpty
+      ? style
+      : TextStyle(
+          inherit: style.inherit,
+          color: style.color,
+          backgroundColor: style.backgroundColor,
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          fontStyle: style.fontStyle,
+          letterSpacing: style.letterSpacing,
+          wordSpacing: style.wordSpacing,
+          textBaseline: style.textBaseline,
+          height: style.height,
+          leadingDistribution: style.leadingDistribution,
+          locale: style.locale,
+          foreground: style.foreground,
+          background: style.background,
+          shadows: style.shadows,
+          fontFeatures: style.fontFeatures,
+          fontVariations: style.fontVariations,
+          decoration: style.decoration,
+          decorationColor: style.decorationColor,
+          decorationStyle: style.decorationStyle,
+          decorationThickness: style.decorationThickness,
+          debugLabel: style.debugLabel,
+          // Each already as a style names it, its package's prefix included.
+          fontFamily: fontFamily ?? style.fontFamily,
+          fontFamilyFallback: fallback.isEmpty
+              ? style.fontFamilyFallback
+              : fallback,
+          overflow: style.overflow,
+        );
 
   /// The typeface of [family] whose file is [asset], its [capHeight] read
   /// from the file's own tables ([RawCapCenter.capHeightFactorOf]); null

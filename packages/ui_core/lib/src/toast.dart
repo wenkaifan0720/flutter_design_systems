@@ -425,6 +425,10 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   final Map<Object, _KeptPart> _kept = {};
   Size _keptSize = Size.zero;
   EdgeInsets _clear = EdgeInsets.zero;
+  // The parts kept clear that join no band and reach neither edge (a page's
+  // foot that follows a short body), which the toasts step over only where
+  // their place would cover one ([_ToastPlace]).
+  List<Rect> _floating = const [];
   final KeptClear _area = KeptClear();
 
   void _keepClear(Object part, _KeptPart kept, RenderBox area) {
@@ -442,10 +446,12 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
   void _clearChanged() {
     final parts = _kept.values.toList();
     final clear = _keptBands(parts, _keptSize);
+    final floating = _floatingParts(parts, _keptSize);
     final navigation = _keptBands(parts, _keptSize, navigation: true);
     _area.update(top: navigation.top, bottom: navigation.bottom);
-    if (clear == _clear) return;
+    if (clear == _clear && listEquals(floating, _floating)) return;
     _clear = clear;
+    _floating = floating;
     // With nothing shown, the next toast's build reads it.
     if (!mounted || (_shown.isEmpty && _waiting.isEmpty)) return;
     if (SchedulerBinding.instance.schedulerPhase ==
@@ -907,6 +913,16 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
         ),
       ),
     );
+    // Where the stack's box starts in the toaster, as the SafeArea and the
+    // padding below inset it, so the parts kept clear (measured in the
+    // toaster) read in the box's own space.
+    final direction = Directionality.maybeOf(context);
+    final view = MediaQuery.paddingOf(context);
+    final padding = widget.padding.resolve(direction);
+    final origin = Offset(
+      math.max(view.left, _clear.left) + padding.left,
+      math.max(view.top, _clear.top) + padding.top,
+    );
     // The region stays mounted when empty: an unmounted MouseRegion never
     // reports its exit, and the next toast would wait out a stale hover.
     final toaster = Stack(
@@ -918,8 +934,12 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
             minimum: _clear,
             child: Padding(
               padding: widget.padding,
-              child: Align(
-                alignment: widget.alignment,
+              child: CustomSingleChildLayout(
+                delegate: _ToastPlace(
+                  alignment: widget.alignment.resolve(direction),
+                  floating: [for (final r in _floating) r.shift(-origin)],
+                  padding: padding,
+                ),
                 child: ConstrainedBox(
                   constraints: widget.constraints,
                   child: stack,
@@ -975,10 +995,12 @@ enum RawKeepClearEdge {
 /// its bottom navigation bar; chains of bars and feet stack, and along the
 /// top a part hanging under a kept top bar keeps top toasts below both. A
 /// part that floats over the band with a gap, or reaches neither edge with
-/// nothing kept under or over it, keeps nothing clear; so does a part
-/// reaching both edges, or both bands. The covered edge takes the place of
-/// the screen's safe inset there (a bar takes that inset itself);
-/// [RawToaster.padding] stays between the band and the toasts.
+/// nothing kept under or over it (a page's foot that follows a short body),
+/// keeps no band: the toasts keep their place at the edge, and stand over it
+/// (or, along the top, under it) only where their place would cover it. A
+/// part reaching both edges, or both bands, keeps nothing clear. The covered
+/// edge takes the place of the screen's safe inset there (a bar takes that
+/// inset itself); [RawToaster.padding] stays between the band and the toasts.
 ///
 /// A surface opened over the page (a popover, a menu, a select's list)
 /// prefers the side of its anchor where it stays clear of the shell's
@@ -1218,42 +1240,23 @@ class _RenderKeepClear extends RenderProxyBox {
   }
 }
 
-// The bands along the edges of a toaster [size] large that the parts kept
-// clear keep its toasts out of. A part with an edge of its own makes a band
-// along that edge to its far side. A part without one, reaching the top or
-// the bottom and not the other, makes a band to its far side; a part
-// reaching neither that stands on a part of the bottom band (its bottom on
-// that one's top, the two overlapping across) joins the band, as Material's
-// Scaffold keeps a snackbar above its footer buttons and those above its
-// navigation bar; along the top, one hanging under a part of the top band
-// joins that. Chains repeat. A part that would join both (a rail between a
-// kept top bar and a kept status line), like a part reaching both edges,
-// keeps nothing clear.
-//
-// With [navigation], the bands the shell's navigation takes: its bar along
-// the bottom, reaching the bottom edge, where a sheet stands, and its top
-// header, which a popover keeps clear of with the bar. A page's foot or top
-// bar (standing on the bar or on the screen's edge) is left out, as the
-// surfaces opened over the page cover it with the page; so are a part with
-// an edge that floats over the bar (a key) and a part on a popup (a sheet's
-// own foot).
-EdgeInsets _keptBands(
-  List<_KeptPart> allParts,
-  Size size, {
+bool _atTop(Rect r) => r.top <= 0.5;
+
+bool _atBottom(Rect r, double height) => r.bottom >= height - 0.5;
+
+// Which of [parts] make the bottom band ([low]) and the top one ([high]) of a
+// toaster [height] tall, as [_keptBands] reads them, and which would join
+// both ([both]) and so keep nothing clear.
+({Set<int> low, Set<int> high, Set<int> both}) _bandParts(
+  List<_KeptPart> parts,
+  double height, {
   bool navigation = false,
 }) {
-  final parts = navigation
-      ? [
-          for (final p in allParts)
-            if (p.navigationBar && !p.raised) p,
-        ]
-      : allParts;
-  final height = size.height;
   bool meets(double a, double b) => (a - b).abs() <= 0.5;
   bool across(Rect a, Rect b) =>
       math.min(a.right, b.right) - math.max(a.left, b.left) > 0.5;
-  bool atTop(Rect r) => r.top <= 0.5;
-  bool atBottom(Rect r) => r.bottom >= height - 0.5;
+  bool atTop(Rect r) => _atTop(r);
+  bool atBottom(Rect r) => _atBottom(r, height);
   // The parts of the bottom band ([bottom]) or the top one, [skip] aside.
   Set<int> band({required bool bottom, Set<int> skip = const {}}) {
     final reached = {
@@ -1296,6 +1299,45 @@ EdgeInsets _keptBands(
     low = band(bottom: true, skip: both);
     high = band(bottom: false, skip: both);
   }
+  return (low: low, high: high, both: both);
+}
+
+// The bands along the edges of a toaster [size] large that the parts kept
+// clear keep its toasts out of. A part with an edge of its own makes a band
+// along that edge to its far side. A part without one, reaching the top or
+// the bottom and not the other, makes a band to its far side; a part
+// reaching neither that stands on a part of the bottom band (its bottom on
+// that one's top, the two overlapping across) joins the band, as Material's
+// Scaffold keeps a snackbar above its footer buttons and those above its
+// navigation bar; along the top, one hanging under a part of the top band
+// joins that. Chains repeat. A part that would join both (a rail between a
+// kept top bar and a kept status line), like a part reaching both edges,
+// keeps nothing clear.
+//
+// With [navigation], the bands the shell's navigation takes: its bar along
+// the bottom, reaching the bottom edge, where a sheet stands, and its top
+// header, which a popover keeps clear of with the bar. A page's foot or top
+// bar (standing on the bar or on the screen's edge) is left out, as the
+// surfaces opened over the page cover it with the page; so are a part with
+// an edge that floats over the bar (a key) and a part on a popup (a sheet's
+// own foot).
+EdgeInsets _keptBands(
+  List<_KeptPart> allParts,
+  Size size, {
+  bool navigation = false,
+}) {
+  final parts = navigation
+      ? [
+          for (final p in allParts)
+            if (p.navigationBar && !p.raised) p,
+        ]
+      : allParts;
+  final height = size.height;
+  final (:low, :high, both: _) = _bandParts(
+    parts,
+    height,
+    navigation: navigation,
+  );
   var top = 0.0;
   var bottom = 0.0;
   for (final i in high) {
@@ -1317,6 +1359,80 @@ EdgeInsets _keptBands(
     }
   }
   return EdgeInsets.fromLTRB(left, top, right, bottom);
+}
+
+// The parts kept clear that keep no band: without an edge, reaching neither
+// the top nor the bottom, and standing in neither band (a page's foot that
+// follows a short body, or one floating over a bar with a gap). A part that
+// would join both bands (a rail between a kept top bar and a kept status line)
+// is left out, as from the bands.
+List<Rect> _floatingParts(List<_KeptPart> parts, Size size) {
+  final (:low, :high, :both) = _bandParts(parts, size.height);
+  return [
+    for (var i = 0; i < parts.length; i++)
+      if (parts[i].side == null &&
+          !_atTop(parts[i].rect) &&
+          !_atBottom(parts[i].rect, size.height) &&
+          !low.contains(i) &&
+          !high.contains(i) &&
+          !both.contains(i))
+        parts[i].rect,
+  ];
+}
+
+// Places the toasts' stack where [alignment] puts it in the box, as [Align]
+// does; then, for a stack along the bottom (or the top), where it would cover
+// a part kept clear that keeps no band ([floating], in the box's own space),
+// it stands over the part (or under it), [padding] apart, as above a band.
+// A stack that covers none keeps its place; a centred one always does.
+class _ToastPlace extends SingleChildLayoutDelegate {
+  const _ToastPlace({
+    required this.alignment,
+    required this.floating,
+    required this.padding,
+  });
+
+  final Alignment alignment;
+  final List<Rect> floating;
+  final EdgeInsets padding;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final at = alignment.alongOffset(size - childSize as Offset);
+    if (alignment.y == 0 || floating.isEmpty) return at;
+    final up = alignment.y > 0;
+    var y = at.dy;
+    // Each step moves one way only, so the walk ends.
+    for (var moved = true; moved;) {
+      moved = false;
+      final place = Offset(at.dx, y) & childSize;
+      for (final part in floating) {
+        final covered = place.intersect(part);
+        if (covered.width <= 0.5 || covered.height <= 0.5) continue;
+        final next = up
+            ? part.top - padding.bottom - childSize.height
+            : part.bottom + padding.top;
+        if (up ? next < y : next > y) {
+          y = next;
+          moved = true;
+        }
+      }
+    }
+    return Offset(
+      at.dx,
+      y.clamp(0.0, math.max(0.0, size.height - childSize.height)),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_ToastPlace oldDelegate) =>
+      oldDelegate.alignment != alignment ||
+      oldDelegate.padding != padding ||
+      !listEquals(oldDelegate.floating, floating);
 }
 
 @immutable

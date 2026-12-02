@@ -1,3 +1,13 @@
+## 2.0.1
+
+- **A toast covers no part kept clear.** A `RawToasterKeepClear` part that reaches neither edge and stands on no
+  band (a page's foot that follows a short body, a key floating over a bar) still keeps no band: the toasts keep their
+  place at the edge. Where that place would cover the part, they now stand over it (along the top, under it), the
+  toaster's padding apart. A centred stack keeps its place.
+- **`RawTypeface.apply` on a packaged style.** A style that names a package (a look's packaged face) takes the face's
+  own family once: the old package's prefix no longer wraps the new family (`packages/look/packages/brand/Face`) or the
+  face's fallbacks. The platform's face returns the style as it was.
+
 ## 2.0.0
 
 ui_core 2.0 lets an app make every look its own. A look's laws move into its defaults, presets and docs, and nothing

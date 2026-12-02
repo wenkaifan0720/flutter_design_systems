@@ -492,4 +492,88 @@ void main() {
       );
     });
   });
+
+  // ui_core 2.0.1: apply on a style that names a package (a look's packaged
+  // face) puts the new face on it once: the old package's prefix neither
+  // wraps the new family nor reaches the fallbacks.
+  group('RawTypeface.apply on a packaged style', () {
+    const packaged = TextStyle(
+      fontSize: 15,
+      fontFamily: 'Old',
+      fontFamilyFallback: ['OldFallback'],
+      package: 'look',
+    );
+
+    test("a packaged face takes its own package's prefix, once", () {
+      final style = const RawTypeface(
+        family: 'Face',
+        package: 'brand',
+        fallback: ['Noto Sans'],
+      ).apply(packaged);
+      expect(style.fontFamily, 'packages/brand/Face');
+      expect(style.fontFamilyFallback, ['Noto Sans']);
+      expect(style.fontSize, 15);
+    });
+
+    test("an app's own face takes no prefix", () {
+      final style = const RawTypeface(family: 'Mine').apply(packaged);
+      expect(style.fontFamily, 'Mine');
+      expect(style.fontFamilyFallback, ['packages/look/OldFallback']);
+    });
+
+    test("the platform's face leaves the style's family as it was", () {
+      final style = const RawTypeface().apply(packaged);
+      expect(style.fontFamily, 'packages/look/Old');
+      expect(style.fontFamilyFallback, ['packages/look/OldFallback']);
+      expect(style, packaged);
+    });
+
+    test('a style with no package reads as before', () {
+      const plain = TextStyle(fontSize: 15, fontFamily: 'Old');
+      const face = RawTypeface(
+        family: 'Face',
+        package: 'brand',
+        fallback: ['Noto Sans'],
+      );
+      expect(
+        face.apply(plain),
+        plain.copyWith(
+          fontFamily: 'packages/brand/Face',
+          fontFamilyFallback: ['Noto Sans'],
+        ),
+      );
+    });
+
+    test('every other field carries over', () {
+      TextStyle full({required String fontFamily, String? package}) =>
+          TextStyle(
+            inherit: false,
+            color: const Color(0xFF102030),
+            backgroundColor: const Color(0xFF405060),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            fontStyle: FontStyle.italic,
+            letterSpacing: 0.4,
+            wordSpacing: 1.5,
+            textBaseline: TextBaseline.ideographic,
+            height: 1.3,
+            leadingDistribution: TextLeadingDistribution.even,
+            locale: const Locale('de'),
+            shadows: const [Shadow(blurRadius: 2)],
+            fontFeatures: const [FontFeature.tabularFigures()],
+            fontVariations: const [FontVariation.weight(600)],
+            decoration: TextDecoration.underline,
+            decorationColor: const Color(0xFF708090),
+            decorationStyle: TextDecorationStyle.dashed,
+            decorationThickness: 2,
+            debugLabel: 'full',
+            fontFamily: fontFamily,
+            package: package,
+            overflow: TextOverflow.fade,
+          );
+      final style = const RawTypeface(family: 'Face')
+          .apply(full(fontFamily: 'Old', package: 'look'));
+      expect(style, full(fontFamily: 'Face'));
+    });
+  });
 }

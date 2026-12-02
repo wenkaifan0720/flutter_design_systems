@@ -114,8 +114,12 @@ void main() {
     });
   }
 
-  testWidgets('a key floating on the padding without an edge keeps nothing '
-      'clear: the toast stands on the bar', (tester) async {
+  // ui_core 2.0.1: it keeps no band, and the toast on the bar would cover
+  // it, so the toast stands over it.
+  testWidgets('a key floating on the padding without an edge keeps no band: '
+      'the toast on the bar would cover it, so it stands over the key', (
+    tester,
+  ) async {
     await _pump(
       tester,
       (key) => Padding(
@@ -127,6 +131,6 @@ void main() {
     await tester.pumpAndSettle();
     final toast = tester.getRect(find.text('Saved'));
     final key = tester.getRect(find.text('Delete'));
-    expect(toast.bottom, greaterThan(key.top));
+    expect(toast.bottom, lessThanOrEqualTo(key.top));
   });
 }

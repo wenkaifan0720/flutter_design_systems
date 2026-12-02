@@ -9,7 +9,11 @@ import 'behaviour_harness.dart';
 // A kept part standing on a kept band extends it: the toasts stand above a
 // page's foot over a status line over a tab bar, as Material's Scaffold keeps
 // a snackbar above its footer buttons and those above its navigation bar.
-// The toaster's padding (16) stays between the band and the toasts.
+// The toaster's padding (16) stays between the band and the toasts. A part
+// that reaches neither edge and stands on no band (a page's foot that follows
+// a short body) keeps no band; a toast at its place along the bottom, or the
+// top, that would cover it stands over it instead, the padding apart, and one
+// it would not cover keeps its place (ui_core 2.0.1).
 
 final _toaster = GlobalKey<RawToasterState>();
 
@@ -166,10 +170,13 @@ void main() {
         ),
         size: const Size(390, 844),
       );
+      // The foot (708 to 788) floats 8 over the bar: it joins no band, and
+      // the toast above the bar (740 to 780) would cover it, so the toast
+      // stands over the foot.
       expect(
         _toast(tester).bottom,
-        844 - 48 - 16,
-        reason: 'the bar alone: the foot does not stand on it',
+        844 - 48 - 8 - 80 - 16,
+        reason: 'over the foot it would cover; the foot does not join the band',
       );
     });
 
@@ -241,8 +248,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         _toast(tester).bottom,
-        844 - 48 - 16,
-        reason: 'the foot floats 24 over the bar now: the bar alone',
+        844 - 72 - 80 - 16,
+        reason:
+            'the foot floats 24 over the bar now, where a toast above '
+            'the bar would cover it: over the foot',
       );
     });
 
@@ -329,5 +338,130 @@ void main() {
         }
       });
     }
+  });
+
+  group('RawToasterKeepClear: a part that reaches neither edge', () {
+    // A foot 65 tall, [gap] over the bottom edge, across the window, as a
+    // page's foot that follows a short body stands.
+    Widget foot(double gap, {double? width}) => Stack(
+      children: [
+        PositionedDirectional(
+          start: 0,
+          width: width,
+          end: width == null ? 0 : null,
+          bottom: gap,
+          child: _kept(65, key: const ValueKey('foot')),
+        ),
+      ],
+    );
+    for (final size in const [Size(1440, 960), Size(390, 844)]) {
+      for (final direction in TextDirection.values) {
+        final where = '${size.width.round()}, ${direction.name}';
+        for (final gap in const [1.0, 20.0, 45.0]) {
+          testWidgets('a foot ${gap}px over the edge, where the toast would '
+              'cover it, puts the toast over it, $where', (tester) async {
+            await _pump(
+              tester,
+              foot(gap),
+              size: size,
+              textDirection: direction,
+            );
+            final kept = tester.getRect(find.byKey(const ValueKey('foot')));
+            expect(_toast(tester).bottom, kept.top - 16);
+          });
+        }
+        testWidgets('a foot 400px up, clear of the toast, leaves it at the '
+            'edge, $where', (tester) async {
+          await _pump(tester, foot(400), size: size, textDirection: direction);
+          expect(_toast(tester).bottom, size.height - 16);
+        });
+      }
+    }
+
+    testWidgets('a part near the edge beside the toast leaves it in place', (
+      tester,
+    ) async {
+      await _pump(tester, foot(1, width: 200), size: const Size(1440, 960));
+      expect(_toast(tester).bottom, 960 - 16);
+    });
+
+    testWidgets('over a band, a part floating where the toast would cover it '
+        'puts the toast over it too', (tester) async {
+      await _pump(
+        tester,
+        Column(
+          children: [
+            const Expanded(child: SizedBox.expand()),
+            _kept(65, key: const ValueKey('foot')),
+            const SizedBox(height: 20),
+          ],
+        ),
+        size: const Size(390, 844),
+        chrome: [_kept(48)],
+      );
+      final kept = tester.getRect(find.byKey(const ValueKey('foot')));
+      expect(_toast(tester).bottom, kept.top - 16);
+    });
+
+    // A strip 48 tall, [top] under the top edge.
+    Widget strip(double top) => Stack(
+      children: [Positioned(left: 0, right: 0, top: top, child: _kept(48))],
+    );
+    testWidgets('top toasts go under a strip hanging near the top edge', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        strip(1),
+        size: const Size(390, 844),
+        alignment: AlignmentDirectional.topCenter,
+      );
+      expect(_toast(tester).top, 1 + 48 + 16);
+    });
+
+    testWidgets('top toasts keep their place over a strip further down', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        strip(400),
+        size: const Size(390, 844),
+        alignment: AlignmentDirectional.topCenter,
+      );
+      expect(_toast(tester).top, 16);
+    });
+
+    testWidgets('a centred toast keeps its place', (tester) async {
+      await _pump(
+        tester,
+        Center(child: _kept(65, width: 390)),
+        size: const Size(390, 844),
+        alignment: AlignmentDirectional.center,
+      );
+      expect(_toast(tester).center.dy, 844 / 2);
+    });
+
+    testWidgets('a part with an edge keeps its band, wherever it stands', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        const Stack(
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 400,
+              child: RawToasterKeepClear(
+                edge: RawKeepClearEdge.bottom,
+                child: SizedBox(height: 65),
+              ),
+            ),
+          ],
+        ),
+        size: const Size(390, 844),
+      );
+      expect(_toast(tester).bottom, 844 - 400 - 65 - 16);
+    });
   });
 }
