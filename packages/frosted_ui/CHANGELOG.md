@@ -1,3 +1,11 @@
+## 2.0.1
+
+- **Corners in the README.** Its corners paragraph names continuous corners alone, the moulded corners of a pressed
+  pane. Every `RawCornerStyle`, and any `OutlinedBorder` as a style's `shape`, still draws as given.
+- **A state keeps its colour on your side, under test.** A wrong field or select keeps the danger's tint, a disabled
+  field its fade and a disabled radio its opening on a plain `side` given through the theme, by day and by night; a
+  style that names the error state gives it yours (`test/state_colour_test.dart`).
+
 ## 2.0.0
 
 - **2.0: make Frosted yours.** Every value Frosted draws is open, and a widget goes wherever words and glyphs did. An

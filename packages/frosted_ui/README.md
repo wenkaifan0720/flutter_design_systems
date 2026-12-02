@@ -125,7 +125,7 @@ Left alone, Frosted draws as it did on 1.0.
   and a row by 4; a field keeps its line's height, and every target keeps `tapTargets`' floor (40 unless given).
 - **Corners.** `shapeScheme` holds the corner steps (6, 10, 12, 18 and 22): `defaultShapeScheme.corners.scaled(0.75)`
   tightens every part, `.scaled(1.25)` rounds them, and `.copyWith(style: RawCornerStyle.continuous)` gives the
-  moulded corners of a pressed pane (`.bevel` and the others cut them as named, past glass's own form). Pills,
+  moulded corners of a pressed pane. Pills,
   switches, beads and discs stay round. `theme.corner(step, own)` moves a corner of your own part as Frosted's move.
 - **One part's corners and shape.** `FrostedStyle(corners:)` names a step per corner (`RawCorners` by start and end,
   so they turn right to left); a part of several pieces (a segmented button, a menu) takes them on its outer corners,

@@ -1,9 +1,7 @@
 // Each signature option of Frosted's on a handful of parts over the
 // backdrop, by day and by night: the options sheet (goldens/options). An
 // untouched theme is first, so each option reads against the look as it
-// ships. Bevelled corners are past Frosted's laws (glass is moulded, never
-// cut): they stand here and in the rebrand test, never in a preset. Motion
-// moves nothing a still frame shows; the presets carry it.
+// ships. Motion moves nothing a still frame shows; the presets carry it.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -178,11 +176,6 @@ final _options = <_Option>[
     apply: (t) => t.copyWith(
       shapeScheme: _corners(1.25, style: RawCornerStyle.continuous),
     ),
-  ),
-  (
-    id: 'corners_bevel_x1.5_off_law',
-    apply: (t) =>
-        t.copyWith(shapeScheme: _corners(1.5, style: RawCornerStyle.bevel)),
   ),
   (
     id: 'density_compact',
