@@ -2330,8 +2330,8 @@ class RetroDesktopDesktop extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

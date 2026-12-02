@@ -466,20 +466,26 @@ class RetroDesktopStepProgress extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
     context,
     component: RetroDesktopTheme.of(context).progressTheme,
     style: style,
+    // A style's sizes are each step's.
+    sized: false,
     child: _bare(context),
   );
 
   Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final localizations = RetroDesktopLocalizations.of(context);
+    // A step is 7 high and shares the row; a style's height sets its height, a fixed width its width.
+    final step = retroDesktopStyleSizes([style, t.progressTheme], const {});
+    final stepHeight = step.constrainHeight(7);
+    final stepWidth = step.hasTightWidth ? step.maxWidth : null;
     final fraction =
         '${localizations.formatInteger(currentStep + 1)} / ${localizations.formatInteger(count)}';
     return Semantics(
@@ -505,13 +511,15 @@ class RetroDesktopStepProgress extends StatelessWidget {
             Row(
               children: [
                 for (var i = 0; i < count; i++)
-                  Expanded(
+                  Flexible(
+                    fit: stepWidth == null ? FlexFit.tight : FlexFit.loose,
                     child: Padding(
                       padding: EdgeInsetsDirectional.only(
                         end: i == count - 1 ? 0 : 3,
                       ),
                       child: SizedBox(
-                        height: 7,
+                        width: stepWidth,
+                        height: stepHeight,
                         // Each step is a capsule in the theme's family.
                         child: DecoratedBox(
                           decoration: ShapeDecoration(

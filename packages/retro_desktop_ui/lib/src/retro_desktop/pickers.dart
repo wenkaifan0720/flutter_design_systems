@@ -62,6 +62,10 @@ class RetroDesktopDatePicker extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
+  /// `maximumSize`, `fixedSize` and `padding` don't apply: each day keeps a whole reach, so a month is as big as
+  /// its days, and the month's box pads itself to keep its days on the column's edges. `minimumSize` raises a day's
+  /// height.
+  ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;

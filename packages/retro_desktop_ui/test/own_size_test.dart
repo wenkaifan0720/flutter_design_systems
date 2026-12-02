@@ -215,6 +215,7 @@ const _flows = <String, String>{
   'RetroDesktopRangeSlider': 'fills its track width with a target-height face',
   'RetroDesktopColorPicker': 'fills its column, the area at its own height',
   'RetroDesktopInputOtp': 'boxes share the column, 36 wide at most',
+  'RetroDesktopStepProgress': 'steps share the width of its row, 7 high unless a style sets their height',
   'RetroDesktopSkeleton': 'bars the width of their column, the last two-thirds; the checkerboard painted to their size',
 };
 

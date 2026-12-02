@@ -87,7 +87,7 @@ void main() {
   );
 
   testWidgets(
-    'a tap target size replaces the look\'s reach; zero hugs the face',
+    'a tap target size raises the look\'s reach, never under its floor',
     (tester) async {
       await tester.pumpWidget(host(button(null)));
       final own = tester.getSize(find.byType(RetroDesktopButton));
@@ -97,14 +97,14 @@ void main() {
       final big = tester.getSize(find.byType(RetroDesktopButton));
       expect(big.height, 64);
       expect(big.width, greaterThanOrEqualTo(160));
+      // Zero asks for less than the floor: the reach stays the look's.
       await tester.pumpWidget(
         host(button(const RetroDesktopStyle(tapTargetSize: Size.zero))),
       );
-      expect(
-        tester.getSize(find.byType(RetroDesktopButton)).height,
-        lessThanOrEqualTo(own.height),
-      );
+      expect(tester.getSize(find.byType(RetroDesktopButton)), own);
     },
+    // A pointer's floor stands over the face's 38: 2.0 let zero shrink the reach to it.
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
   );
 
   testWidgets('a style\'s cursor shows over the face', (tester) async {

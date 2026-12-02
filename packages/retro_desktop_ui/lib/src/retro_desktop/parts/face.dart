@@ -1377,13 +1377,15 @@ void retroDesktopBevelStep(
 }
 
 /// A part with no face of its own, styled: [style] over [component] (its part theme), resolved for [states]. The fill
-/// and the side draw behind it in the shape given (the small shape when none is), the padding stands round it, its size
-/// is held to at least the minimum size, and its words and glyphs that set no ink of their own take the foreground, the
-/// text style and the icon size. Untouched (every slot null) it is [child] as it was.
+/// and the side draw behind it in the shape given (the small shape when none is), the padding stands round it, its box
+/// takes the minimum, maximum and fixed sizes as a button's does ([retroDesktopStyleSizes]), and its words and glyphs
+/// that set no ink of their own take the foreground, the text style and the icon size. A part that sizes its own marks
+/// by the style (a rating's stars, a step bar's steps) passes [sized] false, and its box is left to them. Untouched
+/// (every slot null) it is [child] as it was.
 ///
 /// [style] reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-/// `iconSize`.
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle` and `iconSize`.
 ///
 /// ```dart
 /// retroDesktopPartStyled(context, component: RetroDesktopTheme.of(context).ratingTheme, child: const Text('5'))
@@ -1393,6 +1395,7 @@ Widget retroDesktopPartStyled(
   required RetroDesktopStyle component,
   RetroDesktopStyle? style,
   Set<WidgetState> states = const {},
+  bool sized = true,
   required Widget child,
 }) {
   T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
@@ -1404,7 +1407,9 @@ Widget retroDesktopPartStyled(
   final text = slot((s) => s.textStyle);
   final iconSize = slot((s) => s.iconSize);
   final padding = slot((s) => s.padding);
-  final least = slot((s) => s.minimumSize);
+  final sizes = sized
+      ? retroDesktopStyleSizes([style, component], states)
+      : const BoxConstraints();
   var out = child;
   if (text != null || ink != null) {
     out = DefaultTextStyle.merge(
@@ -1419,14 +1424,8 @@ Widget retroDesktopPartStyled(
     );
   }
   if (padding != null) out = Padding(padding: padding, child: out);
-  if (least != null) {
-    out = ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: least.width,
-        minHeight: least.height,
-      ),
-      child: out,
-    );
+  if (sizes != const BoxConstraints()) {
+    out = ConstrainedBox(constraints: sizes, child: out);
   }
   if (fill != null || side != null) {
     final t = RetroDesktopTheme.of(context);
@@ -1447,3 +1446,65 @@ Widget retroDesktopPartStyled(
   }
   return out;
 }
+
+/// The box [layers]' sizes give a part, as ButtonStyle holds them: at least the minimum size ([least] where no layer
+/// sets one), at most the maximum size, and a fixed side exactly that size, held between the two. A side a size leaves
+/// infinite stays free (`Size.fromHeight(32)` fixes the height alone).
+///
+/// ```dart
+/// ConstrainedBox(constraints: retroDesktopStyleSizes([style, theme.tagTheme], const {}), child: face)
+/// ```
+BoxConstraints retroDesktopStyleSizes(
+  List<RetroDesktopStyle?> layers,
+  Set<WidgetState> states, {
+  Size least = Size.zero,
+}) {
+  final minimum =
+      RetroDesktopStyle.first(layers, (s) => s.minimumSize, states) ?? least;
+  final most =
+      RetroDesktopStyle.first(layers, (s) => s.maximumSize, states) ??
+      Size.infinite;
+  var sizes = BoxConstraints(
+    minWidth: minimum.width,
+    minHeight: minimum.height,
+    maxWidth: math.max(minimum.width, most.width),
+    maxHeight: math.max(minimum.height, most.height),
+  );
+  final fixed = RetroDesktopStyle.first(layers, (s) => s.fixedSize, states);
+  if (fixed != null) {
+    final held = sizes.constrain(fixed);
+    if (fixed.width.isFinite) {
+      sizes = sizes.copyWith(minWidth: held.width, maxWidth: held.width);
+    }
+    if (fixed.height.isFinite) {
+      sizes = sizes.copyWith(minHeight: held.height, maxHeight: held.height);
+    }
+  }
+  return sizes;
+}
+
+/// Whether [layers] set a shape of their own (a shape, a radius or corners). A mark the look draws round (a radio's dot)
+/// then follows the face's own outline inward, concentric with it.
+///
+/// ```dart
+/// retroDesktopShapeSet([style, theme.radioTheme], states)
+/// ```
+bool retroDesktopShapeSet(
+  List<RetroDesktopStyle?> layers,
+  Set<WidgetState> states,
+) =>
+    RetroDesktopStyle.first(layers, (s) => s.shape, states) != null ||
+    RetroDesktopStyle.first(layers, (s) => s.borderRadius, states) != null ||
+    RetroDesktopStyle.first(layers, (s) => s.corners, states) != null;
+
+/// The size a part the look draws at [own] takes under [layers]' sizes: a fixed side that size, a free one [own], each
+/// held between the minimum and the maximum size. With no size set it is [own].
+///
+/// ```dart
+/// SizedBox.fromSize(size: retroDesktopStyleBox([style, theme.radioTheme], states, const Size.square(18)))
+/// ```
+Size retroDesktopStyleBox(
+  List<RetroDesktopStyle?> layers,
+  Set<WidgetState> states,
+  Size own,
+) => retroDesktopStyleSizes(layers, states).constrain(own);

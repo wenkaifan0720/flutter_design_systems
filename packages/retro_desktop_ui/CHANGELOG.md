@@ -1,3 +1,38 @@
+## 2.1.0
+
+- **2.1: every style slot, and presets with range.** Additive: untouched, every part draws exactly as in 2.0 (the
+  published goldens move by nothing).
+- **Every part reads every slot that applies.** Each part draws the `RetroDesktopStyle` slots it has a place for,
+  from its `style:`, then its slot on the theme, then the look's own: fixed, least and most size, shape, radius and
+  corners, side, depth and shadows, padding, text style, icon size, cursor and the tap target. A check's, a radio's,
+  a switch's, an avatar's, a rating's and a step's box take a fixed size; a group box, a progress bar, a day tile, a
+  divider, a picture, a skeleton and a scale bar their sizes. A slot that can't apply to a part is named in its
+  `style` doc ("`x` doesn't apply: ..."), and each doc still ends with what it reads.
+- **The tap target is a floor.** `tapTargetSize` raises a part's reach and never takes it under the look's floor of
+  40: a 13-point check keeps a 40 target. (2.0 let a smaller size, zero among them, shrink the reach to the face.)
+- **Button strips are buttons.** `RetroDesktopButtonGroup`, `RetroDesktopToggleGroup` and
+  `RetroDesktopSplitButton` draw their frame from the style's paint (fill, edge, side, shape, radius, corners, depth,
+  shadows) over the button theme, and each segment takes the style, then the button theme, for its words, padding,
+  sizes, alignment, foreground builder, cursor and tap target. The rules between segments take an app's side, its
+  colour and width, as the frame does. The button theme's cursor, alignment and foreground builder no longer land on
+  the frame itself.
+- **States keep their signal under a plain side.** A plain `side` gives a line its width and shape in every state;
+  a field in error keeps its ring in the words' ink, a checkbox its outer ring, a select its note, and a part turned
+  off its half strength.
+- **A held segment reads in a one-bit palette.** Where a palette's shade is its words' own ink (black and white by
+  night), a held or chosen segment keeps the face's ground and shows by its turned-in bevel; its words were lost on a
+  ground of their own colour.
+- **For parts of your own.** `retroDesktopStyleSizes` (a style's least, most and fixed sizes as constraints),
+  `retroDesktopStyleBox` (the size a drawn part takes under them) and `retroDesktopShapeSet` (whether a style sets
+  an outline of its own) are the reads Retro Desktop's parts use; `retroDesktopPartStyled` sizes the box it wraps by the style and
+  takes `sized: false` for a part that sizes its own marks (a rating's stars).
+- **Presets with range.** The example's presets differ in size as well as look: 13-point checks and radios in Teal
+  desk, 12 in One-bit, 16 with controls at least 36 high in Workstation, 20 with controls at least 40 in Paper.
+  Graphite is built fine as well as grey: a hairline bevel, 14-point checks and radios, the compact density and
+  capsule tags.
+- **Make it yours** in the README shows sizes and shapes set for the whole app on the theme and for one part by its
+  `style:`.
+
 ## 2.0.0
 
 Retro Desktop goes from 0.9 to 2.0: the 1.0 round below never shipped on its own, and 2.0 adds what makes the look an

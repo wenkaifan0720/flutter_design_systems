@@ -22,13 +22,32 @@ import 'tokens.dart';
 import 'parts/glyph.dart';
 import 'parts/words.dart';
 
+/// The style a joined strip was given: its frame's, and its segments' sizes, padding, words and glyphs.
+class _StripStyle extends InheritedWidget {
+  const _StripStyle({required this.style, required super.child});
+
+  final RetroDesktopStyle? style;
+
+  static RetroDesktopStyle? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_StripStyle>()?.style;
+
+  @override
+  bool updateShouldNotify(_StripStyle old) => old.style != style;
+}
+
+/// A joined strip's frame height: a button's (beside one, the same top and bottom), or its style's sizes.
+double _stripFaceHeight(BuildContext context) => retroDesktopStyleBox(
+  [_StripStyle.of(context), RetroDesktopTheme.of(context).buttonTheme],
+  const {},
+  Size(0, retroDesktopButtonFaceHeight(context)),
+).height;
+
 /// How far a joined strip's frame stands in from its segments' reach, above
-/// and below: the strip shows a button's height (beside one, the same top and
-/// bottom), while each segment keeps a finger's reach.
+/// and below: the strip shows its frame's height, while each segment keeps a
+/// finger's reach.
 double _stripInset(BuildContext context) => math.max(
   0,
-  (RetroDesktopReach.least(context) - retroDesktopButtonFaceHeight(context)) /
-      2,
+  (RetroDesktopReach.least(context) - _stripFaceHeight(context)) / 2,
 );
 
 // The painted face sits inside the segment's pointer target.
@@ -44,6 +63,12 @@ Widget _cell(BuildContext context, Widget shown) => Padding(
   ),
 );
 
+/// A segment's reach: the look's floor, raised by a style's tap target size, never lowered.
+Size _segmentReach(double least, Size? target) => Size(
+  math.max(least, target?.width ?? 0),
+  math.max(least, target?.height ?? 0),
+);
+
 /// The frame joined segments share: one raised face, a rule between them,
 /// a button's height; the segments' reach runs past it above and below.
 Widget _joined(BuildContext context, List<Widget> segments) {
@@ -53,25 +78,48 @@ Widget _joined(BuildContext context, List<Widget> segments) {
   final rim = retroDesktopFaceRim(t);
   // The frame's outline, for the segments at its ends: a held one's well meets
   // it there concentric (Platinum's rounded frame; Chisel's is square).
+  // The strip's style draws the frame (its fill, edge, side, shape, depth and shadows), over the button theme's.
+  final style = _StripStyle.of(context);
   final frame = t.shapes.styled(
     RetroDesktopStyle.first<OutlinedBorder>(
-      [t.buttonTheme],
+      [style, t.buttonTheme],
       (s) => s.shape,
       const {},
     ),
     t.shapes.button,
     radius: RetroDesktopStyle.first(
-      [t.buttonTheme],
+      [style, t.buttonTheme],
       (s) => s.borderRadius,
       const {},
     ),
     corners: RetroDesktopStyle.first(
-      [t.buttonTheme],
+      [style, t.buttonTheme],
       (s) => s.corners,
       const {},
     ),
     textDirection: Directionality.of(context),
   );
+  // The rules between segments are drawn as the frame's line: an app's side
+  // (its colour and width) or edge, else the look's outline.
+  final side = RetroDesktopStyle.first<BorderSide>(
+    [style, t.buttonTheme],
+    (s) => s.side,
+    const {},
+  );
+  final drawnSide = side != null && side.style != BorderStyle.none
+      ? side
+      : null;
+  final rule = drawnSide != null && drawnSide.width > 0
+      ? drawnSide.width
+      : (t.strokes.regular == 0 ? 1.0 : t.strokes.regular);
+  final ruleInk =
+      drawnSide?.color ??
+      RetroDesktopStyle.first<Color>(
+        [style, t.buttonTheme],
+        (s) => s.edge,
+        const {},
+      ) ??
+      c.outline;
   final rtl = Directionality.of(context) == TextDirection.rtl;
   Widget placed(int i) {
     final first = i == 0, last = i == segments.length - 1;
@@ -114,11 +162,38 @@ Widget _joined(BuildContext context, List<Widget> segments) {
               end: Alignment.bottomCenter,
               colors: [c.platinumLight, c.platinum],
             ),
-            component: t.buttonTheme.over(
-              RetroDesktopStyle(
-                textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
-              ),
+            // The button theme's paint only: a segment, not the frame, is
+            // placed, pressed and reached.
+            component: RetroDesktopStyle(
+              fill: t.buttonTheme.fill,
+              edge: t.buttonTheme.edge,
+              overlay: t.buttonTheme.overlay,
+              side: t.buttonTheme.side,
+              shape: t.buttonTheme.shape,
+              borderRadius: t.buttonTheme.borderRadius,
+              corners: t.buttonTheme.corners,
+              depth: t.buttonTheme.depth,
+              shadows: t.buttonTheme.shadows,
+              motion: t.buttonTheme.motion,
+              backgroundBuilder: t.buttonTheme.backgroundBuilder,
+              textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
             ),
+            // The frame's own paint: a style's sizes and padding are its segments'.
+            style: style == null
+                ? null
+                : RetroDesktopStyle(
+                    fill: style.fill,
+                    edge: style.edge,
+                    overlay: style.overlay,
+                    side: style.side,
+                    shape: style.shape,
+                    borderRadius: style.borderRadius,
+                    corners: style.corners,
+                    depth: style.depth,
+                    shadows: style.shadows,
+                    motion: style.motion,
+                    backgroundBuilder: style.backgroundBuilder,
+                  ),
             padding: EdgeInsets.zero,
             child: const SizedBox.expand(),
           ),
@@ -139,8 +214,8 @@ Widget _joined(BuildContext context, List<Widget> segments) {
                         vertical: inset + (t.chisel ? rim : t.strokes.regular),
                       ),
                       child: SizedBox(
-                        width: t.strokes.regular == 0 ? 1 : t.strokes.regular,
-                        child: ColoredBox(color: c.outline),
+                        width: rule,
+                        child: ColoredBox(color: ruleInk),
                       ),
                     ),
                   placed(i),
@@ -166,44 +241,80 @@ Widget _segment(
 }) {
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
+  final style = _StripStyle.of(context);
+  // A segment is a button of the strip: the strip's style, then the button theme.
+  final layers = [style, t.buttonTheme];
+  T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
+      RetroDesktopStyle.first(layers, get, states);
   final disabled = states.contains(WidgetState.disabled);
-  final ink = disabled ? c.textTertiary : c.text;
-  // The segment fills its cell inside the frame (a button's height less the
+  final ink = slot((s) => s.foreground) ?? (disabled ? c.textTertiary : c.text);
+  // The segment fills its cell inside the frame (the frame's height less the
   // rim), so a held or chosen ground covers the whole cell between the rules.
-  final least = RetroDesktopReach.least(context);
+  // Across, a reach at least, or a style's sizes.
+  final across = retroDesktopStyleSizes(
+    layers,
+    states,
+    least: Size(RetroDesktopReach.least(context), 0),
+  );
   final held = chosen || states.contains(WidgetState.pressed);
+  // Each segment is a button of the strip: a style's words stand at its
+  // alignment with its foreground builder round them, and its cursor stands
+  // over the press's own.
+  final alignment = style?.alignment ?? t.buttonTheme.alignment;
+  final foreground =
+      style?.foregroundBuilder ?? t.buttonTheme.foregroundBuilder;
+  final cursor = slot((s) => s.mouseCursor);
+  Widget words = Row(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    children: [
+      if (icon != null)
+        retroDesktopGlyph(
+          icon,
+          size: slot((s) => s.iconSize) ?? 16,
+          color: slot((s) => s.iconColor) ?? ink,
+        ),
+      if (icon != null && label != null)
+        const SizedBox(width: RetroDesktopSpacing.s6),
+      if (label != null)
+        Flexible(
+          child: RetroDesktopCaps(
+            RetroDesktopWords(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: t.textTheme.chrome
+                  .merge(slot((s) => s.textStyle))
+                  .copyWith(color: ink),
+            ),
+          ),
+        ),
+      ?trailing,
+    ],
+  );
+  if (alignment != null) {
+    words = Align(
+      alignment: alignment,
+      widthFactor: 1,
+      heightFactor: 1,
+      child: words,
+    );
+  }
+  if (foreground != null) words = foreground(context, states, words);
   final shown = ConstrainedBox(
     constraints: BoxConstraints(
-      minHeight:
-          retroDesktopButtonFaceHeight(context) - 2 * retroDesktopFaceRim(t),
-      minWidth: least,
+      minHeight: _stripFaceHeight(context) - 2 * retroDesktopFaceRim(t),
+      minWidth: across.minWidth,
+      maxWidth: across.maxWidth,
     ),
     child: Padding(
-      padding: const EdgeInsets.symmetric(
-        horizontal: RetroDesktopSpacing.s10,
-        vertical: RetroDesktopSpacing.s4,
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          if (icon != null) retroDesktopGlyph(icon, size: 16, color: ink),
-          if (icon != null && label != null)
-            const SizedBox(width: RetroDesktopSpacing.s6),
-          if (label != null)
-            Flexible(
-              child: RetroDesktopCaps(
-                RetroDesktopWords(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: t.textTheme.chrome.copyWith(color: ink),
-                ),
-              ),
-            ),
-          ?trailing,
-        ],
-      ),
+      padding:
+          slot((s) => s.padding) ??
+          const EdgeInsets.symmetric(
+            horizontal: RetroDesktopSpacing.s10,
+            vertical: RetroDesktopSpacing.s4,
+          ),
+      child: words,
     ),
   );
   // Read where the segment stands once it is placed in its strip: at an end,
@@ -218,7 +329,7 @@ Widget _segment(
       final shape = end == null
           ? retroDesktopItemShape(t)
           : RetroDesktopShapes.inset(end.outline, retroDesktopFaceRim(t));
-      return RetroDesktopHighlight(
+      final drawn = RetroDesktopHighlight(
         shape: shape,
         focused: states.contains(WidgetState.focused),
         inside: true,
@@ -237,6 +348,7 @@ Widget _segment(
           child: shown,
         ),
       );
+      return cursor == null ? drawn : MouseRegion(cursor: cursor, child: drawn);
     },
   );
 }
@@ -305,16 +417,16 @@ class RetroDesktopButtonGroup extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => retroDesktopPartStyled(
-    context,
-    component: const RetroDesktopStyle(),
+  Widget build(BuildContext context) => _StripStyle(
     style: style,
-    child: _bare(context),
+    child: Builder(builder: _bare),
   );
 
   Widget _bare(BuildContext context) {
@@ -330,6 +442,7 @@ class RetroDesktopButtonGroup extends StatelessWidget {
             onPressed: item.onPressed,
             ringInside: true,
             focusShape: retroDesktopItemShape(t),
+            tapTargetSize: style?.tapTargetSize ?? t.buttonTheme.tapTargetSize,
             builder: (context, states) => _cell(
               context,
               _segment(
@@ -424,16 +537,16 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => retroDesktopPartStyled(
-    context,
-    component: const RetroDesktopStyle(),
+  Widget build(BuildContext context) => _StripStyle(
     style: style,
-    child: _bare(context),
+    child: Builder(builder: _bare),
   );
 
   Widget _bare(BuildContext context) {
@@ -447,7 +560,11 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
       isEnabled: isEnabled,
       labelOf: labelOf,
       semanticLabel: semanticLabel,
-      minimumSize: Size(least, least),
+      minimumSize: _segmentReach(
+        least,
+        style?.tapTargetSize ??
+            RetroDesktopTheme.of(context).buttonTheme.tapTargetSize,
+      ),
       layoutBuilder: (context, items) => _joined(context, items),
       itemBuilder: (context, value, states) {
         final face = _segment(
@@ -542,16 +659,16 @@ class RetroDesktopSplitButton extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
-  Widget build(BuildContext context) => retroDesktopPartStyled(
-    context,
-    component: const RetroDesktopStyle(),
+  Widget build(BuildContext context) => _StripStyle(
     style: style,
-    child: _bare(context),
+    child: Builder(builder: _bare),
   );
 
   Widget _bare(BuildContext context) {
@@ -565,7 +682,11 @@ class RetroDesktopSplitButton extends StatelessWidget {
           menuLabel ?? RawWidgetsLocalizations.of(context).splitButtonMenuLabel,
       // The look's own highlight (see RetroDesktopMenuBar): only a moving pointer takes the keys.
       highlightFollowsPointer: false,
-      minimumSize: Size(least, least),
+      minimumSize: _segmentReach(
+        least,
+        style?.tapTargetSize ??
+            RetroDesktopTheme.of(context).buttonTheme.tapTargetSize,
+      ),
       layoutBuilder: (context, main, toggle) =>
           _joined(context, [main, toggle]),
       buttonBuilder: (context, details) {

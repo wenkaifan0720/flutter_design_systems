@@ -1437,15 +1437,21 @@ class _SwitchFace extends StatelessWidget {
       trackShape,
       t.strokes.regular + t.strokes.hairline + 2,
     );
-    // Its own size, at the start, even when a stretching column hands it a
-    // tight width: a switch never grows into a bar.
+    // Its own size (48 by 28, or a style's), at the start, even when a stretching column hands it a tight width: a
+    // switch never grows into a bar. The lever keeps its share of the track's height.
+    final track = retroDesktopStyleBox(
+      [style, t.switchTheme],
+      states,
+      const Size(48, 28),
+    );
+    final lever = track.height / 28;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       heightFactor: 1,
       child: SizedBox(
-        width: 48,
-        height: 28,
+        width: track.width,
+        height: track.height,
         child: retroDesktopFace(
           states: states,
           scale: RetroDesktopFaceScale.mark,
@@ -1470,8 +1476,8 @@ class _SwitchFace extends StatelessWidget {
             // Held, it shows the press its appearance's buttons show: Platinum's
             // face darkens, Chisel's bevel turns over.
             child: SizedBox(
-              width: 18,
-              height: 20,
+              width: 18 * lever,
+              height: 20 * lever,
               child: retroDesktopFace(
                 states: {
                   if (states.contains(WidgetState.pressed)) WidgetState.pressed,
@@ -2169,8 +2175,12 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
                       children: [
                         RetroDesktopOnCaps(
                           style: t.textTheme.body,
-                          child: SizedBox.square(
-                            dimension: 18,
+                          child: SizedBox.fromSize(
+                            size: retroDesktopStyleBox(
+                              [style, t.radioTheme],
+                              states,
+                              const Size.square(18),
+                            ),
                             // Chisel: a sunken white disc, greyed while the
                             // pointer holds it. Platinum: a raised, bevelled grey
                             // disc. A black dot in either. Platinum's focus ring
@@ -2203,7 +2213,17 @@ class _RadioOptionState<T> extends State<_RadioOption<T>>
                               child: Builder(
                                 builder: (context) => DecoratedBox(
                                   decoration: ShapeDecoration(
-                                    shape: t.shapes.radio,
+                                    // Round, or concentric in an app's own shape.
+                                    shape:
+                                        retroDesktopShapeSet([
+                                          style,
+                                          t.radioTheme,
+                                        ], states)
+                                        ? RetroDesktopInnerOutline.maybeOf(
+                                                context,
+                                              ) ??
+                                              t.shapes.radio
+                                        : t.shapes.radio,
                                     color: chosen
                                         ? DefaultTextStyle.of(context)
                                               .style
@@ -2437,7 +2457,12 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>>
     // stands in a row with buttons does (Platinum's frame round its cells,
     // Chisel's cells whole buttons), in a reach of its own: one top and one
     // bottom beside a push button, a popup or an icon button.
-    final faceHeight = retroDesktopButtonFaceHeight(context);
+    // A style's sizes set the face's height (each cell's width is its face's own).
+    final faceHeight = retroDesktopStyleBox(
+      [widget.style, t.segmentedButtonTheme],
+      const {},
+      Size(0, retroDesktopButtonFaceHeight(context)),
+    ).height;
     final cellHeight = faceHeight - 2 * rim;
     final reachHeight = math.max(RetroDesktopReach.least(context), faceHeight);
     // Where each cell's press puts its band (the frame's height, its cell
@@ -2715,8 +2740,8 @@ class RetroDesktopSlider extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `corners`.
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopSlider> createState() => _SliderState();
@@ -2855,6 +2880,12 @@ class _SliderState extends State<RetroDesktopSlider> {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
+    // A style's text style on the label and the reading.
+    final words = RetroDesktopStyle.first<TextStyle>(
+      [widget.style, t.sliderTheme],
+      (s) => s.textStyle,
+      const {},
+    );
     return LimitedBox(
       maxWidth: widget.rowWidth,
       child: Semantics(
@@ -2876,8 +2907,14 @@ class _SliderState extends State<RetroDesktopSlider> {
                 Wrap(
                   alignment: WrapAlignment.spaceBetween,
                   children: [
-                    RetroDesktopWords(widget.label, style: t.textTheme.body),
-                    Text(_words(widget.value), style: t.textTheme.meta),
+                    RetroDesktopWords(
+                      widget.label,
+                      style: t.textTheme.body.merge(words),
+                    ),
+                    Text(
+                      _words(widget.value),
+                      style: t.textTheme.meta.merge(words),
+                    ),
                   ],
                 ),
               Focus(
@@ -2951,11 +2988,18 @@ class _SliderState extends State<RetroDesktopSlider> {
                             builder: (context) {
                               RetroDesktopHighlightClaim.maybeOf(context)
                                   ?.claim(context, states);
+                              // The thumb takes a style's sizes; the part is its height and the track's.
+                              final thumb = retroDesktopStyleBox(
+                                [widget.style, t.sliderTheme],
+                                states,
+                                const Size(18, 26),
+                              );
                               return retroDesktopOwnSize(
                                 width: width,
-                                height: 32,
+                                height: thumb.height + 6,
                                 child: CustomPaint(
                                   painter: _SliderPainter(
+                                    thumb: thumb,
                                     ring: states.contains(WidgetState.focused)
                                         ? t.focus
                                         : null,
@@ -2996,6 +3040,7 @@ class _SliderState extends State<RetroDesktopSlider> {
 
 class _SliderPainter extends CustomPainter {
   const _SliderPainter({
+    this.thumb = const Size(18, 26),
     required this.ratio,
     required this.shapes,
     required this.trackShape,
@@ -3017,6 +3062,9 @@ class _SliderPainter extends CustomPainter {
   final RetroDesktopShapes shapes;
   final OutlinedBorder trackShape;
 
+  /// The thumb's size (18 by 26, or a style's); the track's thickness keeps its share of the thumb's height.
+  final Size thumb;
+
   /// The thumb's own outline, before a style's.
   OutlinedBorder get shapeDefault => shapes.small;
   final double stroke;
@@ -3031,11 +3079,12 @@ class _SliderPainter extends CustomPainter {
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, theme], get, states);
     final edge = slot((s) => s.edge) ?? colors.control;
+    final trackHeight = 6 * thumb.height / 26;
     final track = Rect.fromLTWH(
-      10,
-      (size.height - 6) / 2,
-      math.max(0, size.width - 20),
-      6,
+      thumb.width / 2 + 1,
+      (size.height - trackHeight) / 2,
+      math.max(0, size.width - thumb.width - 2),
+      trackHeight,
     );
     final position = rtl ? 1 - ratio : ratio;
     final x = track.left + track.width * position;
@@ -3075,10 +3124,10 @@ class _SliderPainter extends CustomPainter {
     );
     canvas.restore();
     trackOutline.paint(canvas, track);
-    final thumb = Rect.fromCenter(
+    final grip = Rect.fromCenter(
       center: Offset(x, size.height / 2),
-      width: 18,
-      height: 26,
+      width: thumb.width,
+      height: thumb.height,
     );
     final shape = shapes
         .styled(
@@ -3094,7 +3143,7 @@ class _SliderPainter extends CustomPainter {
     // Held, Platinum's thumb darkens and loses its lit edge, as its buttons do.
     final held = states.contains(WidgetState.pressed);
     canvas.drawPath(
-      shape.getOuterPath(thumb),
+      shape.getOuterPath(grip),
       Paint()
         ..color =
             slot((s) => s.foreground) ??
@@ -3104,25 +3153,25 @@ class _SliderPainter extends CustomPainter {
                       : colors.platinumDark)
                 : colors.platinumLight),
     );
-    shape.paint(canvas, thumb);
+    shape.paint(canvas, grip);
     canvas.save();
-    canvas.clipPath(shape.getInnerPath(thumb));
+    canvas.clipPath(shape.getInnerPath(grip));
     if (!held) {
       canvas.drawLine(
-        thumb.topLeft + const Offset(1, 1),
-        thumb.topRight + const Offset(-1, 1),
+        grip.topLeft + const Offset(1, 1),
+        grip.topRight + const Offset(-1, 1),
         Paint()..color = colors.bevelLight,
       );
     }
     for (var delta = -3; delta <= 3; delta += 3) {
       canvas.drawLine(
-        Offset(x + delta, thumb.top + 6),
-        Offset(x + delta, thumb.bottom - 6),
+        Offset(x + delta, grip.top + 6),
+        Offset(x + delta, grip.bottom - 6),
         Paint()..color = colors.bevelDark,
       );
     }
     if (hover != null) {
-      canvas.drawPath(shape.getInnerPath(thumb), Paint()..color = hover!);
+      canvas.drawPath(shape.getInnerPath(grip), Paint()..color = hover!);
     }
     canvas.restore();
     final ring = this.ring;
@@ -3135,7 +3184,7 @@ class _SliderPainter extends CustomPainter {
               strokeAlign: BorderSide.strokeAlignOutside,
             ),
           )
-          .paint(canvas, thumb.inflate(ring.gap));
+          .paint(canvas, grip.inflate(ring.gap));
     }
   }
 
@@ -3150,7 +3199,12 @@ class _SliderPainter extends CustomPainter {
     Color fill,
     Color face,
   ) {
-    final g = Rect.fromLTWH(groove.left, groove.top - 1, groove.width, 8);
+    final g = Rect.fromLTWH(
+      groove.left,
+      groove.top - 1,
+      groove.width,
+      groove.height + 2,
+    );
     canvas.drawRect(g, Paint()..color = colors.paper);
     canvas.drawRect(
       rtl
@@ -3166,9 +3220,9 @@ class _SliderPainter extends CustomPainter {
       inner: hairline,
       litFromRight: rtl,
     );
-    final l = (x - 9).roundToDouble(), r = l + 18;
-    final t = (size.height / 2 - 13).roundToDouble();
-    final body = t + 18, point = t + 26;
+    final l = (x - thumb.width / 2).roundToDouble(), r = l + thumb.width;
+    final t = (size.height / 2 - thumb.height / 2).roundToDouble();
+    final body = t + thumb.height * 18 / 26, point = t + thumb.height;
     final cx = (l + r) / 2;
     final grip = Path()
       ..addPolygon([
@@ -3256,6 +3310,7 @@ class _SliderPainter extends CustomPainter {
       old.hover != hover ||
       old.shapes != shapes ||
       old.trackShape != trackShape ||
+      old.thumb != thumb ||
       old.stroke != stroke ||
       old.ratio != ratio ||
       old.rtl != rtl ||

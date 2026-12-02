@@ -10,6 +10,7 @@ import 'package:flutter/rendering.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
+
 import 'glyphs.dart';
 import 'parts/face.dart';
 import 'parts/field_hooks.dart' show retroDesktopMeasured;
@@ -919,8 +920,8 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1298,8 +1299,8 @@ class RetroDesktopFormField extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

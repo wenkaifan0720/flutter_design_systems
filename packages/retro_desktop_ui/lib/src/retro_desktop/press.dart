@@ -129,8 +129,9 @@ class RetroDesktopPressable extends StatelessWidget {
   /// button): on a desk its reach is only pressed, so the face keeps its height.
   final bool inside;
 
-  /// The least area a press reaches, in place of the look's reach (a style's
-  /// [RetroDesktopStyle.tapTargetSize]); [Size.zero] hugs the face.
+  /// The least area a press reaches, raised from the look's reach (a style's
+  /// [RetroDesktopStyle.tapTargetSize]): it never lowers the reach under the
+  /// look's floor (40 under a finger), so [Size.zero] keeps the floor.
   final Size? tapTargetSize;
 
   @override

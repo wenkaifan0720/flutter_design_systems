@@ -200,7 +200,15 @@ Widget retroDesktopHeldGround(
       ),
       child: RetroDesktopPixelPaint(
         painter: _GroundPainter(
-          c.brightness == Brightness.dark ? c.bevelDark : c.platinumDark,
+          // A palette whose shade is its words' own ink (one bit, by night)
+          // keeps the face's ground: the bevel turned in tells it, as by day,
+          // and the words still read.
+          switch (c.brightness == Brightness.dark
+              ? c.bevelDark
+              : c.platinumDark) {
+            final shade when shade != c.text => shade,
+            _ => c.platinumDark,
+          },
           bleed: bleed,
           outline: outline,
           reach: reach,

@@ -91,6 +91,36 @@ void main() {
         component: RetroDesktopTheme.of(context).ratingTheme,
         child: const Text('5'),
       ),
+      'retroDesktopStyleSizes': (context) {
+        const RetroDesktopStyle? style = null;
+        final theme = RetroDesktopTheme.of(context);
+        const Widget face = SizedBox();
+        return ConstrainedBox(
+          constraints: retroDesktopStyleSizes([
+            style,
+            theme.tagTheme,
+          ], const {}),
+          child: face,
+        );
+      },
+      'retroDesktopShapeSet': (context) {
+        const RetroDesktopStyle? style = null;
+        final theme = RetroDesktopTheme.of(context);
+        const states = <WidgetState>{};
+        return retroDesktopShapeSet([style, theme.radioTheme], states);
+      },
+      'retroDesktopStyleBox': (context) {
+        const RetroDesktopStyle? style = null;
+        final theme = RetroDesktopTheme.of(context);
+        const states = <WidgetState>{};
+        return SizedBox.fromSize(
+          size: retroDesktopStyleBox(
+            [style, theme.radioTheme],
+            states,
+            const Size.square(18),
+          ),
+        );
+      },
       'RetroDesktopTextStyles': (context) => const RetroDesktopTextStyles(
         body: TextStyle(fontSize: 15, height: 1.4),
       ),

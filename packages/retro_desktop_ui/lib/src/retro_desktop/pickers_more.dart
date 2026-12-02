@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'controls.dart';
+
 import 'glyphs.dart';
 import 'parts/caps.dart';
 import 'parts/face.dart';
@@ -195,8 +196,8 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -356,9 +357,11 @@ class RetroDesktopColorPicker extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
+  /// `depth` and `shadows` don't apply: the picker draws flat wells, ruled round, and no relief of its own.
+  ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

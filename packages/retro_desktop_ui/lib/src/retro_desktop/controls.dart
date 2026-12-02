@@ -119,8 +119,13 @@ class RetroDesktopIconButton extends StatelessWidget {
               ? t.iconButtonTheme
               : t.iconButtonTheme.over(
                   RetroDesktopStyle(
+                    // A button's height, square, unless an app's sizes say otherwise.
                     minimumSize: WidgetStatePropertyAll(
-                      Size.square(retroDesktopButtonFaceHeight(context)),
+                      retroDesktopStyleBox(
+                        [style, t.iconButtonTheme],
+                        states,
+                        Size.square(retroDesktopButtonFaceHeight(context)),
+                      ),
                     ),
                   ),
                 ),
@@ -296,9 +301,13 @@ class RetroDesktopPopupButton extends StatelessWidget {
           component: t.buttonTheme.over(
             RetroDesktopStyle(
               textStyle: WidgetStatePropertyAll(t.textTheme.chrome),
-              // A button's height: beside one it shows the same top and bottom.
+              // A button's height: beside one it shows the same top and bottom, unless an app's sizes say otherwise.
               minimumSize: WidgetStatePropertyAll(
-                Size(0, retroDesktopButtonFaceHeight(context)),
+                retroDesktopStyleBox(
+                  [style, t.buttonTheme],
+                  states,
+                  Size(0, retroDesktopButtonFaceHeight(context)),
+                ),
               ),
             ),
           ),
@@ -1939,21 +1948,24 @@ class RetroDesktopLinearProgressIndicator extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, t.progressTheme], get, const {});
-    final minimum = slot((s) => s.minimumSize) ?? const Size(0, 14);
+    // 14 high, or a style's sizes (as a button's: at least, at most, fixed).
+    final sizes = retroDesktopStyleSizes(
+      [style, t.progressTheme],
+      const {},
+      least: const Size(0, 14),
+    );
     final bar = ConstrainedBox(
-      constraints: BoxConstraints(
-        minWidth: minimum.width,
-        minHeight: minimum.height,
-      ),
+      constraints: sizes,
       child: SizedBox(
-        height: minimum.height,
+        height: sizes.minHeight,
         child: CustomPaint(
           painter: _ProgressPainter(
             t,
@@ -2658,7 +2670,11 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
                 component: t.stepperTheme.over(
                   RetroDesktopStyle(
                     minimumSize: WidgetStatePropertyAll(
-                      Size.square(faceHeight),
+                      retroDesktopStyleBox(
+                        [w.style, t.stepperTheme],
+                        button.states,
+                        Size.square(faceHeight),
+                      ),
                     ),
                   ),
                 ),
@@ -2739,7 +2755,13 @@ class _NumberFieldState extends State<RetroDesktopNumberField> {
             component: t.stepperTheme.over(
               RetroDesktopStyle(
                 fill: WidgetStatePropertyAll(c.paper),
-                minimumSize: WidgetStatePropertyAll(Size(0, faceHeight)),
+                minimumSize: WidgetStatePropertyAll(
+                  retroDesktopStyleBox(
+                    [w.style, t.stepperTheme],
+                    {if (!enabled) WidgetState.disabled},
+                    Size(0, faceHeight),
+                  ),
+                ),
               ),
             ),
             style: w.style,
@@ -3091,7 +3113,8 @@ class RetroDesktopGroupBox extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
@@ -3144,15 +3167,15 @@ class RetroDesktopGroupBox extends StatelessWidget {
           ),
       Directionality.of(context),
     );
-    final minimum = slot((s) => s.minimumSize) ?? Size.zero;
     // To the window the group is its frame; inside, its name and its rows share keylines (ui_core's alignment.dart).
     return RawKeylineRegion(
       label: retroDesktopPlainText(title),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: minimum.width,
-          minHeight: minimum.height,
-        ),
+        constraints: retroDesktopStyleSizes([
+          style,
+          t.groupBoxTheme,
+          t.cardTheme,
+        ], const {}),
         child: _GroupFrame(
           c: c,
           shape: outline,

@@ -1957,7 +1957,8 @@ class RetroDesktopMedia extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize` and `fixedSize`.
   final RetroDesktopStyle? style;
 
   /// The stable identity used to match this chrome slot.
@@ -2030,9 +2031,14 @@ class RetroDesktopMedia extends StatelessWidget {
         ),
       ),
     );
+    // A style's sizes (as a button's: at least, at most, fixed) hold the picture's box.
+    final sizes = retroDesktopStyleSizes([style, t.cardTheme], const {});
+    final held = sizes == const BoxConstraints()
+        ? picture
+        : ConstrainedBox(constraints: sizes, child: picture);
     return width == null
-        ? RetroDesktopFill(maxWidth: 1200, child: picture)
-        : retroDesktopOwnSize(width: width, child: picture);
+        ? RetroDesktopFill(maxWidth: 1200, child: held)
+        : retroDesktopOwnSize(width: width, child: held);
   }
 
   @override
@@ -2280,8 +2286,8 @@ class RetroDesktopLoadingState extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -2402,8 +2408,8 @@ class RetroDesktopErrorState extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

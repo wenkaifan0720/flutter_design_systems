@@ -59,8 +59,8 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -422,8 +422,8 @@ class RetroDesktopRating extends StatefulWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopRating> createState() => _RatingState();
@@ -499,6 +499,8 @@ class _RatingState extends State<RetroDesktopRating> {
     context,
     component: RetroDesktopTheme.of(context).ratingTheme,
     style: widget.style,
+    // A style's sizes are each star's.
+    sized: false,
     child: _bare(context),
   );
 
@@ -510,6 +512,17 @@ class _RatingState extends State<RetroDesktopRating> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final still = w.onChanged == null;
     final chosen = w.value.round();
+    // A star is square: a style's height (or a width given alone) is its side, 22 by default.
+    final layers = [w.style, t.ratingTheme];
+    final fixed = RetroDesktopStyle.first(layers, (s) => s.fixedSize, const {});
+    final box = retroDesktopStyleBox(
+      layers,
+      const {},
+      const Size.square(_starSide),
+    );
+    final side = fixed != null && !fixed.height.isFinite && fixed.width.isFinite
+        ? box.width
+        : box.height;
     if (_stars.length != w.max) {
       _stars = [for (var i = 0; i < w.max; i++) GlobalKey()];
     }
@@ -522,8 +535,8 @@ class _RatingState extends State<RetroDesktopRating> {
       // sinks a pixel down and toward the end.
       final held = _held == item.index + 1;
       final face = retroDesktopOwnSize(
-        width: _starSide,
-        height: _starSide,
+        width: side,
+        height: side,
         child: RetroDesktopPixelPaint(
           painter: _StarPainter(
             share: share,
@@ -589,7 +602,7 @@ class _RatingState extends State<RetroDesktopRating> {
                 clipBehavior: Clip.none,
                 children: [
                   Row(mainAxisSize: MainAxisSize.min, children: items),
-                  Positioned.fill(child: _ring(t, items.length)),
+                  Positioned.fill(child: _ring(t, items.length, side)),
                 ],
               ),
       ),
@@ -626,26 +639,29 @@ class _RatingState extends State<RetroDesktopRating> {
 
   // The keys' ring round the row (one tab stop), on the stars' own faces, not their reach: each star stands on the
   // middle of a reach as wide and tall as a pointer or a finger needs, so the ring keeps clear of that room.
-  Widget _ring(RetroDesktopThemeData t, int count) => IgnorePointer(
-    child: LayoutBuilder(
-      builder: (context, room) {
-        const face = _starSide + 2 * RetroDesktopSpacing.px;
-        final across = count == 0 ? 0.0 : (room.maxWidth / count - face) / 2;
-        final down = (room.maxHeight - face) / 2;
-        return Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: math.max(0, across),
-            vertical: math.max(0, down),
-          ),
-          child: RetroDesktopHighlight(
-            shape: t.shapes.small,
-            focused: _ringShown,
-            child: const SizedBox.expand(),
-          ),
-        );
-      },
-    ),
-  );
+  Widget _ring(RetroDesktopThemeData t, int count, double side) =>
+      IgnorePointer(
+        child: LayoutBuilder(
+          builder: (context, room) {
+            final face = side + 2 * RetroDesktopSpacing.px;
+            final across = count == 0
+                ? 0.0
+                : (room.maxWidth / count - face) / 2;
+            final down = (room.maxHeight - face) / 2;
+            return Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: math.max(0, across),
+                vertical: math.max(0, down),
+              ),
+              child: RetroDesktopHighlight(
+                shape: t.shapes.small,
+                focused: _ringShown,
+                child: const SizedBox.expand(),
+              ),
+            );
+          },
+        ),
+      );
 }
 
 // A star's side, in logical pixels: eleven cells of two.

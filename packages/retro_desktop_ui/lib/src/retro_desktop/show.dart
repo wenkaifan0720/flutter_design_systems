@@ -60,9 +60,14 @@ class RetroDesktopAvatar extends StatelessWidget {
     final states = <WidgetState>{if (selected) WidgetState.selected};
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) read) =>
         RetroDesktopStyle.first([style, t.avatarTheme], read, states);
-    final minimum = slot((s) => s.minimumSize) ?? Size.zero;
-    final width = size < minimum.width ? minimum.width : size;
-    final height = size < minimum.height ? minimum.height : size;
+    // [size] square, or a style's sizes (as a button's: at least, at most, fixed).
+    final box = retroDesktopStyleBox(
+      [style, t.avatarTheme],
+      states,
+      Size.square(size),
+    );
+    final width = box.width;
+    final height = box.height;
     final shape = t.shapes.styled(
       RetroDesktopStyle.first([style, t.avatarTheme], (s) => s.shape, states),
       t.shapes.full,
@@ -748,14 +753,30 @@ class RetroDesktopDivider extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `edge`, `side` and `padding`.
+  /// Reads only `fill`, `edge`, `side`, `padding`, `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, t.dividerTheme], get, const {});
-    if (_etched) return _etch(t, slot);
+    // A style's sizes give the rule its box (its length across, the band it stands in down), the rule on its middle.
+    final sizes = retroDesktopStyleSizes([style, t.dividerTheme], const {});
+    final line = _etched ? _etch(t, slot) : _line(t, slot);
+    if (sizes == const BoxConstraints()) return line;
+    return ConstrainedBox(
+      constraints: sizes,
+      child: Align(
+        child: SizedBox(width: double.infinity, child: line),
+      ),
+    );
+  }
+
+  Widget _line(
+    RetroDesktopThemeData t,
+    T? Function<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle)) slot,
+  ) {
     final side = slot((s) => s.side);
     return Padding(
       padding:
@@ -871,8 +892,8 @@ class RetroDesktopAmount extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -977,7 +998,8 @@ class RetroDesktopMeter extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize` and `textStyle`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
   /// The visible or accessible name of this part.

@@ -18,7 +18,7 @@ import '../shapes.dart';
 import '../component_themes.dart';
 import '../tokens.dart';
 import '../parts/words.dart';
-import '../parts/face.dart' show retroDesktopPartStyled;
+import '../parts/face.dart' show retroDesktopPartStyled, retroDesktopStyleSizes;
 
 class _TilePainter extends RetroDesktopPixelPainter {
   const _TilePainter(
@@ -145,7 +145,8 @@ class RetroDesktopDayTile extends StatelessWidget {
   /// Overrides the calendar pad's card theme; its sheets retain their offset.
   ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize` and `textStyle`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final RetroDesktopStyle? style;
 
   /// The month value or label displayed by this part.
@@ -182,7 +183,8 @@ class RetroDesktopDayTile extends StatelessWidget {
         (slot((s) => s.edge) != null
             ? BorderSide(color: c.outline, width: t.strokes.regular)
             : null);
-    final minimum = slot((s) => s.minimumSize) ?? Size.zero;
+    // A style's sizes (as a button's: at least, at most, fixed) hold the tile.
+    final sizes = retroDesktopStyleSizes([style, t.cardTheme], const {});
     final small = retroDesktopCompactHere(context);
     final baseW = small ? 72.0 : (t.desk ? 156.0 : 132.0);
     final figure =
@@ -212,7 +214,7 @@ class RetroDesktopDayTile extends StatelessWidget {
     final faceW = baseW;
     final fullLabelWidth = math.max(
       1.0,
-      math.max(faceW + 2 * step, minimum.width) - 2 * step - 16,
+      sizes.constrainWidth(faceW + 2 * step) - 2 * step - 16,
     );
 
     final stacked =
@@ -259,7 +261,7 @@ class RetroDesktopDayTile extends StatelessWidget {
       child: Padding(
         padding: slot((s) => s.padding) ?? EdgeInsets.zero,
         child: retroDesktopOwnSize(
-          width: math.max(faceW + 2 * step, minimum.width),
+          width: sizes.constrainWidth(faceW + 2 * step),
           child: ExcludeSemantics(
             child: RetroDesktopPixelPaint(
               painter: _TilePainter(
@@ -273,7 +275,10 @@ class RetroDesktopDayTile extends StatelessWidget {
                 side: side,
               ),
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: minimum.height),
+                constraints: BoxConstraints(
+                  minHeight: sizes.minHeight,
+                  maxHeight: sizes.maxHeight,
+                ),
                 child: Padding(
                   padding: EdgeInsetsDirectional.only(
                     top: topRoom + 1,
@@ -403,8 +408,8 @@ class RetroDesktopBigFigure extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -518,8 +523,8 @@ class RetroDesktopHeroHeader extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -667,8 +672,8 @@ class RetroDesktopFigureHero extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -813,8 +818,8 @@ class RetroDesktopReadingHead extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

@@ -1941,8 +1941,8 @@ class RetroDesktopTreeBars extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -2188,8 +2188,12 @@ class RetroDesktopChecklist extends StatelessWidget {
 
   /// Overrides the enclosing group box's card theme.
   ///
+  /// `depth` and `shadows` don't apply: the list stands in a group box's flat etched frame, and each item's box
+  /// draws as a checkbox's.
+  ///
   /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle` and `iconSize`.
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.

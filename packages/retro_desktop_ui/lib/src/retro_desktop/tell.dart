@@ -10,6 +10,7 @@ import 'component_themes.dart';
 import 'acts.dart';
 import 'parts/face.dart';
 import 'frames.dart';
+
 import 'glyphs.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
@@ -373,7 +374,8 @@ class RetroDesktopSkeleton extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill` and `minimumSize`.
+  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final RetroDesktopStyle? style;
 
   /// The number of visible text or placeholder lines.
@@ -396,35 +398,35 @@ class RetroDesktopSkeleton extends StatelessWidget {
         (t.colors.brightness == Brightness.dark
             ? t.colors.bevelLight
             : t.colors.bevelDark);
+    // A style's sizes: each bar's height (12 by default) and the whole width; its padding round the bars.
+    final sizes = retroDesktopStyleSizes([style, t.progressTheme], const {});
+    final padding = slot((s) => s.padding);
+    Widget bars = SizedBox(
+      width: width ?? (sizes.hasTightWidth ? sizes.maxWidth : null),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var i = 0; i < lines; i++)
+            Padding(
+              padding: EdgeInsets.only(
+                bottom: i == lines - 1 ? 0 : 8 * t.density.vertical,
+              ),
+              child: FractionallySizedBox(
+                widthFactor: i == lines - 1 ? .65 : 1,
+                child: SizedBox(
+                  height: sizes.constrainHeight(12 * t.density.vertical),
+                  child: RetroDesktopPixelPaint(painter: _Dither(ink)),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+    if (padding != null) bars = Padding(padding: padding, child: bars);
     return Semantics(
       label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < lines; i++)
-                Padding(
-                  padding: EdgeInsets.only(
-                    bottom: i == lines - 1 ? 0 : 8 * t.density.vertical,
-                  ),
-                  child: FractionallySizedBox(
-                    widthFactor: i == lines - 1 ? .65 : 1,
-                    child: SizedBox(
-                      height: math.max(
-                        12 * t.density.vertical,
-                        slot((s) => s.minimumSize)?.height ?? 0,
-                      ),
-                      child: RetroDesktopPixelPaint(painter: _Dither(ink)),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
+      child: ExcludeSemantics(child: bars),
     );
   }
 
@@ -496,8 +498,8 @@ class RetroDesktopSuccessState extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -601,8 +603,8 @@ class RetroDesktopEmptyState extends StatelessWidget {
   /// {@macro retro_desktop.style}
   ///
   /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `textStyle` and
-  /// `iconSize`.
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

@@ -46,7 +46,8 @@ class RetroDesktopReach extends StatelessWidget {
   /// where the press was.
   final bool keepsPoint;
 
-  /// The least the reach is laid out, in place of [floor] (a style's tap target size); [Size.zero] hugs the drawing.
+  /// The least the reach is laid out, raised from [floor] (a style's tap target size). It raises the reach, never
+  /// lowers it under the floor: [Size.zero] keeps the floor.
   final Size? tapTargetSize;
 
   /// The control's drawing.
@@ -72,7 +73,14 @@ class RetroDesktopReach extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reach = tapTargetSize ?? floor(context, inside: inside);
+    final least = floor(context, inside: inside);
+    final asked = tapTargetSize;
+    final reach = asked == null
+        ? least
+        : Size(
+            math.max(asked.width, least.width),
+            math.max(asked.height, least.height),
+          );
     // ui_core's tap target, the face at [alignment] in it on whole device pixels. A field whose caret follows the press
     // keeps the look's own reach, which lays out the same way but presses the nearest point of the field.
     if (keepsPoint || child == null) {

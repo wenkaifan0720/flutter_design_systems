@@ -130,6 +130,44 @@ void main() {
     }
   }
 
+  // Each preset's parts side by side, by day and by night: checks and radios,
+  // chosen and not, a field with its label and its error, the default and a
+  // plain button, tabs, tags and a notice; then what stands in a frame: a
+  // toggle strip, a button strip, a split button, a popup, a search field and
+  // a group box's rows. The presets sheet sets them in a strip under each
+  // preset, so the range between them shows at a glance.
+  for (final (name, build) in _shown) {
+    for (final b in Brightness.values) {
+      final mode = b == Brightness.light ? 'day' : 'night';
+      testWidgets('$name by $mode: its parts', (tester) async {
+        await _strip(tester, build(b));
+        expect(tester.takeException(), isNull);
+        if (!_recorded) return;
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/presets/parts_${_slug(name)}_$mode.png'),
+        );
+      }, tags: const ['goldens']);
+    }
+  }
+
+  // One app style through the theme on every part: checks and radios 28
+  // square, controls at least 40 high, corners of 12 and a 2-point side;
+  // Retro Desktop's colours and laws for the rest. What stands in a frame (a
+  // strip's segments, a group box's rows) keeps the frame's corners.
+  for (final b in Brightness.values) {
+    final mode = b == Brightness.light ? 'day' : 'night';
+    testWidgets('an app style on every part, by $mode', (tester) async {
+      await _strip(tester, _appStyle(b));
+      expect(tester.takeException(), isNull);
+      if (!_recorded) return;
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/presets/app_style_$mode.png'),
+      );
+    }, tags: const ['goldens']);
+  }
+
   test("a preset's style names no colours of its own", () {
     for (final p in retroDesktopPresets) {
       for (final b in Brightness.values) {
@@ -173,6 +211,25 @@ void main() {
         RetroDesktopTypeface.atkinsonNext,
       );
       expect(one.colors.control, one.colors.text);
+
+      Size? box(RetroDesktopThemeData t) =>
+          t.checkboxTheme.fixedSize?.resolve(const {});
+      Size? least(RetroDesktopThemeData t) =>
+          t.buttonTheme.minimumSize?.resolve(const {});
+      expect(box(teal), const Size.square(13));
+      expect(box(one), const Size.square(12));
+      expect(box(station), const Size.square(16));
+      expect(least(station)?.height, 36);
+      expect(box(presetTheme(paper, b)), const Size.square(20));
+      expect(least(presetTheme(paper, b))?.height, 40);
+      // Graphite is built fine, not only grey.
+      expect(box(grey), const Size.square(14));
+      expect(grey.bevel.depth, .5);
+      expect(grey.density, RetroDesktopDensity.compact);
+      expect(grey.tagTheme.shape?.resolve(const {}), isA<StadiumBorder>());
+      for (final t in [teal, grey, one, station, presetTheme(paper, b)]) {
+        expect(t.radioTheme.fixedSize, t.checkboxTheme.fixedSize);
+      }
     }
   });
 
@@ -205,8 +262,24 @@ void main() {
       for (final t in themes) t.appearance,
     }, RetroDesktopAppearance.values.toSet());
     expect({for (final t in themes) t.bevel.hard}, {true, false});
-    expect({for (final t in themes) t.bevel.depth}, containsAll([1, 2]));
+    expect({for (final t in themes) t.bevel.depth}, containsAll([.5, 1, 2]));
     expect({for (final t in themes) t.focus.inside}, {true, false});
+    // A check's and a radio's box from 12 to 20 points beside the look's own,
+    // and controls the look's own height or at least 36 or 40.
+    expect(
+      {
+        for (final t in themes)
+          t.checkboxTheme.fixedSize?.resolve(const {})?.width,
+      },
+      {null, 12.0, 13.0, 14.0, 16.0, 20.0},
+    );
+    expect(
+      {
+        for (final t in themes)
+          t.buttonTheme.minimumSize?.resolve(const {})?.height,
+      },
+      {null, 36.0, 40.0},
+    );
     expect(
       {for (final t in themes) t.density},
       containsAll([
@@ -216,4 +289,228 @@ void main() {
       ]),
     );
   });
+}
+
+/// [theme] on [_Parts], at twice the pixels so the sheet shows it sharp at its own size.
+Future<void> _strip(WidgetTester tester, RetroDesktopThemeData theme) async {
+  tester.view.physicalSize = const Size(1040, 600) * 2;
+  tester.view.devicePixelRatio = 2;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      builder: (context, child) => RetroDesktopTheme(
+        data: theme.atWidth(MediaQuery.sizeOf(context).width),
+        child: child!,
+      ),
+      home: const Scaffold(body: _Parts()),
+    ),
+  );
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 600));
+}
+
+/// The app style: one shape, one side and one size on every part, set on the theme.
+RetroDesktopThemeData _appStyle(Brightness b) {
+  final base = RetroDesktopThemeData.classic(b);
+  final side = BorderSide(color: base.colors.text, width: 2);
+  const round = RoundedRectangleBorder(
+    borderRadius: BorderRadius.all(Radius.circular(12)),
+  );
+  final face = RetroDesktopStyle.from(shape: round, side: side);
+  final control = RetroDesktopStyle.from(
+    shape: round,
+    side: side,
+    minimumSize: const Size(0, 40),
+  );
+  return base.copyWith(
+    checkboxTheme: RetroDesktopStyle.from(
+      fixedSize: const Size.square(28),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(6)),
+      ),
+      side: side,
+    ),
+    radioTheme: RetroDesktopStyle.from(fixedSize: const Size.square(28)),
+    defaultButtonTheme: control,
+    buttonTheme: control,
+    textFieldTheme: control,
+    optionTheme: control,
+    tabBarTheme: face,
+    tagTheme: RetroDesktopStyle.from(shape: round),
+    noticeTheme: face,
+    groupBoxTheme: face,
+    listTileTheme: RetroDesktopStyle.from(shape: round),
+  );
+}
+
+/// A preset's parts, in three columns on the window's grey.
+class _Parts extends StatelessWidget {
+  const _Parts();
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: RetroDesktopTheme.of(context).colors.platinum,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 24,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                RetroDesktopCheckRow(
+                  label: const Text('Email'),
+                  value: true,
+                  onChanged: (_) {},
+                ),
+                RetroDesktopCheckRow(
+                  label: const Text('Post'),
+                  value: false,
+                  onChanged: (_) {},
+                ),
+                RetroDesktopRadioGroup(
+                  labelText: 'Vehicle',
+                  value: 'car',
+                  options: const [
+                    RetroDesktopRadio('car', 'Car or van'),
+                    RetroDesktopRadio('bike', 'Motorcycle'),
+                  ],
+                  onChanged: (_) {},
+                ),
+                const RetroDesktopTextField(
+                  labelText: 'Full name',
+                  errorText: 'Enter your full name',
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    RetroDesktopButton(
+                      const Text('Continue'),
+                      isDefaultAction: true,
+                      onPressed: () {},
+                    ),
+                    RetroDesktopButton(
+                      const Text('Save as draft'),
+                      onPressed: () {},
+                    ),
+                  ],
+                ),
+                RetroDesktopTabBar(
+                  tabs: const [Text('Details'), Text('History')],
+                  onChanged: (_) {},
+                  selectedIndex: 0,
+                  child: const SizedBox(height: 32),
+                ),
+                const Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    RetroDesktopTag(Text('Approved')),
+                    RetroDesktopTag(
+                      Text('Draft'),
+                      icon: Icon(RetroDesktopGlyphs.tag),
+                    ),
+                  ],
+                ),
+                const RetroDesktopAlert(
+                  icon: Icon(RetroDesktopGlyphs.alarmClock),
+                  title: Text('Due at 14:00'),
+                  body: Text('Permits are paused until 4 May.'),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: RetroDesktopToggleGroup<String>(
+                    values: const ['Week', 'Month', 'Year'],
+                    selected: const {'Week'},
+                    labelOf: (v) => v,
+                    onChanged: (_) {},
+                  ),
+                ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    RetroDesktopButtonGroup(
+                      items: [
+                        RetroDesktopButtonGroupItem(
+                          icon: const Icon(RetroDesktopGlyphs.chevronLeft),
+                          tooltip: 'Back',
+                          onPressed: () {},
+                        ),
+                        RetroDesktopButtonGroupItem(
+                          icon: const Icon(RetroDesktopGlyphs.chevronRight),
+                          tooltip: 'Forward',
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                    RetroDesktopSplitButton(
+                      label: const Text('Send'),
+                      onPressed: () {},
+                      actions: [
+                        RawSplitAction(
+                          label: 'Save for later',
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                RetroDesktopSelect<String>(
+                  labelText: 'Size',
+                  value: 'm',
+                  options: const [
+                    RetroDesktopOption('s', 'Small'),
+                    RetroDesktopOption('m', 'Medium'),
+                  ],
+                  onChanged: (_) {},
+                ),
+                RetroDesktopSearchField(hintText: 'Search', onChanged: (_) {}),
+                RetroDesktopGroupBox(
+                  title: const Text('Places'),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      RetroDesktopListTile(
+                        title: const Text('Port Linden'),
+                        leading: const Icon(RetroDesktopGlyphs.cloud),
+                        onPressed: () {},
+                      ),
+                      RetroDesktopListTile(
+                        title: const Text('Harrow'),
+                        leading: const Icon(RetroDesktopGlyphs.cloud),
+                        onPressed: () {},
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
