@@ -62,9 +62,9 @@ Widget _app(FrostedThemeData t, {required bool helper}) => MaterialApp(
             helperText: helper ? _helper : null,
             onChanged: (_) {},
             options: const [
-              FrostedSelectOption('k', 'Kitchen'),
-              FrostedSelectOption('s', 'Study'),
-              FrostedSelectOption('g', 'Garden', note: 'Outdoors'),
+              FrostedSelectOption('k', Text('Kitchen')),
+              FrostedSelectOption('s', Text('Study')),
+              FrostedSelectOption('g', Text('Garden'), note: Text('Outdoors')),
             ],
           ),
         ),

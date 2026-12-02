@@ -123,7 +123,7 @@ void main() {
       const FrostedColorPicker(value: Color(0xFF3366FF), onChanged: _drop),
       const FrostedNavAction(
         icon: Icon(FrostedGlyphs.arrowRightLeft),
-        label: 'Move',
+        label: Text('Move'),
         onPressed: _none,
       ),
       SizedBox(
@@ -138,7 +138,7 @@ void main() {
       const FrostedSwipeActions(
         trailing: [
           FrostedSwipeAction(
-            label: 'Delete',
+            label: Text('Delete'),
             icon: Icon(FrostedGlyphs.delete),
             onPressed: _none,
           ),
@@ -150,7 +150,7 @@ void main() {
         initiallyOpen: true,
         trailing: [
           FrostedSwipeAction(
-            label: 'Archive',
+            label: Text('Archive'),
             icon: Icon(FrostedGlyphs.delete),
             onPressed: _none,
           ),
@@ -218,12 +218,15 @@ void main() {
     await _pump(width: 390, t, [
       const FrostedNavigationBar(
         items: [
-          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
         onDestinationSelected: _drop,
       ),
-      const FrostedSheetShell(title: 'Add money', children: [Text('Amount')]),
+      const FrostedSheetShell(
+        title: Text('Add money'),
+        children: [Text('Amount')],
+      ),
     ]);
     final mouse = await _mouse(t);
     expect(

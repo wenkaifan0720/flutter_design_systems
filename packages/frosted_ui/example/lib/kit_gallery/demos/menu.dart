@@ -24,7 +24,7 @@ const _months = [
 /// ink until the money parts land (Stage C).
 Widget _quietAmount(double amount) => Builder(
   builder: (context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Text(
       kitMoney(context, amount),
       style: t.textTheme.amountSmall.c(t.colorScheme.textSecondary),
@@ -36,7 +36,7 @@ List<FrostedMenuItem<String>> _items(String checked) => [
   for (final (month, spent) in _months)
     FrostedMenuItem(
       month,
-      kitSay(month),
+      Text(kitSay(month)),
       trailing: _quietAmount(spent),
       checked: month == checked,
     ),
@@ -59,20 +59,20 @@ Widget kitMenuDemo(Brightness brightness) => kitScreen(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 FrostedOption(
-                  label: kitSay('Groceries'),
+                  label: Text(kitSay('Groceries')),
                   hue: t.hue(1).a,
                   trailing: _quietAmount(412.36),
                   onPressed: () {},
                 ),
                 FrostedOption(
-                  label: kitSay('Dining out'),
+                  label: Text(kitSay('Dining out')),
                   hue: t.hue(2).a,
                   trailing: _quietAmount(286.40),
                   selected: true,
                   onPressed: () {},
                 ),
                 FrostedOption(
-                  label: kitSay('Everyday'),
+                  label: Text(kitSay('Everyday')),
                   lead: FrostedHueDot(t.colorScheme.moneyIn),
                   onPressed: null,
                 ),
@@ -104,7 +104,6 @@ class _MonthState extends State<_Month> {
       // the button's box.
       child: Builder(
         builder: (anchor) => FrostedButton.glass(
-          kitSay(month),
           size: FrostedButtonSize.small,
           icon: Icon(LucideIcons.chevronDown),
           onPressed: () async {
@@ -118,6 +117,7 @@ class _MonthState extends State<_Month> {
               setState(() => _at = _months.indexWhere((m) => m.$1 == picked));
             }
           },
+          child: Text(kitSay(month)),
         ),
       ),
     );
@@ -131,7 +131,7 @@ class _MonthState extends State<_Month> {
 Widget kitSpecimenMenuMonths() => Align(
   alignment: AlignmentDirectional.centerEnd,
   child: FrostedMenu<String>(
-    title: kitSay('Spent by month'),
+    title: Text(kitSay('Spent by month')),
     semanticLabel: kitSay('Months'),
     items: _items('October 2026'),
     onSelected: (_) {},

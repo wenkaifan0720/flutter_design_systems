@@ -141,17 +141,17 @@ Widget kitSpecimenPickers() => Builder(
       bare: true,
       children: [
         FrostedPickerRow(
-          label: 'From',
-          title: 'Everyday',
-          subtitle: 'Checking ·· 4821',
+          label: Text('From'),
+          title: Text('Everyday'),
+          subtitle: Text('Checking ·· 4821'),
           leading: FrostedIconMark(Icon(LucideIcons.wallet), hue: t.hues.cyan),
           trailing: const FrostedAmount(6248.30, signed: false),
           onPressed: () {},
         ),
         FrostedPickerRow(
-          label: 'To',
-          title: 'Savings',
-          subtitle: 'Savings ·· 9015',
+          label: Text('To'),
+          title: Text('Savings'),
+          subtitle: Text('Savings ·· 9015'),
           leading: FrostedIconMark(
             Icon(LucideIcons.landmark),
             hue: t.hues.seafoam,
@@ -170,7 +170,7 @@ Widget kitSpecimenStepper() => _Live<int>(
     value: value,
     onChanged: set,
     labelText: 'the budget',
-    note: 'a month',
+    note: Text('a month'),
     money: true,
   ),
 );
@@ -189,8 +189,8 @@ Widget kitSpecimenStepperFloor() => _Live<int>(
 Widget kitSpecimenSelect() => FrostedSelect<String>(
   labelText: 'From',
   options: const [
-    FrostedSelectOption('chk', 'Everyday · 4821'),
-    FrostedSelectOption('sav', 'Savings · 0937'),
+    FrostedSelectOption('chk', Text('Everyday · 4821')),
+    FrostedSelectOption('sav', Text('Savings · 0937')),
   ],
   value: 'chk',
   onChanged: (_) {},

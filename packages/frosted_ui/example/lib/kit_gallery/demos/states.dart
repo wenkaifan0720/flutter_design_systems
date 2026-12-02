@@ -20,22 +20,22 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             FrostedButton.glass(
-              kitSay('Move to Groceries'),
               onPressed: () => FrostedToast.show(
                 context,
-                kitSay('Moved to Groceries'),
-                actionLabel: kitSay('Undo'),
+                Text(kitSay('Moved to Groceries')),
+                actionLabel: Text(kitSay('Undo')),
                 onAction: () {},
               ),
+              child: Text(kitSay('Move to Groceries')),
             ),
             FrostedButton.glass(
-              kitSay('Copy card number'),
               icon: Icon(LucideIcons.copy),
               onPressed: () => FrostedToast.show(
                 context,
-                kitSay('Card number copied'),
+                Text(kitSay('Card number copied')),
                 icon: Icon(LucideIcons.copy),
               ),
+              child: Text(kitSay('Copy card number')),
             ),
           ]),
         ),
@@ -60,42 +60,46 @@ Widget kitStatesDemo(Brightness brightness) => kitScreen(
 // styles them; a builder never names a style.
 
 Widget kitSpecimenToastMoved() => FrostedSnackBar(
-  kitSay('Moved to Groceries'),
-  actionLabel: kitSay('Undo'),
+  Text(kitSay('Moved to Groceries')),
+  actionLabel: Text(kitSay('Undo')),
   onAction: () {},
 );
 
-Widget kitSpecimenToastCopied() =>
-    FrostedSnackBar(kitSay('Card number copied'), icon: Icon(LucideIcons.copy));
+Widget kitSpecimenToastCopied() => FrostedSnackBar(
+  Text(kitSay('Card number copied')),
+  icon: Icon(LucideIcons.copy),
+);
 
 Widget kitSpecimenToastSent() => FrostedSnackBar(
-  kitSay('Request sent to Jonah'),
+  Text(kitSay('Request sent to Jonah')),
   icon: Icon(FrostedGlyphs.send),
 );
 
 Widget kitSpecimenLoadingState() =>
-    FrostedLoadingState(message: kitSay('Loading your accounts'));
+    FrostedLoadingState(message: Text(kitSay('Loading your accounts')));
 
 Widget kitSpecimenErrorState() => FrostedErrorState(
-  title: kitSay("Couldn't load your accounts"),
-  message: kitSay('Check your connection, then try again.'),
+  title: Text(kitSay("Couldn't load your accounts")),
+  message: Text(kitSay('Check your connection, then try again.')),
   onRetry: () {},
 );
 
 /// No results, as the source's search draws it: the prism over its beam
 /// on a glass tile with the spectrum rim, and Clear filters.
 Widget kitSpecimenEmptyState() => FrostedEmptyState(
-  title: kitSay('No results for “sushi”'),
-  body: kitSay(
-    'Nothing in October matches the Money in filter. Clear filters to search every transaction.',
+  title: Text(kitSay('No results for “sushi”')),
+  body: Text(
+    kitSay(
+      'Nothing in October matches the Money in filter. Clear filters to search every transaction.',
+    ),
   ),
-  actionLabel: kitSay('Clear filters'),
+  actionLabel: Text(kitSay('Clear filters')),
   actionIcon: Icon(LucideIcons.x),
   onAction: () {},
 );
 
 /// A transfer sent.
 Widget kitSpecimenStatusView() => FrostedStatusView.success(
-  title: kitSay('Transfer sent'),
-  message: kitSay(r'$500.00 to Jonah Reyes arrives Thursday.'),
+  title: Text(kitSay('Transfer sent')),
+  message: Text(kitSay(r'$500.00 to Jonah Reyes arrives Thursday.')),
 );

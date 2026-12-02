@@ -1,8 +1,9 @@
 /// Foundations: the theme's roles (the catalog's and Frosted's own: the glass,
 /// the act, the flow inks and their tints, the chrome's grounds), the
 /// spectrum and its rim, the three lights, its type slots, shapes and
-/// spacing in the preset on show, and the chrome's metrics. Everything below reads `context.frostedTheme`, so the page
-/// restyles with the preset and the appearance.
+/// spacing in the preset on show, and the chrome's metrics. Everything below
+/// reads the theme in scope (`FrostedTheme.pageOf`, as words straight on the
+/// page read it), so the page restyles with the preset and the appearance.
 library;
 
 import 'package:frosted_ui/frosted_ui.dart';
@@ -41,7 +42,7 @@ class _Swatches extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       children: [
         for (final (name, color) in roles)
@@ -79,7 +80,7 @@ class _Palettes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return LayoutBuilder(
       builder: (context, box) {
         const gap = FrostedSpacing.s12;
@@ -108,7 +109,7 @@ class _Palette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final s = data.colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,7 +179,7 @@ class _Roles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return _Swatches([
       ('background', t.colorScheme.background),
       ('surface', t.colorScheme.surface),
@@ -210,7 +211,7 @@ class _OwnRoles extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -298,7 +299,7 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.of(context);
     return DecoratedBox(
       decoration: decoration,
       child: SizedBox(
@@ -332,7 +333,7 @@ class _Spectrum extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final hues = t.hues.categories;
     return Row(
       spacing: FrostedSpacing.s6,
@@ -380,7 +381,7 @@ class _Rim extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: FrostedSpacing.s8,
@@ -429,7 +430,7 @@ class _Lights extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final lights = <(String, Color)>[
       ('Lilac', t.lights.lilac),
       ('Rose', t.lights.rose),
@@ -474,7 +475,7 @@ class _Slots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final slots = <(String, TextStyle)>[
       ('giant 96', t.textTheme.displayLarge),
       ('display 64', t.textTheme.displayMedium),
@@ -532,7 +533,7 @@ class _Shapes extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final radii = <(String, double)>[
       ('sheet', FrostedCorners.r22),
       ('tile', FrostedCorners.r18),
@@ -569,7 +570,7 @@ class _Spacing extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     const steps = <double>[
       FrostedSpacing.s4,
       FrostedSpacing.s8,
@@ -611,7 +612,7 @@ class _Metrics extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     const metrics = <(String, double)>[
       ('gutter', FrostedChromeMetrics.gutter),
       ('gutter, desktop', FrostedChromeMetrics.gutterWide),

@@ -26,6 +26,8 @@ import '../money/money.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../parts/shared_words.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 // The source's inks and hues the CSS names in place, which the theme has no
 // role for; its whites and its ink's hairlines are the theme's sheens
@@ -47,10 +49,9 @@ const List<double> _doneRingRadii = [58, 78, 98, 118];
 const List<double> _doneRingOpacities = [0.75, 0.52, 0.32, 0.18];
 const double _doneRingsBox = 240;
 const double _doneRingStroke = 1.5;
-// metric: the due line's rule, the pane's ink at .28, and its words at .8
-// (`.due-line::before`, `.due-l`).
+// metric: the due line's rule, the pane's ink at .28, and its words in the
+// hue's note ink (`.due-line::before`, `.due-l`).
 const double _dueRuleOpacity = 0.28;
-const double _dueWordsOpacity = 0.8;
 // metric: the width a track lays itself across when its parent sets none
 // (a Wrap); in a column it fills the width it is given.
 const double _looseWidth = 320;
@@ -84,6 +85,23 @@ LinearGradient _topSheen(Color color, double stop) => LinearGradient(
 );
 
 /// A single line of words that clips instead of wrapping.
+/// [_line] for a slot that takes a widget: a [Text] set as [_line] sets
+/// words, any other widget as given.
+Widget _lineOf(
+  BuildContext context,
+  Widget words,
+  TextStyle style, {
+  TextAlign? align,
+}) => frostedWords(
+  context,
+  words,
+  style,
+  maxLines: 1,
+  softWrap: false,
+  overflow: TextOverflow.clip,
+  textAlign: align,
+);
+
 Widget _line(
   String text,
   TextStyle style, {
@@ -218,6 +236,7 @@ class FrostedSegmentLabel extends StatelessWidget {
     this.amount, {
     this.align = FrostedSegmentAlign.start,
     this.ink,
+    this.style,
     super.key,
   });
 
@@ -233,9 +252,22 @@ class FrostedSegmentLabel extends StatelessWidget {
   /// The words' ink; the band's deep ink when null.
   final Color? ink;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final color =
         ink ??
         DefaultTextStyle.of(context).style.color ??
@@ -275,6 +307,9 @@ class FrostedSegmentLabel extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('name', name))
       ..add(StringProperty('amount', amount))
@@ -297,14 +332,27 @@ class FrostedSegmentLabel extends StatelessWidget {
 /// ```
 class FrostedPaceTick extends StatelessWidget {
   /// Creates a [FrostedPaceTick].
-  const FrostedPaceTick({this.height, super.key});
+  const FrostedPaceTick({this.height, this.style, super.key});
 
   /// The tick's height; null fills what its parent gives.
   final double? height;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     return SizedBox(
       width: FrostedChromeMetrics.paceTick,
       height: height,
@@ -326,6 +374,9 @@ class FrostedPaceTick extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties.add(DoubleProperty('height', height, defaultValue: null));
   }
 }
@@ -346,6 +397,7 @@ class FrostedScale extends StatelessWidget {
     this.trailing,
     this.paceAt,
     this.paceLabel,
+    this.style,
     super.key,
   });
 
@@ -361,9 +413,22 @@ class FrostedScale extends StatelessWidget {
   /// The pace's words, their end 8 before the tick.
   final String? paceLabel;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return Stack(
       clipBehavior: Clip.none,
@@ -401,6 +466,9 @@ class FrostedScale extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('paceAt', paceAt, defaultValue: null))
       ..add(StringProperty('paceLabel', paceLabel, defaultValue: null));
@@ -558,6 +626,7 @@ class FrostedTrack extends StatelessWidget {
     this.scaleEnd,
     this.scaleGap = FrostedChromeMetrics.frostedScaleGap,
     this.label,
+    this.style,
     super.key,
   });
 
@@ -604,11 +673,45 @@ class FrostedTrack extends StatelessWidget {
     return parts.join(', ');
   }
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final height = size.heightIn(context);
     final total = _total;
+    // An app's outline for the track: the track takes it, and the bands at
+    // its two ends take it on their outer ends (their joins square), so the
+    // bands run with the track; nothing given, the look's round ends.
+    final layers = FrostedStyleLayers(
+      style,
+      t.components.meter,
+      const <WidgetState>{},
+      t,
+    );
+    final textDirection = Directionality.of(context);
+    OutlinedBorder? cutOf({required bool starts, required bool ends}) =>
+        layers.within(
+          FrostedCorners.full,
+          own: 0,
+          by: 0,
+          starts: starts,
+          ends: ends,
+          height: height,
+          direction: textDirection,
+        );
+    final trackCut = cutOf(starts: true, ends: true);
     final hasScale =
         scaleStart != null || scaleEnd != null || paceLabel != null;
     return Semantics(
@@ -649,16 +752,29 @@ class FrostedTrack extends StatelessWidget {
               children: [
                 Positioned.fill(
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: t.glass.track,
-                      borderRadius: BorderRadius.circular(FrostedCorners.rFull),
-                      boxShadow: [
-                        BoxShadow(
-                          color: t.glass.trackEdge,
-                          spreadRadius: FrostedChromeMetrics.outline,
-                        ),
-                      ],
-                    ),
+                    decoration: trackCut == null
+                        ? BoxDecoration(
+                            color: t.glass.track,
+                            borderRadius: BorderRadius.circular(
+                              FrostedCorners.rFull,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: t.glass.trackEdge,
+                                spreadRadius: FrostedChromeMetrics.outline,
+                              ),
+                            ],
+                          )
+                        : ShapeDecoration(
+                            color: t.glass.track,
+                            shape: trackCut,
+                            shadows: [
+                              BoxShadow(
+                                color: t.glass.trackEdge,
+                                spreadRadius: FrostedChromeMetrics.outline,
+                              ),
+                            ],
+                          ),
                   ),
                 ),
                 Positioned.fill(
@@ -677,6 +793,7 @@ class FrostedTrack extends StatelessWidget {
                               band: bands[i],
                               first: i == 0,
                               last: true,
+                              cut: cutOf(starts: i == 0, ends: true),
                             ),
                           )
                         else
@@ -687,6 +804,9 @@ class FrostedTrack extends StatelessWidget {
                               band: bands[i],
                               first: i == 0,
                               last: false,
+                              cut: i == 0
+                                  ? cutOf(starts: true, ends: false)
+                                  : null,
                             ),
                           ),
                       ],
@@ -725,6 +845,9 @@ class FrostedTrack extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedBand>('bands', bands))
       ..add(
@@ -754,6 +877,7 @@ class _BandBox extends StatelessWidget {
     required this.band,
     required this.first,
     required this.last,
+    this.cut,
     super.key,
   });
 
@@ -761,9 +885,13 @@ class _BandBox extends StatelessWidget {
   final bool first;
   final bool last;
 
+  // An app's outline at the track's ends, the joins square; null keeps the
+  // look's round ends.
+  final OutlinedBorder? cut;
+
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final hue = band.hue ?? t.hues.iris;
     const full = Radius.circular(FrostedCorners.rFull);
     final radius = BorderRadiusDirectional.horizontal(
@@ -794,6 +922,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.hue => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         gradients: [hue.band, _topSheen(t.sheens.bandSheen, 0.55)],
         sheen: t.sheens.bandLight,
         edge: t.sheens.bandShade,
@@ -804,6 +933,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.part => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         color: hue.tintSolid,
         ring: hue.edge,
         clipChild: true,
@@ -812,6 +942,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.left => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         color: t.glass.wash,
         clipChild: true,
         child: child,
@@ -819,6 +950,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.kept => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         gradients: [
           LinearGradient(colors: [t.colorScheme.moneyInTint, _keptTo]),
         ],
@@ -829,6 +961,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.leave => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         color: t.sheens.leaveFill,
         ring: hue.edge,
         clipChild: true,
@@ -837,6 +970,7 @@ class _BandBox extends StatelessWidget {
       FrostedBandVariant.arrive => FrostedFace(
         material: FrostedMaterial.paint,
         radius: radius,
+        shape: cut,
         gradients: [
           LinearGradient(colors: [hue.b, hue.a]),
           _topSheen(t.sheens.arriveSheen, 0.7),
@@ -903,6 +1037,7 @@ class FrostedLegendEntry extends StatelessWidget {
     this.share,
     this.part = false,
     this.current = false,
+    this.style,
     super.key,
   });
 
@@ -930,9 +1065,22 @@ class FrostedLegendEntry extends StatelessWidget {
     if (amount != null) FrostedFormat.money(amount!),
   ].join(', ');
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final style = _LegendScope.of(context);
     final allocationRows =
         style == FrostedLegendVariant.allocation &&
@@ -1034,6 +1182,9 @@ class FrostedLegendEntry extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('name', name))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
@@ -1055,6 +1206,7 @@ class FrostedLegend extends StatelessWidget {
   const FrostedLegend({
     required this.children,
     this.variant = FrostedLegendVariant.columns,
+    this.style,
     super.key,
   });
 
@@ -1064,8 +1216,21 @@ class FrostedLegend extends StatelessWidget {
   /// How the entries lie.
   final FrostedLegendVariant variant;
 
+  /// This part's style, over the theme's `components.charts`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.charts],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final Widget body;
     switch (variant) {
       case FrostedLegendVariant.columns:
@@ -1096,7 +1261,7 @@ class FrostedLegend extends StatelessWidget {
         if (!FrostedBreakpoints.isWide(context)) {
           body = _three();
         } else {
-          final t = context.frostedTheme;
+          final t = FrostedTheme.pageOf(context);
           body = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -1166,6 +1331,9 @@ class FrostedLegend extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedLegendEntry>('children', children))
       ..add(
@@ -1226,6 +1394,7 @@ class FrostedBar extends StatelessWidget {
     this.scaleEnd,
     this.dimmed = false,
     this.label,
+    this.style,
     super.key,
   }) : assert(fraction >= 0, 'A bar\'s fill is not negative.');
 
@@ -1253,9 +1422,22 @@ class FrostedBar extends StatelessWidget {
   /// What a screen reader says; the percent when null.
   final String? label;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final f = fraction.clamp(0.0, 1.0);
     final height = variant._height;
     const reach =
@@ -1363,6 +1545,9 @@ class FrostedBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('fraction', fraction))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
@@ -1405,6 +1590,7 @@ class FrostedMeter extends StatelessWidget {
     this.over = false,
     this.size = FrostedMeterSize.regular,
     this.label,
+    this.style,
     super.key,
   }) : assert(fraction >= 0, 'A meter\'s fill is not negative.');
 
@@ -1424,9 +1610,22 @@ class FrostedMeter extends StatelessWidget {
   /// What a screen reader says; the percent when null.
   final String? label;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final f = fraction.clamp(0.0, 1.0);
     final height = size == FrostedMeterSize.small
         ? FrostedChromeMetrics.meterSmall
@@ -1506,6 +1705,9 @@ class FrostedMeter extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('fraction', fraction))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
@@ -1538,7 +1740,7 @@ class FrostedMeter extends StatelessWidget {
 /// words under each end.
 ///
 /// ```dart
-/// FrostedDueLine(hue: t.hues.periwinkle, start: 'Paid Oct 1', end: 'Next due Nov 1')
+/// FrostedDueLine(hue: t.hues.periwinkle, start: Text('Paid Oct 1'), end: Text('Next due Nov 1'))
 /// ```
 class FrostedDueLine extends StatelessWidget {
   /// Creates a [FrostedDueLine].
@@ -1547,6 +1749,7 @@ class FrostedDueLine extends StatelessWidget {
     required this.start,
     required this.end,
     this.ink,
+    this.style,
     super.key,
   });
 
@@ -1554,25 +1757,38 @@ class FrostedDueLine extends StatelessWidget {
   final FrostedHue hue;
 
   /// The words under the first dot.
-  final String start;
+  final Widget start;
 
   /// The words under the second dot.
-  final String end;
+  final Widget end;
 
   /// The rule's and the words' ink; the surrounding text's, else the
   /// hue's ink, when null.
   final Color? ink;
 
+  /// This part's style, over the theme's `components.meter`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.meter],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final color = ink ?? DefaultTextStyle.of(context).style.color ?? hue.ink;
     final words = t.textTheme.labelSmall
         .line(15)
-        .c(frostedPaneQuiet(t, hue, color, _dueWordsOpacity));
+        .c(frostedPaneQuiet(hue, ink: color, note: true));
     const bead = FrostedChromeMetrics.dueBead;
     return Semantics(
-      label: '$start, $end',
+      label: [?frostedPlainWords(start), ?frostedPlainWords(end)].join(', '),
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1627,8 +1843,10 @@ class FrostedDueLine extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             spacing: FrostedChromeMetrics.dueLabelGap,
             children: [
-              Flexible(child: _line(start, words)),
-              Flexible(child: _line(end, words, align: TextAlign.end)),
+              Flexible(child: _lineOf(context, start, words)),
+              Flexible(
+                child: _lineOf(context, end, words, align: TextAlign.end),
+              ),
             ],
           ),
         ],
@@ -1639,10 +1857,13 @@ class FrostedDueLine extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
-      ..add(StringProperty('start', start))
-      ..add(StringProperty('end', end))
+      ..add(DiagnosticsProperty<Widget>('start', start))
+      ..add(DiagnosticsProperty<Widget>('end', end))
       ..add(ColorProperty('ink', ink, defaultValue: null));
   }
 }
@@ -1666,8 +1887,9 @@ class FrostedDueLine extends StatelessWidget {
 class FrostedDoneMark extends StatelessWidget {
   /// Creates a [FrostedDoneMark].
   const FrostedDoneMark({
-    this.glyph = const Icon(FrostedGlyphs.check),
+    this.glyph = const FrostedGlyph(RawGlyph.check),
     this.label,
+    this.style,
     super.key,
   });
 
@@ -1677,10 +1899,23 @@ class FrostedDoneMark extends StatelessWidget {
   /// What a screen reader says.
   final String? label;
 
+  /// This part's style, over the theme's `components.mark`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.mark],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final label = this.label ?? FrostedSharedWords.of(context).done;
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     const art = FrostedChromeMetrics.doneArt;
     const pull =
         FrostedChromeMetrics.doneArtPullTop +
@@ -1747,12 +1982,15 @@ class FrostedDoneMark extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<Widget>(
           'glyph',
           glyph,
-          defaultValue: FrostedGlyphs.check,
+          defaultValue: const FrostedGlyph(RawGlyph.check),
         ),
       )
       ..add(StringProperty('label', label, defaultValue: null));

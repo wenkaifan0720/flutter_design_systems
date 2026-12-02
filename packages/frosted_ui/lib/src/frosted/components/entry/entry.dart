@@ -7,6 +7,7 @@ import '../../chrome_metrics.dart';
 import '../../editing.dart';
 import '../../glyphs.dart';
 import '../../localizations.dart';
+import '../../parts/field_words.dart';
 import '../../parts/bare_field.dart';
 import '../../parts/face.dart';
 import '../../parts/field_owner.dart';
@@ -28,6 +29,8 @@ import '../controls/controls.dart'
 import '../../parts/dim.dart';
 import '../slider/slider.dart' show FrostedSlider;
 import '../toggle/toggle.dart' show FrostedToggleGroup;
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 // ---------------------------------------------------------------------------
 // Password field
@@ -45,23 +48,36 @@ import '../toggle/toggle.dart' show FrostedToggleGroup;
 class FrostedPasswordField extends StatelessWidget {
   /// A password field named [labelText].
   const FrostedPasswordField({
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.value,
     this.onChanged,
     this.onSubmitted,
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.enabled = true,
     this.autofocus = false,
     this.newPassword = false,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The field's name, over its well.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// The password, when the page owns it.
   final String? value;
@@ -81,11 +97,25 @@ class FrostedPasswordField extends StatelessWidget {
   /// The placeholder.
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// {@macro frosted.helper}
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// {@macro frosted.error}
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// Whether it takes input.
   final bool enabled;
@@ -96,6 +126,15 @@ class FrostedPasswordField extends StatelessWidget {
   /// Whether it is a new password (autofill offers to make one).
   final bool newPassword;
 
+  /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the text's colour and style, the ring's colour or a whole side, an overlay, its shape, padding and least size, each per state.
+  /// `shadows` and `depth` don't apply: the well is recessed glass with no
+  /// lift of its own.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) {
     return RawPasswordReveal(
@@ -103,15 +142,20 @@ class FrostedPasswordField extends StatelessWidget {
       showLabel: RawWidgetsLocalizations.of(context).showPasswordLabel,
       hideLabel: RawWidgetsLocalizations.of(context).hidePasswordLabel,
       builder: (context, password) => FrostedTextField(
+        style: style,
         labelText: labelText,
+        label: label,
         value: value,
         onChanged: onChanged,
         onSubmitted: onSubmitted,
         controller: controller,
         focusNode: focusNode,
         hintText: hintText,
+        hint: hint,
         helperText: helperText,
+        helper: helper,
         errorText: errorText,
+        error: error,
         enabled: enabled,
         autofocus: autofocus,
         obscureText: password.obscured,
@@ -120,7 +164,7 @@ class FrostedPasswordField extends StatelessWidget {
           newPassword ? AutofillHints.newPassword : AutofillHints.password,
         ],
         trailing: FrostedIconButton(
-          Icon(password.obscured ? FrostedGlyphs.show : FrostedGlyphs.hide),
+          FrostedGlyph(password.obscured ? RawGlyph.reveal : RawGlyph.conceal),
           semanticLabel: password.toggleLabel,
           size: FrostedIconButtonSize.small,
           onPressed: enabled ? password.toggle : null,
@@ -133,6 +177,10 @@ class FrostedPasswordField extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(
@@ -158,8 +206,11 @@ class FrostedPasswordField extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
@@ -187,7 +238,8 @@ class FrostedPasswordField extends StatelessWidget {
 class FrostedInputGroup extends StatefulWidget {
   /// A field named [labelText] between [prefix] and [suffix].
   const FrostedInputGroup({
-    required this.labelText,
+    this.labelText,
+    this.label,
     this.prefix,
     this.suffix,
     this.value,
@@ -196,17 +248,29 @@ class FrostedInputGroup extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
+    this.hint,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.enabled = true,
     this.keyboardType,
     this.inputFormatters,
     this.autofocus = false,
+    this.style,
     super.key,
-  });
+  }) : assert(
+         labelText != null || label != null,
+         'A field is named by labelText, label or both.',
+       );
 
   /// The field's name, over its well.
-  final String labelText;
+  final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// The add-on at the well's start.
   final Widget? prefix;
@@ -235,11 +299,25 @@ class FrostedInputGroup extends StatefulWidget {
   /// The placeholder.
   final String? hintText;
 
+  /// [hintText] as a widget of the app's own, drawn in the empty field in
+  /// its place.
+  final Widget? hint;
+
   /// {@macro frosted.helper}
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// {@macro frosted.error}
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// Whether it takes input.
   final bool enabled;
@@ -250,13 +328,27 @@ class FrostedInputGroup extends StatefulWidget {
   /// Rules the text is held to.
   final List<TextInputFormatter>? inputFormatters;
 
+  /// This part's style, over the theme's `components.form`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedInputGroup> createState() => _FrostedInputGroupState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(StringProperty('value', value, defaultValue: null))
       ..add(
@@ -283,8 +375,11 @@ class FrostedInputGroup extends StatefulWidget {
           defaultValue: null,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
@@ -350,20 +445,33 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [widget.style, FrostedTheme.of(context).components.form],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
-    final error = widget.errorText;
-    return RawInputDecorator(
+    final fw = FrostedFieldWords(
+      label: widget.label,
       labelText: widget.labelText,
+      helper: widget.helper,
       helperText: widget.helperText,
-      errorText: error,
+      error: widget.error,
+      errorText: widget.errorText,
+    );
+    return RawInputDecorator(
+      labelText: fw.labelWords,
+      helperText: fw.helperWords,
+      errorText: fw.errorWords,
+      isError: fw.hasError,
       enabled: widget.enabled,
       focusNode: fieldFocus,
-      builder: frostedFieldColumn,
+      builder: fw.builder(frostedFieldColumn),
       child: RawInputGroup(
         focusNode: fieldFocus,
         enabled: widget.enabled,
-        isError: error != null,
+        isError: fw.hasError,
         // At least the field's height, growing with larger text; the
         // add-ons stand as tall as the well, the line on its centre.
         builder: (context, states, child) => ConstrainedBox(
@@ -406,9 +514,10 @@ class _FrostedInputGroupState extends State<FrostedInputGroup>
                             autofocus: widget.autofocus,
                             controller: fieldController,
                             focusNode: fieldFocus,
-                            labelText: widget.labelText,
+                            labelText: fw.labelWords,
                             ownNode: false,
                             hintText: widget.hintText,
+                            hint: widget.hint,
                             enabled: widget.enabled,
                             onChanged: widget.onChanged,
                             onSubmitted: widget.onSubmitted,
@@ -451,19 +560,23 @@ class FrostedInputOtp extends StatelessWidget {
   const FrostedInputOtp({
     this.length = 6,
     this.labelText,
+    this.label,
     this.onChanged,
     this.onCompleted,
     this.onSubmitted,
     this.controller,
     this.focusNode,
     this.errorText,
+    this.error,
     this.helperText,
+    this.helper,
     this.obscureText = false,
     this.autofocus = false,
     this.enabled = true,
     this.keyboardType = TextInputType.number,
     this.inputFormatters = const [],
     this.autofillHints = const [AutofillHints.oneTimeCode],
+    this.style,
     super.key,
   }) : assert(length > 0, 'A code has at least one digit.');
 
@@ -473,6 +586,11 @@ class FrostedInputOtp extends StatelessWidget {
   /// The label over the boxes; a screen reader hears it as the field's
   /// name (the look's "One-time code" when null).
   final String? labelText;
+
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
 
   /// Called as the code changes.
   final ValueChanged<String>? onChanged;
@@ -498,8 +616,18 @@ class FrostedInputOtp extends StatelessWidget {
   /// What is wrong, under the boxes.
   final String? errorText;
 
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
+
   /// The help line under the boxes.
   final String? helperText;
+
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
 
   /// Whether each figure shows as a dot.
   final bool obscureText;
@@ -513,13 +641,24 @@ class FrostedInputOtp extends StatelessWidget {
   /// The keyboard to raise: figures, or [TextInputType.text] for letters too.
   final TextInputType keyboardType;
 
+  /// This field's own style: each box's fill, edge or side, shape, size
+  /// (48 wide and at least 56 tall by default), padding, shadows and its
+  /// figure's ink and type, each per state (focused for the box taking the
+  /// next figure).
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
-    final error = errorText;
-    final helper = helperText;
-    final label = labelText;
+    final shownError = error ?? (errorText == null ? null : Text(errorText!));
+    final shownHelper =
+        helper ?? (helperText == null ? null : Text(helperText!));
+    final shownLabel = label ?? (labelText == null ? null : Text(labelText!));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -529,7 +668,7 @@ class FrostedInputOtp extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: FrostedChromeMetrics.fieldLabelGap,
           children: [
-            if (label != null) FrostedFieldLabel(label),
+            if (shownLabel != null) FrostedFieldLabel(shownLabel),
             RawOtpField(
               length: length,
               controller: controller,
@@ -539,13 +678,14 @@ class FrostedInputOtp extends StatelessWidget {
               onSubmitted: onSubmitted,
               autofocus: autofocus,
               enabled: enabled,
-              isError: error != null,
+              isError: shownError != null,
               obscureText: obscureText,
               keyboardType: keyboardType,
               inputFormatters: inputFormatters,
               autofillHints: autofillHints,
               textDirection: Directionality.of(context),
-              semanticLabel: label ?? words.oneTimeCode,
+              semanticLabel:
+                  labelText ?? frostedPlainWords(label) ?? words.oneTimeCode,
               contextMenuBuilder: (context, anchors, items) =>
                   FrostedTextContextMenu(anchors: anchors, buttonItems: items),
               // The boxes keep their size while they fit; a column narrower
@@ -561,34 +701,46 @@ class FrostedInputOtp extends StatelessWidget {
               ),
               slotBuilder: (context, slot) {
                 final lit = slot.active && slot.focused;
+                final s = FrostedStyleLayers(style, const FrostedStyle(), {
+                  if (lit) WidgetState.focused,
+                }, t);
+                final r = t.corner(RawCorner.medium, FrostedCorners.r12);
+                final cut = s.given(FrostedCorners.small, own: r);
                 // 48 wide, at least 56 tall (larger text grows it), the figure
                 // on its centre by alignment.
+                // A style's size: its width and height, else 48 wide.
+                final room = s.roomOr(56);
                 final box = ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: 48,
-                    maxWidth: 48,
-                    minHeight: 56,
-                  ),
+                  constraints: room.minWidth > 0 || room.hasBoundedWidth
+                      ? room
+                      : room.copyWith(minWidth: 48, maxWidth: 48),
                   // Each box is a well, as every field is (FrostedWell): recessed
                   // glass a step darker than what holds it, its rim the well's
                   // light one. The next box clears as a focused field does; a
                   // wrong one says so in the message under the boxes.
                   child: FrostedCleared(
                     level: lit ? 1 : 0,
-                    outline: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.all(
-                        Radius.circular(
-                          t.corner(RawCorner.medium, FrostedCorners.r12),
+                    outline:
+                        cut ??
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(r)),
                         ),
-                      ),
-                    ),
                     child: FrostedFace(
                       material: FrostedMaterial.well,
-                      radius: BorderRadius.circular(
-                        t.corner(RawCorner.medium, FrostedCorners.r12),
-                      ),
-                      ring: frostedLitEdge(t, t.controlEdge),
-                      edges: const EdgeInsets.all(FrostedStrokes.heavy),
+                      radius: BorderRadius.circular(r),
+                      shape: cut,
+                      color: s.fill,
+                      ring: s.side != null
+                          ? null
+                          : s.edge ?? frostedLitEdge(t, t.controlEdge),
+                      edge: s.side?.color,
+                      edges: s.side != null
+                          ? EdgeInsets.all(s.side!.width)
+                          : const EdgeInsets.all(FrostedStrokes.heavy),
+                      shadows: s.lift(const <BoxShadow>[]),
+                      padding:
+                          s.paddingIn(Directionality.of(context)) ??
+                          EdgeInsets.zero,
                       child: Center(
                         child: slot.character.isEmpty
                             ? (lit
@@ -600,8 +752,10 @@ class FrostedInputOtp extends StatelessWidget {
                                   : null)
                             : Text(
                                 slot.obscured ? '•' : slot.character,
-                                style: t.textTheme.amount.c(
-                                  t.colorScheme.textPrimary,
+                                style: s.words(
+                                  t.textTheme.amount.c(
+                                    t.colorScheme.textPrimary,
+                                  ),
                                 ),
                               ),
                       ),
@@ -616,7 +770,7 @@ class FrostedInputOtp extends StatelessWidget {
         // The help or what is wrong eases in under the boxes.
         FrostedHintSlot(
           gap: FrostedChromeMetrics.fieldLabelGap,
-          child: switch ((error, helper)) {
+          child: switch ((shownError, shownHelper)) {
             (final error?, _) => FrostedFieldHint(
               error,
               error: true,
@@ -637,7 +791,11 @@ class FrostedInputOtp extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
       ..add(IntProperty('length', length, defaultValue: 6))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
@@ -682,7 +840,9 @@ class FrostedInputOtp extends StatelessWidget {
           defaultValue: null,
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscure'))
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
@@ -720,12 +880,16 @@ class FrostedFormField extends StatelessWidget {
   const FrostedFormField({
     required this.child,
     this.labelText,
+    this.label,
     this.helperText,
+    this.helper,
     this.errorText,
+    this.error,
     this.required = false,
     this.enabled = true,
     this.focusNode,
     this.mergeSemantics,
+    this.style,
     super.key,
   });
 
@@ -788,11 +952,26 @@ class FrostedFormField extends StatelessWidget {
   /// The control's name, over it.
   final String? labelText;
 
+  /// [labelText] as a widget of the app's own, drawn in its place in the
+  /// label's type and ink; [labelText] (or a [Text]'s words) is the name a
+  /// screen reader hears.
+  final Widget? label;
+
   /// The help line under it.
   final String? helperText;
 
+  /// [helperText] as a widget of the app's own, drawn in its place in the
+  /// help's type and ink; [helperText] (or a [Text]'s words) is what a screen
+  /// reader hears.
+  final Widget? helper;
+
   /// {@macro frosted.error}
   final String? errorText;
+
+  /// [errorText] as a widget of the app's own, drawn in its place in the
+  /// over ink; the field is wrong while either is given, and [errorText] (or
+  /// a [Text]'s words) is what a screen reader hears.
+  final Widget? error;
 
   /// Whether the control must be filled: a mark after the label.
   final bool required;
@@ -803,28 +982,52 @@ class FrostedFormField extends StatelessWidget {
   /// The control's focus, so the label can follow it.
   final FocusNode? focusNode;
 
+  /// This part's style, over the theme's `components.form`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.form],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final merge = mergeSemantics ?? !_isGroup(child);
     // A control or a group that already says the label's words on its own
     // node: the field draws the label but does not say it, so it is read
     // once, not "Text size, Text size".
-    final own = _ownName(child)?.trim().toLowerCase();
-    final heard = own != null && own == labelText?.trim().toLowerCase();
-    return RawInputDecorator(
-      labelText: heard ? null : labelText,
+    final fw = FrostedFieldWords(
+      label: label,
+      labelText: labelText,
+      helper: helper,
       helperText: helperText,
+      error: error,
       errorText: errorText,
+    );
+    final named = fw.labelWords;
+    final own = _ownName(child)?.trim().toLowerCase();
+    final heard = own != null && own == named?.trim().toLowerCase();
+    return RawInputDecorator(
+      labelText: heard ? null : named,
+      helperText: fw.helperWords,
+      errorText: fw.errorWords,
+      isError: fw.hasError,
       required: required,
       enabled: enabled,
       focusNode: focusNode,
       mergeSemantics: merge,
       requiredHint: RawWidgetsLocalizations.of(context).requiredHint,
-      builder: (context, parts) {
+      builder: (context, drawn) {
+        final parts = fw.drawn(drawn);
         final head =
             parts.label ??
-            (heard ? ExcludeSemantics(child: Text(labelText!)) : null);
+            (heard ? ExcludeSemantics(child: label ?? Text(labelText!)) : null);
         final hint = parts.error ?? parts.helper;
         final column = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -881,6 +1084,9 @@ class FrostedFormField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         FlagProperty(
@@ -890,8 +1096,11 @@ class FrostedFormField extends StatelessWidget {
           ifFalse: 'mergeSemantics: false',
         ),
       )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('required', value: required, ifTrue: 'required'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))

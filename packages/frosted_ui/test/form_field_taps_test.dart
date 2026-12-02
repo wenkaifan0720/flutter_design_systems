@@ -34,9 +34,9 @@ class _FormState extends State<_Form> {
         child: FrostedSegmentedButton<String>(
           label: 'Priority',
           segments: const [
-            FrostedButtonSegment('low', 'Low'),
-            FrostedButtonSegment('normal', 'Normal'),
-            FrostedButtonSegment('high', 'High'),
+            FrostedButtonSegment('low', Text('Low')),
+            FrostedButtonSegment('normal', Text('Normal')),
+            FrostedButtonSegment('high', Text('High')),
           ],
           value: _priority,
           onChanged: (v) {
@@ -52,7 +52,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               FrostedChip(
-                l,
+                Text(l),
                 selected: _labels.contains(l),
                 onPressed: () {
                   _say('label $l');

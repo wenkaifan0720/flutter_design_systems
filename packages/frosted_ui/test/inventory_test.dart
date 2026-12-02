@@ -82,9 +82,9 @@ void main() {
             value: v,
             onChanged: set,
             options: const [
-              FrostedRadio('standard', 'Standard'),
-              FrostedRadio('express', 'Express'),
-              FrostedRadio('pickup', 'Pick up', enabled: false),
+              FrostedRadio('standard', Text('Standard')),
+              FrostedRadio('express', Text('Express')),
+              FrostedRadio('pickup', Text('Pick up'), enabled: false),
             ],
           ),
         ),
@@ -106,8 +106,8 @@ void main() {
           false,
           seen: seen,
           (v, set) => FrostedCheckRow(
-            label: 'Email me a receipt',
-            note: 'Sent to the address on file',
+            label: const Text('Email me a receipt'),
+            note: const Text('Sent to the address on file'),
             value: v,
             onChanged: set,
           ),
@@ -134,14 +134,14 @@ void main() {
                 value: v,
                 onChanged: set,
                 options: const [
-                  FrostedSelectOption('s', 'Small'),
-                  FrostedSelectOption('m', 'Medium'),
-                  FrostedSelectOption('l', 'Large'),
+                  FrostedSelectOption('s', Text('Small')),
+                  FrostedSelectOption('m', Text('Medium')),
+                  FrostedSelectOption('l', Text('Large')),
                 ],
               ),
             ),
             FrostedChip(
-              'Ines Park',
+              const Text('Ines Park'),
               onDeleted: () => deleted = true,
               deleteLabel: 'Remove Ines Park',
             ),
@@ -192,8 +192,8 @@ void main() {
             value: v,
             onChanged: set,
             options: const [
-              FrostedSelectOption('k', 'Kitchen'),
-              FrostedSelectOption('s', 'Study'),
+              FrostedSelectOption('k', Text('Kitchen')),
+              FrostedSelectOption('s', Text('Study')),
             ],
           ),
         ),
@@ -256,7 +256,8 @@ void main() {
                 value: v,
                 onChanged: set,
                 options: [
-                  for (var n = 1; n <= 6; n++) FrostedSelectOption(n, '$n'),
+                  for (var n = 1; n <= 6; n++)
+                    FrostedSelectOption(n, Text('$n')),
                 ],
               ),
             ),
@@ -342,7 +343,7 @@ void main() {
     testWidgets('FrostedDisclosure opens on a press and says so', (t) async {
       await _pump(
         t,
-        const FrostedDisclosure(title: 'Details', child: Text('Inside')),
+        const FrostedDisclosure(title: Text('Details'), child: Text('Inside')),
       );
       expect(find.text('Inside'), findsNothing);
       expect(_node(t, 'Details'), isSemantics(isExpanded: false));
@@ -372,9 +373,9 @@ void main() {
               width: 200,
               child: FrostedTable(
                 columns: [
-                  FrostedTableColumn('Name'),
-                  FrostedTableColumn('Role'),
-                  FrostedTableColumn('Tasks', numeric: true),
+                  FrostedTableColumn(Text('Name')),
+                  FrostedTableColumn(Text('Role')),
+                  FrostedTableColumn(Text('Tasks'), numeric: true),
                 ],
                 rows: [
                   ['Ines Park', 'Design', 12],
@@ -418,26 +419,26 @@ void main() {
         t,
         Builder(
           builder: (context) => FrostedButton(
-            'Open',
             onPressed: () async {
               result = await showFrostedDialog<String>(
                 context,
                 builder: (dialog) => FrostedDialog(
-                  title: 'Archive this project?',
-                  message: 'You can restore it later.',
+                  title: const Text('Archive this project?'),
+                  message: const Text('You can restore it later.'),
                   actions: [
                     FrostedButton.glass(
-                      'Keep',
                       onPressed: () => Navigator.of(dialog).pop('keep'),
+                      child: const Text('Keep'),
                     ),
                     FrostedButton(
-                      'Archive',
                       onPressed: () => Navigator.of(dialog).pop('archive'),
+                      child: const Text('Archive'),
                     ),
                   ],
                 ),
               );
             },
+            child: const Text('Open'),
           ),
         ),
       );
@@ -457,19 +458,22 @@ void main() {
         t,
         Builder(
           builder: (context) => FrostedButton(
-            'Open',
             onPressed: () async {
               result = await showFrostedActionSheet<String>(
                 context,
                 builder: (_) => const FrostedActionSheet<String>(
-                  title: 'Photo',
+                  title: Text('Photo'),
                   actions: [
-                    FrostedActionSheetAction('Share', value: 'share'),
-                    FrostedActionSheetAction('Duplicate', value: 'duplicate'),
+                    FrostedActionSheetAction(Text('Share'), value: 'share'),
+                    FrostedActionSheetAction(
+                      Text('Duplicate'),
+                      value: 'duplicate',
+                    ),
                   ],
                 ),
               );
             },
+            child: const Text('Open'),
           ),
         ),
       );
@@ -484,8 +488,8 @@ void main() {
       await _pump(
         t,
         const FrostedSnackBar(
-          'Check your connection.',
-          title: 'Upload paused',
+          Text('Check your connection.'),
+          title: Text('Upload paused'),
           tone: FrostedTone.warning,
         ),
       );
@@ -557,7 +561,7 @@ void main() {
             FrostedLinearProgressIndicator(label: 'Uploading', value: 0.6),
             FrostedCircularProgressIndicator(label: 'Loading'),
             FrostedSkeleton.text(lines: 2),
-            FrostedStatusView.loading(message: 'Fetching'),
+            FrostedStatusView.loading(message: Text('Fetching')),
           ],
         ),
       );

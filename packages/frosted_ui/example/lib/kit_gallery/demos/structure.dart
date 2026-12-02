@@ -58,15 +58,15 @@ Widget kitStructureDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => FrostedSuggestion(
             icon: Icon(LucideIcons.sparkles),
-            title: r'Suggested $450',
+            title: Text(r'Suggested $450'),
             // Groceries' own (orchid), beside dining out's $275 (one figure per
             // reason).
-            subtitle: 'Groceries, your September and October average',
+            subtitle: Text('Groceries, your September and October average'),
             hue: context.frostedTheme.hues.orchid,
             trailing: FrostedButton.glass(
-              'Use',
               size: FrostedButtonSize.small,
               onPressed: _open,
+              child: Text('Use'),
             ),
           ),
         ),
@@ -101,7 +101,7 @@ Widget kitSpecimenTile() => Builder(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           FrostedCardHeader(
-            'October so far',
+            Text('October so far'),
             trailing: Text('day 28 of 31', style: t.textTheme.labelMedium),
           ),
           const FrostedMoney(3214.09, size: FrostedMoneySize.regular),
@@ -122,7 +122,7 @@ Widget kitSpecimenTileRim() => Builder(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const FrostedCardHeader('Lisbon in May'),
+          const FrostedCardHeader(Text('Lisbon in May')),
           const FrostedMoney(2840, size: FrostedMoneySize.small, cents: false),
           const SizedBox(height: FrostedSpacing.s8),
           Text(
@@ -170,7 +170,7 @@ Widget kitSpecimenTileGhost() => Builder(
 
 /// Home's Accounts head on the canvas, the count at its end.
 Widget kitSpecimenSection() =>
-    const FrostedSectionHeader('Accounts', aside: '5 accounts');
+    const FrostedSectionHeader(Text('Accounts'), aside: Text('5 accounts'));
 
 /// Home's accounts in a list tile: each with its token, its kind, its
 /// balance and a note under it; every row opens the account.
@@ -181,8 +181,8 @@ Widget kitSpecimenRows() => Builder(
       rows: [
         FrostedListTile(
           leading: FrostedIconMark(Icon(LucideIcons.wallet), hue: t.hues.cyan),
-          title: 'Everyday',
-          meta: 'Checking ·· 4821',
+          title: Text('Everyday'),
+          meta: Text('Checking ·· 4821'),
           trailing: const FrostedRowEnd(
             amount: FrostedAmount(6248.30, signed: false),
           ),
@@ -193,22 +193,22 @@ Widget kitSpecimenRows() => Builder(
             Icon(LucideIcons.piggyBank),
             hue: t.hues.seafoam,
           ),
-          title: 'Savings',
-          meta: '4.10% APY ·· 9015',
+          title: Text('Savings'),
+          meta: Text('4.10% APY ·· 9015'),
           trailing: const FrostedRowEnd(
             amount: FrostedAmount(21500, signed: false),
-            note: r'+$73.42 interest',
+            note: Text(r'+$73.42 interest'),
             noteTone: FrostedTone.success,
           ),
           onPressed: _open,
         ),
         FrostedListTile(
           leading: FrostedIconMark(Icon(LucideIcons.plane), hue: t.hues.sunset),
-          title: 'Lisbon fund',
-          meta: 'Goal pot',
+          title: Text('Lisbon fund'),
+          meta: Text('Goal pot'),
           trailing: const FrostedRowEnd(
             amount: FrostedAmount(2840, signed: false),
-            note: r'71% of $4,000',
+            note: Text(r'71% of $4,000'),
           ),
           onPressed: _open,
         ),
@@ -217,11 +217,11 @@ Widget kitSpecimenRows() => Builder(
             Icon(LucideIcons.chartLine),
             hue: t.hues.lagoon,
           ),
-          title: 'Investing',
-          meta: 'Brokerage',
+          title: Text('Investing'),
+          meta: Text('Brokerage'),
           trailing: const FrostedRowEnd(
             amount: FrostedAmount(48920.70, signed: false),
-            note: r'+$391.37 today',
+            note: Text(r'+$391.37 today'),
             noteTone: FrostedTone.success,
           ),
           onPressed: _open,
@@ -257,22 +257,22 @@ Widget kitSpecimenTimeline() => Builder(
               soon: true,
               hue: t.hues.periwinkle,
             ),
-            title: 'Rent',
-            meta: 'Everyday ·· 4821 · In 4 days',
+            title: const Text('Rent'),
+            meta: const Text('Everyday ·· 4821 · In 4 days'),
             trailing: const FrostedAmount(1150, signed: false),
             onPressed: _open,
           ),
           FrostedListTile(
             leading: FrostedDateBlock(DateTime(2026, 11, 3)),
-            title: 'Kite Mobile',
-            meta: 'Harbor Card ·· 7730 · In 6 days',
+            title: Text('Kite Mobile'),
+            meta: Text('Harbor Card ·· 7730 · In 6 days'),
             trailing: const FrostedAmount(35, signed: false),
             onPressed: _open,
           ),
           FrostedListTile(
             leading: FrostedDateBlock(DateTime(2026, 11, 12)),
-            title: 'Harbor Card payment',
-            meta: 'Everyday ·· 4821 · In 15 days',
+            title: Text('Harbor Card payment'),
+            meta: Text('Everyday ·· 4821 · In 15 days'),
             trailing: const FrostedAmount(1326.44, signed: false),
             onPressed: _open,
           ),
@@ -287,7 +287,7 @@ Widget kitSpecimenMonthDivider() => Builder(
   builder: (context) {
     return FrostedCard(
       child: FrostedRowGroup(
-        children: [const FrostedMonthDivider('September 2026')],
+        children: [const FrostedMonthDivider(Text('September 2026'))],
       ),
     );
   },
@@ -311,16 +311,19 @@ Widget kitSpecimenKeyValues() => Builder(
     return FrostedCard(
       child: FrostedDescriptionList(
         children: [
-          const FrostedKeyValue(label: 'Status', value: 'Pending'),
+          const FrostedKeyValue(label: Text('Status'), value: Text('Pending')),
           const FrostedKeyValue(
-            label: 'Date',
-            value: 'Wed, Oct 28, 2026',
-            subtitle: '8:12 AM',
+            label: Text('Date'),
+            value: Text('Wed, Oct 28, 2026'),
+            subtitle: Text('8:12 AM'),
           ),
-          const FrostedKeyValue(label: 'Card', value: 'Harbor Card ·· 4821'),
+          const FrostedKeyValue(
+            label: Text('Card'),
+            value: Text('Harbor Card ·· 4821'),
+          ),
           FrostedKeyValue(
-            label: 'Category',
-            value: 'Dining out',
+            label: Text('Category'),
+            value: Text('Dining out'),
             valueWidget: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: FrostedSpacing.s8,
@@ -350,16 +353,23 @@ Widget kitSpecimenKeyValuesGrid() => FrostedCard(
   child: FrostedDescriptionList(
     grid: true,
     children: [
-      const FrostedKeyValue(label: 'Target', value: r'$1,800'),
-      const FrostedKeyValue(label: 'Date', value: 'Oct 1, 2027'),
+      const FrostedKeyValue(label: Text('Target'), value: Text(r'$1,800')),
+      const FrostedKeyValue(label: Text('Date'), value: Text('Oct 1, 2027')),
       FrostedKeyValue(
-        label: 'Held in',
-        value: 'Savings ·· 9015',
+        label: Text('Held in'),
+        value: Text('Savings ·· 9015'),
         onPressed: _open,
       ),
-      const FrostedKeyValue(label: 'Auto-save', value: r'$100 on the 1st'),
-      FrostedKeyValue(label: 'From', value: 'Everyday', onPressed: _open),
-      const FrostedKeyValue(label: 'Started', value: 'May 1, 2026'),
+      const FrostedKeyValue(
+        label: Text('Auto-save'),
+        value: Text(r'$100 on the 1st'),
+      ),
+      FrostedKeyValue(
+        label: Text('From'),
+        value: Text('Everyday'),
+        onPressed: _open,
+      ),
+      const FrostedKeyValue(label: Text('Started'), value: Text('May 1, 2026')),
     ],
   ),
 );
@@ -368,8 +378,8 @@ Widget kitSpecimenKeyValuesGrid() => FrostedCard(
 Widget kitSpecimenSuggestion() => Builder(
   builder: (context) => FrostedSuggestion(
     icon: Icon(LucideIcons.sparkles),
-    title: r'Suggested $275',
-    subtitle: 'Your September and October average',
+    title: Text(r'Suggested $275'),
+    subtitle: Text('Your September and October average'),
     hue: context.frostedTheme.hues.coral,
   ),
 );
@@ -383,10 +393,10 @@ Widget kitSpecimenNoteHero() => Builder(
       hue: context.frostedTheme.hues.periwinkle,
       size: FrostedMarkSize.large,
     ),
-    when: 'New · Today · 9:00 AM',
-    title: 'Rent is due in 4 days',
-    body: r'$1,150.00 to Linden Court Apartments on Nov 1.',
-    action: 'See your bills',
+    when: Text('New · Today · 9:00 AM'),
+    title: Text('Rent is due in 4 days'),
+    body: Text(r'$1,150.00 to Linden Court Apartments on Nov 1.'),
+    action: Text('See your bills'),
     hue: context.frostedTheme.hues.periwinkle,
     onPressed: _open,
   ),
@@ -401,16 +411,16 @@ Widget kitSpecimenNotes() => Builder(
       rows: [
         FrostedNote(
           lead: FrostedIconMark(Icon(LucideIcons.target), hue: t.hues.sunset),
-          title: 'Lisbon in May is 71% saved',
-          body: r'$1,160 to go by May 1.',
-          when: 'Thu, Oct 22 · 10:00 AM',
+          title: Text('Lisbon in May is 71% saved'),
+          body: Text(r'$1,160 to go by May 1.'),
+          when: Text('Thu, Oct 22 · 10:00 AM'),
           onPressed: _open,
         ),
         FrostedNote(
           lead: FrostedIconMark(Icon(LucideIcons.chartPie), hue: t.hues.coral),
-          title: 'Dining out is over budget',
-          body: r'You have spent $286.40 of $250.',
-          when: 'Wed, Oct 21 · 12:31 PM',
+          title: Text('Dining out is over budget'),
+          body: Text(r'You have spent $286.40 of $250.'),
+          when: Text('Wed, Oct 21 · 12:31 PM'),
           unread: true,
           onPressed: _open,
         ),
@@ -421,24 +431,27 @@ Widget kitSpecimenNotes() => Builder(
 
 /// Lisbon in May is behind: the warm nudge, with its act.
 Widget kitSpecimenNudge() => FrostedNudge(
-  r'Add $110 to stay on track.',
+  Text(r'Add $110 to stay on track.'),
   action: FrostedButton(
-    r'Add $110',
     size: FrostedButtonSize.small,
     icon: Icon(LucideIcons.plus),
     onPressed: _open,
+    child: Text(r'Add $110'),
   ),
 );
 
 /// The bike is on track: the nudge at ease in the green of money in.
-Widget kitSpecimenNudgeOk() =>
-    const FrostedNudge(r'On track for next October at $100 a month.', ok: true);
+Widget kitSpecimenNudgeOk() => const FrostedNudge(
+  Text(r'On track for next October at $100 a month.'),
+  ok: true,
+);
 
 /// The frozen card's notice in the cold ink.
 Widget kitSpecimenBanner() => const FrostedBanner(
   icon: Icon(LucideIcons.snowflake),
-  title: 'Your card is frozen',
-  body:
-      'New purchases and cash withdrawals are declined. Autopay, refunds '
-      'and payments still go through.',
+  title: Text('Your card is frozen'),
+  body: Text(
+    'New purchases and cash withdrawals are declined. Autopay, refunds '
+    'and payments still go through.',
+  ),
 );

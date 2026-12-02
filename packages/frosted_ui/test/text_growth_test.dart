@@ -27,7 +27,7 @@ Future<void> _pump(WidgetTester t, Widget part, {double scale = 1}) async {
 void main() {
   final marks = <String, (Widget, Finder)>{
     'tag': (
-      const FrostedTag('Reading', icon: Icon(FrostedGlyphs.check)),
+      const FrostedTag(Text('Reading'), icon: Icon(FrostedGlyphs.check)),
       find.byType(FrostedTag),
     ),
     'monogram': (
@@ -62,7 +62,7 @@ void main() {
     t,
   ) async {
     const part = FrostedTag(
-      'results',
+      Text('results'),
       figure: '13',
       icon: Icon(FrostedGlyphs.check),
     );
@@ -109,8 +109,8 @@ void main() {
       SizedBox(
         width: 358,
         child: FrostedListTile(
-          title: 'Piranesi',
-          meta: 'Susanna Clarke',
+          title: const Text('Piranesi'),
+          meta: const Text('Susanna Clarke'),
           leading: const FrostedMonogram('Piranesi'),
           onPressed: () {},
         ),

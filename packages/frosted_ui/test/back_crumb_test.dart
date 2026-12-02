@@ -9,18 +9,18 @@ class _Books extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedScaffold(
-    topBar: const FrostedAppBar(title: 'Books'),
+    topBar: const FrostedAppBar(title: Text('Books')),
     body: Center(
       child: FrostedButton(
-        'Open',
         onPressed: () => Navigator.of(context).push(
           PageRouteBuilder<void>(
             pageBuilder: (context, _, _) => const FrostedScaffold(
-              topBar: FrostedAppBar(title: 'Dune', backLabel: 'Books'),
+              topBar: FrostedAppBar(title: Text('Dune'), backLabel: 'Books'),
               body: Center(child: Text('Dune page')),
             ),
           ),
         ),
+        child: const Text('Open'),
       ),
     ),
   );
@@ -36,13 +36,13 @@ Future<void> _pump(WidgetTester tester) async {
           FrostedHost(brightness: Brightness.light, child: app!),
       home: FrostedAppShell(
         destinations: const [
-          FrostedNavItem(Icon(FrostedGlyphs.house), 'Books'),
-          FrostedNavItem(Icon(FrostedGlyphs.person), 'Settings'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Books')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('Settings')),
         ],
         branches: [
           (context) => const _Books(),
           (context) => const FrostedScaffold(
-            topBar: FrostedAppBar(title: 'Settings'),
+            topBar: FrostedAppBar(title: Text('Settings')),
             body: Center(child: Text('Settings page')),
           ),
         ],

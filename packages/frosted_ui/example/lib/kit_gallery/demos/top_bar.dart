@@ -22,13 +22,12 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             FrostedButton.glass(
-              'Push a page',
               onPressed: () => Navigator.of(
                 context,
               ).push(FrostedPageRoute<void>(builder: (_) => const _Detail())),
+              child: Text('Push a page'),
             ),
             FrostedButton.glass(
-              'As a sheet page',
               onPressed: () => Navigator.of(context).push(
                 FrostedSheet.pageRoute<void>(
                   context: context,
@@ -36,6 +35,7 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
                   builder: (_) => const _Detail(),
                 ),
               ),
+              child: Text('As a sheet page'),
             ),
           ]),
         ),
@@ -45,24 +45,24 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
       "Home's greeting",
       children: [
         const FrostedAppBar.greeting(
-          title: 'Good evening, Maren',
-          subtitle: 'Wednesday, October 28',
+          title: Text('Good evening, Maren'),
+          subtitle: Text('Wednesday, October 28'),
         ),
       ],
     ),
     kitSection(
       "A tab's title, with its caption and its own control",
       children: [
-        const FrostedAppBar(title: 'Goals'),
+        const FrostedAppBar(title: Text('Goals')),
         FrostedAppBar(
-          title: 'Spending',
-          caption: 'October 2026',
+          title: Text('Spending'),
+          caption: Text('October 2026'),
           actions: [
             FrostedButton.glass(
-              'October',
               size: FrostedButtonSize.small,
               icon: Icon(LucideIcons.chevronDown),
               onPressed: () {},
+              child: Text('October'),
             ),
           ],
         ),
@@ -73,13 +73,13 @@ Widget kitTopBarDemo(Brightness brightness) => kitScreen(
       children: [
         kitInRegister(
           RawRoutePresentation.pushed,
-          const FrostedAppBar(title: 'Account', backLabel: 'Home'),
+          const FrostedAppBar(title: Text('Account'), backLabel: 'Home'),
         ),
       ],
     ),
     kitSection(
       'As a sheet page draws it',
-      children: [_sheetHead(const FrostedAppBar(title: 'Category'))],
+      children: [_sheetHead(const FrostedAppBar(title: Text('Category')))],
     ),
     kitSection('The light', children: [const _LightStrip()]),
   ],
@@ -139,17 +139,17 @@ class _Detail extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     return FrostedScaffold(
-      topBar: const FrostedAppBar(title: 'Account', backLabel: 'Home'),
+      topBar: const FrostedAppBar(title: Text('Account'), backLabel: 'Home'),
       footer: Builder(
         builder: (context) => FrostedButton(
-          'Copy account number',
           icon: Icon(LucideIcons.copy),
           expand: true,
           onPressed: () => FrostedToast.show(
             context,
-            'Account number copied',
+            Text('Account number copied'),
             icon: Icon(LucideIcons.copy),
           ),
+          child: Text('Copy account number'),
         ),
       ),
       body: Column(
@@ -184,8 +184,8 @@ Widget kitSpecimenScreenHome() => Stack(
   children: [
     FrostedScaffold(
       topBar: const FrostedAppBar.greeting(
-        title: 'Good evening, Maren',
-        subtitle: 'Wednesday, October 28',
+        title: Text('Good evening, Maren'),
+        subtitle: Text('Wednesday, October 28'),
       ),
       body: Builder(
         builder: (context) {
@@ -219,14 +219,14 @@ Widget kitSpecimenScreenHome() => Stack(
               FrostedButtonRow(
                 children: [
                   FrostedButton(
-                    'Move money',
                     icon: Icon(LucideIcons.arrowLeftRight),
                     onPressed: () {},
+                    child: Text('Move money'),
                   ),
                   FrostedButton.glass(
-                    'Pay a bill',
                     icon: Icon(LucideIcons.receipt),
                     onPressed: () {},
+                    child: Text('Pay a bill'),
                   ),
                 ],
               ),
@@ -254,8 +254,12 @@ Widget kitSpecimenScreenHome() => Stack(
 Widget kitSpecimenScreenFooter() => kitInRegister(
   RawRoutePresentation.pushed,
   FrostedScaffold(
-    topBar: const FrostedAppBar(title: 'Review', backLabel: 'Transfer'),
-    footer: FrostedButton('Transfer \$500.00', expand: true, onPressed: () {}),
+    topBar: const FrostedAppBar(title: Text('Review'), backLabel: 'Transfer'),
+    footer: FrostedButton(
+      expand: true,
+      onPressed: () {},
+      child: Text('Transfer \$500.00'),
+    ),
     body: Builder(
       builder: (context) {
         final t = context.frostedTheme;
@@ -351,17 +355,18 @@ Widget _onLight(Widget bar) => Stack(
 
 Widget kitSpecimenTopBarGreeting() => _onLight(
   const FrostedAppBar.greeting(
-    title: 'Good evening, Maren',
-    subtitle: 'Wednesday, October 28',
+    title: Text('Good evening, Maren'),
+    subtitle: Text('Wednesday, October 28'),
   ),
 );
 
-Widget kitSpecimenTopBarRoot() =>
-    _onLight(const FrostedAppBar(title: 'Spending', caption: 'October 2026'));
+Widget kitSpecimenTopBarRoot() => _onLight(
+  const FrostedAppBar(title: Text('Spending'), caption: Text('October 2026')),
+);
 
 Widget kitSpecimenTopBarPushed() => kitInRegister(
   RawRoutePresentation.pushed,
-  _onLight(const FrostedAppBar(title: 'Account', backLabel: 'Home')),
+  _onLight(const FrostedAppBar(title: Text('Account'), backLabel: 'Home')),
 );
 
 /// A sheet page's [bar] on its card, under the card's grabber (drawn here
@@ -406,4 +411,4 @@ Widget _sheetHead(FrostedAppBar bar, {double? height}) => kitInRegister(
 );
 
 Widget kitSpecimenTopBarSheet() =>
-    _sheetHead(const FrostedAppBar(title: 'Category'), height: 540);
+    _sheetHead(const FrostedAppBar(title: Text('Category')), height: 540);

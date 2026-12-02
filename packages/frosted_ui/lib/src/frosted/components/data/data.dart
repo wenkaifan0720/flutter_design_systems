@@ -14,6 +14,7 @@ import '../../theme.dart';
 import '../marks/marks.dart';
 import '../move/move.dart';
 import '../pressable/pressable.dart';
+import '../../parts/styled.dart';
 
 export 'package:ui_core/ui_core.dart'
     show RawDataColumn, RawDataTableController;
@@ -45,6 +46,7 @@ class FrostedDataTable<R> extends StatelessWidget {
     this.selectable = true,
     this.onActivate,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -68,8 +70,24 @@ class FrostedDataTable<R> extends StatelessWidget {
   static const double _head = 40;
   static const double _check = 44;
 
+  /// This part's style, over the theme's `components.table`: the table's own
+  /// face's fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs; the pagination
+  /// under it keeps its own.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.table],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final columns = controller.columns;
@@ -206,13 +224,13 @@ class FrostedDataTable<R> extends StatelessWidget {
                           spacing: FrostedSpacing.s4,
                           children: [
                             Flexible(child: words),
-                            Icon(
+                            FrostedGlyph(
                               switch (sort) {
-                                null => FrostedGlyphs.sort,
+                                null => RawGlyph.sortable,
                                 RawSortDirection.ascending =>
-                                  FrostedGlyphs.chevronUp,
+                                  RawGlyph.sortAscending,
                                 RawSortDirection.descending =>
-                                  FrostedGlyphs.chevronDown,
+                                  RawGlyph.sortDescending,
                               },
                               size: 14,
                               color: sort == null
@@ -310,11 +328,14 @@ class FrostedDataTable<R> extends StatelessWidget {
           spacing: FrostedSpacing.s12,
           children: [
             table,
-            Center(
-              child: FrostedPagination(
-                pageCount: pages,
-                selectedIndex: controller.page,
-                onChanged: controller.goToPage,
+            // The table's style is its face's: the pages keep their own.
+            FrostedPartFace.taken(
+              child: Center(
+                child: FrostedPagination(
+                  pageCount: pages,
+                  selectedIndex: controller.page,
+                  onChanged: controller.goToPage,
+                ),
               ),
             ),
           ],
@@ -326,6 +347,9 @@ class FrostedDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawDataTableController<R>>(
@@ -369,6 +393,7 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
     this.leadingOf,
     this.onActivate,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -387,9 +412,23 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.tree`: a plate round the
+  /// part, its words and glyphs ([FrostedStyled]); its rows keep their own
+  /// faces, which show the chosen row.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.tree],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     return RawTree<T>(
       controller: controller,
       labelOf: labelOf,
@@ -455,8 +494,8 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
                                         : .25)
                                   : 0,
                               duration: FrostedMotion.of(context).fast,
-                              child: Icon(
-                                FrostedGlyphs.forward,
+                              child: FrostedGlyph(
+                                RawGlyph.chevronEnd,
                                 size: 16,
                                 color: t.colorScheme.textTertiary,
                               ),
@@ -505,6 +544,9 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<RawTreeController<T>>('controller', controller))
       ..add(ObjectFlagProperty<String Function(T node)>.has('labelOf', labelOf))

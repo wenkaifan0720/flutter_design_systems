@@ -69,7 +69,7 @@ Set<String> styles = {'b'};
 double volume = .6;
 double alertAt = 80;
 String? picked = 'jonah';
-List<FrostedUploadFile> files = [const FrostedUploadFile('receipt.pdf')];
+List<FrostedUploadFile> files = [const FrostedUploadFile(Text('receipt.pdf'))];
 
 // Its callbacks: each takes what its control gives, or nothing.
 void open([Object? _]) {}
@@ -159,17 +159,17 @@ late final RouterConfig<Object> router;
 Route<void> get route =>
     PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox());
 const FrostedAccount account = FrostedAccount(
-  name: 'Maren Holt',
+  name: Text('Maren Holt'),
   initials: 'MH',
 );
 const List<FrostedButtonSegment<String>> segments = [
-  FrostedButtonSegment('1m', '1M'),
-  FrostedButtonSegment('1y', '1Y'),
+  FrostedButtonSegment('1m', Text('1M')),
+  FrostedButtonSegment('1y', Text('1Y')),
 ];
 const List<FrostedNavItem> tabs = [
-  FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-  FrostedNavItem(Icon(FrostedGlyphs.wallet), 'Accounts'),
-  FrostedNavItem(Icon(FrostedGlyphs.search), 'Search'),
+  FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+  FrostedNavItem(Icon(FrostedGlyphs.wallet), Text('Accounts')),
+  FrostedNavItem(Icon(FrostedGlyphs.search), Text('Search')),
 ];
 const List<String> months = ['Aug', 'Sep', 'Oct'];
 const List<String> shortMonths = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
@@ -254,3 +254,15 @@ class MyApp extends StatelessWidget {
 
 /// The palettes a settings page offers.
 List<RawNamedPalette> get palettes => testPalettes;
+
+// An app's own tokens on the theme.
+class BrandColors extends RawThemeExtension<BrandColors> {
+  const BrandColors({this.glow = const Color(0xFF00E5FF)});
+  final Color glow;
+  @override
+  BrandColors copyWith({Color? glow}) => BrandColors(glow: glow ?? this.glow);
+  @override
+  BrandColors lerp(BrandColors? other, double t) => other == null
+      ? this
+      : BrandColors(glow: Color.lerp(glow, other.glow, t)!);
+}

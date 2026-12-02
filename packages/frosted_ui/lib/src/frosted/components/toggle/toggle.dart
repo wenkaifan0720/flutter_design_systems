@@ -16,6 +16,8 @@ import '../../parts/panel.dart';
 import '../../theme.dart';
 import '../controls/controls.dart';
 import '../pressable/pressable.dart' show FrostedPointerHover;
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 // ---------------------------------------------------------------------------
 // Toggle group
@@ -33,7 +35,7 @@ import '../pressable/pressable.dart' show FrostedPointerHover;
 /// the chosen toggle and the four arrows choose as they move, wrapping.
 ///
 /// ```dart
-/// FrostedToggleGroup<String>(semanticLabel: 'Text style', multiSelectionEnabled: true, segments: const [FrostedButtonSegment('b', 'Bold'), FrostedButtonSegment('i', 'Italic')], selected: styles, onSelectionChanged: (v) => setState(() => styles = v))
+/// FrostedToggleGroup<String>(semanticLabel: 'Text style', multiSelectionEnabled: true, segments: const [FrostedButtonSegment('b', Text('Bold')), FrostedButtonSegment('i', Text('Italic'))], selected: styles, onSelectionChanged: (v) => setState(() => styles = v))
 /// ```
 class FrostedToggleGroup<T> extends StatelessWidget {
   /// A strip of [segments], [selected] on.
@@ -44,6 +46,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
     this.multiSelectionEnabled = false,
     this.emptySelectionAllowed = false,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -65,8 +68,24 @@ class FrostedToggleGroup<T> extends StatelessWidget {
   /// What a screen reader calls the strip.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.toggleGroup`: the strip's
+  /// own face's fill, edge or side, outline, shadows and depth
+  /// ([FrostedStyled.face]), the room round its toggles, its size, and its
+  /// words and glyphs; each toggle keeps its own face.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.toggleGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     // Large text grows the plates by its extra line (200% cut the words).
     final height = frostedGrownHeight(
@@ -81,6 +100,18 @@ class FrostedToggleGroup<T> extends StatelessWidget {
     final target = FrostedBreakpoints.hitTargetOf(context);
     final strip = height + 2 * inset;
     final reach = math.max(strip, target);
+    // An app's outline for the strip: each toggle's plate runs concentric
+    // inside it, the strip's inset less; nothing given, the look's pills.
+    final plateCut = FrostedStyleLayers(
+      style,
+      t.components.toggleGroup,
+      const <WidgetState>{},
+      t,
+    ).within(FrostedCorners.full, own: height / 2, by: inset, height: height);
+    final plate = (
+      FrostedStyleLayers.radiusOf(plateCut, height, height / 2),
+      plateCut,
+    );
     // The strip stands at its toggles' width at the start of a wider field,
     // as the segmented strip does, its wash no wider than they are.
     return Align(
@@ -101,9 +132,17 @@ class FrostedToggleGroup<T> extends StatelessWidget {
                 color: t.glass.wash,
               ),
             ),
+            // The strip's style is its face's: each toggle keeps its own.
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: inset),
-              child: _group(context, t, height, reach, target, labels),
+              padding:
+                  FrostedStyleLayers(
+                    style,
+                    t.components.toggleGroup,
+                  ).paddingIn(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(horizontal: inset),
+              child: FrostedPartFace.taken(
+                child: _group(context, t, height, reach, target, labels, plate),
+              ),
             ),
           ],
         ),
@@ -117,8 +156,10 @@ class FrostedToggleGroup<T> extends StatelessWidget {
     double height,
     double reach,
     double target,
-    Map<T, String> labels,
+    Map<T, Widget> labels,
+    (double, OutlinedBorder?) plateShape,
   ) {
+    final (round, cut) = plateShape;
     Widget row(BuildContext context, List<Widget> items) => Row(
       mainAxisSize: MainAxisSize.min,
       spacing: FrostedChromeMetrics.segmentsGap,
@@ -142,13 +183,15 @@ class FrostedToggleGroup<T> extends StatelessWidget {
                 duration: motion.fast,
                 curve: motion.curve,
                 child: FrostedChosenPlate(
-                  radius: BorderRadius.circular(height / 2),
+                  radius: BorderRadius.circular(round),
+                  shape: cut,
                 ),
               ),
             ),
             FrostedFace(
               material: FrostedMaterial.paint,
-              radius: BorderRadius.circular(height / 2),
+              radius: BorderRadius.circular(round),
+              shape: cut,
               color: !on && lit ? t.glass.fill : null,
               padding: t.density.padding(
                 const EdgeInsets.symmetric(
@@ -157,22 +200,24 @@ class FrostedToggleGroup<T> extends StatelessWidget {
               ),
               child: Center(
                 widthFactor: 1,
-                child: frostedCapCentred(
-                  Text(
-                    labels[value] ?? '$value',
-                    maxLines: 1,
-                    softWrap: false,
-                    style: words,
-                  ),
+                child: frostedWords(
+                  context,
+                  labels[value] ?? Text('$value'),
+                  words,
+                  maxLines: 1,
+                  softWrap: false,
+                  cap: true,
                 ),
               ),
             ),
           ],
         ),
       );
+      // An on toggle's words stand on the plate: its ink where the page's
+      // takes the backdrop's (FrostedPageInk).
       final face = FrostedDim(
         off: states.contains(WidgetState.disabled),
-        child: plate,
+        child: on ? FrostedPageInkScope.onFill(context, plate) : plate,
       );
       // The toggle answers the whole target round its plate: at least
       // as wide, as tall as the reach.
@@ -182,7 +227,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
           widthFactor: 1,
           child: ConstrainedBox(
             constraints: BoxConstraints(minWidth: target),
-            child: frostedRingFor(states, face, radius: height / 2),
+            child: frostedRingFor(states, face, radius: round, shape: cut),
           ),
         ),
       );
@@ -197,7 +242,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
         onSelectionChanged: onSelectionChanged,
         multiSelectionEnabled: true,
         emptySelectionAllowed: emptySelectionAllowed,
-        labelOf: (value) => labels[value] ?? '$value',
+        labelOf: (value) => frostedPlainWords(labels[value]) ?? '$value',
         semanticLabel: semanticLabel,
         minimumSize: minimum,
         layoutBuilder: row,
@@ -232,7 +277,7 @@ class FrostedToggleGroup<T> extends StatelessWidget {
                 value: value,
                 enabled: change != null,
                 toggleable: emptySelectionAllowed,
-                label: labels[value] ?? '$value',
+                label: frostedPlainWords(labels[value]) ?? '$value',
                 minimumSize: minimum,
                 face: (states) => toggle(value, states),
               ),
@@ -245,6 +290,9 @@ class FrostedToggleGroup<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedButtonSegment<T>>('segments', segments))
       ..add(IterableProperty<T>('selected', selected))
@@ -365,7 +413,7 @@ class _ToggleRadioState<T> extends State<_ToggleRadio<T>> {
 /// ui_core's [RawSplitButton] is the behaviour.
 ///
 /// ```dart
-/// FrostedSplitButton(label: 'Save', onPressed: save, actions: [FrostedSplitAction(label: 'Save as…', onPressed: saveAs), FrostedSplitAction(label: 'Save all', onPressed: saveAll)])
+/// FrostedSplitButton(label: Text('Save'), onPressed: save, actions: [FrostedSplitAction(label: Text('Save as…'), onPressed: saveAs), FrostedSplitAction(label: Text('Save all'), onPressed: saveAll)])
 /// ```
 class FrostedSplitButton extends StatelessWidget {
   /// A split button saying [label], its menu holding [actions].
@@ -374,11 +422,12 @@ class FrostedSplitButton extends StatelessWidget {
     required this.onPressed,
     required this.actions,
     this.glass = false,
+    this.style,
     super.key,
   });
 
   /// The main half's words.
-  final String label;
+  final Widget label;
 
   /// What the main half does; null disables it.
   final VoidCallback? onPressed;
@@ -390,8 +439,21 @@ class FrostedSplitButton extends StatelessWidget {
   /// the ink.
   final bool glass;
 
+  /// This part's style, over the theme's `components.splitButton`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.splitButton],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     // Its menu tells a key's opening from a pointer's (FrostedMenuWake).
     FrostedLastInput.watch();
     final t = context.frostedTheme;
@@ -407,7 +469,7 @@ class FrostedSplitButton extends StatelessWidget {
     final target = FrostedBreakpoints.hitTargetOf(context);
     final reach = math.max(height, target);
     return RawSplitButton(
-      label: label,
+      label: frostedPlainWords(label) ?? '',
       onPressed: onPressed,
       menuLabel: RawWidgetsLocalizations.of(context).moreButtonTooltip,
       // Frosted's rows follow a moving pointer (FrostedPanelRow, woken by
@@ -417,7 +479,10 @@ class FrostedSplitButton extends StatelessWidget {
       minimumSize: Size(height, height),
       actions: [
         for (final a in actions)
-          RawSplitAction(label: a.label, onPressed: a.onPressed),
+          RawSplitAction(
+            label: frostedPlainWords(a.label) ?? '',
+            onPressed: a.onPressed,
+          ),
       ],
       layoutBuilder: (context, main, toggle) => Row(
         mainAxisSize: MainAxisSize.min,
@@ -447,11 +512,29 @@ class FrostedSplitButton extends StatelessWidget {
             : (main
                   ? BorderRadius.horizontal(right: radius)
                   : BorderRadius.horizontal(left: radius));
+        // An app's outline for the button: each half takes it on its outer
+        // end, the join square, so the halves read as one outline.
+        final cut =
+            FrostedStyleLayers(
+              style,
+              t.components.splitButton,
+              const <WidgetState>{},
+              t,
+            ).within(
+              FrostedCorners.full,
+              own: 0,
+              by: 0,
+              starts: main,
+              ends: !main,
+              height: height,
+              direction: Directionality.of(context),
+            );
         final face = SizedBox(
           height: height,
           child: FrostedFace(
             material: FrostedMaterial.paint,
             radius: corners,
+            shape: cut,
             color: glass
                 ? (pressed || open ? t.glass.fill : t.glass.fillHigh)
                 : null,
@@ -470,16 +553,14 @@ class FrostedSplitButton extends StatelessWidget {
             child: Center(
               widthFactor: 1,
               child: main
-                  ? frostedCapCentred(
-                      Text(
-                        label,
-                        style: t.textTheme.labelLarge.semibold.c(ink),
-                      ),
+                  ? frostedWords(
+                      context,
+                      label,
+                      t.textTheme.labelLarge.semibold.c(ink),
+                      cap: true,
                     )
-                  : Icon(
-                      open
-                          ? FrostedGlyphs.chevronUp
-                          : FrostedGlyphs.chevronDown,
+                  : FrostedGlyph(
+                      open ? RawGlyph.collapse : RawGlyph.expand,
                       size: FrostedIconSize.i18,
                       color: ink,
                     ),
@@ -498,7 +579,7 @@ class FrostedSplitButton extends StatelessWidget {
               child: frostedRingFor(
                 states,
                 shown,
-                shape: RoundedRectangleBorder(borderRadius: corners),
+                shape: cut ?? RoundedRectangleBorder(borderRadius: corners),
               ),
             ),
           ),
@@ -508,7 +589,7 @@ class FrostedSplitButton extends StatelessWidget {
         width:
             FrostedChromeMetrics.menuWidth - 2 * FrostedChromeMetrics.menuInset,
         child: FrostedPanelRow(
-          label: action.label,
+          label: Text(action.label),
           states: states,
           checkable: false,
           followsPointer: true,
@@ -531,8 +612,11 @@ class FrostedSplitButton extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(IterableProperty<FrostedSplitAction>('actions', actions))
       ..add(FlagProperty('glass', value: glass, ifTrue: 'glass'));
@@ -546,7 +630,7 @@ class FrostedSplitAction {
   const FrostedSplitAction({required this.label, required this.onPressed});
 
   /// The row's words.
-  final String label;
+  final Widget label;
 
   /// What it does; null disables the row, as ui_core's [RawSplitAction].
   final VoidCallback? onPressed;

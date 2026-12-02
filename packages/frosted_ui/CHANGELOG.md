@@ -1,3 +1,131 @@
+## 2.0.0
+
+- **2.0: make Frosted yours.** Every value Frosted draws is open, and a widget goes wherever words and glyphs did. An
+  app that sets nothing draws exactly as on 1.0. It needs ui_core 2.0.0 (and ui_core_test 2.0.0 in tests).
+- **The look's signature, as options on the theme.** `FrostedThemeData`'s `copyWith`, `lerp` and equality cover every
+  field: the glass (`thickness`, `FrostedGlassThickness.ultraThin` to `.ultraThick`; `grain`, `FrostedGrain`;
+  `rim`, `FrostedRim` with its width, strength and the angle the light comes from; `materials` outright;
+  `opaqueMaterials`); the `backdrop` (dawn, night, plain, an image, or any `Decoration` through
+  `FrostedBackdrop.decoration`); `lights`; `shadows` and the glass tints, as given; `shapeScheme` with any corners in
+  any `RawCornerStyle`; `typeface` and `displayTypeface` (`RawTypeface`); `density` at any step; `motion`
+  (`FrostedMotion`, or `.still`); `tapTargets` (`RawTapTargets`, 40 unless given); `glyphs` (`RawGlyphs`: the
+  glyphs the parts draw themselves, a close, a chevron, a check).
+- **The theme's corner style reaches every pane.** `shapeScheme.corners.style` cuts every glass face (cards, fields,
+  sheets, menus, lists, the tab bar's slab) in its form; a face round to half its height (a pill, a chip, a switch's
+  track, a bead) keeps its round form. 1.x drew the steps' radii and dropped the style.
+- **A theme slot and a style for every part.** `FrostedThemeData.components` (`FrostedComponentThemes`) holds a
+  `FrostedStyle` for each part, 61 slots more than 1.x, and every public part takes `style:` (the fields, pickers,
+  sheets and range slider too); a value resolves per state and falls through to the next layer when null. Each
+  part's `style` doc ends with the slots it reads ("Reads only `fill`, `edge` ...").
+- **Every part honours its style as Material does.** Each part reads every slot that applies to what it draws (its
+  `style:`, then its theme slot, then the look): `fixedSize`, `minimumSize` and `maximumSize` size a checkbox's
+  and a radio's bead, a switch's track, a slider's knob, a button's, a chip's, a segment's, a tab's and a field's
+  height, an icon button's and an avatar's disc and a day of the date picker; `shape`, `borderRadius` and
+  `corners` cut every outline, the pieces inside following it; `side`, `shadows` and `depth` (Frosted's relief: 1
+  as designed, 0 flat, past 1 deeper) draw every edge and lift; `padding`, `textStyle` and `iconSize` reach every
+  room, word and glyph a part draws. A part drawn on a container of its own (a tag, a banner, a ticket, a surface, a
+  table, an action bar, a composer, a field group, an empty state, a list section's tile, a command palette, a file
+  upload's well, a form section's tile, the strip of a menu bar or a toggle group) takes its style on that container,
+  its items keeping theirs; a composition of beads, rows or marks (a calendar, a chart, a row group) takes it on a
+  plate round them. A slot that can't apply is named in the part's docs. Every target keeps the
+  floor of 40 however small the box, and a part given nothing draws as before.
+- **Nested corners run concentric with their frame.** Under an app's outline (its `shape`, `borderRadius` or
+  `corners`, through the theme or `style:`), a fill a part draws inside a frame takes the frame's radius less its
+  inset, the frame's side included, never below square: a segmented button's chosen plate, a toggle group's and a
+  button group's chosen items, a split button's halves, a menu bar's lit item, a menu's, a palette's and a list
+  section's rows, a progress bar's fill, a track's end bands and a composer's buttons. A shape on the fill's own style
+  wins. A segmented button's strip takes the style's outline, its segments inside it. Nothing given, nothing moves.
+- **Words and glyphs as widgets.** Every title, caption, label, note and message takes a widget: a `Text` is set in
+  the slot's type (its capitals centred, its overflow ellipsised) and names its part to a screen reader; any other
+  widget is laid out as given in the part's text style and icon colour. A button's words are its `child`. Toasts and
+  snack bars take widgets. Every glyph slot takes a widget.
+- **Fields take widgets beside their words.** `label:`, `helper:`, `error:` and `hint:` on the text, text-form,
+  number, amount, password, select, date, combobox, multi-select, radio-group, file-upload, input-group, one-time-code
+  and form fields, beside `labelText:`, `helperText:`, `errorText:` and `hintText:`: the widget is drawn, and the
+  words (or a `Text`'s) are what a screen reader hears. `labelText` is optional where a `label` widget names the
+  field.
+- **Nothing is held to a band.** A corner, a density step and a typeface are drawn as given: 1.x held corners to
+  `shapeLimits`' bands, asserted density steps past -4..4, and walked the inks to a contrast floor. The look's laws
+  live in its defaults and in the presets. The ink act takes any shape a style gives it.
+- **Labels centre their capitals by the faces in scope** (`RawTypefaceScope`, the theme's `typeface` and
+  `displayTypeface`), so an app's own face centres by its own cap height.
+- **Frost's grain is sized in device pixels.** A speck is `FrostedGrain.scale` device pixels across, a coarse grain
+  smoothed into a soft speckle: on a 2x screen 1.x drew it in logical pixels, as blocks.
+- **Five presets as code**, each a style over any palette and a palette of its own: Studio, Wallpaper, Porcelain,
+  Thick glass and Clear, in the README's Make it yours and in the example's `lib/presets/frosted_presets.dart`.
+- A date picker opens on the month of its value, held between its first and last months: a range that ended before
+  today opened on a month with no day to pick.
+- A chosen chip stands on Frosted's chosen plate, as the chosen tab and segment do: brighter glass raised off its
+  neighbours, its light along the top. In 1.x only its check and a faint wash marked it, and by day it read greyer than
+  the chips beside it.
+- Over the night sky (`FrostedBackdrop.night()`), a chosen plate on the page (a tab bar's) blurs the stars behind it
+  as sheer glass does, so none shows through it as a mark beside its words; glass already blurs them.
+- Words that stand straight on the page take the ink of the backdrop behind them: over the night sky, a dark picture
+  or a dark decoration by day, the night's light ink; over a light one by night, the day's dark ink. A tab bar's other
+  tabs, a field's label, helper and error, a heading, a calendar's days, a chart's axes: 1.x drew the day's dark ink on
+  the night sky by day. Words on glass and on a chosen plate keep the glass's ink. `FrostedBackdrop.image` and
+  `.decoration` take `brightness:` to say how light the picture is; left null it is measured.
+  `FrostedTheme.pageOf(context)` is the theme an app's own words on the page read; `FrostedTheme.of` is the theme as
+  given. `FrostedScaffold` inks its page so; an app that paints a `FrostedBackdropView` of its own puts
+  `FrostedPageInk` round what stands on it.
+
+### Moving from 1.x
+
+Most of these change a type, so the analyzer names every line to change. `dart fix --apply` moves a button's label
+to its child (`FrostedButton('Save', onPressed: ...)` becomes `FrostedButton(onPressed: ..., child: Text('Save'))`);
+the analyzer names `FrostedButton.glass` and `.destructive` calls. As ui_core 2.0's, Frosted's `dart fix` carries
+2.0's changes only: the renames of 0.5.0, 0.8.0 and 1.0.0 are gone, so an app on an older release moves to 1.0 first.
+
+- **Strings to widgets.** Wrap the words in `Text` (a nullable string `s == null ? null : Text(s)`):
+  - `FrostedListTile` (`title`, `meta`); `FrostedAppBar` (`title`, `caption`, `subtitle`);
+    `FrostedSectionHeader` (`title`, `aside`); `FrostedListSection` (`title`, `aside`);
+    `FrostedDisclosure` (`title`, `meta`); `FrostedBanner` (`title`, `body`);
+    `FrostedNote` (`title`, `body`, `when`); `FrostedNudge` (`text`);
+    `FrostedEmptyState` (`title`, `body`, `actionLabel`); `FrostedStatusView` (`title`, `message`);
+    `FrostedErrorState` (`title`, `message`); `FrostedLoadingState` (`message`);
+    `FrostedKeyValue` (`label`, `value`, `subtitle`); `FrostedFormRow` (`label`, `detail`, `value`);
+    `FrostedSwitchRow` (`label`, `note`); `FrostedValueRow` (`title`, `subtitle`, `value`);
+    `FrostedSettingsGroup` (`title`); `FrostedFormSection` (`title`); `FrostedCardHeader` (`title`);
+    `FrostedSnackBar` (`message`, `title`, `actionLabel`);
+    `FrostedDialog` (`title`, `message`, `confirmLabel`, `cancelLabel`); `FrostedSwipeAction` (`label`);
+    `FrostedActionBar` (`label`, `summary`, `detail`); `FrostedSelectOption` (`label`, `note`);
+    `FrostedRadio` (`label`, `note`); `FrostedChip` (`label`); `FrostedCheckRow` (`label`, `note`);
+    `FrostedNavItem` (`label`, `actionLabel`); `FrostedNavAction` (`label`); `FrostedBreadcrumbItem` (`label`);
+    `FrostedStepProgress` (`name`, `phase`); `FrostedSplitButton` (`label`); `FrostedSplitAction` (`label`);
+    `FrostedButtonGroupItem` (`label`); `FrostedFieldLabel` (`text`); `FrostedFieldHint` (`text`);
+    `FrostedFilterOption` (`label`); `FrostedButtonSegment` (`label`); `FrostedQuickAction` (`label`);
+    `FrostedIconChoice` (`icon`); `FrostedSidebarAction` (`label`); `FrostedOption` (`label`);
+    `FrostedMenuItem` (`label`); `FrostedMenu` (`title`); `FrostedActionSheetAction` (`label`);
+    `FrostedActionSheet` (`title`, `message`, `cancelLabel`); `FrostedTimelineEntry` (`title`, `meta`, `time`);
+    `FrostedTableColumn` (`label`); `FrostedPickerRow` (`label`, `title`, `subtitle`); `FrostedNumberField` (`note`);
+    `FrostedUploadFile` (`name`, `error`); `FrostedPanelRow` (`label`); `FrostedAccount` (`name`, `meta`);
+    `FrostedMonthDivider` (`label`); `FrostedTag` (`label`); `FrostedSheetHead` (`title`);
+    `FrostedSheetShell` (`title`); `FrostedBottomSheet` (`title`); `FrostedSheet` (`title`);
+    `FrostedPane` (`name`, `meta`, `alert`, `paid`, `nextDue`); `FrostedProfileHero` (`name`, `meta`);
+    `FrostedFigure` (`caption`, `note`); `FrostedSuggestion` (`title`, `subtitle`);
+    `FrostedNoteHero` (`when`, `title`, `body`, `action`); `FrostedRowEnd` (`note`); `FrostedDueLine` (`start`,
+    `end`); `FrostedTabBar` (`tabs`, a `List<Widget>`); `FrostedToast.show` (`message`, `title`, `actionLabel`);
+    `showFrostedSnackBar` (`message`, `title`, `actionLabel`).
+- **Typeface.** `FrostedTypeface` is gone: `typeface:` and `displayTypeface:` take a `RawTypeface` each
+  (`FrostedTypeface(display: 'X', text: 'Y')` is `displayTypeface: RawTypeface(family: 'X')`, `typeface:
+  RawTypeface(family: 'Y')`, with each face's cap height where it differs from DM Sans').
+- **Tap targets.** `FrostedBreakpoints.targets` is `FrostedThemeData.defaultTapTargets`; the theme's `tapTargets`
+  sets them for the app.
+- **Shape laws.** `FrostedThemeData.shapeLimits` is gone, and `copyWith(shapeScheme:)` draws the corners as given.
+  `FrostedMaterials.bodyContrast` and `quietContrast` are gone with the walks they held.
+- **Field slots.** On the fields named above, `label:`, `helper:`, `error:` and `hint:` take widgets: an app
+  still on 0.5.0's string names moves them to `labelText:`, `helperText:`, `errorText:` and `hintText:` (or wraps
+  them in `Text`).
+- **Optional field labels.** `labelText` is a `String?` on `FrostedTextField`, `FrostedPasswordField`,
+  `FrostedTextArea`, `FrostedAmountField`, `FrostedDateField`, `FrostedCombobox`, `FrostedMultiSelect`,
+  `FrostedRadioGroup`, `FrostedFileUpload`, `FrostedInputGroup` and `FrostedNumberField`: a field given a `label:` widget needs none. Code
+  that reads a field's `labelText` handles null.
+- **Contrast walks.** 1.x walked inks and rings to a contrast ratio; 2.0 draws the theme's inks as given, so the
+  walk's plumbing in `frosted_parts` is gone: `frostedRestRing(t)` is `t.controlEdge`; `frostedEasedInk`,
+  `frostedDangerInk`, `frostedPaneGrounds` and `frostedRestRingOn` have no replacement (use the colour scheme's
+  inks); `frostedPaneQuiet(t, hue, ink, opacity)` is `frostedPaneQuiet(hue, ink: ink)`, the share the hue's own. `FrostedHue.turned` takes no `ground`, `toward` or `also`, and `FrostedHue.lit` and `onDark` and
+  `FrostedHues.lit` and `onDark` take no `ground` (nor `also`): delete those arguments.
+
 ## 1.0.0
 
 - **1.0.** Frosted's API is stable: from 1.0.0 a change that breaks an app comes only in a major release. It needs

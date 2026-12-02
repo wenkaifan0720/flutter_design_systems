@@ -188,20 +188,20 @@ Widget _pane({bool over = false}) => Builder(
       height: 120,
       child: over
           ? FrostedPane(
-              name: 'Dining out',
+              name: const Text('Dining out'),
               hue: t.hues.coral,
               spent: 286.40,
               budget: 250,
               variant: FrostedPaneVariant.featured,
-              alert: 'Over by \$36.40',
+              alert: const Text('Over by \$36.40'),
             )
           : FrostedPane(
-              name: 'Groceries',
+              name: const Text('Groceries'),
               hue: t.hues.orchid,
               spent: 412.36,
               budget: 450,
               variant: FrostedPaneVariant.featured,
-              meta: '8% less than Sep',
+              meta: const Text('8% less than Sep'),
             ),
     );
   },
@@ -229,8 +229,8 @@ List<Widget> _everything() => [
   Builder(
     builder: (context) => FrostedDueLine(
       hue: context.frostedTheme.hues.periwinkle,
-      start: 'Paid Oct 1',
-      end: 'Next due Nov 1',
+      start: const Text('Paid Oct 1'),
+      end: const Text('Next due Nov 1'),
     ),
   ),
   const FrostedDoneMark(),
@@ -609,8 +609,8 @@ void main() {
           Builder(
             builder: (context) => FrostedDueLine(
               hue: context.frostedTheme.hues.periwinkle,
-              start: 'Paid Oct 1',
-              end: 'Next due Nov 1',
+              start: const Text('Paid Oct 1'),
+              end: const Text('Next due Nov 1'),
             ),
           ),
         );

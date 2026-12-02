@@ -84,9 +84,9 @@ void main() {
         t,
         FrostedListTile(
           leading: const FrostedMonogram('Piranesi'),
-          title: 'Piranesi',
-          meta: 'Susanna Clarke',
-          trailing: const FrostedTag('Overdue', tone: FrostedTone.danger),
+          title: const Text('Piranesi'),
+          meta: const Text('Susanna Clarke'),
+          trailing: const FrostedTag(Text('Overdue'), tone: FrostedTone.danger),
           onPressed: () {},
           action: FrostedIconButton(
             const Icon(FrostedGlyphs.more),

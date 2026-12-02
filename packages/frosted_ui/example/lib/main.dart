@@ -226,9 +226,9 @@ class _ShellState extends State<Shell> {
   Widget build(BuildContext context) => FrostedAppShell(
     header: const FrostedWordmark('Shelf'),
     destinations: const [
-      FrostedNavItem(Icon(LucideIcons.libraryBig), 'Books'),
-      FrostedNavItem(Icon(LucideIcons.bookOpen), 'Reading'),
-      FrostedNavItem(Icon(LucideIcons.settings), 'Settings'),
+      FrostedNavItem(Icon(LucideIcons.libraryBig), Text('Books')),
+      FrostedNavItem(Icon(LucideIcons.bookOpen), Text('Reading')),
+      FrostedNavItem(Icon(LucideIcons.settings), Text('Settings')),
     ],
     selectedIndex: _place,
     onDestinationSelected: (index) => setState(() => _place = index),
@@ -306,8 +306,8 @@ class BooksPage extends StatelessWidget {
   ) => FrostedScaffold(
     maxWidth: _measure,
     topBar: FrostedAppBar(
-      title: title,
-      caption: books.length == 1 ? '1 book' : '${books.length} books',
+      title: Text(title),
+      caption: Text(books.length == 1 ? '1 book' : '${books.length} books'),
       actions: [
         FrostedIconButton(
           Icon(FrostedGlyphs.add),
@@ -322,8 +322,8 @@ class BooksPage extends StatelessWidget {
     ),
     body: books.isEmpty
         ? const FrostedEmptyState(
-            title: 'Nothing here yet',
-            body: 'Books you add show up here.',
+            title: Text('Nothing here yet'),
+            body: Text('Books you add show up here.'),
           )
         : FrostedRowGroup(
             hairlines: true,
@@ -331,10 +331,10 @@ class BooksPage extends StatelessWidget {
               for (final book in books)
                 FrostedListTile(
                   leading: FrostedMonogram(book.title),
-                  title: book.title,
-                  meta: book.author,
+                  title: Text(book.title),
+                  meta: Text(book.author),
                   trailing: FrostedTag(
-                    book.status.label,
+                    Text(book.status.label),
                     tone: book.status.tone,
                   ),
                   selected: book == open,
@@ -375,7 +375,7 @@ Future<void> deleteBook(
   if (sure != true || !context.mounted) return;
   library.delete(book);
   if (leave) Navigator.of(context).pop();
-  FrostedToast.show(context, 'Deleted "${book.title}"');
+  FrostedToast.show(context, Text('Deleted "${book.title}"'));
 }
 
 class BookPage extends StatelessWidget {
@@ -398,7 +398,7 @@ class BookPage extends StatelessWidget {
       return FrostedScaffold(
         maxWidth: _measure,
         topBar: FrostedAppBar(
-          title: book.title,
+          title: Text(book.title),
           backLabel: parent,
           actions: [
             FrostedIconButton(
@@ -418,32 +418,34 @@ class BookPage extends StatelessWidget {
         ),
         body: FrostedDescriptionList(
           children: [
-            FrostedKeyValue(label: 'Author', value: book.author),
+            FrostedKeyValue(label: Text('Author'), value: Text(book.author)),
             FrostedKeyValue(
-              label: 'Status',
+              label: Text('Status'),
               valueWidget: FrostedTag(
-                book.status.label,
+                Text(book.status.label),
                 tone: book.status.tone,
               ),
             ),
             FrostedKeyValue(
-              label: 'Started',
-              value: started == null
-                  ? 'Not yet'
-                  : RawWidgetsLocalizations.of(context)
-                        .formatMediumDate(started),
+              label: Text('Started'),
+              value: Text(
+                started == null
+                    ? 'Not yet'
+                    : RawWidgetsLocalizations.of(context)
+                          .formatMediumDate(started),
+              ),
             ),
             FrostedKeyValue(
-              label: 'Favourite',
-              value: book.favourite ? 'Yes' : 'No',
+              label: Text('Favourite'),
+              value: Text(book.favourite ? 'Yes' : 'No'),
             ),
           ],
         ),
         footer: FrostedButtonRow(
           children: [
             FrostedButton.destructive(
-              'Delete',
               onPressed: () => deleteBook(context, library, book, leave: true),
+              child: Text('Delete'),
             ),
           ],
         ),
@@ -509,7 +511,7 @@ class _BookFormState extends State<BookForm> {
       ..notes = _notes.text.trim();
     widget.library.save(book);
     if (!widget.beside) Navigator.of(context).pop();
-    FrostedToast.show(context, 'Saved "${book.title}"');
+    FrostedToast.show(context, Text('Saved "${book.title}"'));
   }
 
   /// Puts every field back to the book as saved.
@@ -529,11 +531,13 @@ class _BookFormState extends State<BookForm> {
   Widget build(BuildContext context) => FrostedScaffold(
     maxWidth: _measure,
     topBar: FrostedAppBar(
-      title: widget.beside
-          ? widget.book!.title
-          : widget.book == null
-          ? 'New book'
-          : 'Edit',
+      title: Text(
+        widget.beside
+            ? widget.book!.title
+            : widget.book == null
+            ? 'New book'
+            : 'Edit',
+      ),
       backLabel: widget.beside ? null : widget.parent,
       // Beside the list the open book's Delete stands in its bar; on a phone
       // the book's own page has it.
@@ -571,7 +575,7 @@ class _BookFormState extends State<BookForm> {
             value: _draft.status,
             options: [
               for (final status in Status.values)
-                FrostedSelectOption(status, status.label),
+                FrostedSelectOption(status, Text(status.label)),
             ],
             onChanged: (value) => setState(() => _draft.status = value),
           ),
@@ -583,7 +587,7 @@ class _BookFormState extends State<BookForm> {
             onChanged: (value) => setState(() => _draft.started = value),
           ),
           FrostedSwitchRow(
-            label: 'Favourite',
+            label: Text('Favourite'),
             value: _draft.favourite,
             onChanged: (value) => setState(() => _draft.favourite = value),
           ),
@@ -593,8 +597,9 @@ class _BookFormState extends State<BookForm> {
     ),
     footer: FrostedButtonRow(
       children: [
-        if (widget.beside) FrostedButton.glass('Cancel', onPressed: _revert),
-        FrostedButton('Save', onPressed: _save),
+        if (widget.beside)
+          FrostedButton.glass(onPressed: _revert, child: Text('Cancel')),
+        FrostedButton(onPressed: _save, child: Text('Save')),
       ],
     ),
   );
@@ -612,7 +617,7 @@ class SettingsPage extends StatelessWidget {
     listenable: library,
     builder: (context, _) => FrostedScaffold(
       maxWidth: _measure,
-      topBar: const FrostedAppBar(title: 'Settings'),
+      topBar: const FrostedAppBar(title: Text('Settings')),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: FrostedSpacing.s24,
@@ -623,9 +628,9 @@ class SettingsPage extends StatelessWidget {
               label: 'Appearance',
               fill: true,
               segments: const [
-                FrostedButtonSegment('system', 'System'),
-                FrostedButtonSegment('light', 'Light'),
-                FrostedButtonSegment('dark', 'Dark'),
+                FrostedButtonSegment('system', Text('System')),
+                FrostedButtonSegment('light', Text('Light')),
+                FrostedButtonSegment('dark', Text('Dark')),
               ],
               value: library.brightness?.name ?? 'system',
               onChanged: (value) => value == 'system'
@@ -645,7 +650,7 @@ class SettingsPage extends StatelessWidget {
               for (final palette in shelfPalettes)
                 FrostedRadio(
                   palette,
-                  palette.label,
+                  Text(palette.label),
                   suffix: FrostedPaletteSwatch(palette),
                 ),
             ],

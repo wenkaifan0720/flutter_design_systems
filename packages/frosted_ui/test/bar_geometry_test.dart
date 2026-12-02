@@ -25,20 +25,20 @@ import 'package:frosted_ui/src/frosted/parts/face.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 const _two = [
-  FrostedNavItem(Icon(LucideIcons.receipt), 'Activity'),
-  FrostedNavItem(Icon(LucideIcons.settings), 'Settings'),
+  FrostedNavItem(Icon(LucideIcons.receipt), Text('Activity')),
+  FrostedNavItem(Icon(LucideIcons.settings), Text('Settings')),
 ];
 
 const _five = [
-  FrostedNavItem(Icon(LucideIcons.house), 'Home'),
-  FrostedNavItem(Icon(LucideIcons.chartPie), 'Spending'),
+  FrostedNavItem(Icon(LucideIcons.house), Text('Home')),
+  FrostedNavItem(Icon(LucideIcons.chartPie), Text('Spending')),
   FrostedNavItem.action(
     Icon(LucideIcons.arrowLeftRight),
-    'Move',
-    actionLabel: 'Move money',
+    Text('Move'),
+    actionLabel: Text('Move money'),
   ),
-  FrostedNavItem(Icon(LucideIcons.target), 'Goals'),
-  FrostedNavItem(Icon(LucideIcons.creditCard), 'Cards'),
+  FrostedNavItem(Icon(LucideIcons.target), Text('Goals')),
+  FrostedNavItem(Icon(LucideIcons.creditCard), Text('Cards')),
 ];
 
 Future<void> _pump(

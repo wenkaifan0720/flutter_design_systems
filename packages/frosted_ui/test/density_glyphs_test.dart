@@ -77,7 +77,7 @@ void main() {
         density: density,
         child: const SizedBox(
           width: 360,
-          child: FrostedListTile(title: 'Middlemarch'),
+          child: FrostedListTile(title: Text('Middlemarch')),
         ),
       );
       return tester.getSize(find.byType(FrostedListTile)).height;
@@ -100,7 +100,7 @@ void main() {
       tester,
       child: const SizedBox(
         width: 360,
-        child: FrostedListTile(title: 'Middlemarch'),
+        child: FrostedListTile(title: Text('Middlemarch')),
       ),
     );
     final (density, height) = (

@@ -73,26 +73,26 @@ class _OwnerState<T> extends State<_Owner<T>> {
 }
 
 const _scopes = [
-  FrostedFilterOption('all', 'All', key: ValueKey('search-again')),
-  FrostedFilterOption('in', 'Money in'),
-  FrostedFilterOption('out', 'Money out'),
+  FrostedFilterOption('all', Text('All'), key: ValueKey('search-again')),
+  FrostedFilterOption('in', Text('Money in')),
+  FrostedFilterOption('out', Text('Money out')),
 ];
 
 const _ranges = [
-  FrostedButtonSegment('1m', '1M'),
-  FrostedButtonSegment('3m', '3M'),
-  FrostedButtonSegment('1y', '1Y'),
-  FrostedButtonSegment('all', 'All'),
+  FrostedButtonSegment('1m', Text('1M')),
+  FrostedButtonSegment('3m', Text('3M')),
+  FrostedButtonSegment('1y', Text('1Y')),
+  FrostedButtonSegment('all', Text('All')),
 ];
 
 const _icons = [
-  FrostedIconChoice(LucideIcons.plane, 'Plane'),
-  FrostedIconChoice(LucideIcons.shield, 'Shield'),
-  FrostedIconChoice(LucideIcons.bike, 'Bike'),
-  FrostedIconChoice(LucideIcons.house, 'House'),
-  FrostedIconChoice(LucideIcons.car, 'Car'),
-  FrostedIconChoice(LucideIcons.gift, 'Gift', key: ValueKey('gift')),
-  FrostedIconChoice(LucideIcons.heart, 'Heart'),
+  FrostedIconChoice(Icon(LucideIcons.plane), 'Plane'),
+  FrostedIconChoice(Icon(LucideIcons.shield), 'Shield'),
+  FrostedIconChoice(Icon(LucideIcons.bike), 'Bike'),
+  FrostedIconChoice(Icon(LucideIcons.house), 'House'),
+  FrostedIconChoice(Icon(LucideIcons.car), 'Car'),
+  FrostedIconChoice(Icon(LucideIcons.gift), 'Gift', key: ValueKey('gift')),
+  FrostedIconChoice(Icon(LucideIcons.heart), 'Heart'),
 ];
 
 void main() {
@@ -143,7 +143,10 @@ void main() {
     );
     // The pill stands at the source's 44, over the finger's floor (40).
     expect(t.getSize(find.byType(FrostedSearchLink).first).height, 44);
-    expect(FrostedBreakpoints.targets.touch.height, lessThanOrEqualTo(44));
+    expect(
+      FrostedThemeData.defaultTapTargets.touch.height,
+      lessThanOrEqualTo(44),
+    );
     await t.tap(find.text('Search activity'));
     await t.tap(find.text('Blue Fern'));
     expect(opens, 1);
@@ -238,8 +241,8 @@ void main() {
             ),
             const FrostedFilterChipGroup(
               options: [
-                FrostedFilterOption('card', 'Tide Card'),
-                FrostedFilterOption('every', 'Everyday'),
+                FrostedFilterOption('card', Text('Tide Card')),
+                FrostedFilterOption('every', Text('Everyday')),
               ],
               value: 'every',
               semanticLabel: 'Accounts',
@@ -254,7 +257,7 @@ void main() {
       // A 32 chip in its touch target.
       expect(
         t.getSize(find.widgetWithText(FrostedPressable, 'All')).height,
-        FrostedBreakpoints.targets.touch.height,
+        FrostedThemeData.defaultTapTargets.touch.height,
       );
       await t.tap(find.text('Money in'));
       await t.pump();
@@ -342,9 +345,9 @@ void main() {
             // next test).
             FrostedSegmentedButton(
               segments: const [
-                FrostedButtonSegment('now', 'Now'),
-                FrostedButtonSegment('later', 'Later'),
-                FrostedButtonSegment('day', 'Pick a day'),
+                FrostedButtonSegment('now', Text('Now')),
+                FrostedButtonSegment('later', Text('Later')),
+                FrostedButtonSegment('day', Text('Pick a day')),
               ],
               value: 'now',
               label: 'When',
@@ -371,7 +374,7 @@ void main() {
       );
       // Each segment stands in its touch target round its face; the strip
       // is drawn as a band at the faces' height and its 3 inset round them.
-      final target = FrostedBreakpoints.targets.touch.height;
+      final target = FrostedThemeData.defaultTapTargets.touch.height;
       Size face(String word) => t.getSize(
         find
             .descendant(
@@ -417,7 +420,9 @@ void main() {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           FrostedSegmentedButton(
-            segments: [for (final l in labels) FrostedButtonSegment(l, l)],
+            segments: [
+              for (final l in labels) FrostedButtonSegment(l, Text(l)),
+            ],
             value: labels.first,
             label: 'When',
             fill: true,
@@ -444,7 +449,7 @@ void main() {
         // A 38 face in its touch target.
         expect(
           segment.height,
-          FrostedBreakpoints.targets.touch.height,
+          FrostedThemeData.defaultTapTargets.touch.height,
           reason: label,
         );
         expect(
@@ -485,7 +490,10 @@ void main() {
         );
         expect(stacked[i].width, stacked[0].width, reason: wide[i]);
         expect(stacked[i].left, stacked[0].left, reason: wide[i]);
-        expect(stacked[i].height, FrostedBreakpoints.targets.touch.height);
+        expect(
+          stacked[i].height,
+          FrostedThemeData.defaultTapTargets.touch.height,
+        );
         if (i > 0) {
           expect(stacked[i].top, greaterThanOrEqualTo(stacked[i - 1].bottom));
         }
@@ -526,7 +534,7 @@ void main() {
     // the floor's 40 tall, the track's 44 wide.
     expect(
       t.getSize(find.byType(FrostedSwitch).first),
-      Size(44, FrostedBreakpoints.targets.touch.height),
+      Size(44, FrostedThemeData.defaultTapTargets.touch.height),
     );
     await t.tap(find.bySemanticsLabel('Weekly summary'));
     await t.pump();
@@ -596,8 +604,8 @@ void main() {
       _Owner<bool>(
         true,
         (value, set) => FrostedSwitchRow(
-          label: 'Face ID',
-          note: 'To open Tide and approve payments',
+          label: const Text('Face ID'),
+          note: const Text('To open Tide and approve payments'),
           value: value,
           onChanged: set,
         ),
@@ -631,11 +639,14 @@ void main() {
       t,
       Column(
         children: [
-          FrostedValueRow(title: 'Change passcode', onPressed: () => opens++),
           FrostedValueRow(
-            title: 'Monthly spending limit',
-            subtitle: r'$1,259.82 spent in October',
-            value: r'$2,000',
+            title: const Text('Change passcode'),
+            onPressed: () => opens++,
+          ),
+          FrostedValueRow(
+            title: const Text('Monthly spending limit'),
+            subtitle: const Text(r'$1,259.82 spent in October'),
+            value: const Text(r'$2,000'),
             enabled: false,
             onPressed: () => opens++,
           ),
@@ -670,16 +681,23 @@ void main() {
     await _pump(
       t,
       FrostedSettingsGroup(
-        title: 'Security',
+        title: const Text('Security'),
         children: [
           FrostedSwitchRow(
-            label: 'Face ID',
-            note: 'To open Tide and approve payments',
+            label: const Text('Face ID'),
+            note: const Text('To open Tide and approve payments'),
             value: true,
             onChanged: (_) {},
           ),
-          FrostedValueRow(title: 'Change passcode', onPressed: () {}),
-          FrostedValueRow(title: 'Devices', value: '2', onPressed: () {}),
+          FrostedValueRow(
+            title: const Text('Change passcode'),
+            onPressed: () {},
+          ),
+          FrostedValueRow(
+            title: const Text('Devices'),
+            value: const Text('2'),
+            onPressed: () {},
+          ),
         ],
       ),
     );
@@ -717,18 +735,26 @@ void main() {
       'height they measured hold their rows', (t) async {
     final parts = <Widget>[
       FrostedSettingsGroup(
-        title: 'Security',
+        title: const Text('Security'),
         children: [
-          FrostedSwitchRow(label: 'Face ID', value: true, onChanged: (_) {}),
-          FrostedValueRow(title: 'Devices', value: '2', onPressed: () {}),
+          FrostedSwitchRow(
+            label: const Text('Face ID'),
+            value: true,
+            onChanged: (_) {},
+          ),
+          FrostedValueRow(
+            title: const Text('Devices'),
+            value: const Text('2'),
+            onPressed: () {},
+          ),
         ],
       ),
       const FrostedListSection(
-        title: 'October',
+        title: Text('October'),
         tile: true,
         rows: [
-          FrostedListTile(title: 'Rent'),
-          FrostedListTile(title: 'Groceries'),
+          FrostedListTile(title: Text('Rent')),
+          FrostedListTile(title: Text('Groceries')),
         ],
       ),
     ];
@@ -748,22 +774,22 @@ void main() {
       FrostedQuickActions([
         FrostedQuickAction(
           const Icon(LucideIcons.arrowLeftRight),
-          'Transfer',
+          const Text('Transfer'),
           onPressed: () => gone.add('transfer'),
         ),
         FrostedQuickAction(
           const Icon(LucideIcons.receipt),
-          'Pay a bill',
+          const Text('Pay a bill'),
           onPressed: () => gone.add('bills'),
         ),
         FrostedQuickAction(
           const Icon(LucideIcons.piggyBank),
-          'Add to goal',
+          const Text('Add to goal'),
           onPressed: () => gone.add('goal'),
         ),
         const FrostedQuickAction(
           Icon(LucideIcons.split),
-          'Split',
+          Text('Split'),
           onPressed: null,
         ),
       ]),
@@ -939,10 +965,10 @@ void main() {
     await _pump(
       t,
       FrostedPickerRow(
-        label: 'From',
+        label: const Text('From'),
         leading: const FrostedIconMark(Icon(LucideIcons.wallet)),
-        title: 'Everyday',
-        subtitle: 'Checking ·· 4821',
+        title: const Text('Everyday'),
+        subtitle: const Text('Checking ·· 4821'),
         trailing: const FrostedAmount(6248.30, signed: false),
         onPressed: () => opens++,
       ),
@@ -974,7 +1000,7 @@ void main() {
         (value, set) => FrostedNumberField(
           value: value,
           labelText: 'the budget',
-          note: 'a month',
+          note: const Text('a month'),
           max: 260,
           money: true,
           onChanged: set,
@@ -1073,21 +1099,24 @@ void main() {
       Column(
         children: [
           FrostedFormRow(
-            label: 'Currency',
+            label: const Text('Currency'),
             leading: const Icon(LucideIcons.coins),
-            value: 'USD',
+            value: const Text('USD'),
             onPressed: () => opens++,
           ),
           FrostedFormRow(
-            label: 'Weekly summary',
-            detail: 'Every Sunday evening',
+            label: const Text('Weekly summary'),
+            detail: const Text('Every Sunday evening'),
             trailing: FrostedSwitch(
               value: true,
               semanticLabel: 'Summary alerts',
               onChanged: (_) {},
             ),
           ),
-          const FrostedFormRow(label: 'Member since', value: '2021'),
+          const FrostedFormRow(
+            label: Text('Member since'),
+            value: Text('2021'),
+          ),
         ],
       ),
     );

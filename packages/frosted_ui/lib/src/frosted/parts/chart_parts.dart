@@ -533,7 +533,7 @@ class FrostedDaysAxis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     // .x-days span { font: 500 12px/1; color: var(--ink-3) }
     final style = t.textTheme.labelSmall.c(t.colorScheme.textTertiary);
     final now = t.textTheme.labelSmall.semibold.c(t.colorScheme.textPrimary);
@@ -609,7 +609,7 @@ class FrostedMonthsAxis extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final wide = FrostedBreakpoints.isWide(context);
     final style = t.textTheme.labelSmall.c(t.colorScheme.textTertiary);
     final now = t.textTheme.labelSmall.semibold.c(t.colorScheme.textPrimary);

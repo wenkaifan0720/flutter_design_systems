@@ -14,6 +14,7 @@ import '../../parts/shared_words.dart';
 import '../../parts/today_ring.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/styled.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDateRange;
 
@@ -39,6 +40,7 @@ class FrostedCalendar extends StatefulWidget {
     this.currentDate,
     this.months = 1,
     this.selectableDayPredicate,
+    this.style,
     super.key,
   });
 
@@ -63,12 +65,23 @@ class FrostedCalendar extends StatefulWidget {
   /// Whether a day can be chosen, beyond the range.
   final bool Function(DateTime day)? selectableDayPredicate;
 
+  /// This part's style, over the theme's `components.calendar`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedCalendar> createState() => _FrostedCalendarState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
@@ -130,7 +143,12 @@ class _FrostedCalendarState extends State<FrostedCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => _FrostedMonths(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [widget.style, FrostedTheme.of(context).components.calendar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => _FrostedMonths(
     controller: _controller,
     months: widget.months,
     onChanged: widget.onChanged == null
@@ -162,6 +180,7 @@ class FrostedDateRangePicker extends StatefulWidget {
     this.onChanged,
     this.currentDate,
     this.months = 2,
+    this.style,
     super.key,
   });
 
@@ -184,12 +203,23 @@ class FrostedDateRangePicker extends StatefulWidget {
   /// How many months stand side by side (one on a narrow page).
   final int months;
 
+  /// This part's style, over the theme's `components.calendar`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedDateRangePicker> createState() => _FrostedDateRangePickerState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<DateTime>('firstDate', firstDate))
       ..add(DiagnosticsProperty<DateTime>('lastDate', lastDate))
@@ -246,7 +276,12 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
   }
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [widget.style, FrostedTheme.of(context).components.calendar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => LayoutBuilder(
     builder: (context, box) => _FrostedMonths(
       controller: _controller,
       months: box.maxWidth < 560 ? 1 : widget.months,
@@ -283,7 +318,9 @@ class _FrostedMonths extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    // The month stands straight on the page: its words take the page's ink
+    // (FrostedPageInk); the chosen day's word is the button's own.
+    final t = FrostedTheme.pageOf(context);
     const cell = 38.0;
     // A day's row and its least width are the touch target (the floor, 40),
     // never under the source's 44 (its visual row): where seven
@@ -293,7 +330,7 @@ class _FrostedMonths extends StatelessWidget {
     // An arrow's 36 face stands in its touch target on the header's end,
     // the target growing inward.
     Widget step(
-      IconData glyph,
+      RawGlyph glyph,
       String label,
       VoidCallback? go,
       AlignmentDirectional side,
@@ -307,7 +344,7 @@ class _FrostedMonths extends StatelessWidget {
           dimension: 36,
           child: FrostedDim(
             off: go == null,
-            child: Icon(
+            child: FrostedGlyph(
               glyph,
               size: FrostedChromeMetrics.pickerGlyph + 2,
               color: t.colorScheme.textPrimary,
@@ -352,7 +389,7 @@ class _FrostedMonths extends StatelessWidget {
             children: [
               if (header.previous != null || months == 1)
                 step(
-                  FrostedGlyphs.chevronLeft,
+                  RawGlyph.chevronStart,
                   RawWidgetsLocalizations.of(context).previousMonthTooltip,
                   header.previous,
                   AlignmentDirectional.centerStart,
@@ -368,7 +405,7 @@ class _FrostedMonths extends StatelessWidget {
               ),
               if (header.next != null || months == 1)
                 step(
-                  FrostedGlyphs.forward,
+                  RawGlyph.chevronEnd,
                   RawWidgetsLocalizations.of(context).nextMonthTooltip,
                   header.next,
                   AlignmentDirectional.centerEnd,

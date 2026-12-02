@@ -22,9 +22,9 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             value: v,
             onChanged: set,
             options: const [
-              FrostedSelectOption('k', 'Kitchen'),
-              FrostedSelectOption('s', 'Study'),
-              FrostedSelectOption('g', 'Garden', note: 'Outdoors'),
+              FrostedSelectOption('k', Text('Kitchen')),
+              FrostedSelectOption('s', Text('Study')),
+              FrostedSelectOption('g', Text('Garden'), note: Text('Outdoors')),
             ],
           ),
         ),
@@ -38,8 +38,8 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             value: v,
             onChanged: set,
             options: const [
-              FrostedSelectOption('a', 'Alpha'),
-              FrostedSelectOption('b', 'Beta'),
+              FrostedSelectOption('a', Text('Alpha')),
+              FrostedSelectOption('b', Text('Beta')),
             ],
           ),
         ),
@@ -47,7 +47,7 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
           labelText: 'Building',
           helperText: 'Set by your office',
           value: 'n',
-          options: [FrostedSelectOption('n', 'North wing')],
+          options: [FrostedSelectOption('n', Text('North wing'))],
           onChanged: null,
         ),
       ],
@@ -92,7 +92,8 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
               onChanged: set,
               width: 360,
               options: [
-                for (var n = 1; n <= 12; n++) FrostedSelectOption(n, '$n'),
+                for (var n = 1; n <= 12; n++)
+                  FrostedSelectOption(n, Text('$n')),
               ],
             ),
           ),
@@ -105,19 +106,19 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             FrostedButton.glass(
-              'Pick a date',
               onPressed: () => showFrostedDatePicker(
                 context,
                 initialDate: DateTime(2026, 11, 12),
                 currentDate: kitToday,
               ),
+              child: Text('Pick a date'),
             ),
             FrostedButton.glass(
-              'Pick a time',
               onPressed: () => showFrostedTimePicker(
                 context,
                 initialTime: const FrostedTime(hour: 18, minute: 0),
               ),
+              child: Text('Pick a time'),
             ),
           ]),
         ),
@@ -144,7 +145,7 @@ Widget kitSpecimenTimePicker() => FrostedTimePicker(
 /// How many share a bill.
 Widget kitSpecimenWheelPicker() => FrostedWheelPicker<int>(
   semanticLabel: 'Split between',
-  options: [for (var n = 1; n <= 8; n++) FrostedSelectOption(n, '$n')],
+  options: [for (var n = 1; n <= 8; n++) FrostedSelectOption(n, Text('$n'))],
   value: 3,
   onChanged: (_) {},
 );

@@ -121,16 +121,16 @@ Widget _everything(BuildContext context) {
       const FrostedCounter(1200, size: FrostedMoneySize.regular),
       const FrostedStats(
         children: [
-          FrostedFigure(3214.09, caption: 'Spent'),
-          FrostedFigure(285.91, caption: 'Left'),
+          FrostedFigure(3214.09, caption: Text('Spent')),
+          FrostedFigure(285.91, caption: Text('Left')),
         ],
       ),
       const FrostedStats(
         variant: FrostedStatVariant.cells,
         children: [
-          FrostedFigure(1326.44, caption: 'Due', note: 'Nov 12'),
-          FrostedFigure(2673.56, caption: 'Available'),
-          FrostedFigure(4000, caption: 'Limit', cents: false),
+          FrostedFigure(1326.44, caption: Text('Due'), note: Text('Nov 12')),
+          FrostedFigure(2673.56, caption: Text('Available')),
+          FrostedFigure(4000, caption: Text('Limit'), cents: false),
         ],
       ),
       const FrostedPercent(115),
@@ -438,9 +438,17 @@ void main() {
           const Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FrostedFigure(1326.44, caption: 'Due', note: 'Nov 12'),
-              FrostedFigure(6825, caption: 'In', flow: FrostedMoneyFlow.inflow),
-              FrostedFigure(0, caption: 'Visits', value: Text('13')),
+              FrostedFigure(
+                1326.44,
+                caption: Text('Due'),
+                note: Text('Nov 12'),
+              ),
+              FrostedFigure(
+                6825,
+                caption: Text('In'),
+                flow: FrostedMoneyFlow.inflow,
+              ),
+              FrostedFigure(0, caption: Text('Visits'), value: Text('13')),
             ],
           ),
         );
@@ -472,9 +480,9 @@ void main() {
       (t) async {
         const stats = FrostedStats(
           children: [
-            FrostedFigure(3214.09, caption: 'Spent'),
-            FrostedFigure(285.91, caption: 'Left'),
-            FrostedFigure(3102.6, caption: 'September'),
+            FrostedFigure(3214.09, caption: Text('Spent')),
+            FrostedFigure(285.91, caption: Text('Left')),
+            FrostedFigure(3102.6, caption: Text('September')),
           ],
         );
         await _pump(t, stats);
@@ -535,9 +543,9 @@ void main() {
         const cells = FrostedStats(
           variant: FrostedStatVariant.cells,
           children: [
-            FrostedFigure(1326.44, caption: 'Due', note: 'Nov 12'),
-            FrostedFigure(2673.56, caption: 'Available'),
-            FrostedFigure(4000, caption: 'Limit', cents: false),
+            FrostedFigure(1326.44, caption: Text('Due'), note: Text('Nov 12')),
+            FrostedFigure(2673.56, caption: Text('Available')),
+            FrostedFigure(4000, caption: Text('Limit'), cents: false),
           ],
         );
         await _pump(t, cells);
@@ -577,8 +585,8 @@ void main() {
             child: FrostedStats(
               variant: FrostedStatVariant.columns,
               children: [
-                FrostedFigure(84.25, caption: 'in October'),
-                FrostedFigure(6.48, caption: 'a visit'),
+                FrostedFigure(84.25, caption: Text('in October')),
+                FrostedFigure(6.48, caption: Text('a visit')),
               ],
             ),
           ),
@@ -601,7 +609,10 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               FrostedCounter(v, size: FrostedMoneySize.regular),
-              FrostedButton('More', onPressed: () => set(1500)),
+              FrostedButton(
+                onPressed: () => set(1500),
+                child: const Text('More'),
+              ),
             ],
           ),
         ),
@@ -783,21 +794,21 @@ void main() {
           t,
           const Wrap(
             children: [
-              FrostedTag('Pending'),
+              FrostedTag(Text('Pending')),
               FrostedTag(
-                'On track',
+                Text('On track'),
                 icon: Icon(LucideIcons.check),
                 tone: FrostedTone.success,
               ),
-              FrostedTag('Behind', tone: FrostedTone.warning),
-              FrostedTag('Over', tone: FrostedTone.danger),
+              FrostedTag(Text('Behind'), tone: FrostedTone.warning),
+              FrostedTag(Text('Over'), tone: FrostedTone.danger),
               FrostedTag(
-                'Frozen',
+                Text('Frozen'),
                 icon: Icon(LucideIcons.snowflake),
                 tone: FrostedTone.info,
               ),
-              FrostedTag('results', figure: '13'),
-              FrostedTag('Credit', variant: FrostedTagVariant.glass),
+              FrostedTag(Text('results'), figure: '13'),
+              FrostedTag(Text('Credit'), variant: FrostedTagVariant.glass),
             ],
           ),
         );
@@ -833,12 +844,12 @@ void main() {
         const Wrap(
           children: [
             FrostedTag(
-              'interest',
+              Text('interest'),
               lead: '+\$73.42',
               icon: Icon(LucideIcons.arrowUpRight),
               tone: FrostedTone.success,
             ),
-            FrostedTag('·', lead: '\$1,259.82', figure: '0.53%'),
+            FrostedTag(Text('·'), lead: '\$1,259.82', figure: '0.53%'),
           ],
         ),
       );
@@ -915,9 +926,9 @@ void main() {
       "keeps a lone act's half at the line's start",
       (t) async {
         Widget act(String word) => FrostedButton.glass(
-          word,
           icon: const Icon(LucideIcons.flag),
           onPressed: () {},
+          child: Text(word),
         );
         await _pump(
           t,
@@ -954,8 +965,8 @@ void main() {
           t,
           const FrostedProfileHero(
             initials: 'MH',
-            name: 'Maren Holt',
-            meta: 'Member since March 2023',
+            name: Text('Maren Holt'),
+            meta: Text('Member since March 2023'),
           ),
         );
         final hero = t.getRect(find.byType(FrostedProfileHero));
@@ -995,7 +1006,7 @@ void main() {
       // A live check stands in its touch target round its 24 disc.
       expect(
         t.getSize(find.byType(FrostedCheckbox).first),
-        Size.square(FrostedBreakpoints.targets.touch.height),
+        Size.square(FrostedThemeData.defaultTapTargets.touch.height),
       );
       await t.tap(find.byType(FrostedCheckbox).first);
       await t.pump();
@@ -1013,7 +1024,8 @@ void main() {
       // inside its edge.
       final centre = t.getCenter(find.byType(FrostedCheckbox).first);
       await t.tapAt(
-        centre + Offset(FrostedBreakpoints.targets.touch.width / 2 - 2, 0),
+        centre +
+            Offset(FrostedThemeData.defaultTapTargets.touch.width / 2 - 2, 0),
       );
       await t.pump();
       expect(seen, [true, false, true]);

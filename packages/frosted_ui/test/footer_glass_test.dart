@@ -79,7 +79,7 @@ Finder _fades(Color canvas) => find.byWidgetPredicate(
 );
 
 Widget _form({Widget? footer}) => FrostedScaffold(
-  topBar: const FrostedAppBar(title: 'New book'),
+  topBar: const FrostedAppBar(title: Text('New book')),
   body: Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
@@ -90,7 +90,9 @@ Widget _form({Widget? footer}) => FrostedScaffold(
   ),
   footer:
       footer ??
-      FrostedButtonRow(children: [FrostedButton('Save', onPressed: () {})]),
+      FrostedButtonRow(
+        children: [FrostedButton(onPressed: () {}, child: const Text('Save'))],
+      ),
 );
 
 void main() {
@@ -144,7 +146,7 @@ void main() {
       Column(
         children: [
           const Expanded(child: SizedBox.expand()),
-          FrostedActionBar(label: 'Save', onPressed: () {}),
+          FrostedActionBar(label: const Text('Save'), onPressed: () {}),
         ],
       ),
     );
@@ -179,8 +181,11 @@ void main() {
           _form(
             footer: FrostedButtonRow(
               children: [
-                FrostedButton.glass('Cancel', onPressed: () {}),
-                FrostedButton('Save', onPressed: () {}),
+                FrostedButton.glass(
+                  onPressed: () {},
+                  child: const Text('Cancel'),
+                ),
+                FrostedButton(onPressed: () {}, child: const Text('Save')),
               ],
             ),
           ),
@@ -213,7 +218,9 @@ void main() {
               children: [
                 const FrostedTextField(labelText: 'Title'),
                 FrostedButtonRow(
-                  children: [FrostedButton('Save', onPressed: () {})],
+                  children: [
+                    FrostedButton(onPressed: () {}, child: const Text('Save')),
+                  ],
                 ),
               ],
             ),

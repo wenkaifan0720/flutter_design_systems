@@ -100,6 +100,10 @@ class FrostedSlider extends StatelessWidget {
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
+  /// and `shadows`.
   final FrostedStyle? style;
 
   double get _fraction => ((value - min) / (max - min)).clamp(0.0, 1.0);
@@ -125,10 +129,12 @@ class FrostedSlider extends StatelessWidget {
     }, t);
     final active = s.fill ?? t.colorScheme.accentText;
     final thumb = s.shape;
-    final cut = thumb is CircleBorder
-        ? null
-        : s.cut(FrostedCorners.full, corners: false);
-    const knob = FrostedChromeMetrics.sliderThumb;
+    final cut = thumb is CircleBorder ? null : s.cut(FrostedCorners.full);
+    // The knob at a style's size (the thumb's), else the look's 22; the
+    // slider stands at least as tall as its knob.
+    const look = Size.square(FrostedChromeMetrics.sliderThumb);
+    final knob = (s.sizeConstraints?.constrain(look) ?? look).shortestSide;
+    final height = math.max(FrostedChromeMetrics.sliderHeight, knob);
     // The knob is bounded by its shadow and a white reflection on its rim,
     // never a dark traced edge.
     final (thumbEdge, thumbEdges) = s.edgeOf(
@@ -150,21 +156,19 @@ class FrostedSlider extends StatelessWidget {
         : () => stepTo(_at(_fraction - step / (max - min)));
     final toward = rtl ? down : up;
     final away = rtl ? up : down;
-    const trackTop =
-        (FrostedChromeMetrics.sliderHeight - FrostedChromeMetrics.sliderTrack) /
-        2;
+    final trackTop = (height - FrostedChromeMetrics.sliderTrack) / 2;
     Widget slider = SizedBox(
-      height: FrostedChromeMetrics.sliderHeight,
+      height: height,
       child: LayoutBuilder(
         builder: (context, box) {
           final width = box.maxWidth;
-          final room = math.max(1.0, width - FrostedChromeMetrics.sliderThumb);
+          final room = math.max(1.0, width - knob);
           double fractionAt(double dx) {
-            final f = (dx - FrostedChromeMetrics.sliderThumb / 2) / room;
+            final f = (dx - knob / 2) / room;
             return rtl ? 1 - f : f;
           }
 
-          final reach = FrostedChromeMetrics.sliderThumb / 2 + room * _fraction;
+          final reach = knob / 2 + room * _fraction;
           final centre = rtl ? width - reach : reach;
           const end = Radius.circular(FrostedChromeMetrics.sliderTrack / 2);
           // The last value reported, for onChangeEnd: the widget's own
@@ -228,12 +232,9 @@ class FrostedSlider extends StatelessWidget {
                     Positioned(
                       left:
                           (rtl ? 1 - i / steps : i / steps) * room +
-                          FrostedChromeMetrics.sliderThumb / 2 -
+                          knob / 2 -
                           FrostedChromeMetrics.sliderBead / 2,
-                      top:
-                          (FrostedChromeMetrics.sliderHeight -
-                              FrostedChromeMetrics.sliderBead) /
-                          2,
+                      top: (height - FrostedChromeMetrics.sliderBead) / 2,
                       child: SizedBox.square(
                         dimension: FrostedChromeMetrics.sliderBead,
                         child: DecoratedBox(
@@ -249,13 +250,10 @@ class FrostedSlider extends StatelessWidget {
                       ),
                     ),
                 Positioned(
-                  left: centre - FrostedChromeMetrics.sliderThumb / 2,
-                  top:
-                      (FrostedChromeMetrics.sliderHeight -
-                          FrostedChromeMetrics.sliderThumb) /
-                      2,
+                  left: centre - knob / 2,
+                  top: (height - knob) / 2,
                   child: SizedBox.square(
-                    dimension: FrostedChromeMetrics.sliderThumb,
+                    dimension: knob,
                     child: FrostedFace(
                       material: FrostedMaterial.paint,
                       radius: BorderRadius.circular(
@@ -271,7 +269,7 @@ class FrostedSlider extends StatelessWidget {
                               : t.colorScheme.textPrimary),
                       edge: thumbEdge,
                       edges: thumbEdges,
-                      shadows: t.shadows.toggleKnob,
+                      shadows: s.lift(t.shadows.toggleKnob),
                     ),
                   ),
                 ),
@@ -293,12 +291,7 @@ class FrostedSlider extends StatelessWidget {
       autofocus: autofocus,
       enabled: live,
       radius: FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
-      ringInsets: const EdgeInsets.symmetric(
-        vertical:
-            (FrostedChromeMetrics.sliderHeight -
-                FrostedChromeMetrics.sliderThumb) /
-            2,
-      ),
+      ringInsets: EdgeInsets.symmetric(vertical: (height - knob) / 2),
       keys: {
         if (toward != null) ...{
           LogicalKeyboardKey.arrowRight: toward,
@@ -311,6 +304,10 @@ class FrostedSlider extends StatelessWidget {
       },
       child: slider,
     );
+    // A style's room round the track and its knob, as Flutter's slider pads.
+    if (s.paddingIn(Directionality.of(context)) case final room?) {
+      slider = Padding(padding: room, child: slider);
+    }
     slider = FrostedDim(off: !live, child: slider);
     return Semantics(
       slider: true,

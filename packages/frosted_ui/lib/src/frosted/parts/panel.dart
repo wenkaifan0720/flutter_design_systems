@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../chrome_metrics.dart';
 import '../components/pressable/pressable.dart';
@@ -14,6 +14,7 @@ import 'dim.dart';
 import 'face.dart';
 import 'menu_wake.dart';
 import 'styled.dart';
+import 'words.dart';
 
 /// The look's floating panel, as a menu stands (`.menu`): the menu fill,
 /// its hairline ring and soft drop, corners at [FrostedCorners.medium],
@@ -66,6 +67,24 @@ class FrostedPanel extends StatelessWidget {
       FrostedStyleLayers.stockMedium,
       t.corner(RawCorner.large, FrostedChromeMetrics.menuRadius),
     );
+    final room = s.padding?.resolve(Directionality.of(context)) ?? padding;
+    // An app's outline for the panel (its own style, or that of the part it
+    // is the face of): its rows run concentric inside it, its inset less.
+    final offered = FrostedPartFace.offeredTo(context);
+    final given = offered?.outlineIn(t);
+    final by =
+        math.min(
+          (offered?.padding ?? room).left,
+          (offered?.padding ?? room).top,
+        ) +
+        frostedSideWidth(offered?.side);
+    final rows = given != null
+        ? FrostedStyleLayers.around(given, -by)?.copyWith(side: BorderSide.none)
+        : s.within(
+            FrostedCorners.medium,
+            own: t.corner(RawCorner.large, FrostedChromeMetrics.menuItemRadius),
+            by: by,
+          );
     // A menu floats: the thick glass.
     final face = FrostedFace(
       material: FrostedMaterial.slab,
@@ -80,8 +99,8 @@ class FrostedPanel extends StatelessWidget {
         ),
       ],
       clipChild: true,
-      padding: s.padding?.resolve(Directionality.of(context)) ?? padding,
-      child: child,
+      padding: room,
+      child: rows == null ? child : FrostedNested(outline: rows, child: child),
     );
     // Raised, it reads the page behind it whatever glass its part stands on
     // (an overlay inherits from the field that opened it), and no focus of
@@ -209,7 +228,7 @@ class FrostedPanelRow extends StatelessWidget {
   final bool followsPointer;
 
   /// The row's words.
-  final String label;
+  final Widget label;
 
   /// The row's states, from ui_core.
   final Set<WidgetState> states;
@@ -247,6 +266,10 @@ class FrostedPanelRow extends StatelessWidget {
     final corner = BorderRadius.circular(
       t.corner(RawCorner.large, FrostedChromeMetrics.menuItemRadius),
     );
+    // The outline an app's style gives the panel's rows (FrostedNested),
+    // concentric with the panel's; else the look's own.
+    final nested = FrostedNested.of(context);
+    final outline = nested ?? RoundedRectangleBorder(borderRadius: corner);
     const inset = EdgeInsets.symmetric(
       horizontal: FrostedChromeMetrics.menuItemInset,
     );
@@ -257,19 +280,18 @@ class FrostedPanelRow extends StatelessWidget {
           SizedBox(
             width: FrostedChromeMetrics.menuItemGlyph,
             child: chosen && checkable
-                ? Icon(
-                    FrostedGlyphs.check,
+                ? FrostedGlyph(
+                    RawGlyph.check,
                     size: FrostedChromeMetrics.menuItemGlyph,
                     color: t.colorScheme.textPrimary,
                   )
                 : leading,
           ),
         Expanded(
-          child: Text(
+          child: frostedWords(
+            context,
             label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: chosen
+            chosen
                 ? t.textTheme.link.semibold.c(
                     isDestructiveAction
                         ? t.colorScheme.over
@@ -282,6 +304,8 @@ class FrostedPanelRow extends StatelessWidget {
                         ? t.colorScheme.textPrimary
                         : t.colorScheme.textSecondary,
                   ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ),
         if (trailing case final trailing?)
@@ -298,13 +322,19 @@ class FrostedPanelRow extends StatelessWidget {
       child: FrostedCleared(
         level: held ? 1 : 0,
         lit: held && FrostedLastInput.keyed ? 1 : 0,
-        outline: RoundedRectangleBorder(borderRadius: corner),
+        outline: outline,
         inside: true,
         child: chosen
-            ? FrostedChosenPlate(radius: corner, padding: inset, child: content)
+            ? FrostedChosenPlate(
+                radius: corner,
+                shape: nested,
+                padding: inset,
+                child: content,
+              )
             : FrostedFace(
                 material: FrostedMaterial.paint,
                 radius: corner,
+                shape: nested,
                 color: pressed ? t.glass.wash : null,
                 padding: inset,
                 child: content,
@@ -332,7 +362,7 @@ class FrostedPanelRow extends StatelessWidget {
         DiagnosticsProperty<bool>('isDestructiveAction', isDestructiveAction),
       )
       ..add(DiagnosticsProperty<bool>('followsPointer', followsPointer))
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(IterableProperty<WidgetState>('states', states))
       ..add(DiagnosticsProperty<bool>('checkable', checkable))
       ..add(DoubleProperty('height', height));

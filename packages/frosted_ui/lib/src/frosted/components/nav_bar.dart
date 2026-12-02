@@ -14,6 +14,7 @@ import '../parts/key_focus.dart';
 import '../parts/sliding_pill.dart';
 import '../parts/styled.dart';
 import '../theme.dart';
+import '../parts/words.dart';
 
 /// One destination of the tab bar and the sidebar, as generated apps
 /// declare a tab: its [icon], the [label] printed under it (and spoken) and
@@ -25,7 +26,7 @@ import '../theme.dart';
 /// ([FrostedNavItem.action]).
 ///
 /// ```dart
-/// FrostedNavItem(Icon(FrostedGlyphs.chartPie), 'Spending', key: ValueKey('open-spending'))
+/// FrostedNavItem(Icon(FrostedGlyphs.chartPie), Text('Spending'), key: ValueKey('open-spending'))
 /// ```
 @immutable
 class FrostedNavItem {
@@ -38,12 +39,12 @@ class FrostedNavItem {
   /// "Move".
   ///
   /// ```dart
-  /// FrostedNavItem.action(Icon(FrostedGlyphs.arrowRightLeft), 'Move', actionLabel: 'Move money')
+  /// FrostedNavItem.action(Icon(FrostedGlyphs.arrowRightLeft), Text('Move'), actionLabel: Text('Move money'))
   /// ```
   const FrostedNavItem.action(
     this.icon,
     this.label, {
-    required String this.actionLabel,
+    required Widget this.actionLabel,
     this.key,
   }) : selectedIcon = null;
 
@@ -51,7 +52,7 @@ class FrostedNavItem {
   final Widget icon;
 
   /// The destination's name.
-  final String label;
+  final Widget label;
 
   /// The glyph while it is the current destination; null keeps [icon].
   final Widget? selectedIcon;
@@ -62,7 +63,7 @@ class FrostedNavItem {
   /// The words the sidebar's ink button prints when this tab is the app's
   /// main act: "Move money" where the pill is called "Move". Null prints
   /// [label].
-  final String? actionLabel;
+  final Widget? actionLabel;
 }
 
 /// The phone tab bar: a frosted slab of glass 64 tall with its corners at 22, a
@@ -128,6 +129,10 @@ class FrostedNavigationBar extends StatelessWidget {
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   /// Where the ink pill stands among [count] tabs: the middle one of five
@@ -171,6 +176,12 @@ class FrostedNavigationBar extends StatelessWidget {
     final inset = MediaQuery.paddingOf(context).bottom;
     final actTab = FrostedNavigationBar.actTab(items.length, action: false);
     final go = onDestinationSelected;
+    final s = FrostedStyleLayers(
+      style,
+      t.components.navigationBar,
+      const <WidgetState>{},
+      t,
+    );
     final cells = <Widget>[
       for (final (i, item) in items.indexed)
         if (i == actTab)
@@ -189,29 +200,23 @@ class FrostedNavigationBar extends StatelessWidget {
               item: item,
               selected: i == selectedIndex,
               onTap: go == null ? null : () => go(i),
+              textStyle: s.textStyle,
+              iconSize: s.iconSize,
             ),
           ),
     ];
     final cellTabs = <int?>[for (var i = 0; i < items.length; i++) i];
-    final s = FrostedStyleLayers(
-      style,
-      t.components.navigationBar,
-      const <WidgetState>{},
-      t,
-    );
     final (edge, edges) = s.edgeOf(t.glass.edge, FrostedStrokes.regular);
     // How far the chosen plate stands inside the slab's outline, on every
     // side: its own inset past the slab's edge.
     final plateInset = FrostedChromeMetrics.selectionInset + edges.top;
     final own = t.corner(RawCorner.extraLarge, FrostedChromeMetrics.slabRadius);
     final cut = s.given(FrostedCorners.large, own: own);
-    final radius = FrostedStyleLayers.radiusOf(
-      cut,
-      FrostedChromeMetrics.slabHeight,
-      own,
-    );
+    // The slab's height, or a style's; the shell measures the bar it holds.
+    final height = s.heightOr(FrostedChromeMetrics.slabHeight);
+    final radius = FrostedStyleLayers.radiusOf(cut, height, own);
     final slab = SizedBox(
-      height: FrostedChromeMetrics.slabHeight,
+      height: height,
       // The bar's glass: the page passes under it, blurred, over the fade
       // that dissolves it into the canvas (the build's foot).
       child: FrostedFace(
@@ -222,7 +227,7 @@ class FrostedNavigationBar extends StatelessWidget {
         edge: edge,
         edges: edges,
         sheen: t.glass.rim,
-        shadows: t.shadows.bar,
+        shadows: s.lift(t.shadows.bar),
         padding:
             s.padding?.resolve(Directionality.of(context)) ??
             // FrostedChromeMetrics.slabInset: none.
@@ -397,11 +402,21 @@ class _ActCell extends StatelessWidget {
 }
 
 class _Tab extends StatelessWidget {
-  const _Tab({required this.item, required this.selected, required this.onTap});
+  const _Tab({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+    this.textStyle,
+    this.iconSize,
+  });
 
   final FrostedNavItem item;
   final bool selected;
   final VoidCallback? onTap;
+
+  /// The bar's style's words and glyph size, over the tab's own.
+  final TextStyle? textStyle;
+  final double? iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -413,7 +428,7 @@ class _Tab extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: item.label,
+      label: frostedPlainWords(item.label),
       excludeSemantics: true,
       onTap: tap,
       // Tab reaches each destination; Enter or Space goes there. The ring
@@ -441,13 +456,19 @@ class _Tab extends StatelessWidget {
             child: FrostedEase<(Color, TextStyle)>(
               value: (
                 ink,
-                selected
-                    ? t.textTheme.tab.semibold.c(ink)
-                    : t.textTheme.tab.c(ink),
+                (selected
+                        ? t.textTheme.tab.semibold.c(ink)
+                        : t.textTheme.tab.c(ink))
+                    .merge(textStyle),
               ),
               lerp: FrostedEase.inkAndWords,
-              builder: (context, shown) =>
-                  _tabFace(t, FrostedMotion.of(context), shown.$1, shown.$2),
+              builder: (context, shown) => _tabFace(
+                context,
+                t,
+                FrostedMotion.of(context),
+                shown.$1,
+                shown.$2,
+              ),
             ),
           ),
         ),
@@ -456,6 +477,7 @@ class _Tab extends StatelessWidget {
   }
 
   Widget _tabFace(
+    BuildContext context,
     FrostedThemeData t,
     FrostedMotion motion,
     Color ink,
@@ -477,19 +499,20 @@ class _Tab extends StatelessWidget {
               key: ValueKey(selected && item.selectedIcon != null),
               child: IconTheme.merge(
                 data: IconThemeData(
-                  size: FrostedChromeMetrics.tabGlyph,
+                  size: iconSize ?? FrostedChromeMetrics.tabGlyph,
                   color: ink,
                 ),
                 child: glyph,
               ),
             ),
           ),
-          Text(
+          frostedWords(
+            context,
             item.label,
+            words,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: words,
           ),
         ],
       ),
@@ -504,7 +527,7 @@ class _Tab extends StatelessWidget {
 /// named [label]. The tab bar stands its middle tab or the shell's act as one.
 ///
 /// ```dart
-/// FrostedNavAction(icon: Icon(FrostedGlyphs.arrowRightLeft), label: 'Move', selected: true, onPressed: openMove)
+/// FrostedNavAction(icon: Icon(FrostedGlyphs.arrowRightLeft), label: Text('Move'), selected: true, onPressed: openMove)
 /// ```
 class FrostedNavAction extends StatelessWidget {
   /// Creates a [FrostedNavAction].
@@ -516,6 +539,7 @@ class FrostedNavAction extends StatelessWidget {
     this.lit = true,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -523,7 +547,7 @@ class FrostedNavAction extends StatelessWidget {
   final Widget icon;
 
   /// The word on the pill, and what a screen reader says.
-  final String label;
+  final Widget label;
 
   /// What a press does.
   final VoidCallback? onPressed;
@@ -540,8 +564,22 @@ class FrostedNavAction extends StatelessWidget {
   /// The ink pill, or the glass one of a quieter act.
   final bool lit;
 
+  /// This part's style, over the theme's `components.appBar`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.appBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     const h = FrostedChromeMetrics.movePill;
     final ink = lit ? t.colorScheme.onButton : t.colorScheme.textPrimary;
@@ -568,11 +606,12 @@ class FrostedNavAction extends StatelessWidget {
           ),
           child: icon,
         ),
-        Text(
+        frostedWords(
+          context,
           label,
+          t.textTheme.tab.semibold.c(ink),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: t.textTheme.tab.semibold.c(ink),
         ),
       ],
     );
@@ -584,7 +623,7 @@ class FrostedNavAction extends StatelessWidget {
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      label: frostedPlainWords(label),
       excludeSemantics: true,
       onTap: press,
       // Tab reaches the act; Enter or Space presses it.
@@ -653,9 +692,12 @@ class FrostedNavAction extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<Widget>('icon', icon))
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(

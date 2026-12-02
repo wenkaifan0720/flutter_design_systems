@@ -44,12 +44,12 @@ Rect _rectOf(Element e) {
 }
 
 const _rooms = [
-  FrostedSelectOption('k', 'Kitchen'),
-  FrostedSelectOption('s', 'Study'),
-  FrostedSelectOption('b', 'Bedroom'),
-  FrostedSelectOption('g', 'Garden'),
-  FrostedSelectOption('h', 'Hall'),
-  FrostedSelectOption('l', 'Loft'),
+  FrostedSelectOption('k', Text('Kitchen')),
+  FrostedSelectOption('s', Text('Study')),
+  FrostedSelectOption('b', Text('Bedroom')),
+  FrostedSelectOption('g', Text('Garden')),
+  FrostedSelectOption('h', Text('Hall')),
+  FrostedSelectOption('l', Text('Loft')),
 ];
 
 void main() {
@@ -126,10 +126,13 @@ void main() {
             width: 200,
             child: FrostedBreadcrumb(
               items: [
-                FrostedBreadcrumbItem('Home', onPressed: () {}),
-                FrostedBreadcrumbItem('Cards', onPressed: () {}),
-                FrostedBreadcrumbItem('Statements', onPressed: () {}),
-                const FrostedBreadcrumbItem('Everyday'),
+                FrostedBreadcrumbItem(const Text('Home'), onPressed: () {}),
+                FrostedBreadcrumbItem(const Text('Cards'), onPressed: () {}),
+                FrostedBreadcrumbItem(
+                  const Text('Statements'),
+                  onPressed: () {},
+                ),
+                const FrostedBreadcrumbItem(Text('Everyday')),
               ],
             ),
           ),

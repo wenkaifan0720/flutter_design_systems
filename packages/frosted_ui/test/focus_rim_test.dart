@@ -23,15 +23,17 @@ void _none() {}
 void _drop(Object? _) {}
 
 final _parts = <String, Widget Function()>{
-  'filled button': () => const FrostedButton('Save', onPressed: _none),
-  'glass button': () => const FrostedButton.glass('Share', onPressed: _none),
+  'filled button': () =>
+      const FrostedButton(onPressed: _none, child: Text('Save')),
+  'glass button': () =>
+      const FrostedButton.glass(onPressed: _none, child: Text('Share')),
   'field': () => const FrostedTextField(labelText: 'Title', value: 'Workshop'),
   'list row': () => const FrostedListTile(
-    title: 'Print workshop',
-    meta: 'Tomorrow',
+    title: Text('Print workshop'),
+    meta: Text('Tomorrow'),
     onPressed: _none,
   ),
-  'chip': () => const FrostedChip('Warm', onPressed: _none),
+  'chip': () => const FrostedChip(Text('Warm'), onPressed: _none),
   'switch': () => const FrostedSwitch(
     value: false,
     semanticLabel: 'Share',
@@ -46,10 +48,13 @@ final _parts = <String, Widget Function()>{
     labelText: 'Plan',
     value: 'free',
     onChanged: _drop,
-    options: [FrostedRadio('free', 'Free'), FrostedRadio('pro', 'Pro')],
+    options: [
+      FrostedRadio('free', Text('Free')),
+      FrostedRadio('pro', Text('Pro')),
+    ],
   ),
   'tab': () => const FrostedTabBar(
-    tabs: ['Spending', 'Income'],
+    tabs: [Text('Spending'), Text('Income')],
     selectedIndex: 0,
     onChanged: _drop,
   ),
@@ -62,8 +67,8 @@ final _parts = <String, Widget Function()>{
   ),
   'menu row': () => const FrostedMenu<String>(
     items: [
-      FrostedMenuItem('new', 'New document'),
-      FrostedMenuItem('open', 'Open'),
+      FrostedMenuItem('new', Text('New document')),
+      FrostedMenuItem('open', Text('Open')),
     ],
     onSelected: _drop,
   ),
@@ -152,7 +157,9 @@ void main() {
   ) async {
     await _pump(
       t,
-      const Center(child: FrostedButton('Save', onPressed: _none)),
+      const Center(
+        child: FrostedButton(onPressed: _none, child: Text('Save')),
+      ),
       Brightness.light,
     );
     Future<ui.Color> edgePixel() {
@@ -190,7 +197,10 @@ void main() {
           ColoredBox(
             color: day ? const Color(0xFFF1ECF6) : const Color(0xFF27232E),
             child: const Center(
-              child: FrostedButton.glass('Share', onPressed: _none),
+              child: FrostedButton.glass(
+                onPressed: _none,
+                child: Text('Share'),
+              ),
             ),
           ),
           mode,

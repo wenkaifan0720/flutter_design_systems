@@ -16,6 +16,7 @@ import '../../parts/panel.dart';
 import '../../parts/soft_routes.dart';
 import '../../theme.dart';
 import '../host.dart';
+import '../../parts/styled.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCommand;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
@@ -66,7 +67,12 @@ String frostedShortcutLabel(
 /// ```
 class FrostedMenuBar extends StatelessWidget {
   /// A menu bar of [menus].
-  const FrostedMenuBar({required this.menus, this.semanticLabel, super.key});
+  const FrostedMenuBar({
+    required this.menus,
+    this.semanticLabel,
+    this.style,
+    super.key,
+  });
 
   /// The bar's menus, in order.
   final List<RawMenuEntry> menus;
@@ -74,8 +80,24 @@ class FrostedMenuBar extends StatelessWidget {
   /// What a screen reader calls the bar.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.menuBar`: the bar's own
+  /// face's fill, edge or side, outline, shadows and depth
+  /// ([FrostedStyled.face]), the room round its items, its size, and its words
+  /// and glyphs; each item keeps its own face.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.menuBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     // Its menus tell a key's opening from a pointer's (FrostedMenuWake).
     FrostedLastInput.watch();
     final t = context.frostedTheme;
@@ -84,6 +106,21 @@ class FrostedMenuBar extends StatelessWidget {
     const item = 32.0, inset = FrostedSpacing.s4;
     final target = FrostedBreakpoints.hitTargetOf(context);
     final reach = math.max(item + 2 * inset, target);
+    final bar = FrostedStyleLayers(
+      style,
+      t.components.menuBar,
+      const <WidgetState>{},
+      t,
+    );
+    // The style's padding is the room round the items, over the bar's face.
+    final room =
+        bar.paddingIn(Directionality.of(context)) ??
+        const EdgeInsets.symmetric(horizontal: inset);
+    // An app's outline for the bar: each item's plate runs concentric inside
+    // it, the bar's inset less; nothing given, the look's own.
+    final own = t.corner(RawCorner.small, FrostedCorners.r10);
+    final itemCut = bar.within(FrostedCorners.medium, own: own, by: inset);
+    final itemRadius = FrostedStyleLayers.radiusOf(itemCut, item, own);
     return RawMenuBar(
       menus: menus,
       // Frosted's rows follow a moving pointer (FrostedPanelRow.followsPointer,
@@ -110,12 +147,17 @@ class FrostedMenuBar extends StatelessWidget {
                 ring: frostedLitEdge(t, t.colorScheme.border),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: inset),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: FrostedSpacing.s2,
-                children: items,
+            // Its items stand on the bar's glass: the glass's ink where the
+            // page's takes the backdrop's (FrostedPageInk).
+            FrostedPageInkScope.onFill(
+              context,
+              Padding(
+                padding: room,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: FrostedSpacing.s2,
+                  children: items,
+                ),
               ),
             ),
           ],
@@ -131,9 +173,8 @@ class FrostedMenuBar extends StatelessWidget {
             height: item,
             child: FrostedFace(
               material: FrostedMaterial.paint,
-              radius: BorderRadius.circular(
-                t.corner(RawCorner.small, FrostedCorners.r10),
-              ),
+              radius: BorderRadius.circular(itemRadius),
+              shape: itemCut,
               color: on ? t.glass.wash : null,
               padding: const EdgeInsets.symmetric(
                 horizontal: FrostedSpacing.s10,
@@ -157,10 +198,14 @@ class FrostedMenuBar extends StatelessWidget {
               widthFactor: 1,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: target),
-                child: frostedRingFor(
-                  states,
-                  face,
-                  radius: t.corner(RawCorner.small, FrostedCorners.r10),
+                // The bar's style is its face's alone: an item keeps its own.
+                child: FrostedPartFace.taken(
+                  child: frostedRingFor(
+                    states,
+                    face,
+                    radius: itemRadius,
+                    shape: itemCut,
+                  ),
                 ),
               ),
             ),
@@ -176,6 +221,9 @@ class FrostedMenuBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<RawMenuEntry>('menus', menus))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -195,14 +243,14 @@ Widget _menuRow(
   return SizedBox(
     width: 240 - 2 * FrostedChromeMetrics.menuInset,
     child: FrostedPanelRow(
-      label: entry.label,
+      label: Text(entry.label),
       followsPointer: true,
       isDestructiveAction: entry.isDestructiveAction,
       states: {...states, if (entry.checked ?? false) WidgetState.selected},
       checkable: entry.checked != null,
       trailing: entry.isSubmenu
-          ? Icon(
-              FrostedGlyphs.forward,
+          ? FrostedGlyph(
+              RawGlyph.chevronEnd,
               size: FrostedChromeMetrics.menuItemGlyph,
               color: t.colorScheme.textTertiary,
             )
@@ -272,6 +320,7 @@ class FrostedContextMenu extends StatelessWidget {
     required this.items,
     required this.child,
     this.semanticLabel,
+    this.style,
     super.key,
   });
 
@@ -285,8 +334,21 @@ class FrostedContextMenu extends StatelessWidget {
   /// What a screen reader calls the menu; null: none.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.contextMenu`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.contextMenu],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     // Its menu tells a key's opening from a pointer's (FrostedMenuWake).
     FrostedLastInput.watch();
     return RawContextMenu(
@@ -308,6 +370,9 @@ class FrostedContextMenu extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<RawMenuEntry>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -338,6 +403,7 @@ class FrostedCommand extends StatelessWidget {
     this.width = 520,
     this.maxHeight = 360,
     this.labelText,
+    this.style,
     super.key,
   });
 
@@ -422,8 +488,8 @@ class FrostedCommand extends StatelessWidget {
             child: Row(
               spacing: FrostedSpacing.s10,
               children: [
-                Icon(
-                  FrostedGlyphs.search,
+                FrostedGlyph(
+                  RawGlyph.search,
                   size: FrostedIconSize.i18,
                   color: t.colorScheme.textTertiary,
                 ),
@@ -454,7 +520,11 @@ class FrostedCommand extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.all(FrostedChromeMetrics.menuInset),
-            child: results,
+            child: FrostedNested.inset(
+              context,
+              FrostedChromeMetrics.menuInset,
+              results,
+            ),
           ),
         ],
       ),
@@ -478,7 +548,7 @@ class FrostedCommand extends StatelessWidget {
       itemBuilder: (context, command, states) {
         final shortcut = command.shortcut;
         return FrostedPanelRow(
-          label: command.label,
+          label: Text(command.label),
           states: {...states, if (!command.enabled) WidgetState.disabled},
           checkable: false,
           trailing: shortcut == null ? null : FrostedKeys(shortcut),
@@ -487,8 +557,24 @@ class FrostedCommand extends StatelessWidget {
     );
   }
 
+  /// This part's style, over the theme's `components.command`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs; its rows run
+  /// concentric inside the outline.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => FrostedPanel(
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.command],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => FrostedPanel(
     width: width,
     padding: EdgeInsets.zero,
     inPlace: true,
@@ -505,6 +591,9 @@ class FrostedCommand extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<RawCommand>('commands', commands))
       ..add(

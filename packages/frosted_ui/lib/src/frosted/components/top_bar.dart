@@ -16,6 +16,8 @@ import 'icon-button/round_button.dart';
 import 'pressable/pressable.dart';
 import 'sheet.dart';
 import 'sheet_page.dart';
+import '../parts/styled.dart';
+import '../parts/words.dart';
 
 /// The way back off a pushed page, or the close of a cover or a sheet, as
 /// the route's bar draws it. On a phone it is the round glass button with
@@ -35,6 +37,7 @@ class FrostedBack extends StatelessWidget {
     this.close = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -53,8 +56,21 @@ class FrostedBack extends StatelessWidget {
   /// Draws the close (a cover's, a sheet's) rather than the way back.
   final bool close;
 
+  /// This part's style, over the theme's `components.appBar`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.appBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final where = label ?? _BackLabel.of(context);
     final spoken = close
@@ -66,7 +82,7 @@ class FrostedBack extends StatelessWidget {
       return FrostedIconButton(
         focusNode: focusNode,
         autofocus: autofocus,
-        Icon(close ? FrostedGlyphs.close : FrostedGlyphs.chevronLeft),
+        FrostedGlyph(close ? RawGlyph.close : RawGlyph.back),
         semanticLabel: spoken,
         size: FrostedIconButtonSize.small,
         onPressed: onPressed,
@@ -76,7 +92,7 @@ class FrostedBack extends StatelessWidget {
       return FrostedIconButton(
         focusNode: focusNode,
         autofocus: autofocus,
-        Icon(close ? FrostedGlyphs.close : FrostedGlyphs.chevronLeft),
+        FrostedGlyph(close ? RawGlyph.close : RawGlyph.back),
         semanticLabel: spoken,
         onPressed: onPressed,
       );
@@ -92,8 +108,8 @@ class FrostedBack extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: FrostedChromeMetrics.crumbGap,
         children: [
-          Icon(
-            close ? FrostedGlyphs.close : FrostedGlyphs.chevronLeft,
+          FrostedGlyph(
+            close ? RawGlyph.close : RawGlyph.back,
             size: FrostedChromeMetrics.crumbGlyph,
             color: t.colorScheme.textTertiary,
           ),
@@ -124,6 +140,9 @@ class FrostedBack extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -177,15 +196,16 @@ class _BackLabel extends InheritedWidget {
 /// close. The bell and avatar come from the app's [FrostedAccountScope].
 ///
 /// ```dart
-/// FrostedAppBar(title: 'Spending', caption: 'October 2026')
+/// FrostedAppBar(title: Text('Spending'), caption: Text('October 2026'))
 /// ```
 ///
 /// ```dart
-/// FrostedAppBar(title: 'Account', backLabel: 'Home')
+/// FrostedAppBar(title: Text('Account'), backLabel: 'Home')
 /// ```
 class FrostedAppBar extends StatelessWidget {
   /// Creates a [FrostedAppBar].
   const FrostedAppBar({
+    this.style,
     super.key,
     this.title,
     this.caption,
@@ -200,14 +220,15 @@ class FrostedAppBar extends StatelessWidget {
   /// [subtitle] the day over it ("Wednesday, October 28").
   ///
   /// ```dart
-  /// FrostedAppBar.greeting(title: 'Good evening, Maren', subtitle: 'Wednesday, October 28')
+  /// FrostedAppBar.greeting(title: Text('Good evening, Maren'), subtitle: Text('Wednesday, October 28'))
   /// ```
   const FrostedAppBar.greeting({
-    required String this.title,
-    String? subtitle,
+    required Widget this.title,
+    Widget? subtitle,
     this.actions = const [],
     this.bellKey,
     this.avatarKey,
+    this.style,
     super.key,
   }) : caption = subtitle,
        leading = null,
@@ -215,10 +236,10 @@ class FrostedAppBar extends StatelessWidget {
        _greeting = true;
 
   /// The page's name (a tab's), or what the page is (a pushed page's).
-  final String? title;
+  final Widget? title;
 
   /// The quiet line over a root's title: the month, the day.
-  final String? caption;
+  final Widget? caption;
 
   /// Replaces the route's own exit; leave null.
   final Widget? leading;
@@ -241,7 +262,7 @@ class FrostedAppBar extends StatelessWidget {
   final bool _greeting;
 
   /// Home's greeting's quiet line, as [FrostedAppBar.greeting] names it.
-  String? get subtitle => _greeting ? caption : null;
+  Widget? get subtitle => _greeting ? caption : null;
 
   /// The explicit "no bar" for a page whose route would otherwise derive one
   /// (`FrostedScaffold(topBar: FrostedAppBar.none)`).
@@ -269,8 +290,21 @@ class FrostedAppBar extends StatelessWidget {
     );
   }
 
+  /// This part's style, over the theme's `components.appBar`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.appBar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     assert(
       actions.length <= 2,
       'A top bar carries at most two actions; a third has no place in it.',
@@ -287,7 +321,7 @@ class FrostedAppBar extends StatelessWidget {
       return _BackLabel(
         label: backLabel,
         child: FrostedSheetHead(
-          title: title ?? '',
+          title: title ?? const SizedBox.shrink(),
           leading: back ? exit : null,
           close: back ? null : exit,
           actions: actions,
@@ -339,23 +373,22 @@ class FrostedAppBar extends StatelessWidget {
             : FrostedChromeMetrics.captionGap,
         children: [
           if (caption != null)
-            Text(
+            frostedWords(
+              context,
               caption!,
+              t.textTheme.labelMedium,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: t.textTheme.labelMedium,
             ),
           Semantics(
             header: true,
-            child: frostedCapCentred(
-              Text(
-                title ?? '',
-                maxLines: _greeting ? 2 : 1,
-                overflow: TextOverflow.ellipsis,
-                style: wide
-                    ? t.textTheme.headlineMedium
-                    : t.textTheme.headlineSmall,
-              ),
+            child: frostedWords(
+              context,
+              title ?? const SizedBox.shrink(),
+              wide ? t.textTheme.headlineMedium : t.textTheme.headlineSmall,
+              maxLines: _greeting ? 2 : 1,
+              overflow: TextOverflow.ellipsis,
+              cap: true,
             ),
           ),
         ],
@@ -399,13 +432,13 @@ class FrostedAppBar extends StatelessWidget {
                     if (title != null)
                       Semantics(
                         header: true,
-                        child: frostedCapCentred(
-                          Text(
-                            title!,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: t.textTheme.headlineMedium,
-                          ),
+                        child: frostedWords(
+                          context,
+                          title!,
+                          t.textTheme.headlineMedium,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          cap: true,
                         ),
                       ),
                   ],
@@ -458,14 +491,14 @@ class FrostedAppBar extends StatelessWidget {
                   ? const SizedBox.shrink()
                   : Semantics(
                       header: true,
-                      child: frostedCapCentred(
-                        Text(
-                          title!,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: t.textTheme.titleLarge,
-                        ),
+                      child: frostedWords(
+                        context,
+                        title!,
+                        t.textTheme.titleLarge,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        cap: true,
                       ),
                     ),
             ),
@@ -487,9 +520,12 @@ class FrostedAppBar extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('caption', caption))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('caption', caption))
       ..add(StringProperty('backLabel', backLabel))
       ..add(DiagnosticsProperty<Key>('bellKey', bellKey, defaultValue: null))
       ..add(

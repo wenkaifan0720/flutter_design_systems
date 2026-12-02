@@ -68,7 +68,7 @@ final _cases = <_Case>[
   _Case(
     'disclosure',
     (open) => FrostedDisclosure(
-      title: 'Advanced',
+      title: const Text('Advanced'),
       expanded: open,
       onExpansionChanged: (_) {},
       child: const Text('Three settings'),
@@ -81,8 +81,8 @@ final _cases = <_Case>[
       labelText: 'Channel',
       value: 'bravo',
       options: const [
-        FrostedSelectOption('alpha', 'Alpha'),
-        FrostedSelectOption('bravo', 'Bravo'),
+        FrostedSelectOption('alpha', Text('Alpha')),
+        FrostedSelectOption('bravo', Text('Bravo')),
       ],
       onChanged: (_) {},
     ),

@@ -16,6 +16,7 @@ import '../button/button.dart';
 import '../glass.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// A dialog: a short decision or an acknowledgement on the desktop sheet's
 /// face (its white falling to the canvas, corners of 20, its edge and rim,
@@ -35,7 +36,7 @@ import '../pressable/pressable.dart';
 /// card over the scrim.
 ///
 /// ```dart
-/// FrostedDialog(title: 'Freeze this card?', message: 'Payments stop until you unfreeze it.', confirmLabel: 'Freeze', cancelLabel: 'Cancel', onConfirm: freeze, onCancel: close)
+/// FrostedDialog(title: Text('Freeze this card?'), message: Text('Payments stop until you unfreeze it.'), confirmLabel: Text('Freeze'), cancelLabel: Text('Cancel'), onConfirm: freeze, onCancel: close)
 /// ```
 class FrostedDialog extends StatelessWidget {
   /// Creates a [FrostedDialog].
@@ -54,10 +55,10 @@ class FrostedDialog extends StatelessWidget {
   });
 
   /// The dialog's head.
-  final String title;
+  final Widget title;
 
   /// The words under the title.
-  final String? message;
+  final Widget? message;
 
   /// A part of the page's own between the words and the acts.
   final Widget? content;
@@ -66,10 +67,10 @@ class FrostedDialog extends StatelessWidget {
   final List<Widget>? actions;
 
   /// The confirming act's word.
-  final String? confirmLabel;
+  final Widget? confirmLabel;
 
   /// The declining act's word; null leaves a single act.
-  final String? cancelLabel;
+  final Widget? cancelLabel;
 
   /// What the confirming act does.
   final VoidCallback? onConfirm;
@@ -87,12 +88,16 @@ class FrostedDialog extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedDialog(
-  ///   title: 'Leave the group?',
+  ///   title: Text('Leave the group?'),
   ///   style: const FrostedStyle(
   ///     padding: WidgetStatePropertyAll(EdgeInsets.all(32)),
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final FrostedStyle? style;
 
   /// Raises a dialog over the whole app (the app's root navigator,
@@ -126,11 +131,13 @@ class FrostedDialog extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
                 child: FrostedDialog(
-                  title: title,
-                  message: message,
+                  title: Text(title),
+                  message: message == null ? null : Text(message),
                   content: content,
-                  confirmLabel: confirmLabel,
-                  cancelLabel: cancelLabel,
+                  confirmLabel: confirmLabel == null
+                      ? null
+                      : Text(confirmLabel),
+                  cancelLabel: cancelLabel == null ? null : Text(cancelLabel),
                   isDestructiveAction: isDestructiveAction,
                   onConfirm: () => Navigator.of(dialogContext).pop(true),
                   onCancel: () => Navigator.of(dialogContext).pop(false),
@@ -143,15 +150,16 @@ class FrostedDialog extends StatelessWidget {
     );
   }
 
-  Widget _confirmAct(String label, {required bool expand}) =>
+  Widget _confirmAct(Widget label, {required bool expand}) =>
       isDestructiveAction
       ? _DangerAct(label, onTap: onConfirm, expand: expand)
-      : FrostedButton(label, expand: expand, onPressed: onConfirm);
+      : FrostedButton(expand: expand, onPressed: onConfirm, child: label);
 
   @override
   Widget build(BuildContext context) {
     final confirmLabel =
-        this.confirmLabel ?? RawWidgetsLocalizations.of(context).okButtonLabel;
+        this.confirmLabel ??
+        Text(RawWidgetsLocalizations.of(context).okButtonLabel);
     final t = context.frostedTheme;
     final decline = cancelLabel;
     final s = FrostedStyleLayers(
@@ -175,11 +183,12 @@ class FrostedDialog extends StatelessWidget {
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: title,
+      label: frostedPlainWords(title),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: FrostedChromeMetrics.dialogWidth,
-        ),
+        // A style's size in place of the dialog's 340 at most.
+        constraints:
+            s.sizeConstraints ??
+            const BoxConstraints(maxWidth: FrostedChromeMetrics.dialogWidth),
         child: Material(
           type: MaterialType.transparency,
           child: FrostedFace(
@@ -193,7 +202,7 @@ class FrostedDialog extends StatelessWidget {
             // By night its rim is lit from above, not a stroke (law 2).
             litFromAbove: t.isDark,
             sheen: t.glass.rim,
-            shadows: t.shadows.dialog,
+            shadows: s.lift(t.shadows.dialog),
             clipChild: true,
             padding:
                 s.padding?.resolve(Directionality.of(context)) ??
@@ -206,12 +215,13 @@ class FrostedDialog extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         top: FrostedChromeMetrics.dialogWordsGap,
                       ),
-                      child: Text(
+                      child: frostedWords(
+                        context,
                         message!,
+                        t.textTheme.bodyLarge
+                            .c(t.colorScheme.textSecondary)
+                            .merge(s.textStyle),
                         textAlign: TextAlign.center,
-                        style: t.textTheme.bodyLarge.c(
-                          t.colorScheme.textSecondary,
-                        ),
                       ),
                     ),
                   if (content != null)
@@ -226,12 +236,12 @@ class FrostedDialog extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: frostedCapCentred(
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: t.textTheme.headlineSmall,
-                        ),
+                      child: frostedWords(
+                        context,
+                        title,
+                        t.textTheme.headlineSmall.merge(s.textStyle),
+                        textAlign: TextAlign.center,
+                        cap: true,
                       ),
                     ),
                     // The words and the content scroll together under one bar when
@@ -246,7 +256,10 @@ class FrostedDialog extends StatelessWidget {
                       (final acts?, _) => FrostedActBar(acts),
                       (null, null) => _confirmAct(confirmLabel, expand: true),
                       (null, final decline?) => FrostedActBar([
-                        FrostedButton.glass(decline, onPressed: onCancel),
+                        FrostedButton.glass(
+                          onPressed: onCancel,
+                          child: decline,
+                        ),
                         _confirmAct(confirmLabel, expand: false),
                       ]),
                     },
@@ -264,11 +277,23 @@ class FrostedDialog extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(IterableProperty<Widget>('actions', actions, defaultValue: null))
-      ..add(StringProperty('confirmLabel', confirmLabel, defaultValue: null))
-      ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'confirmLabel',
+          confirmLabel,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'cancelLabel',
+          cancelLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onConfirm', onConfirm))
       ..add(ObjectFlagProperty<VoidCallback>.has('onCancel', onCancel))
       ..add(
@@ -293,7 +318,7 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
   FrostedActSize get actSize =>
       expand ? FrostedActSize.wide : FrostedActSize.regular;
 
-  final String label;
+  final Widget label;
   final VoidCallback? onTap;
   final bool expand;
 
@@ -338,20 +363,20 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
           horizontal: FrostedChromeMetrics.buttonInset,
         ),
         child: Center(
-          child: frostedCapCentred(
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: style.c(t.colorScheme.onDanger),
-            ),
+          child: frostedWords(
+            context,
+            label,
+            style.c(t.colorScheme.onDanger),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            cap: true,
           ),
         ),
       ),
     );
     final act = FrostedPressable(
       onPressed: onTap,
-      semanticLabel: label,
+      semanticLabel: frostedPlainWords(label),
       radius: height / 2,
       child: FrostedDim(off: onTap == null, child: face),
     );

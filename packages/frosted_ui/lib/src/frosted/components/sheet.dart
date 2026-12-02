@@ -8,7 +8,6 @@ import '../glyphs.dart';
 
 import '../chrome_metrics.dart';
 import '../parts/act_row.dart';
-import '../parts/cap.dart';
 import '../parts/face.dart';
 import '../parts/grabber.dart';
 import '../parts/soft_routes.dart';
@@ -18,6 +17,7 @@ import 'glass.dart';
 import 'host.dart';
 import 'icon-button/round_button.dart';
 import 'menu/menu.dart';
+import '../parts/words.dart';
 
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 
@@ -28,7 +28,7 @@ export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 /// draws it, and [FrostedSheetShell] heads its card with it.
 ///
 /// ```dart
-/// FrostedSheetHead(title: 'Category', close: FrostedIconButton(Icon(FrostedGlyphs.close), semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel, size: FrostedIconButtonSize.small, onPressed: close))
+/// FrostedSheetHead(title: Text('Category'), close: FrostedIconButton(Icon(FrostedGlyphs.close), semanticLabel: RawWidgetsLocalizations.of(context).closeButtonLabel, size: FrostedIconButtonSize.small, onPressed: close))
 /// ```
 class FrostedSheetHead extends StatelessWidget {
   /// Creates a [FrostedSheetHead].
@@ -37,11 +37,12 @@ class FrostedSheetHead extends StatelessWidget {
     this.close,
     this.leading,
     this.actions = const [],
+    this.style,
     super.key,
   });
 
   /// The sheet's name.
-  final String title;
+  final Widget title;
 
   /// The way back before the title; null draws none.
   final Widget? leading;
@@ -52,10 +53,17 @@ class FrostedSheetHead extends StatelessWidget {
   /// Controls before the close.
   final List<Widget> actions;
 
+  /// This head's own style: a plate under the head, its edge or side, shape, padding and least size, and the title's and glyphs' colour and style ([FrostedStyled]), each per state.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    return ConstrainedBox(
+    final head = ConstrainedBox(
       constraints: const BoxConstraints(
         minHeight: FrostedChromeMetrics.sheetHead,
       ),
@@ -66,8 +74,11 @@ class FrostedSheetHead extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: frostedCapCentred(
-                Text(title, style: t.textTheme.headlineSmall.line(24)),
+              child: frostedWords(
+                context,
+                title,
+                t.textTheme.headlineSmall.line(24),
+                cap: true,
               ),
             ),
           ),
@@ -76,12 +87,16 @@ class FrostedSheetHead extends StatelessWidget {
         ],
       ),
     );
+    return FrostedStyled(layers: [style], child: head);
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
+    properties.add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -100,7 +115,7 @@ class FrostedSheetHead extends StatelessWidget {
 /// widget, so the two never drift apart.
 ///
 /// ```dart
-/// FrostedSheetShell(title: 'Add money', foot: [FrostedButton('Add \$250', onPressed: add)], children: [amount, chips, from])
+/// FrostedSheetShell(title: Text('Add money'), foot: [FrostedButton(onPressed: add, child: Text('Add \$250'))], children: [amount, chips, from])
 /// ```
 class FrostedSheetShell extends StatelessWidget {
   /// Creates a [FrostedSheetShell].
@@ -112,11 +127,12 @@ class FrostedSheetShell extends StatelessWidget {
     this.onClose,
     this.closeKey,
     this.safe = false,
+    this.style,
     super.key,
   });
 
   /// The head's title.
-  final String title;
+  final Widget title;
 
   /// The body's parts, in order.
   final List<Widget> children;
@@ -175,12 +191,27 @@ class FrostedSheetShell extends StatelessWidget {
     }
   }
 
+  /// This sheet's own style, over `FrostedThemeData.components.sheet`: the card's fill, its edge and its shape, each per state.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) {
+    final t = context.frostedTheme;
     final wide = !FrostedBreakpoints.isCompact(context);
     final inset = safe && !wide ? MediaQuery.paddingOf(context).bottom : 0.0;
-    final pad = padding(context);
+    final s = FrostedStyleLayers(
+      style,
+      t.components.sheet,
+      const <WidgetState>{},
+      t,
+    );
+    final pad = s.paddingIn(Directionality.of(context)) ?? padding(context);
     return FrostedSheetCard(
+      style: style,
       child: SingleChildScrollView(
         padding: pad.copyWith(bottom: pad.bottom + inset),
         child: Column(
@@ -189,11 +220,18 @@ class FrostedSheetShell extends StatelessWidget {
           children: [
             if (!wide) const FrostedGrabber(),
             FrostedSheetHead(
-              title: title,
+              title: frostedWords(
+                context,
+                title,
+                s.textStyle ?? const TextStyle(),
+              ),
               close: close
                   ? FrostedIconButton(
-                      const Icon(FrostedGlyphs.close),
+                      const FrostedGlyph(RawGlyph.close),
                       key: closeKey,
+                      style: s.iconSize == null
+                          ? null
+                          : FrostedStyle.from(iconSize: s.iconSize),
                       semanticLabel: RawWidgetsLocalizations.of(context)
                           .closeButtonLabel,
                       size: FrostedIconButtonSize.small,
@@ -220,7 +258,10 @@ class FrostedSheetShell extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(FlagProperty('close', value: close, ifFalse: 'close: false'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClose', onClose))
       ..add(DiagnosticsProperty<Key>('closeKey', closeKey, defaultValue: null))
@@ -234,14 +275,20 @@ class FrostedSheetShell extends StatelessWidget {
 /// Plumbing of the sheets; a page never places one.
 ///
 /// ```dart
-/// FrostedSheetCard(child: FrostedSheetShell(title: 'Category', children: options))
+/// FrostedSheetCard(child: FrostedSheetShell(title: Text('Category'), children: options))
 /// ```
 class FrostedSheetCard extends StatelessWidget {
   /// Creates a [FrostedSheetCard].
-  const FrostedSheetCard({required this.child, super.key});
+  const FrostedSheetCard({required this.child, this.style, super.key});
 
   /// The sheet.
   final Widget child;
+
+  /// This card's own style, over `FrostedThemeData.components.sheet`: its fill, its edge and its shape, each per state.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +297,7 @@ class FrostedSheetCard extends StatelessWidget {
     // The theme's sheet style: a phone's sheet is open at its foot, so only
     // the dialog a sheet becomes on a tablet or the desktop takes its shape.
     final s = FrostedStyleLayers(
-      null,
+      style,
       t.components.sheet,
       const <WidgetState>{},
       t,
@@ -269,6 +316,9 @@ class FrostedSheetCard extends StatelessWidget {
         ? BorderRadius.circular(corner)
         : BorderRadius.vertical(top: Radius.circular(corner));
     final fill = s.fill;
+    final (edge, edges) = s.side == null
+        ? (null, EdgeInsets.zero)
+        : s.edgeOf(null, FrostedStrokes.regular);
     final card = Material(
       // Text defaults for a sheet composed above any Material; paints
       // nothing.
@@ -282,19 +332,28 @@ class FrostedSheetCard extends StatelessWidget {
         radius: radius,
         shape: cut,
         color: fill,
+        edge: edge,
+        edges: edges,
         sheen: t.glass.rim,
         shadows: [
-          ...(wide ? t.shadows.dialog : t.shadows.sheet),
-          BoxShadow(
-            color: s.edge ?? t.glass.sheetEdge,
-            spreadRadius: FrostedStrokes.regular,
-          ),
+          ...(s.lift((wide ? t.shadows.dialog : t.shadows.sheet))),
+          // A style's side is drawn in place of the ring.
+          if (s.side == null)
+            BoxShadow(
+              color: s.edge ?? t.glass.sheetEdge,
+              spreadRadius: FrostedStrokes.regular,
+            ),
         ],
         clipChild: true,
         child: _OnCard(child: child),
       ),
     );
-    if (!wide) return card;
+    final room = s.sizeConstraints;
+    if (!wide) {
+      return room == null
+          ? card
+          : ConstrainedBox(constraints: room, child: card);
+    }
     // On the desktop a sheet is the dialog it becomes, at its width: one
     // composed in place on a wide page stands at that width at the column's
     // start, its foot's acts a sheet's, not a page's.
@@ -305,11 +364,23 @@ class FrostedSheetCard extends StatelessWidget {
           : Align(
               alignment: AlignmentDirectional.topStart,
               heightFactor: 1,
-              child: SizedBox(
-                width: FrostedChromeMetrics.sheetWideWidth,
+              child: ConstrainedBox(
+                constraints:
+                    room ??
+                    const BoxConstraints.tightFor(
+                      width: FrostedChromeMetrics.sheetWideWidth,
+                    ),
                 child: card,
               ),
             ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
   }
 }
@@ -343,7 +414,7 @@ class _OnCard extends InheritedWidget {
 /// ```
 ///
 /// ```dart
-/// FrostedSheet.showSide<void>(context, title: 'Filters', builder: (context) => [FrostedSwitchRow(label: 'Only unread', value: unread, onChanged: setUnread)])
+/// FrostedSheet.showSide<void>(context, title: 'Filters', builder: (context) => [FrostedSwitchRow(label: Text('Only unread'), value: unread, onChanged: setUnread)])
 /// ```
 class FrostedSheet extends StatelessWidget {
   /// A side sheet's panel at [edge], headed by [title].
@@ -353,11 +424,12 @@ class FrostedSheet extends StatelessWidget {
     this.foot = const [],
     this.edge = RawSheetEdge.end,
     this.onClose,
+    this.style,
     super.key,
   });
 
   /// The head's title.
-  final String title;
+  final Widget title;
 
   /// The body's parts, in order, 12 apart.
   final List<Widget> children;
@@ -400,7 +472,7 @@ class FrostedSheet extends StatelessWidget {
           RawRoutePresentationScope(
             presentation: RawRoutePresentation.sheet,
             child: FrostedSheet(
-              title: title,
+              title: Text(title),
               edge: edge,
               onClose: sheet.close,
               foot: foot?.call(sheetContext) ?? const [],
@@ -412,11 +484,18 @@ class FrostedSheet extends StatelessWidget {
     );
   }
 
+  /// This sheet's own style, over `FrostedThemeData.components.sheet`: the panel's fill and its edge, each per state.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final s = FrostedStyleLayers(
-      null,
+      style,
       t.components.sheet,
       const <WidgetState>{},
       t,
@@ -432,58 +511,88 @@ class FrostedSheet extends StatelessWidget {
     );
     final fill = s.fill;
     final safe = MediaQuery.paddingOf(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: FrostedFace(
-        material: FrostedMaterial.slab,
-        radius: radius,
-        color: fill,
-        sheen: t.glass.rim,
-        shadows: [
-          ...t.shadows.sheet,
-          BoxShadow(
-            color: s.edge ?? t.glass.sheetEdge,
-            spreadRadius: FrostedStrokes.regular,
-          ),
-        ],
-        clipChild: true,
-        child: _OnCard(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              FrostedChromeMetrics.sheetWideSide + (atLeft ? safe.left : 0),
-              FrostedChromeMetrics.sheetWideTop + safe.top,
-              FrostedChromeMetrics.sheetWideSide + (atLeft ? 0 : safe.right),
-              FrostedChromeMetrics.sheetWideBottom + safe.bottom,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                FrostedSheetHead(
-                  title: title,
-                  close: FrostedIconButton(
-                    const Icon(FrostedGlyphs.close),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .closeButtonLabel,
-                    size: FrostedIconButtonSize.small,
-                    onPressed:
-                        onClose ?? () => Navigator.of(context).maybePop(),
-                  ),
+    final (sideColor, sideEdges) = s.side == null
+        ? (null, EdgeInsets.zero)
+        : s.edgeOf(null, FrostedStrokes.regular);
+    // A style's room inside, the safe area kept clear on top of it.
+    final room =
+        s.paddingIn(Directionality.of(context)) ??
+        const EdgeInsets.fromLTRB(
+          FrostedChromeMetrics.sheetWideSide,
+          FrostedChromeMetrics.sheetWideTop,
+          FrostedChromeMetrics.sheetWideSide,
+          FrostedChromeMetrics.sheetWideBottom,
+        );
+    return s.sized(
+      Material(
+        type: MaterialType.transparency,
+        child: FrostedFace(
+          material: FrostedMaterial.slab,
+          radius: radius,
+          shape: s.given(FrostedCorners.large),
+          color: fill,
+          edge: sideColor,
+          edges: sideEdges,
+          sheen: t.glass.rim,
+          shadows: [
+            ...(s.lift(t.shadows.sheet)),
+            if (s.side == null)
+              BoxShadow(
+                color: s.edge ?? t.glass.sheetEdge,
+                spreadRadius: FrostedStrokes.regular,
+              ),
+          ],
+          clipChild: true,
+          child: _OnCard(
+            child: Padding(
+              padding: room.add(
+                EdgeInsets.fromLTRB(
+                  atLeft ? safe.left : 0,
+                  safe.top,
+                  atLeft ? 0 : safe.right,
+                  safe.bottom,
                 ),
-                const SizedBox(height: FrostedChromeMetrics.sheetBodyGap),
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: FrostedChromeMetrics.sheetBodyGap,
-                      children: [...FrostedSheetShell._grouped(children)],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FrostedSheetHead(
+                    title: s.textStyle == null
+                        ? title
+                        : DefaultTextStyle.merge(
+                            style: s.textStyle,
+                            child: title,
+                          ),
+                    close: FrostedIconButton(
+                      const FrostedGlyph(RawGlyph.close),
+                      semanticLabel: RawWidgetsLocalizations.of(context)
+                          .closeButtonLabel,
+                      size: FrostedIconButtonSize.small,
+                      style: s.iconSize == null
+                          ? null
+                          : FrostedStyle.from(iconSize: s.iconSize),
+                      onPressed:
+                          onClose ?? () => Navigator.of(context).maybePop(),
                     ),
                   ),
-                ),
-                if (foot.isNotEmpty) ...[
-                  const SizedBox(height: FrostedChromeMetrics.sheetFormFootGap),
-                  FrostedSheetShell.footOf(foot),
+                  const SizedBox(height: FrostedChromeMetrics.sheetBodyGap),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: FrostedChromeMetrics.sheetBodyGap,
+                        children: [...FrostedSheetShell._grouped(children)],
+                      ),
+                    ),
+                  ),
+                  if (foot.isNotEmpty) ...[
+                    const SizedBox(
+                      height: FrostedChromeMetrics.sheetFormFootGap,
+                    ),
+                    FrostedSheetShell.footOf(foot),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -536,7 +645,7 @@ class FrostedSheet extends StatelessWidget {
     return raise<T>(
       context,
       (sheetContext) => FrostedSheetShell(
-        title: title,
+        title: Text(title),
         close: close,
         safe: true,
         foot: foot?.call(sheetContext) ?? const [],
@@ -660,7 +769,10 @@ class FrostedSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('title', title))
       ..add(
         EnumProperty<RawSheetEdge>(
           'edge',
@@ -725,7 +837,7 @@ class _Ruled extends StatelessWidget {
 /// dismisses the sheet's route.
 ///
 /// ```dart
-/// showFrostedBottomSheet<void>(context, builder: (context) => FrostedBottomSheet(title: 'Share', actions: [FrostedButton('Copy link', onPressed: copy)], child: shareTargets))
+/// showFrostedBottomSheet<void>(context, builder: (context) => FrostedBottomSheet(title: Text('Share'), actions: [FrostedButton(onPressed: copy, child: Text('Copy link'))], child: shareTargets))
 /// ```
 class FrostedBottomSheet extends StatelessWidget {
   /// A sheet holding [child].
@@ -734,11 +846,12 @@ class FrostedBottomSheet extends StatelessWidget {
     this.title,
     this.actions = const [],
     this.onClose,
+    this.style,
     super.key,
   });
 
   /// The head's title; null leaves the head the close alone.
-  final String? title;
+  final Widget? title;
 
   /// What the sheet holds.
   final Widget child;
@@ -749,9 +862,17 @@ class FrostedBottomSheet extends StatelessWidget {
   /// What the close does; null dismisses the sheet's route.
   final VoidCallback? onClose;
 
+  /// This sheet's own style, over `FrostedThemeData.components.sheet`: the card's fill, its edge and its shape, each per state.
+  ///
+  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
+  /// `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   Widget build(BuildContext context) => FrostedSheetShell(
-    title: title ?? '',
+    style: style,
+    title: title ?? const SizedBox.shrink(),
     onClose: onClose,
     safe: true,
     foot: actions,
@@ -762,7 +883,10 @@ class FrostedBottomSheet extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onClose', onClose));
   }
 }
@@ -776,7 +900,7 @@ class FrostedBottomSheet extends StatelessWidget {
 /// it lets go (the card cuts in under Reduce Motion).
 ///
 /// ```dart
-/// final choice = await showFrostedBottomSheet<String>(context, builder: (context) => FrostedBottomSheet(title: 'Sort by', child: options));
+/// final choice = await showFrostedBottomSheet<String>(context, builder: (context) => FrostedBottomSheet(title: Text('Sort by'), child: options));
 /// ```
 Future<T?> showFrostedBottomSheet<T>(
   BuildContext context, {

@@ -31,8 +31,8 @@ void _none() {}
 void _ignore(Object? _) {}
 
 const _places = [
-  FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-  FrostedNavItem(Icon(FrostedGlyphs.wallet), 'Accounts'),
+  FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+  FrostedNavItem(Icon(FrostedGlyphs.wallet), Text('Accounts')),
 ];
 
 Widget _app(Widget part, TextDirection direction, {FrostedThemeData? theme}) =>
@@ -136,16 +136,23 @@ List<bool> _expected(RawCorners cut, TextDirection direction) {
 
 // Each shaped part, built with a style.
 final Map<String, Widget Function(FrostedStyle s)> _parts = {
-  'glass button': (s) =>
-      FrostedButton.glass('Share', onPressed: _none, style: s),
+  'glass button': (s) => FrostedButton.glass(
+    onPressed: _none,
+    style: s,
+    child: const Text('Share'),
+  ),
   'icon button': (s) => FrostedIconButton(
     const Icon(FrostedGlyphs.share),
     semanticLabel: 'Share',
     onPressed: _none,
     style: s,
   ),
-  'chip': (s) =>
-      FrostedChip('Vegetarian', selected: true, onPressed: _none, style: s),
+  'chip': (s) => FrostedChip(
+    const Text('Vegetarian'),
+    selected: true,
+    onPressed: _none,
+    style: s,
+  ),
   'card': (s) => SizedBox(
     width: 260,
     child: FrostedCard(style: s, child: const Text('On pace')),
@@ -164,8 +171,8 @@ final Map<String, Widget Function(FrostedStyle s)> _parts = {
     child: FrostedSelect<String>(
       labelText: 'Room',
       options: const [
-        FrostedSelectOption('k', 'Kitchen'),
-        FrostedSelectOption('s', 'Study'),
+        FrostedSelectOption('k', Text('Kitchen')),
+        FrostedSelectOption('s', Text('Study')),
       ],
       value: 'k',
       onChanged: _ignore,
@@ -185,14 +192,14 @@ final Map<String, Widget Function(FrostedStyle s)> _parts = {
   'option': (s) => SizedBox(
     width: 260,
     child: FrostedOption(
-      label: 'Dining out',
+      label: const Text('Dining out'),
       selected: true,
       onPressed: _none,
       style: s,
     ),
   ),
   'tab bar': (s) => FrostedTabBar(
-    tabs: const ['Spending', 'Income'],
+    tabs: const [Text('Spending'), Text('Income')],
     selectedIndex: 0,
     onChanged: _ignore,
     style: s,
@@ -209,17 +216,19 @@ final Map<String, Widget Function(FrostedStyle s)> _parts = {
   'dialog': (s) => SizedBox(
     width: 340,
     child: FrostedDialog(
-      title: 'Freeze this card?',
-      message: 'Payments stop until you unfreeze it.',
-      confirmLabel: 'Freeze',
-      cancelLabel: 'Cancel',
+      title: const Text('Freeze this card?'),
+      message: const Text('Payments stop until you unfreeze it.'),
+      confirmLabel: const Text('Freeze'),
+      cancelLabel: const Text('Cancel'),
       onConfirm: _none,
       onCancel: _none,
       style: s,
     ),
   ),
-  'snack bar': (s) =>
-      SizedBox(width: 340, child: FrostedSnackBar('Saved to Drafts', style: s)),
+  'snack bar': (s) => SizedBox(
+    width: 340,
+    child: FrostedSnackBar(const Text('Saved to Drafts'), style: s),
+  ),
 };
 
 // The fill of the shot's paint at a point, taken at four pixels a point.
@@ -259,21 +268,13 @@ const _opaque = Color(0xFF203040);
 
 void main() {
   test('every corner of a Frosted part may take its own step', () {
-    expect(
-      FrostedThemeData.shapeLimits.cornerFreedom,
-      RawCornerFreedom.perCorner,
-    );
     const given = RawCorners(
       topStart: RawCorner.full,
       topEnd: RawCorner.none,
       bottomEnd: RawCorner.extraLarge,
     );
     expect(
-      FrostedThemeData.shapeLimits.clampCorners(
-        given,
-        base: const RawCorners.all(RawCorner.medium),
-        look: 'Frosted',
-      ),
+      given.over(const RawCorners.all(RawCorner.medium)),
       const RawCorners(
         topStart: RawCorner.full,
         topEnd: RawCorner.none,
@@ -330,9 +331,13 @@ void main() {
       ),
     ),
   ]) {
-    testWidgets("a $name's bead stays a round drop of glass", (tester) async {
+    testWidgets("a $name's bead takes a style's corners as given", (
+      tester,
+    ) async {
+      await _show(tester, part(const FrostedStyle()), TextDirection.ltr);
+      expect(_given(), isEmpty, reason: 'its own round bead');
       await _show(tester, part(_cut(_diagonal)), TextDirection.ltr);
-      expect(_given(), isEmpty);
+      expect(_given(), isNotEmpty);
     });
   }
 
@@ -341,12 +346,12 @@ void main() {
       await _show(
         tester,
         const FrostedButton.glass(
-          'Save',
           onPressed: _none,
           style: FrostedStyle(
             fill: WidgetStatePropertyAll(_opaque),
             corners: WidgetStatePropertyAll(_diagonal),
           ),
+          child: Text('Save'),
         ),
         direction,
       );
@@ -376,7 +381,7 @@ void main() {
     }
   });
 
-  testWidgets("the ink act keeps its pill: the theme's corners pass it by", (
+  testWidgets("the button theme's corners reach the ink act and the glass", (
     tester,
   ) async {
     final theme = FrostedThemeData.opal().copyWith(
@@ -389,15 +394,14 @@ void main() {
       const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FrostedButton('Save', onPressed: _none),
-          FrostedButton.glass('Share', onPressed: _none),
+          FrostedButton(onPressed: _none, child: Text('Save')),
+          FrostedButton.glass(onPressed: _none, child: Text('Share')),
         ],
       ),
       TextDirection.ltr,
       theme: theme,
     );
     final given = _given();
-    expect(given, isNotEmpty, reason: 'the glass act takes them');
     final ink = _rectOf(
       find
           .descendant(
@@ -407,21 +411,28 @@ void main() {
           .evaluate()
           .first,
     );
-    for (final e in given) {
-      expect(_rectOf(e).overlaps(ink.deflate(1)), isFalse);
-    }
+    expect(given.length, greaterThanOrEqualTo(2), reason: 'both acts');
+    expect(
+      given.any((e) => _rectOf(e).overlaps(ink.deflate(1))),
+      isTrue,
+      reason: 'the ink act takes them',
+    );
   });
 
-  testWidgets('own corners that square the ink act fail an assert', (
+  testWidgets('own corners that square the ink act draw as given', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      _app(
-        FrostedButton('Save', onPressed: _none, style: _cut(_diagonal)),
-        TextDirection.ltr,
+    await _show(
+      tester,
+      FrostedButton(
+        onPressed: _none,
+        style: _cut(_diagonal),
+        child: const Text('Save'),
       ),
+      TextDirection.ltr,
     );
-    expect(tester.takeException(), isAssertionError);
+    expect(tester.takeException(), isNull);
+    expect(_given(), isNotEmpty);
   });
 
   testWidgets("a style's shape wins, as given, outside Frosted's bands", (
@@ -433,12 +444,12 @@ void main() {
     await _show(
       tester,
       const FrostedButton.glass(
-        'Save',
         onPressed: _none,
         style: FrostedStyle(
           shape: WidgetStatePropertyAll(shape),
           corners: WidgetStatePropertyAll(_diagonal),
         ),
+        child: Text('Save'),
       ),
       TextDirection.ltr,
     );
@@ -462,7 +473,11 @@ void main() {
     );
     await _show(
       tester,
-      FrostedButton.glass('Save', onPressed: _none, style: _cut(_start)),
+      FrostedButton.glass(
+        onPressed: _none,
+        style: _cut(_start),
+        child: const Text('Save'),
+      ),
       TextDirection.ltr,
       theme: theme,
     );
@@ -480,9 +495,9 @@ void main() {
   ) async {
     Widget strip(String value) => FrostedSegmentedButton<String>(
       segments: const [
-        FrostedButtonSegment('a', 'Day'),
-        FrostedButtonSegment('b', 'Week'),
-        FrostedButtonSegment('c', 'Month'),
+        FrostedButtonSegment('a', Text('Day')),
+        FrostedButtonSegment('b', Text('Week')),
+        FrostedButtonSegment('c', Text('Month')),
       ],
       value: value,
       onChanged: _ignore,
@@ -530,9 +545,9 @@ void main() {
           tester,
           const FrostedMenu<String>(
             items: [
-              FrostedMenuItem('a', 'Rename', checked: true),
-              FrostedMenuItem('b', 'Move'),
-              FrostedMenuItem('c', 'Delete'),
+              FrostedMenuItem('a', Text('Rename'), checked: true),
+              FrostedMenuItem('b', Text('Move')),
+              FrostedMenuItem('c', Text('Delete')),
             ],
             onSelected: _ignore,
           ),
@@ -594,8 +609,8 @@ void main() {
       tester,
       const FrostedMenu<String>(
         items: [
-          FrostedMenuItem('a', 'Rename', checked: true),
-          FrostedMenuItem('b', 'Move'),
+          FrostedMenuItem('a', Text('Rename'), checked: true),
+          FrostedMenuItem('b', Text('Move')),
         ],
         onSelected: _ignore,
       ),
@@ -629,7 +644,11 @@ void main() {
     );
     await _show(
       tester,
-      FrostedButton.glass('Save', onPressed: _none, style: style),
+      FrostedButton.glass(
+        onPressed: _none,
+        style: style,
+        child: const Text('Save'),
+      ),
       TextDirection.ltr,
     );
     final rect = _rectOf(_faces().first);
@@ -675,20 +694,32 @@ void main() {
       extraLarge: 16,
     );
 
-    test("an app's scale is held to Frosted's bands at both ends", () {
+    test("an app's scale is taken as given at both ends", () {
       final opal = FrostedThemeData.opal();
-      final rounder = opal.copyWith(
-        shapeScheme: FrostedThemeData.defaultShapeScheme.copyWith(
-          corners: FrostedThemeData.defaultShapeScheme.corners.scaled(3),
-        ),
+      final rounder = FrostedThemeData.defaultShapeScheme.corners.scaled(3);
+      expect(
+        opal
+            .copyWith(
+              shapeScheme: FrostedThemeData.defaultShapeScheme.copyWith(
+                corners: rounder,
+              ),
+            )
+            .shapeScheme
+            .corners,
+        rounder,
       );
-      expect(rounder.shapeScheme.corners, most);
-      final squarer = opal.copyWith(
-        shapeScheme: FrostedThemeData.defaultShapeScheme.copyWith(
-          corners: FrostedThemeData.defaultShapeScheme.corners.scaled(0),
-        ),
+      final squarer = FrostedThemeData.defaultShapeScheme.corners.scaled(0);
+      expect(
+        opal
+            .copyWith(
+              shapeScheme: FrostedThemeData.defaultShapeScheme.copyWith(
+                corners: squarer,
+              ),
+            )
+            .shapeScheme
+            .corners,
+        squarer,
       );
-      expect(squarer.shapeScheme.corners, least);
       expect(opal.shapeScheme, FrostedThemeData.defaultShapeScheme);
     });
 

@@ -67,8 +67,10 @@ Future<void> _open(
   await _pump(
     t,
     Builder(
-      builder: (context) =>
-          FrostedButton.glass('Open', onPressed: () => open(context)),
+      builder: (context) => FrostedButton.glass(
+        onPressed: () => open(context),
+        child: const Text('Open'),
+      ),
     ),
     locale: locale,
   );

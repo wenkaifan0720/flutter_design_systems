@@ -19,53 +19,55 @@ Widget kitRaiseDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             FrostedButton.glass(
-              'Dialog',
               onPressed: () => showFrostedDialog<void>(
                 context,
                 builder: (dialog) => FrostedDialog(
-                  title: 'Archive this project?',
-                  message: 'You can restore it from Archived at any time.',
+                  title: Text('Archive this project?'),
+                  message: Text(
+                    'You can restore it from Archived at any time.',
+                  ),
                   actions: [
                     FrostedButton.glass(
-                      'Cancel',
                       onPressed: () => Navigator.of(dialog).pop(),
+                      child: Text('Cancel'),
                     ),
                     FrostedButton(
-                      'Archive',
                       onPressed: () => Navigator.of(dialog).pop(),
+                      child: Text('Archive'),
                     ),
                   ],
                 ),
               ),
+              child: Text('Dialog'),
             ),
             FrostedButton.glass(
-              'Action sheet',
               onPressed: () => showFrostedActionSheet<String>(
                 context,
                 builder: (_) => _sheet,
               ),
+              child: Text('Action sheet'),
             ),
             Builder(
               builder: (anchor) => FrostedButton.glass(
-                'Menu',
                 onPressed: () => showFrostedMenu<String>(
                   anchor,
                   items: const [
-                    FrostedMenuItem('rename', 'Rename'),
-                    FrostedMenuItem('move', 'Move to…'),
-                    FrostedMenuItem('delete', 'Delete', enabled: false),
+                    FrostedMenuItem('rename', Text('Rename')),
+                    FrostedMenuItem('move', Text('Move to…')),
+                    FrostedMenuItem('delete', Text('Delete'), enabled: false),
                   ],
                 ),
+                child: Text('Menu'),
               ),
             ),
             FrostedButton.glass(
-              'Snack bar',
               onPressed: () => showFrostedSnackBar(
                 context,
-                'Saved to Drafts',
-                actionLabel: 'Undo',
+                Text('Saved to Drafts'),
+                actionLabel: Text('Undo'),
                 onAction: () {},
               ),
+              child: Text('Snack bar'),
             ),
           ]),
         ),
@@ -90,14 +92,14 @@ Widget kitRaiseDemo(Brightness brightness) => kitScreen(
     kitSection(
       'Snack bar tones, in place',
       children: const [
-        FrostedSnackBar('Your changes are saved'),
+        FrostedSnackBar(Text('Your changes are saved')),
         FrostedSnackBar(
-          'Check your connection and try again.',
-          title: 'Upload paused',
+          Text('Check your connection and try again.'),
+          title: Text('Upload paused'),
           tone: FrostedTone.warning,
         ),
         FrostedSnackBar(
-          'The file could not be opened',
+          Text('The file could not be opened'),
           tone: FrostedTone.danger,
         ),
       ],
@@ -106,13 +108,13 @@ Widget kitRaiseDemo(Brightness brightness) => kitScreen(
 );
 
 const _sheet = FrostedActionSheet<String>(
-  title: 'Photo',
-  message: 'Choose what to do with this photo.',
+  title: Text('Photo'),
+  message: Text('Choose what to do with this photo.'),
   actions: [
-    FrostedActionSheetAction('Share', value: 'share'),
-    FrostedActionSheetAction('Duplicate', value: 'duplicate'),
+    FrostedActionSheetAction(Text('Share'), value: 'share'),
+    FrostedActionSheetAction(Text('Duplicate'), value: 'duplicate'),
     FrostedActionSheetAction(
-      'Delete',
+      Text('Delete'),
       value: 'delete',
       isDestructiveAction: true,
     ),

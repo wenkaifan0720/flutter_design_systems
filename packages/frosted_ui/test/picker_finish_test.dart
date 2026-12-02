@@ -95,8 +95,10 @@ Future<void> _open(
     dark: dark,
     width: width,
     home: Builder(
-      builder: (context) =>
-          FrostedButton.glass('Open', onPressed: () => open(context)),
+      builder: (context) => FrostedButton.glass(
+        onPressed: () => open(context),
+        child: const Text('Open'),
+      ),
     ),
   );
   await tester.tap(find.text('Open'));
@@ -141,7 +143,7 @@ void main() {
               currentDate: _today,
               onChanged: (_) {},
             ),
-            FrostedButton('Save', onPressed: () {}),
+            FrostedButton(onPressed: () {}, child: const Text('Save')),
           ],
         ),
       );
@@ -239,8 +241,11 @@ void main() {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  FrostedButton.glass('Cancel', onPressed: () {}),
-                  FrostedButton('Freeze', onPressed: () {}),
+                  FrostedButton.glass(
+                    onPressed: () {},
+                    child: const Text('Cancel'),
+                  ),
+                  FrostedButton(onPressed: () {}, child: const Text('Freeze')),
                 ],
               ),
               FrostedCalendar(

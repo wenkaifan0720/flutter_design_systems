@@ -71,7 +71,7 @@ void main() {
     ),
     ('linear progress', const FrostedLinearProgressIndicator(label: 'Loading')),
     ('skeleton', const FrostedSkeleton(width: 200)),
-    ('loading state', const FrostedLoadingState(message: 'Loading')),
+    ('loading state', const FrostedLoadingState(message: Text('Loading'))),
   ]) {
     testWidgets(
       "the $name stops as iOS's Reduce Motion turns on and runs as it turns off",

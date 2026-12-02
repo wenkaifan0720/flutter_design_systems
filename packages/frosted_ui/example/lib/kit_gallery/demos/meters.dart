@@ -132,7 +132,11 @@ Widget kitSpecimenTrackPace() => Builder(
           ],
           pace: 250 / 263.10,
           paceLabel: 'Budget \$250',
-          scaleStart: Text('\$0', style: t.textTheme.labelMedium),
+          // The caption stands on the page, in the page's ink.
+          scaleStart: Text(
+            '\$0',
+            style: FrostedTheme.pageOf(context).textTheme.labelMedium,
+          ),
         ),
         FrostedLegend(
           variant: FrostedLegendVariant.rows,

@@ -27,18 +27,18 @@ TextStyle frostedInkWord(FrostedThemeData t, TextStyle style) {
   );
 }
 
-/// The ink that reads on an opaque [fill]: [preferred] when it reads 4.5:1
-/// there, else white or the theme's dark ink, whichever reads better (a
-/// count's words on the unread dot, a tone's glyph on its disc). Plumbing of
-/// the components.
+/// The ink on an opaque [fill] (a count's words on the unread dot, a tone's
+/// glyph on its disc): whichever of [preferred], white and the theme's dark
+/// ink reads best on it. Plumbing of the components.
 Color frostedInkOn(FrostedThemeData t, Color fill, {Color? preferred}) {
-  if (preferred != null && FrostedThemeData.contrast(preferred, fill) >= 4.5) {
-    return preferred;
-  }
   const white = Color(0xFFFFFFFF);
   final dark = t.isDark ? t.colorScheme.background : t.colorScheme.textPrimary;
-  return FrostedThemeData.contrast(white, fill) >=
-          FrostedThemeData.contrast(dark, fill)
-      ? white
-      : dark;
+  var best = preferred ?? white;
+  for (final ink in [white, dark]) {
+    if (FrostedThemeData.contrast(ink, fill) >
+        FrostedThemeData.contrast(best, fill)) {
+      best = ink;
+    }
+  }
+  return best;
 }

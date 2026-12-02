@@ -284,7 +284,11 @@ void main() {
             _Owner<int>(
               0,
               (i, set) => FrostedTabBar(
-                tabs: const ['Overview', 'Activity', 'Statements'],
+                tabs: const [
+                  Text('Overview'),
+                  Text('Activity'),
+                  Text('Statements'),
+                ],
                 selectedIndex: i,
                 expand: true,
                 onChanged: set,
@@ -293,13 +297,13 @@ void main() {
             ),
             FrostedTabBar(
               tabs: const [
-                'Cards',
-                'Budgets',
-                'Goals',
-                'Reports',
-                'Alerts',
-                'Limits',
-                'Rewards',
+                Text('Cards'),
+                Text('Budgets'),
+                Text('Goals'),
+                Text('Reports'),
+                Text('Alerts'),
+                Text('Limits'),
+                Text('Rewards'),
               ],
               selectedIndex: 1,
               semanticLabel: 'More sections',
@@ -343,12 +347,12 @@ void main() {
         Column(
           children: [
             FrostedActionBar(
-              summary: '\$500.00',
-              detail: 'To Maren Holt',
-              label: 'Transfer',
+              summary: const Text('\$500.00'),
+              detail: const Text('To Maren Holt'),
+              label: const Text('Transfer'),
               onPressed: () => taps++,
             ),
-            FrostedActionBar(label: 'Continue', onPressed: () {}),
+            FrostedActionBar(label: const Text('Continue'), onPressed: () {}),
           ],
         ),
         gutter: 0,
@@ -374,8 +378,8 @@ void main() {
       await _pump(
         t,
         FrostedActionBar(
-          summary: '\$500.00',
-          label: 'Transfer',
+          summary: const Text('\$500.00'),
+          label: const Text('Transfer'),
           busy: true,
           onPressed: () => taps++,
         ),
@@ -394,7 +398,11 @@ void main() {
     testWidgets('floating, it stands off the edges', (t) async {
       await _pump(
         t,
-        FrostedActionBar(floating: true, label: 'Remind me', onPressed: () {}),
+        FrostedActionBar(
+          floating: true,
+          label: const Text('Remind me'),
+          onPressed: () {},
+        ),
         gutter: 0,
       );
       final bar = t.getRect(find.byType(FrostedActionBar));
@@ -514,9 +522,9 @@ void main() {
       t,
       Center(
         child: FrostedDialog(
-          title: 'Freeze this card?',
-          confirmLabel: confirm,
-          cancelLabel: 'Cancel',
+          title: const Text('Freeze this card?'),
+          confirmLabel: Text(confirm),
+          cancelLabel: const Text('Cancel'),
           isDestructiveAction: true,
           onConfirm: () {},
           onCancel: () {},
@@ -549,9 +557,9 @@ void main() {
     await _pump(
       t,
       FrostedDialog(
-        title: 'Transfer sent',
-        message: 'It arrives Thursday.',
-        confirmLabel: 'Done',
+        title: const Text('Transfer sent'),
+        message: const Text('It arrives Thursday.'),
+        confirmLabel: const Text('Done'),
         onConfirm: () => taps++,
       ),
     );
@@ -604,13 +612,13 @@ void main() {
         FrostedSwipeActions(
           trailing: [
             FrostedSwipeAction(
-              label: 'Delete',
+              label: const Text('Delete'),
               icon: const Icon(LucideIcons.trash2),
               tone: FrostedSwipeTone.destructive,
               onPressed: () => done.add('delete'),
             ),
             FrostedSwipeAction(
-              label: 'Pin',
+              label: const Text('Pin'),
               icon: const Icon(LucideIcons.pin),
               tone: FrostedSwipeTone.accent,
               onPressed: () => done.add('pin'),
@@ -644,7 +652,7 @@ void main() {
           fullSwipe: true,
           trailing: [
             FrostedSwipeAction(
-              label: 'Delete',
+              label: const Text('Delete'),
               icon: const Icon(LucideIcons.trash2),
               tone: FrostedSwipeTone.destructive,
               onPressed: () => done.add('delete'),
@@ -672,7 +680,7 @@ void main() {
           initiallyOpen: true,
           leading: const [
             FrostedSwipeAction(
-              label: 'Paid',
+              label: Text('Paid'),
               icon: Icon(LucideIcons.check),
               onPressed: _noop0,
             ),
@@ -753,8 +761,8 @@ void main() {
       t,
       FrostedNavigationBar(
         items: const [
-          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
         onDestinationSelected: went.add,
       ),
@@ -767,8 +775,8 @@ void main() {
       t,
       const FrostedNavigationBar(
         items: [
-          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
       ),
     );
@@ -791,8 +799,8 @@ void main() {
     for (final part in <Widget>[
       FrostedSegmentedButton<int>(
         segments: const [
-          FrostedButtonSegment(0, 'Day'),
-          FrostedButtonSegment(1, 'Week'),
+          FrostedButtonSegment(0, Text('Day')),
+          FrostedButtonSegment(1, Text('Week')),
         ],
         value: 0,
         label: 'Range',
@@ -818,8 +826,8 @@ void main() {
       'start, its wash as wide as its toggles', (t) async {
     final strip = FrostedToggleGroup<String>(
       segments: const [
-        FrostedButtonSegment('l', 'Left'),
-        FrostedButtonSegment('r', 'Right'),
+        FrostedButtonSegment('l', Text('Left')),
+        FrostedButtonSegment('r', Text('Right')),
       ],
       selected: const {'l'},
       onSelectionChanged: (_) {},

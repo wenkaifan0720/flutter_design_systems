@@ -14,6 +14,7 @@ import '../../parts/face.dart';
 import '../../parts/panel.dart' show frostedRingFor;
 import '../../parts/styled.dart';
 import '../../theme.dart';
+import '../../parts/words.dart';
 
 // How far past a scrolling strip's line its viewport stands.
 const double _stripReach = FrostedChromeMetrics.stripReach;
@@ -30,7 +31,7 @@ const double _stripReach = FrostedChromeMetrics.stripReach;
 /// The chosen tab wears the sidebar's current row.
 ///
 /// ```dart
-/// FrostedTabBar(tabs: const ['Spending', 'Income', 'Transfers'], selectedIndex: tab, expand: true, onChanged: setTab)
+/// FrostedTabBar(tabs: const [Text('Spending'), Text('Income'), Text('Transfers')], selectedIndex: tab, expand: true, onChanged: setTab)
 /// ```
 class FrostedTabBar extends StatefulWidget {
   /// Creates a [FrostedTabBar].
@@ -48,7 +49,7 @@ class FrostedTabBar extends StatefulWidget {
        );
 
   /// The labels, in order.
-  final List<String> tabs;
+  final List<Widget> tabs;
 
   /// The current tab.
   final int selectedIndex;
@@ -64,11 +65,13 @@ class FrostedTabBar extends StatefulWidget {
 
   /// This bar's own style, over `FrostedThemeData.components.tabBar`: each
   /// tab's fill (selected for the chosen one), words, edge or side, overlay,
-  /// shape, padding and least size, each per state.
+  /// shape, padding, size (fixedSize, else minimumSize sets each tab's
+  /// height, 40 by default; maximumSize caps it) and shadows, each per
+  /// state. A tab's target stays at least 40 tall however short its face.
   ///
   /// ```dart
   /// FrostedTabBar(
-  ///   tabs: const ['Overview', 'Activity'],
+  ///   tabs: const [Text('Overview'), Text('Activity')],
   ///   selectedIndex: tab,
   ///   onChanged: setTab,
   ///   style: FrostedStyle(
@@ -80,6 +83,10 @@ class FrostedTabBar extends StatefulWidget {
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -89,7 +96,7 @@ class FrostedTabBar extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(IterableProperty<String>('tabs', tabs))
+      ..add(IterableProperty<Widget>('tabs', tabs))
       ..add(IntProperty('selectedIndex', selectedIndex, defaultValue: 0))
       ..add(ObjectFlagProperty<ValueChanged<int>>.has('onChanged', onChanged))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -150,7 +157,7 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       t,
     );
     final cut = layers.cut(FrostedCorners.full);
-    const height = FrostedChromeMetrics.tabHeight;
+    final height = layers.heightOr(FrostedChromeMetrics.tabHeight);
     final corner = FrostedStyleLayers.radiusOf(cut, height, height / 2);
     final inert = widget.onChanged == null;
 
@@ -161,7 +168,7 @@ class _FrostedTabBarState extends State<FrostedTabBar>
         on ? t.glass.edge : null,
         FrostedStrokes.regular,
       );
-      return s.least(
+      return s.sized(
         SizedBox(
           height: height,
           child: FrostedFace(
@@ -175,9 +182,11 @@ class _FrostedTabBarState extends State<FrostedTabBar>
             edge: edge,
             edges: edges,
             sheen: on ? FrostedChosenPlate.lightOf(t) : null,
-            shadows: on && s.side == null
-                ? FrostedChosenPlate.shadowsOf(t)
-                : const <BoxShadow>[],
+            shadows: s.lift(
+              (on && s.side == null
+                  ? FrostedChosenPlate.shadowsOf(t)
+                  : const <BoxShadow>[]),
+            ),
             padding:
                 s.padding?.resolve(Directionality.of(context)) ??
                 const EdgeInsets.symmetric(
@@ -191,13 +200,15 @@ class _FrostedTabBarState extends State<FrostedTabBar>
                       : t.textTheme.link,
                 ),
                 lerp: FrostedEase.words,
+                // In the ink of where the word stands: the page's off the
+                // plate (FrostedPageInk), the plate's own on it.
                 builder: (context, words) => frostedCapCentred(
                   Text(
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: words,
+                    style: FrostedPageInkScope.reink(context, words),
                   ),
                 ),
               ),
@@ -211,7 +222,8 @@ class _FrostedTabBarState extends State<FrostedTabBar>
       controller: _controller,
       semanticLabel: label,
       tabs: [
-        for (final name in widget.tabs) RawTab(label: name, enabled: !inert),
+        for (final name in widget.tabs)
+          RawTab(label: frostedPlainWords(name) ?? '', enabled: !inert),
       ],
       // The face is 40 tall; the tab stands in a row a target tall (the
       // floor, 40, or an app's higher one), so its tap reaches the box a

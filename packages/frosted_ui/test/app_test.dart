@@ -31,16 +31,15 @@ class _Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FrostedScaffold(
-    topBar: const FrostedAppBar(title: 'Books'),
+    topBar: const FrostedAppBar(title: Text('Books')),
     body: Column(
       children: [
-        const FrostedListTile(title: 'Stoner'),
+        const FrostedListTile(title: Text('Stoner')),
         FrostedButton(
-          'Save',
-          onPressed: () => FrostedToast.show(context, 'Saved'),
+          onPressed: () => FrostedToast.show(context, const Text('Saved')),
+          child: const Text('Save'),
         ),
         FrostedButton(
-          'Remove',
           onPressed: () async {
             final yes = await FrostedDialog.show(
               context,
@@ -50,9 +49,10 @@ class _Home extends StatelessWidget {
               isDestructiveAction: true,
             );
             if ((yes ?? false) && context.mounted) {
-              FrostedToast.show(context, 'Removed');
+              FrostedToast.show(context, const Text('Removed'));
             }
           },
+          child: const Text('Remove'),
         ),
       ],
     ),
@@ -223,7 +223,7 @@ void main() {
             locale: Locale(language),
             supportedLocales: const [Locale('en'), Locale('ar')],
             home: FrostedScaffold(
-              topBar: const FrostedAppBar(title: 'Add'),
+              topBar: const FrostedAppBar(title: Text('Add')),
               body: FrostedTextField(
                 labelText: 'Title',
                 controller: controller,

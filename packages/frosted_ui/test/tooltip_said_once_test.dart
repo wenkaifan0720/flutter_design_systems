@@ -71,17 +71,17 @@ void main() {
         builder: (context, app) => FrostedHost(child: app!),
         home: Builder(
           builder: (context) => FrostedScaffold(
-            topBar: const FrostedAppBar(title: 'Books'),
+            topBar: const FrostedAppBar(title: Text('Books')),
             body: FrostedButton(
-              'Open',
               onPressed: () => Navigator.of(context).push(
                 PageRouteBuilder<void>(
                   pageBuilder: (context, _, _) => const FrostedScaffold(
-                    topBar: FrostedAppBar(title: 'Dune'),
+                    topBar: FrostedAppBar(title: Text('Dune')),
                     body: Text('A book'),
                   ),
                 ),
               ),
+              child: const Text('Open'),
             ),
           ),
         ),

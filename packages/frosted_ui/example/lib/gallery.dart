@@ -217,8 +217,8 @@ class _GalleryAppState extends State<GalleryApp> {
               MediaQuery.sizeOf(context).width < FrostedBreakpoints.wide;
           final appearance = FrostedSegmentedButton<Brightness>(
             segments: const [
-              FrostedButtonSegment(Brightness.light, 'Light'),
-              FrostedButtonSegment(Brightness.dark, 'Dark'),
+              FrostedButtonSegment(Brightness.light, Text('Light')),
+              FrostedButtonSegment(Brightness.dark, Text('Dark')),
             ],
             value: _brightness,
             label: 'Appearance',
@@ -226,9 +226,12 @@ class _GalleryAppState extends State<GalleryApp> {
           );
           final backdrop = FrostedSegmentedButton<FrostedBackdropKind>(
             segments: const [
-              FrostedButtonSegment(FrostedBackdropKind.dawn, 'Dawn'),
-              FrostedButtonSegment(FrostedBackdropKind.night, 'Night sky'),
-              FrostedButtonSegment(FrostedBackdropKind.plain, 'Plain'),
+              FrostedButtonSegment(FrostedBackdropKind.dawn, Text('Dawn')),
+              FrostedButtonSegment(
+                FrostedBackdropKind.night,
+                Text('Night sky'),
+              ),
+              FrostedButtonSegment(FrostedBackdropKind.plain, Text('Plain')),
             ],
             value: _custom.backdrop,
             label: 'Backdrop',
@@ -239,10 +242,10 @@ class _GalleryAppState extends State<GalleryApp> {
           final back = page == null
               ? null
               : FrostedButton.glass(
-                  'Pages',
                   icon: Icon(FrostedGlyphs.back),
                   size: FrostedButtonSize.small,
                   onPressed: () => setState(() => _page = null),
+                  child: Text('Pages'),
                 );
           final title = Text(
             page?.title ?? 'Frosted',
@@ -286,10 +289,12 @@ class _GalleryAppState extends State<GalleryApp> {
                               appearance,
                               backdrop,
                               FrostedButton.glass(
-                                _customizing ? 'Done' : 'Customize',
                                 icon: Icon(FrostedGlyphs.sparkles),
                                 size: FrostedButtonSize.small,
                                 onPressed: customize,
+                                child: Text(
+                                  _customizing ? 'Done' : 'Customize',
+                                ),
                               ),
                             ],
                           ),
@@ -453,12 +458,12 @@ class _Sections extends StatelessWidget {
       for (final (title, ids) in [..._sections, ('More', rest)])
         if (ids.any(index.containsKey))
           FrostedSettingsGroup(
-            title: title,
+            title: Text(title),
             children: [
               for (final id in ids)
                 if (index[id] case final i?)
                   FrostedValueRow(
-                    title: galleryPages[i].title,
+                    title: Text(galleryPages[i].title),
                     onPressed: () => onOpen(i),
                   ),
             ],
@@ -701,8 +706,12 @@ class _OwnCorners extends StatelessWidget {
                 spacing: 12,
                 runSpacing: 12,
                 children: [
-                  FrostedButton.glass('Share', onPressed: () {}, style: _cut),
-                  FrostedButton('Save', onPressed: () {}),
+                  FrostedButton.glass(
+                    onPressed: () {},
+                    style: _cut,
+                    child: Text('Share'),
+                  ),
+                  FrostedButton(onPressed: () {}, child: Text('Save')),
                 ],
               ),
             ],
@@ -750,9 +759,12 @@ class CustomizePanel extends StatelessWidget {
             fill: true,
             value: c.density ?? FrostedDensity.adaptivePlatformDensity,
             segments: const [
-              FrostedButtonSegment(FrostedDensity.standard, 'Standard'),
-              FrostedButtonSegment(FrostedDensity.comfortable, 'Comfortable'),
-              FrostedButtonSegment(FrostedDensity.compact, 'Compact'),
+              FrostedButtonSegment(FrostedDensity.standard, Text('Standard')),
+              FrostedButtonSegment(
+                FrostedDensity.comfortable,
+                Text('Comfortable'),
+              ),
+              FrostedButtonSegment(FrostedDensity.compact, Text('Compact')),
             ],
             onChanged: (v) => onChanged(c.copyWith(density: v)),
           ),
@@ -762,8 +774,8 @@ class CustomizePanel extends StatelessWidget {
             fill: true,
             value: c.direction,
             segments: const [
-              FrostedButtonSegment(TextDirection.ltr, 'Left to right'),
-              FrostedButtonSegment(TextDirection.rtl, 'Right to left'),
+              FrostedButtonSegment(TextDirection.ltr, Text('Left to right')),
+              FrostedButtonSegment(TextDirection.rtl, Text('Right to left')),
             ],
             onChanged: (v) => onChanged(c.copyWith(direction: v)),
           ),
@@ -773,9 +785,9 @@ class CustomizePanel extends StatelessWidget {
             fill: true,
             value: c.textScale ?? 1,
             segments: const [
-              FrostedButtonSegment(1, 'Device'),
-              FrostedButtonSegment(1.5, '150%'),
-              FrostedButtonSegment(2, '200%'),
+              FrostedButtonSegment(1, Text('Device')),
+              FrostedButtonSegment(1.5, Text('150%')),
+              FrostedButtonSegment(2, Text('200%')),
             ],
             onChanged: (v) =>
                 onChanged(c.copyWith(textScale: () => v == 1 ? null : v)),
@@ -784,9 +796,9 @@ class CustomizePanel extends StatelessWidget {
             labelText: 'Your own accent',
             value: c.accent?.name ?? '',
             options: [
-              const FrostedSelectOption('', "Frosted's"),
+              const FrostedSelectOption('', Text("Frosted's")),
               for (final a in galleryAccents)
-                FrostedSelectOption(a.name, a.name),
+                FrostedSelectOption(a.name, Text(a.name)),
             ],
             onChanged: (v) => onChanged(
               c.copyWith(

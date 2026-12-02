@@ -166,9 +166,16 @@ void main() {
               t,
               FrostedButtonRow(
                 children: [
-                  FrostedButton.glass('Keep', onPressed: () {}),
+                  FrostedButton.glass(
+                    onPressed: () {},
+                    child: const Text('Keep'),
+                  ),
                   // Asks for the wide act; the row shows it on both.
-                  FrostedButton('Freeze', expand: true, onPressed: () {}),
+                  FrostedButton(
+                    expand: true,
+                    onPressed: () {},
+                    child: const Text('Freeze'),
+                  ),
                 ],
               ),
               onSheet: onSheet,
@@ -193,7 +200,6 @@ void main() {
               color: compact.colorScheme.background,
               child: Center(
                 child: FrostedButton(
-                  'Open',
                   onPressed: () => FrostedDialog.show(
                     context,
                     title: 'Close your account?',
@@ -202,6 +208,7 @@ void main() {
                     cancelLabel: 'Keep it',
                     isDestructiveAction: true,
                   ),
+                  child: const Text('Open'),
                 ),
               ),
             ),

@@ -11,7 +11,7 @@ import '../kit.dart';
 Widget kitInventoryDemo(Brightness brightness) => kitSurface(
   brightness: brightness,
   child: FrostedScaffold(
-    topBar: const FrostedAppBar(title: 'Inventory'),
+    topBar: const FrostedAppBar(title: Text('Inventory')),
     scroll: false,
     body: const FrostedInventoryGallery(),
   ),

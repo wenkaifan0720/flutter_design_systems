@@ -119,8 +119,8 @@ Widget _row({
 }) => Builder(
   builder: (context) => FrostedListTile(
     leading: FrostedMonogram(title, hue: context.frostedTheme.hues.coral),
-    title: title,
-    meta: sub,
+    title: Text(title),
+    meta: Text(sub),
     trailing: FrostedAmount(amount),
     onPressed: onTap,
     selected: current,
@@ -128,19 +128,30 @@ Widget _row({
 );
 
 List<FrostedKeyValue> _facts({VoidCallback? onTap}) => [
-  const FrostedKeyValue(label: 'Target', value: r'$1,800'),
-  const FrostedKeyValue(label: 'Date', value: 'Oct 1, 2027'),
-  FrostedKeyValue(label: 'Held in', value: 'Savings ·· 9015', onPressed: onTap),
-  const FrostedKeyValue(label: 'Auto-save', value: r'$100 on the 1st'),
-  FrostedKeyValue(label: 'From', value: 'Everyday', onPressed: onTap),
-  const FrostedKeyValue(label: 'Started', value: 'May 1, 2026'),
+  const FrostedKeyValue(label: Text('Target'), value: Text(r'$1,800')),
+  const FrostedKeyValue(label: Text('Date'), value: Text('Oct 1, 2027')),
+  FrostedKeyValue(
+    label: const Text('Held in'),
+    value: const Text('Savings ·· 9015'),
+    onPressed: onTap,
+  ),
+  const FrostedKeyValue(
+    label: Text('Auto-save'),
+    value: Text(r'$100 on the 1st'),
+  ),
+  FrostedKeyValue(
+    label: const Text('From'),
+    value: const Text('Everyday'),
+    onPressed: onTap,
+  ),
+  const FrostedKeyValue(label: Text('Started'), value: Text('May 1, 2026')),
 ];
 
 Widget _note({VoidCallback? onTap = _open, bool unread = false}) => FrostedNote(
   lead: const FrostedMonogram('Northwind Studio'),
-  title: 'Paycheck landed',
-  body: r'+$3,412.50 from Northwind Studio.',
-  when: 'Fri, Oct 23 · 6:31 AM',
+  title: const Text('Paycheck landed'),
+  body: const Text(r'+$3,412.50 from Northwind Studio.'),
+  when: const Text('Fri, Oct 23 · 6:31 AM'),
   unread: unread,
   onPressed: onTap,
 );
@@ -157,8 +168,11 @@ Widget _everything(BuildContext context) {
           hue: t.hues.cyan,
           child: Text(face.name, style: t.textTheme.titleMedium),
         ),
-      const FrostedCardHeader('Transactions', trailing: Text('32 in October')),
-      const FrostedSectionHeader('Accounts', aside: '5 accounts'),
+      const FrostedCardHeader(
+        Text('Transactions'),
+        trailing: Text('32 in October'),
+      ),
+      const FrostedSectionHeader(Text('Accounts'), aside: Text('5 accounts')),
       _row(),
       FrostedRowGroup(
         timeline: true,
@@ -169,26 +183,26 @@ Widget _everything(BuildContext context) {
               soon: true,
               hue: t.hues.periwinkle,
             ),
-            title: 'Rent',
-            meta: 'Everyday ·· 4821 · In 4 days',
+            title: const Text('Rent'),
+            meta: const Text('Everyday ·· 4821 · In 4 days'),
             trailing: const FrostedAmount(1150, signed: false),
             onPressed: _open,
           ),
           FrostedListTile(
             leading: FrostedDateBlock(DateTime(2026, 11, 3)),
-            title: 'Kite Mobile',
-            meta: 'Tide Card ·· 7730 · In 6 days',
+            title: const Text('Kite Mobile'),
+            meta: const Text('Tide Card ·· 7730 · In 6 days'),
             trailing: const FrostedAmount(35, signed: false),
             onPressed: _open,
           ),
         ],
       ),
-      const FrostedMonthDivider('September 2026'),
+      const FrostedMonthDivider(Text('September 2026')),
       FrostedDescriptionList(children: _facts(onTap: _open)),
       FrostedSuggestion(
         icon: const Icon(LucideIcons.sparkles),
-        title: r'Suggested $275',
-        subtitle: 'Your September and October average',
+        title: const Text(r'Suggested $275'),
+        subtitle: const Text('Your September and October average'),
         hue: t.hues.coral,
       ),
       _note(unread: true),
@@ -198,22 +212,22 @@ Widget _everything(BuildContext context) {
           hue: t.hues.periwinkle,
           size: FrostedMarkSize.large,
         ),
-        when: 'New · Today · 9:00 AM',
-        title: 'Rent is due in 4 days',
-        body: r'$1,150.00 to Linden Court Apartments on Nov 1.',
-        action: 'See your bills',
+        when: const Text('New · Today · 9:00 AM'),
+        title: const Text('Rent is due in 4 days'),
+        body: const Text(r'$1,150.00 to Linden Court Apartments on Nov 1.'),
+        action: const Text('See your bills'),
         hue: t.hues.periwinkle,
         onPressed: _open,
       ),
-      const FrostedNudge(r'Add $110 to stay on track.'),
+      const FrostedNudge(Text(r'Add $110 to stay on track.')),
       const FrostedNudge(
-        r'On track for next October at $100 a month.',
+        Text(r'On track for next October at $100 a month.'),
         ok: true,
       ),
       const FrostedBanner(
         icon: Icon(LucideIcons.snowflake),
-        title: 'Your Tide Card is frozen',
-        body: 'New purchases and cash withdrawals are declined.',
+        title: Text('Your Tide Card is frozen'),
+        body: Text('New purchases and cash withdrawals are declined.'),
       ),
     ],
   );
@@ -293,7 +307,7 @@ void main() {
       await _pump(
         t,
         const FrostedCardHeader(
-          'Transactions',
+          Text('Transactions'),
           trailing: Text('32 in October'),
         ),
       );
@@ -311,7 +325,7 @@ void main() {
     _test('a section shows on a phone and hides on the desktop', (t) async {
       await _pump(
         t,
-        const FrostedSectionHeader('Accounts', aside: '5 accounts'),
+        const FrostedSectionHeader(Text('Accounts'), aside: Text('5 accounts')),
       );
       expect(
         _node(t, find.bySemanticsLabel('Accounts')),
@@ -320,7 +334,7 @@ void main() {
       expect(find.text('5 accounts'), findsOneWidget);
       await _pump(
         t,
-        const FrostedSectionHeader('Accounts', aside: '5 accounts'),
+        const FrostedSectionHeader(Text('Accounts'), aside: Text('5 accounts')),
         size: _desktop,
       );
       expect(find.text('Accounts'), findsNothing);
@@ -377,7 +391,7 @@ void main() {
           alignment: AlignmentDirectional.centerEnd,
           child: FrostedRowEnd(
             amount: Text('amount'),
-            note: 'Pending',
+            note: Text('Pending'),
             noteIcon: Icon(LucideIcons.clock),
             noteTone: FrostedTone.warning,
           ),
@@ -395,7 +409,7 @@ void main() {
     });
 
     _test('a month divider is a header under its hairline', (t) async {
-      await _pump(t, const FrostedMonthDivider('September 2026'));
+      await _pump(t, const FrostedMonthDivider(Text('September 2026')));
       expect(
         _node(t, find.bySemanticsLabel('September 2026')),
         isSemantics(isHeader: true),
@@ -456,9 +470,9 @@ void main() {
         const FrostedDescriptionList(
           children: [
             FrostedKeyValue(
-              label: 'Amount',
+              label: Text('Amount'),
               valueWidget: FrostedAmount(500, signed: false),
-              subtitle: 'arrives today',
+              subtitle: Text('arrives today'),
             ),
           ],
         ),
@@ -498,15 +512,15 @@ void main() {
           const FrostedDescriptionList(
             grid: true,
             children: [
-              FrostedKeyValue(label: 'Target', value: r'$24,000'),
+              FrostedKeyValue(label: Text('Target'), value: Text(r'$24,000')),
               FrostedKeyValue(
-                label: 'Date',
-                value: 'None set',
-                subtitle: 'Reaches May 2027',
+                label: Text('Date'),
+                value: Text('None set'),
+                subtitle: Text('Reaches May 2027'),
               ),
               FrostedKeyValue(
-                label: 'Held in',
-                value: 'Savings ·· 9015',
+                label: Text('Held in'),
+                value: Text('Savings ·· 9015'),
                 onPressed: _open,
               ),
             ],
@@ -544,8 +558,8 @@ void main() {
       Widget suggest({VoidCallback? onTap}) => Builder(
         builder: (context) => FrostedSuggestion(
           icon: const Icon(LucideIcons.sparkles),
-          title: r'Suggested $275',
-          subtitle: 'Your September and October average',
+          title: const Text(r'Suggested $275'),
+          subtitle: const Text('Your September and October average'),
           hue: context.frostedTheme.hues.coral,
           onPressed: onTap,
         ),
@@ -602,10 +616,10 @@ void main() {
             Icon(LucideIcons.receipt),
             size: FrostedMarkSize.large,
           ),
-          when: 'New · Today · 9:00 AM',
-          title: 'Rent is due in 4 days',
-          body: r'$1,150.00 to Linden Court Apartments on Nov 1.',
-          action: 'See your bills',
+          when: Text('New · Today · 9:00 AM'),
+          title: Text('Rent is due in 4 days'),
+          body: Text(r'$1,150.00 to Linden Court Apartments on Nov 1.'),
+          action: Text('See your bills'),
           onPressed: _open,
         ),
       );
@@ -626,11 +640,11 @@ void main() {
       await _pump(
         t,
         const FrostedNudge(
-          r'Add $110 to stay on track.',
+          Text(r'Add $110 to stay on track.'),
           action: FrostedButton(
-            r'Add $110',
             size: FrostedButtonSize.small,
             onPressed: _open,
+            child: Text(r'Add $110'),
           ),
         ),
       );
@@ -640,7 +654,7 @@ void main() {
         _light.colorScheme.warning,
       );
       expect(t.getTopRight(find.byType(FrostedButton)).dx, closeTo(360, 1));
-      await _pump(t, const FrostedNudge('On track.', ok: true));
+      await _pump(t, const FrostedNudge(Text('On track.'), ok: true));
       expect(find.byIcon(LucideIcons.check), findsOneWidget);
       expect(
         _drawnIcon(t, find.byIcon(LucideIcons.check)).color,
@@ -651,8 +665,10 @@ void main() {
     _test('a banner is cold and wraps its body', (t) async {
       const banner = FrostedBanner(
         icon: Icon(LucideIcons.snowflake),
-        title: 'Your Tide Card is frozen',
-        body: 'New purchases and cash withdrawals are declined. Autopay, refunds and payments still go through.',
+        title: Text('Your Tide Card is frozen'),
+        body: Text(
+          'New purchases and cash withdrawals are declined. Autopay, refunds and payments still go through.',
+        ),
       );
       await _pump(t, banner, size: _narrow, textScale: 1.3);
       expect(
@@ -672,8 +688,8 @@ void main() {
           t,
           FrostedBanner(
             icon: const Icon(LucideIcons.snowflake),
-            title: 'Frozen',
-            body: 'Declined.',
+            title: const Text('Frozen'),
+            body: const Text('Declined.'),
             padding: padding,
           ),
         );

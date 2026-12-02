@@ -100,8 +100,8 @@ void main() {
         semanticLabel: 'Text style',
         multiSelectionEnabled: true,
         segments: const [
-          FrostedButtonSegment('b', 'Bold'),
-          FrostedButtonSegment('i', 'Italic'),
+          FrostedButtonSegment('b', Text('Bold')),
+          FrostedButtonSegment('i', Text('Italic')),
         ],
         selected: const {'b'},
         onSelectionChanged: seen.add,

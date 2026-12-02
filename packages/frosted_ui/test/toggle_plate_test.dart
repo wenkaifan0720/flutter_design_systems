@@ -28,9 +28,9 @@ void main() {
                 child: FrostedToggleGroup<String>(
                   semanticLabel: 'Alignment',
                   segments: const [
-                    FrostedButtonSegment('left', 'Left'),
-                    FrostedButtonSegment('centre', 'Centre'),
-                    FrostedButtonSegment('right', 'Right'),
+                    FrostedButtonSegment('left', Text('Left')),
+                    FrostedButtonSegment('centre', Text('Centre')),
+                    FrostedButtonSegment('right', Text('Right')),
                   ],
                   selected: const {'left'},
                   onSelectionChanged: (_) {},

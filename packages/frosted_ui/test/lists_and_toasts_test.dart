@@ -25,10 +25,10 @@ void _phone(WidgetTester tester) {
 }
 
 const _rooms = [
-  FrostedSelectOption('k', 'Kitchen'),
-  FrostedSelectOption('s', 'Study'),
-  FrostedSelectOption('b', 'Bedroom'),
-  FrostedSelectOption('g', 'Garden'),
+  FrostedSelectOption('k', Text('Kitchen')),
+  FrostedSelectOption('s', Text('Study')),
+  FrostedSelectOption('b', Text('Bedroom')),
+  FrostedSelectOption('g', Text('Garden')),
 ];
 const _fruit = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Cherry'];
 
@@ -209,7 +209,7 @@ void main() {
       double toastBottom() =>
           tester.getBottomLeft(find.byType(FrostedSnackBar)).dy;
 
-      FrostedToast.show(screen, 'Moved to Groceries');
+      FrostedToast.show(screen, const Text('Moved to Groceries'));
       await tester.pumpAndSettle();
       expect(
         toastBottom(),
@@ -227,7 +227,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      FrostedToast.show(pushed, 'Saved');
+      FrostedToast.show(pushed, const Text('Saved'));
       await tester.pumpAndSettle();
       expect(
         toastBottom(),
@@ -237,7 +237,7 @@ void main() {
 
       Navigator.of(pushed).pop();
       await tester.pumpAndSettle();
-      FrostedToast.show(screen, 'Moved back');
+      FrostedToast.show(screen, const Text('Moved back'));
       await tester.pumpAndSettle();
       expect(
         toastBottom(),

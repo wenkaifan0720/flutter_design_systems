@@ -6,17 +6,33 @@ import '../components/toast.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
-/// What a Frosted toast carries past its words: its [tone] and its [icon].
+/// What a Frosted toast carries past the toaster's words: its [tone], its
+/// [icon], and the widgets the slab shows for its words.
 @immutable
 class FrostedToastLook {
   /// A toast's look.
-  const FrostedToastLook({required this.tone, this.icon});
+  const FrostedToastLook({
+    required this.tone,
+    this.icon,
+    this.message,
+    this.title,
+    this.actionLabel,
+  });
 
   /// The mark's ink and glyph.
   final FrostedTone tone;
 
   /// The mark's glyph; null is the tone's.
   final Widget? icon;
+
+  /// The confirmation as shown; null shows the toast's message.
+  final Widget? message;
+
+  /// The line over it as shown; null shows the toast's title.
+  final Widget? title;
+
+  /// The action's word as shown; null shows the toast's action label.
+  final Widget? actionLabel;
 }
 
 /// The toasts' layer over the app, which [FrostedHost] mounts above the
@@ -71,11 +87,13 @@ class FrostedToaster extends StatelessWidget {
         ? data
         : const FrostedToastLook(tone: FrostedTone.success);
     final card = FrostedSnackBar(
-      toast.message,
-      title: toast.title,
+      look.message ?? Text(toast.message),
+      title: look.title ?? (toast.title == null ? null : Text(toast.title!)),
       tone: look.tone,
       icon: look.icon,
-      actionLabel: toast.actionLabel,
+      actionLabel: toast.actionLabel == null
+          ? null
+          : look.actionLabel ?? Text(toast.actionLabel!),
       onAction: view.runAction,
     );
     final face = !FrostedMotion.of(context).moves

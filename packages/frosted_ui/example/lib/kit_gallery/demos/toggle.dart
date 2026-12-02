@@ -19,9 +19,9 @@ Widget kitToggleDemo(Brightness brightness) => kitScreen(
           (on, set) => FrostedToggleGroup<String>(
             semanticLabel: 'Alignment',
             segments: const [
-              FrostedButtonSegment('left', 'Left'),
-              FrostedButtonSegment('centre', 'Centre'),
-              FrostedButtonSegment('right', 'Right'),
+              FrostedButtonSegment('left', Text('Left')),
+              FrostedButtonSegment('centre', Text('Centre')),
+              FrostedButtonSegment('right', Text('Right')),
             ],
             selected: on,
             onSelectionChanged: set,
@@ -39,9 +39,9 @@ Widget kitToggleDemo(Brightness brightness) => kitScreen(
             multiSelectionEnabled: true,
             emptySelectionAllowed: true,
             segments: const [
-              FrostedButtonSegment('b', 'Bold'),
-              FrostedButtonSegment('i', 'Italic'),
-              FrostedButtonSegment('u', 'Underline'),
+              FrostedButtonSegment('b', Text('Bold')),
+              FrostedButtonSegment('i', Text('Italic')),
+              FrostedButtonSegment('u', Text('Underline')),
             ],
             selected: on,
             onSelectionChanged: set,
@@ -55,8 +55,8 @@ Widget kitToggleDemo(Brightness brightness) => kitScreen(
         const FrostedToggleGroup<String>(
           semanticLabel: 'View',
           segments: [
-            FrostedButtonSegment('list', 'List'),
-            FrostedButtonSegment('grid', 'Grid'),
+            FrostedButtonSegment('list', Text('List')),
+            FrostedButtonSegment('grid', Text('Grid')),
           ],
           selected: {'list'},
           onSelectionChanged: null,
@@ -68,22 +68,25 @@ Widget kitToggleDemo(Brightness brightness) => kitScreen(
       children: [
         kitRow([
           FrostedSplitButton(
-            label: 'Save',
+            label: Text('Save'),
             onPressed: () {},
             actions: [
-              FrostedSplitAction(label: 'Save as…', onPressed: () {}),
-              FrostedSplitAction(label: 'Save all', onPressed: () {}),
+              FrostedSplitAction(label: Text('Save as…'), onPressed: () {}),
+              FrostedSplitAction(label: Text('Save all'), onPressed: () {}),
               // No onPressed: disabled.
-              const FrostedSplitAction(label: 'Export', onPressed: null),
+              const FrostedSplitAction(label: Text('Export'), onPressed: null),
             ],
           ),
           FrostedSplitButton(
-            label: 'Share',
+            label: Text('Share'),
             glass: true,
             onPressed: () {},
             actions: [
-              FrostedSplitAction(label: 'Copy link', onPressed: () {}),
-              FrostedSplitAction(label: 'Invite people', onPressed: () {}),
+              FrostedSplitAction(label: Text('Copy link'), onPressed: () {}),
+              FrostedSplitAction(
+                label: Text('Invite people'),
+                onPressed: () {},
+              ),
             ],
           ),
         ]),
@@ -96,9 +99,11 @@ Widget kitToggleDemo(Brightness brightness) => kitScreen(
 Widget kitSpecimenSplitButton() => Center(
   heightFactor: 1,
   child: FrostedSplitButton(
-    label: 'Save',
+    label: Text('Save'),
     onPressed: () {},
-    actions: [FrostedSplitAction(label: 'Save as draft', onPressed: () {})],
+    actions: [
+      FrostedSplitAction(label: Text('Save as draft'), onPressed: () {}),
+    ],
   ),
 );
 
@@ -109,8 +114,8 @@ Widget kitSpecimenToggleGroup() => Center(
     semanticLabel: 'Show',
     multiSelectionEnabled: true,
     segments: const [
-      FrostedButtonSegment('in', 'Money in'),
-      FrostedButtonSegment('out', 'Money out'),
+      FrostedButtonSegment('in', Text('Money in')),
+      FrostedButtonSegment('out', Text('Money out')),
     ],
     selected: const {'out'},
     onSelectionChanged: (_) {},

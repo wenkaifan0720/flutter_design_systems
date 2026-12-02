@@ -183,8 +183,8 @@ void main() {
       errorText: error,
       onChanged: (_) {},
       options: const [
-        FrostedRadio('standard', 'Standard'),
-        FrostedRadio('express', 'Express'),
+        FrostedRadio('standard', Text('Standard')),
+        FrostedRadio('express', Text('Express')),
       ],
     );
     await t.pumpWidget(_stage(group(null)));

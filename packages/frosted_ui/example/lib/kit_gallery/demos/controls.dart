@@ -37,12 +37,12 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
       'Disabled',
       children: [
         kitRow([
-          const FrostedButton('Review transfer', onPressed: null),
-          const FrostedButton.glass('Cancel', onPressed: null),
+          const FrostedButton(onPressed: null, child: Text('Review transfer')),
+          const FrostedButton.glass(onPressed: null, child: Text('Cancel')),
           const FrostedButton.glass(
-            'Edit',
             size: FrostedButtonSize.small,
             onPressed: null,
+            child: Text('Edit'),
           ),
         ]),
       ],
@@ -52,11 +52,11 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
       children: [
         FrostedButtonRow(
           children: [
-            FrostedButton.glass('Keep card', onPressed: () {}),
+            FrostedButton.glass(onPressed: () {}, child: Text('Keep card')),
             FrostedButton.destructive(
-              'Delete card',
               icon: Icon(LucideIcons.trash2),
               onPressed: () {},
+              child: Text('Delete card'),
             ),
           ],
         ),
@@ -67,11 +67,11 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
       children: [
         FrostedButtonRow(
           children: [
-            FrostedButton.glass('Cancel', onPressed: () {}),
+            FrostedButton.glass(onPressed: () {}, child: Text('Cancel')),
             FrostedButton(
-              'Freeze',
               icon: Icon(LucideIcons.snowflake),
               onPressed: () {},
+              child: Text('Freeze'),
             ),
           ],
         ),
@@ -79,8 +79,8 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
         // them.
         FrostedButtonRow(
           children: [
-            FrostedButton.glass('Edit', onPressed: () {}),
-            FrostedButton('Transfer \$500.00', onPressed: () {}),
+            FrostedButton.glass(onPressed: () {}, child: Text('Edit')),
+            FrostedButton(onPressed: () {}, child: Text('Transfer \$500.00')),
           ],
         ),
       ],
@@ -131,8 +131,8 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
       children: [
         const FrostedProfileHero(
           initials: 'JR',
-          name: 'Jonah Reyes',
-          meta: 'Member since June 2025',
+          name: Text('Jonah Reyes'),
+          meta: Text('Member since June 2025'),
           counts: [
             FrostedProfileCount(2, 'accounts'),
             FrostedProfileCount(1, 'card'),
@@ -164,16 +164,19 @@ Widget kitControlsDemo(Brightness brightness) => kitScreen(
 // styles them; a builder never names a style.
 
 /// The one act, full width (a sheet's foot, the move's review).
-Widget kitSpecimenButtonInk() =>
-    FrostedButton('Review transfer', expand: true, onPressed: () {});
+Widget kitSpecimenButtonInk() => FrostedButton(
+  expand: true,
+  onPressed: () {},
+  child: Text('Review transfer'),
+);
 
 /// Clear filters on the glass, centred as the empty search holds it.
 Widget kitSpecimenButtonGlass() => Center(
   heightFactor: 1,
   child: FrostedButton.glass(
-    'Clear filters',
     icon: Icon(LucideIcons.x),
     onPressed: () {},
+    child: Text('Clear filters'),
   ),
 );
 
@@ -186,15 +189,15 @@ Widget kitSpecimenButtonSmall() => Align(
     spacing: FrostedSpacing.s8,
     children: [
       FrostedButton.glass(
-        'See all',
         size: FrostedButtonSize.small,
         onPressed: () {},
+        child: Text('See all'),
       ),
       FrostedButton(
-        'Add money',
         size: FrostedButtonSize.small,
         icon: Icon(LucideIcons.plus),
         onPressed: () {},
+        child: Text('Add money'),
       ),
     ],
   ),
@@ -243,8 +246,8 @@ Widget kitSpecimenAvatarStack() => const Align(
 /// reach them, and what they hold.
 Widget kitSpecimenProfileHero() => const FrostedProfileHero(
   initials: 'MH',
-  name: 'Maren Holt',
-  meta: 'Member since October 2023',
+  name: Text('Maren Holt'),
+  meta: Text('Member since October 2023'),
   contact: ['maren.holt@example.com', '+1 (415) 555-0142'],
   counts: [
     FrostedProfileCount(5, 'accounts'),

@@ -41,7 +41,7 @@ void main() {
                       onChanged: (_) {},
                       options: [
                         for (var i = 0; i < _chips.length; i++)
-                          FrostedFilterOption(i, _chips[i]),
+                          FrostedFilterOption(i, Text(_chips[i])),
                       ],
                     ),
                     FrostedSegmentedButton<int>(
@@ -50,7 +50,7 @@ void main() {
                       onChanged: (_) {},
                       segments: [
                         for (var i = 0; i < _segments.length; i++)
-                          FrostedButtonSegment(i, _segments[i]),
+                          FrostedButtonSegment(i, Text(_segments[i])),
                       ],
                     ),
                   ],

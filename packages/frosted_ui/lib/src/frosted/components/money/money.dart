@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../theme.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 /// How large a [FrostedMoney] stands (96, 64, 40 or 28): the whole dollars at the size, its `$` (with any sign) and its cents
 /// stepped down to the cents size and dropped from the top.
@@ -87,6 +89,7 @@ class FrostedMoney extends StatelessWidget {
     this.ink,
     this.unsigned = false,
     this.tabular = false,
+    this.style,
     super.key,
   });
 
@@ -118,9 +121,22 @@ class FrostedMoney extends StatelessWidget {
   /// Whether the digits are set at one width (a figure that rolls).
   final bool tabular;
 
+  /// This part's style, over the theme's `components.money`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.money],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     // The 96 is the desktop's; a phone has no room for it.
     final s =
         size == FrostedMoneySize.extraLarge &&
@@ -171,6 +187,9 @@ class FrostedMoney extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(
@@ -371,7 +390,7 @@ class FrostedAmount extends StatelessWidget {
   }
 
   TextSpan _span(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final parts = FrostedFormat.moneyParts(amount, sign: signed);
     final green = signed && amount > 0;
     final micro = size == FrostedAmountSize.extraSmall;
@@ -526,6 +545,7 @@ class FrostedPercent extends StatelessWidget {
     this.percent, {
     this.size = FrostedPercentSize.regular,
     this.ink,
+    this.style,
     super.key,
   });
 
@@ -538,9 +558,22 @@ class FrostedPercent extends StatelessWidget {
   /// The figure's colour; null takes the size's ink.
   final Color? ink;
 
+  /// This part's style, over the theme's `components.money`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.money],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final small = size == FrostedPercentSize.small;
     // The face's own figures, not the stat's tabular ones: `.pct`, `.goal-pct`
     // and `.gc-p` set no `font-variant-numeric` (a tabular 1 stood 71% 6
@@ -600,6 +633,9 @@ class FrostedPercent extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('percent', percent))
       ..add(
@@ -638,11 +674,11 @@ enum FrostedStatVariant {
 /// Read aloud as the caption then the figure.
 ///
 /// ```dart
-/// FrostedFigure(3214.09, caption: 'Spent')
+/// FrostedFigure(3214.09, caption: Text('Spent'))
 /// ```
 ///
 /// ```dart
-/// FrostedFigure(6825, caption: 'In', flow: FrostedMoneyFlow.inflow)
+/// FrostedFigure(6825, caption: Text('In'), flow: FrostedMoneyFlow.inflow)
 /// ```
 class FrostedFigure extends StatelessWidget {
   /// Creates a [FrostedFigure].
@@ -654,6 +690,7 @@ class FrostedFigure extends StatelessWidget {
     this.note,
     this.flow = FrostedMoneyFlow.balance,
     this.value,
+    this.style,
     super.key,
   });
 
@@ -661,7 +698,7 @@ class FrostedFigure extends StatelessWidget {
   final num amount;
 
   /// The words over the figure.
-  final String caption;
+  final Widget caption;
 
   /// Whether the figure carries its direction.
   final bool signed;
@@ -670,7 +707,7 @@ class FrostedFigure extends StatelessWidget {
   final bool cents;
 
   /// A second caption under the figure.
-  final String? note;
+  final Widget? note;
 
   /// Which way the money moved: inflow sets the figure in the green.
   final FrostedMoneyFlow flow;
@@ -689,14 +726,27 @@ class FrostedFigure extends StatelessWidget {
         cents: cents,
         size: size,
         ink: flow == FrostedMoneyFlow.transfer
-            ? context.frostedTheme.colorScheme.textSecondary
+            ? FrostedTheme.pageOf(context).colorScheme.textSecondary
             : null,
         textAlign: TextAlign.start,
       );
 
+  /// This part's style, over the theme's `components.money`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.money],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     return Semantics(
       container: true,
       child: Column(
@@ -704,9 +754,10 @@ class FrostedFigure extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: FrostedChromeMetrics.figureLineGap,
         children: [
-          Text(caption, style: t.textTheme.labelMedium),
+          frostedWords(context, caption, t.textTheme.labelMedium),
           figure(context, size: FrostedAmountSize.large),
-          if (note != null) Text(note!, style: t.textTheme.labelMedium),
+          if (note != null)
+            frostedWords(context, note!, t.textTheme.labelMedium),
         ],
       ),
     );
@@ -715,12 +766,15 @@ class FrostedFigure extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<num>('amount', amount))
-      ..add(StringProperty('caption', caption))
+      ..add(DiagnosticsProperty<Widget>('caption', caption))
       ..add(FlagProperty('signed', value: signed, ifTrue: 'signed'))
       ..add(FlagProperty('cents', value: cents, ifFalse: 'cents: false'))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(
         EnumProperty<FrostedMoneyFlow>(
           'flow',
@@ -736,13 +790,14 @@ class FrostedFigure extends StatelessWidget {
 /// a card's three cells. Read as its figures in order.
 ///
 /// ```dart
-/// FrostedStats(children: [FrostedFigure(3214.09, caption: 'Spent'), FrostedFigure(285.91, caption: 'Left')])
+/// FrostedStats(children: [FrostedFigure(3214.09, caption: Text('Spent')), FrostedFigure(285.91, caption: Text('Left'))])
 /// ```
 class FrostedStats extends StatelessWidget {
   /// Creates a [FrostedStats].
   const FrostedStats({
     required this.children,
     this.variant = FrostedStatVariant.lines,
+    this.style,
     super.key,
   });
 
@@ -752,9 +807,22 @@ class FrostedStats extends StatelessWidget {
   /// How they stand.
   final FrostedStatVariant variant;
 
+  /// This part's style, over the theme's `components.money`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.money],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final wide = FrostedBreakpoints.isWide(context);
     final hairline = BorderSide(color: t.colorScheme.border);
     switch (variant) {
@@ -780,7 +848,11 @@ class FrostedStats extends StatelessWidget {
                     spacing: FrostedChromeMetrics.statGap,
                     children: [
                       Expanded(
-                        child: Text(f.caption, style: t.textTheme.bodyMedium),
+                        child: frostedWords(
+                          context,
+                          f.caption,
+                          t.textTheme.bodyMedium,
+                        ),
                       ),
                       f.figure(context, size: FrostedAmountSize.large),
                     ],
@@ -824,7 +896,7 @@ class FrostedStats extends StatelessWidget {
                     spacing: FrostedChromeMetrics.statLineGapWide,
                     children: [
                       f.figure(context, size: FrostedAmountSize.extraLarge),
-                      Text(f.caption, style: t.textTheme.labelMedium),
+                      frostedWords(context, f.caption, t.textTheme.labelMedium),
                     ],
                   ),
                 ),
@@ -903,7 +975,11 @@ class FrostedStats extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           spacing: FrostedChromeMetrics.cardFigureLineGap,
                           children: [
-                            Text(f.caption, style: t.textTheme.labelMedium),
+                            frostedWords(
+                              context,
+                              f.caption,
+                              t.textTheme.labelMedium,
+                            ),
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerStart,
@@ -923,7 +999,11 @@ class FrostedStats extends StatelessWidget {
                                     ),
                             ),
                             if (f.note != null)
-                              Text(f.note!, style: t.textTheme.labelMedium),
+                              frostedWords(
+                                context,
+                                f.note!,
+                                t.textTheme.labelMedium,
+                              ),
                           ],
                         ),
                       ),
@@ -953,7 +1033,11 @@ class FrostedStats extends StatelessWidget {
                     spacing: FrostedChromeMetrics.cardFigureGap,
                     children: [
                       Expanded(
-                        child: Text(f.caption, style: t.textTheme.bodyMedium),
+                        child: frostedWords(
+                          context,
+                          f.caption,
+                          t.textTheme.bodyMedium,
+                        ),
                       ),
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -961,7 +1045,11 @@ class FrostedStats extends StatelessWidget {
                         children: [
                           f.figure(context, size: FrostedAmountSize.large),
                           if (f.note != null)
-                            Text(f.note!, style: t.textTheme.labelMedium),
+                            frostedWords(
+                              context,
+                              f.note!,
+                              t.textTheme.labelMedium,
+                            ),
                         ],
                       ),
                     ],
@@ -976,6 +1064,9 @@ class FrostedStats extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedFigure>('children', children))
       ..add(
@@ -1005,6 +1096,7 @@ class FrostedCounter extends StatelessWidget {
     this.size = FrostedMoneySize.large,
     this.sign = false,
     this.duration,
+    this.style,
     super.key,
   });
 
@@ -1023,8 +1115,21 @@ class FrostedCounter extends StatelessWidget {
   /// How long the roll takes; null is the theme's slow timing.
   final Duration? duration;
 
+  /// This part's style, over the theme's `components.money`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.money],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => Semantics(
     label: FrostedFormat.money(amount, sign: sign),
     excludeSemantics: true,
     child: TweenAnimationBuilder<double>(
@@ -1046,6 +1151,9 @@ class FrostedCounter extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(

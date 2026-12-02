@@ -15,11 +15,12 @@ import '../../localizations.dart';
 import '../../parts/css_gradient.dart';
 import '../../parts/ellipse.dart';
 import '../../parts/face.dart';
-import '../../parts/pane_words.dart';
 import '../../theme.dart';
 import '../meters/meters.dart';
 import '../money/money.dart';
 import '../pressable/pressable.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 // The geometry the CSS names in place; its whites, the debit card's blue and
 // the frost are the theme's sheens (FrostedSheens), so the dark appearance has
@@ -45,10 +46,8 @@ const double _paneSpecularAngle = 122;
 // at .42/.34/.26/.18 (`.kcard-orbits`).
 // metric: the glow stands at .7 (`.kc-glow`).
 // metric: a pane's haze at its top start corner, 120% x 70%, gone at 70%
-// (`.cell` radial); its share at .72 and its meta at .8.
+// (`.cell` radial); its share and its meta in the hue's quiet and note inks.
 const double _paneHazeEnd = 0.7;
-const double _paneShareOpacity = 0.72;
-const double _paneMetaOpacity = 0.8;
 
 /// The pane head's line: 12 point words on a 15 line.
 const double _paneHeadLine = 15;
@@ -65,6 +64,18 @@ const double _paneHeadLine = 15;
 // The narrowest the credit card's face lays its words out in: a phone's
 // card (390 less its gutters). On the desktop's 300 stage the face is drawn
 // at this size and its picture scaled down.
+
+/// A single line of words that clips instead of wrapping: a [Text] set in
+/// [style], any other widget as given.
+Widget _lineOf(BuildContext context, Widget words, TextStyle style) =>
+    frostedWords(
+      context,
+      words,
+      style,
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.clip,
+    );
 
 /// A single line of words that clips instead of wrapping.
 Widget _line(String text, TextStyle style, {TextAlign? align}) => Text(
@@ -144,7 +155,7 @@ enum FrostedPaneVariant {
 /// category when [onPressed].
 ///
 /// ```dart
-/// FrostedPane(name: 'Groceries', hue: t.hues.orchid, spent: 412.36, budget: 450, variant: FrostedPaneVariant.featured, meta: '8% less than Sep', onPressed: open)
+/// FrostedPane(name: Text('Groceries'), hue: t.hues.orchid, spent: 412.36, budget: 450, variant: FrostedPaneVariant.featured, meta: Text('8% less than Sep'), onPressed: open)
 /// ```
 class FrostedPane extends StatelessWidget {
   /// Creates a [FrostedPane].
@@ -159,6 +170,7 @@ class FrostedPane extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : ticket = null,
        paid = null,
@@ -177,13 +189,14 @@ class FrostedPane extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : variant = FrostedPaneVariant.wide,
        meta = null,
        alert = null;
 
   /// The category's name.
-  final String name;
+  final Widget name;
 
   /// The category's hue.
   final FrostedHue hue;
@@ -198,10 +211,10 @@ class FrostedPane extends StatelessWidget {
   final FrostedPaneVariant variant;
 
   /// The note on the floor ("8% less than Sep").
-  final String? meta;
+  final Widget? meta;
 
   /// The alert on the floor, in bold ("Over by $36.40"); over [meta].
-  final String? alert;
+  final Widget? alert;
 
   /// Opens the category; null makes the pane inert.
   final VoidCallback? onPressed;
@@ -216,10 +229,10 @@ class FrostedPane extends StatelessWidget {
   final Widget? ticket;
 
   /// The words under the rent's first due dot.
-  final String? paid;
+  final Widget? paid;
 
   /// The words under the rent's second due dot.
-  final String? nextDue;
+  final Widget? nextDue;
 
   /// The pane's share of the whole it is laid by.
   double get weight => math.max(0, spent.toDouble());
@@ -237,8 +250,22 @@ class FrostedPane extends StatelessWidget {
               : FrostedChromeMetrics.paneInset,
         );
 
+  /// This part's style, over the theme's `components.pane`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.pane],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final wide = FrostedBreakpoints.isWide(context);
     final small = variant == FrostedPaneVariant.small;
@@ -250,12 +277,12 @@ class FrostedPane extends StatelessWidget {
     );
     final floorNote = alert ?? meta;
     final words = [
-      name,
+      ?frostedPlainWords(name),
       FrostedFormat.money(spent),
       share,
-      ?floorNote,
-      ?paid,
-      ?nextDue,
+      ?frostedPlainWords(floorNote),
+      ?frostedPlainWords(paid),
+      ?frostedPlainWords(nextDue),
     ].join(', ');
     final inset = _inset(wide);
     final line = t.textTheme.labelSmall.line(_paneHeadLine).c(hue.ink);
@@ -270,12 +297,8 @@ class FrostedPane extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: FrostedSpacing.s8,
         children: [
-          _line(name, line),
-          if (!small || wide)
-            _line(
-              small ? '$pct%' : share,
-              line.c(frostedPaneQuiet(t, hue, hue.ink, _paneShareOpacity)),
-            ),
+          _lineOf(context, name, line),
+          if (!small || wide) _line(small ? '$pct%' : share, line.c(hue.quiet)),
         ],
       );
       if (width == null) return row;
@@ -352,8 +375,8 @@ class FrostedPane extends StatelessWidget {
     if (variant == FrostedPaneVariant.wide) {
       floor = FrostedDueLine(
         hue: hue,
-        start: paid ?? '',
-        end: nextDue ?? '',
+        start: paid ?? const Text(''),
+        end: nextDue ?? const Text(''),
         ink: hue.ink,
       );
     } else {
@@ -371,13 +394,12 @@ class FrostedPane extends StatelessWidget {
             size: small ? FrostedMeterSize.small : FrostedMeterSize.regular,
           ),
           if (!small && floorNote != null)
-            _line(
+            _lineOf(
+              context,
               floorNote,
               alert != null
                   ? t.textTheme.labelSmall.semibold.line(15.6).c(hue.ink)
-                  : t.textTheme.labelSmall
-                        .line(15.6)
-                        .c(frostedPaneQuiet(t, hue, hue.ink, _paneMetaOpacity)),
+                  : t.textTheme.labelSmall.line(15.6).c(hue.note),
             ),
         ],
       );
@@ -486,14 +508,17 @@ class FrostedPane extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('name', name))
+      ..add(DiagnosticsProperty<Widget>('name', name))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
       ..add(DiagnosticsProperty<num>('spent', spent))
       ..add(DiagnosticsProperty<num>('budget', budget))
       ..add(EnumProperty<FrostedPaneVariant>('variant', variant))
-      ..add(StringProperty('meta', meta))
-      ..add(StringProperty('alert', alert))
+      ..add(DiagnosticsProperty<Widget>('meta', meta))
+      ..add(DiagnosticsProperty<Widget>('alert', alert))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -503,8 +528,8 @@ class FrostedPane extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
-      ..add(StringProperty('paid', paid))
-      ..add(StringProperty('nextDue', nextDue));
+      ..add(DiagnosticsProperty<Widget>('paid', paid))
+      ..add(DiagnosticsProperty<Widget>('nextDue', nextDue));
   }
 }
 

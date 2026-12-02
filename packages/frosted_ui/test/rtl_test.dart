@@ -68,18 +68,18 @@ void main() {
         .clearAccessibilityFeaturesTestValue(),
   );
   const tabs = [
-    FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-    FrostedNavItem(Icon(FrostedGlyphs.receipt), 'Activity'),
-    FrostedNavItem(Icon(FrostedGlyphs.person), 'Profile'),
+    FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+    FrostedNavItem(Icon(FrostedGlyphs.receipt), Text('Activity')),
+    FrostedNavItem(Icon(FrostedGlyphs.person), Text('Profile')),
   ];
 
   _mirrors(
     'a button with a glyph',
     Center(
       child: FrostedButton(
-        'Add',
         icon: const Icon(FrostedGlyphs.add),
         onPressed: () {},
+        child: const Text('Add'),
       ),
     ),
     find.byIcon(FrostedGlyphs.add),
@@ -89,7 +89,7 @@ void main() {
     Align(
       alignment: AlignmentDirectional.centerStart,
       child: FrostedChip(
-        'Vegan',
+        const Text('Vegan'),
         icon: const Icon(FrostedGlyphs.check),
         onPressed: () {},
       ),
@@ -100,8 +100,8 @@ void main() {
     'a segmented button',
     const FrostedSegmentedButton<int>(
       segments: [
-        FrostedButtonSegment(0, 'Light'),
-        FrostedButtonSegment(1, 'Dark'),
+        FrostedButtonSegment(0, Text('Light')),
+        FrostedButtonSegment(1, Text('Dark')),
       ],
       value: 0,
       onChanged: _drop,
@@ -113,8 +113,8 @@ void main() {
     'filter chips',
     const FrostedFilterChipGroup<int>(
       options: [
-        FrostedFilterOption(0, 'All'),
-        FrostedFilterOption(1, 'Income'),
+        FrostedFilterOption(0, Text('All')),
+        FrostedFilterOption(1, Text('Income')),
       ],
       value: 0,
       onChanged: _drop,
@@ -124,7 +124,7 @@ void main() {
   _mirrors(
     'a switch row',
     const FrostedSwitchRow(
-      label: 'Weekly summary',
+      label: Text('Weekly summary'),
       value: true,
       onChanged: _drop,
     ),
@@ -132,7 +132,7 @@ void main() {
   );
   _mirrors(
     'a check row',
-    const FrostedCheckRow(label: 'Agree', value: true, onChanged: _drop),
+    const FrostedCheckRow(label: Text('Agree'), value: true, onChanged: _drop),
     find.text('Agree'),
   );
   _mirrors(
@@ -141,7 +141,10 @@ void main() {
       labelText: 'Plan',
       value: 'free',
       onChanged: _drop,
-      options: [FrostedRadio('free', 'Free'), FrostedRadio('plus', 'Plus')],
+      options: [
+        FrostedRadio('free', Text('Free')),
+        FrostedRadio('plus', Text('Plus')),
+      ],
     ),
     find.text('Free'),
   );
@@ -157,7 +160,7 @@ void main() {
   _mirrors(
     'a list row',
     FrostedListTile(
-      title: 'Rent',
+      title: const Text('Rent'),
       leading: const Icon(FrostedGlyphs.house),
       onPressed: () {},
     ),
@@ -166,7 +169,7 @@ void main() {
   _mirrors(
     'a tab bar',
     const FrostedTabBar(
-      tabs: ['Spending', 'Income', 'Transfers'],
+      tabs: [Text('Spending'), Text('Income'), Text('Transfers')],
       onChanged: _drop,
     ),
     find.text('Spending'),
@@ -179,8 +182,8 @@ void main() {
   _mirrors(
     'a dialog',
     FrostedDialog(
-      title: 'Delete the card?',
-      confirmLabel: 'Delete',
+      title: const Text('Delete the card?'),
+      confirmLabel: const Text('Delete'),
       onConfirm: () {},
       onCancel: () {},
     ),

@@ -98,8 +98,8 @@ void main() {
       ],
     );
     expect(
-      _description(const FrostedButton('Save', onPressed: null)),
-      contains('label: "Save"'),
+      _description(const FrostedButton(onPressed: null, child: Text('Save'))),
+      contains('child: Text'),
     );
     expect(
       _description(

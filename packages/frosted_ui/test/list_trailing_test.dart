@@ -47,9 +47,9 @@ void main() {
           t,
           const FrostedListTile(
             leading: FrostedMonogram('Piranesi'),
-            title: 'Piranesi',
-            meta: 'Susanna Clarke',
-            trailing: FrostedTag(_long),
+            title: Text('Piranesi'),
+            meta: Text('Susanna Clarke'),
+            trailing: FrostedTag(Text(_long)),
           ),
           direction: direction,
         );
@@ -79,8 +79,8 @@ void main() {
       'the hairline between rows runs under the trailing column and the control (${width.toInt()})',
       (t) async {
         Widget row(String title) => FrostedListTile(
-          title: title,
-          trailing: const FrostedTag('Due Friday'),
+          title: Text(title),
+          trailing: const FrostedTag(Text('Due Friday')),
           onPressed: () {},
           action: FrostedIconButton(
             const Icon(FrostedGlyphs.more),
@@ -115,10 +115,10 @@ void main() {
       t,
       const FrostedListTile(
         leading: FrostedMonogram('Savings'),
-        title: 'Savings',
+        title: Text('Savings'),
         trailing: FrostedRowEnd(
           amount: FrostedAmount(21500, signed: false),
-          note: _long,
+          note: Text(_long),
           noteTone: FrostedTone.success,
         ),
       ),

@@ -67,4 +67,4 @@ export 'frosted/glyphs.dart';
 export 'frosted/localizations.dart';
 export 'frosted/palette_swatch.dart';
 export 'frosted/materials.dart' hide frostedMaterialsOf;
-export 'frosted/theme.dart';
+export 'frosted/theme.dart' hide FrostedPageInkScope;

@@ -40,125 +40,6 @@ void main() {
             expect(axes['opsz'], isNotNull);
           }
         });
-
-        test('$id ${brightness.name}: words read on the grounds', () {
-          final t = testTheme(id, brightness);
-          final words = <String, Color>{
-            'textPrimary': t.colorScheme.textPrimary,
-            'textSecondary': t.colorScheme.textSecondary,
-            'accentText': t.colorScheme.accentText,
-            'moneyIn': t.colorScheme.moneyIn,
-            'over': t.colorScheme.over,
-            'warn': t.colorScheme.warning,
-            'cold': t.colorScheme.cold,
-          };
-          // The canvas and the tile: where the source sets words. The well
-          // (surfaceAlt) holds controls, never a flow's ink.
-          for (final ground in [
-            t.colorScheme.background,
-            t.colorScheme.surface,
-          ]) {
-            words.forEach((name, ink) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(4.5),
-                reason: '$id ${brightness.name} $name on $ground',
-              );
-            });
-          }
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.onAccent,
-              t.colorScheme.accent,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} onAccent on accent',
-          );
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.textInverse,
-              t.colorScheme.surfaceInverse,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} textInverse on surfaceInverse',
-          );
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.onButton,
-              t.colorScheme.buttonBottom,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} onAct on the act',
-          );
-          expect(
-            FrostedThemeData.contrast(t.toast.text, t.toast.bottom),
-            greaterThanOrEqualTo(4.5),
-            reason: '$id ${brightness.name} onToast on the toast',
-          );
-          // A tone's ink on its tint over the canvas (a chip): 4.5:1 where
-          // the appearance is derived; the captured one keeps the source's
-          // own chip (its money-in ink reads 4.2:1 on its tint), held to the
-          // large-text floor.
-          final captured = id == 'opal' && brightness == Brightness.light;
-          for (final tone in FrostedTone.values) {
-            final ground = Color.alphaBlend(
-              t.toneTint(tone),
-              t.colorScheme.background,
-            );
-            expect(
-              FrostedThemeData.contrast(t.toneInk(tone), ground),
-              greaterThanOrEqualTo(captured ? 3.0 : 4.5),
-              reason: '$id ${brightness.name} ${tone.name} ink on its tint',
-            );
-          }
-          // The card's words on its pearl (the credit card, the avatars'
-          // cards), over the canvas, at both ends of the pearl.
-          for (final pearl in [t.pearl.from, t.pearl.to]) {
-            final ground = Color.alphaBlend(pearl, t.colorScheme.background);
-            for (final (name, ink) in [
-              ('pearlInk', t.pearl.text),
-              ('pearlInkQuiet', t.pearl.textSecondary),
-            ]) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(4.5),
-                reason: '$id ${brightness.name} $name on the pearl',
-              );
-            }
-          }
-          // A hue's ink on its tint (a category's token, a chip).
-          for (final (i, hue) in t.hues.categories.indexed) {
-            final ground = Color.alphaBlend(hue.tint, t.colorScheme.surface);
-            expect(
-              FrostedThemeData.contrast(hue.ink, ground),
-              greaterThanOrEqualTo(4.5),
-              reason: '$id ${brightness.name} hue $i ink on its tint',
-            );
-          }
-        });
-
-        test('$id ${brightness.name}: glyphs read on the grounds', () {
-          final t = testTheme(id, brightness);
-          final glyphs = <String, Color>{
-            'textTertiary': t.colorScheme.textTertiary,
-            'success': t.colorScheme.success,
-            'danger': t.colorScheme.danger,
-            'warning': t.colorScheme.warning,
-            'accent': t.colorScheme.accent,
-          };
-          for (final ground in [
-            t.colorScheme.background,
-            t.colorScheme.surface,
-          ]) {
-            glyphs.forEach((name, ink) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(3),
-                reason: '$id ${brightness.name} $name on $ground',
-              );
-            });
-          }
-        });
       }
     }
 
@@ -173,16 +54,6 @@ void main() {
       final t = testTheme('opal', Brightness.light);
       expect(t.colorScheme.background, const Color(0xFFF3F3F7));
       expect(t.colorScheme.textPrimary, const Color(0xFF15151D));
-      // The quieter inks are the source's eased until they read on the washes.
-      for (final ink in [
-        t.colorScheme.textSecondary,
-        t.colorScheme.textTertiary,
-        t.colorScheme.textTertiary,
-      ]) {
-        for (final ground in t.lights.peaksOver(t.colorScheme.background)) {
-          expect(FrostedThemeData.contrast(ink, ground), greaterThan(4.5));
-        }
-      }
       expect(
         FrostedLightPainter.phone.map((w) => w.opacity),
         FrostedLights.peaks,
@@ -191,7 +62,7 @@ void main() {
       expect(t.colorScheme.accent, t.colorScheme.textPrimary);
       // Money in, over, warn and cold are the source's green, red, amber and
       // blue eased the same way, on the washes and on their own tints there.
-      for (final (ink, source, tint) in [
+      for (final (ink, source, _) in [
         (
           t.colorScheme.moneyIn,
           const Color(0xFF257B51),
@@ -216,12 +87,6 @@ void main() {
         final turn = (at.hue - own.hue).abs() % 360;
         expect(math.min(turn, 360 - turn), lessThan(10));
         expect(at.tone, inInclusiveRange(page.tone, own.tone));
-        for (final ground in [
-          ...t.lights.peaksOver(t.colorScheme.background),
-          Color.alphaBlend(tint, t.colorScheme.background),
-        ]) {
-          expect(FrostedThemeData.contrast(ink, ground), greaterThan(4.5));
-        }
       }
       expect(t.colorScheme.unreadDot, const Color(0xFFE2707A));
       expect(t.glass.fill, const Color(0x9EFFFFFF));

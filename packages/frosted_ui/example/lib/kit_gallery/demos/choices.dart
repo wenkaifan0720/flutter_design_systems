@@ -22,12 +22,16 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
             value: v,
             onChanged: set,
             options: const [
-              FrostedRadio('standard', 'Standard', note: '3 to 5 days'),
-              FrostedRadio('express', 'Express', note: 'Next day'),
+              FrostedRadio(
+                'standard',
+                Text('Standard'),
+                note: Text('3 to 5 days'),
+              ),
+              FrostedRadio('express', Text('Express'), note: Text('Next day')),
               FrostedRadio(
                 'pickup',
-                'Pick up',
-                note: 'Closed today',
+                Text('Pick up'),
+                note: Text('Closed today'),
                 enabled: false,
               ),
             ],
@@ -41,14 +45,14 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
         KitHeld<bool?>(
           true,
           (v, set) => FrostedCheckRow(
-            label: 'Email me a receipt',
-            note: 'Sent to the address on file',
+            label: Text('Email me a receipt'),
+            note: const Text('Sent to the address on file'),
             value: v,
             onChanged: set,
           ),
         ),
         const FrostedCheckRow(
-          label: 'Locked by your admin',
+          label: Text('Locked by your admin'),
           value: false,
           enabled: false,
         ),
@@ -62,14 +66,14 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
           (on, set) => kitRow([
             for (final tag in const ['Design', 'Research', 'Writing'])
               FrostedChip(
-                tag,
+                Text(tag),
                 selected: on.contains(tag),
                 onPressed: () => set(
                   on.contains(tag) ? ({...on}..remove(tag)) : {...on, tag},
                 ),
               ),
             FrostedChip(
-              'Ines Park',
+              Text('Ines Park'),
               onDeleted: () {},
               deleteLabel: 'Remove Ines Park',
             ),
@@ -87,10 +91,10 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
             value: v,
             onChanged: set,
             options: const [
-              FrostedSelectOption('s', 'Small'),
-              FrostedSelectOption('m', 'Medium'),
-              FrostedSelectOption('l', 'Large'),
-              FrostedSelectOption('xl', 'Extra large', enabled: false),
+              FrostedSelectOption('s', Text('Small')),
+              FrostedSelectOption('m', Text('Medium')),
+              FrostedSelectOption('l', Text('Large')),
+              FrostedSelectOption('xl', Text('Extra large'), enabled: false),
             ],
           ),
         ),
@@ -123,8 +127,8 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
           onPressed: () {},
           onRemoved: (_) {},
           files: const [
-            FrostedUploadFile('brief.pdf', bytes: 248000),
-            FrostedUploadFile('cover.png', bytes: 1820000, progress: 0.4),
+            FrostedUploadFile(Text('brief.pdf'), bytes: 248000),
+            FrostedUploadFile(Text('cover.png'), bytes: 1820000, progress: 0.4),
           ],
         ),
       ],
@@ -134,8 +138,8 @@ Widget kitChoicesDemo(Brightness brightness) => kitScreen(
 
 /// A receipt by email, ticked.
 Widget kitSpecimenCheckRow() => FrostedCheckRow(
-  label: 'Email me a receipt',
-  note: 'Sent to maren@harbor.app',
+  label: Text('Email me a receipt'),
+  note: Text('Sent to maren@harbor.app'),
   value: true,
   onChanged: (_) {},
 );
@@ -147,8 +151,8 @@ Widget kitSpecimenChip() => Center(
     mainAxisSize: MainAxisSize.min,
     spacing: 8,
     children: [
-      FrostedChip('Dining out', selected: true, onPressed: () {}),
-      FrostedChip('Groceries', onPressed: () {}),
+      FrostedChip(Text('Dining out'), selected: true, onPressed: () {}),
+      FrostedChip(Text('Groceries'), onPressed: () {}),
     ],
   ),
 );
@@ -157,9 +161,9 @@ Widget kitSpecimenChip() => Center(
 Widget kitSpecimenChoices() => FrostedChoices<String>(
   semanticLabel: 'Round up to',
   options: const [
-    FrostedSelectOption('1', r'$1'),
-    FrostedSelectOption('2', r'$2'),
-    FrostedSelectOption('5', r'$5'),
+    FrostedSelectOption('1', Text(r'$1')),
+    FrostedSelectOption('2', Text(r'$2')),
+    FrostedSelectOption('5', Text(r'$5')),
   ],
   value: '2',
   onChanged: (_) {},
@@ -170,7 +174,7 @@ Widget kitSpecimenFileUpload() => FrostedFileUpload(
   labelText: 'Receipts',
   hintText: 'PDF or photos, up to 10 MB',
   onPressed: () {},
-  files: const [FrostedUploadFile('blue-fern-receipt.pdf')],
+  files: const [FrostedUploadFile(Text('blue-fern-receipt.pdf'))],
   onRemoved: (_) {},
 );
 
@@ -180,8 +184,8 @@ Widget kitSpecimenRadioGroup() => FrostedRadioGroup<String>(
   value: 'thu',
   onChanged: (_) {},
   options: const [
-    FrostedRadio('now', 'Today', note: r'$1.50 fee'),
-    FrostedRadio('thu', 'Thursday', note: 'Free'),
+    FrostedRadio('now', Text('Today'), note: Text(r'$1.50 fee')),
+    FrostedRadio('thu', Text('Thursday'), note: Text('Free')),
   ],
 );
 

@@ -17,6 +17,7 @@ import '../theme.dart';
 import 'glass.dart';
 import 'sheet.dart';
 import 'top_bar.dart';
+import '../parts/styled.dart';
 
 /// Root of every page: the theme's backdrop, still behind the page as it
 /// scrolls (the glass over it shows it passing), then the page in a column
@@ -59,11 +60,12 @@ import 'top_bar.dart';
 /// footer 12 under that.
 ///
 /// ```dart
-/// FrostedScaffold(topBar: const FrostedAppBar(title: 'Spending', caption: 'October 2026'), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tiles))
+/// FrostedScaffold(topBar: const FrostedAppBar(title: Text('Spending'), caption: Text('October 2026')), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: tiles))
 /// ```
 class FrostedScaffold extends StatefulWidget {
   /// Creates a [FrostedScaffold].
   const FrostedScaffold({
+    this.style,
     super.key,
     required this.body,
     this.topBar,
@@ -112,12 +114,23 @@ class FrostedScaffold extends StatefulWidget {
     FrostedChromeMetrics.tabBarBottom,
   );
 
+  /// This part's style, over the theme's `components.scaffold`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedScaffold> createState() => _FrostedScaffoldState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(FlagProperty('scroll', value: scroll, ifFalse: 'scroll: false'))
       ..add(
@@ -162,7 +175,12 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [widget.style, FrostedTheme.of(context).components.scaffold],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final measure = widget.maxWidth;
     if (measure == null) return _page(context, 0);
     // What a wide box leaves past the measure stands at the column's end.
@@ -418,15 +436,32 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       fit: StackFit.expand,
       children: [
         if (widget.lights) const FrostedBackdropView(),
-        BackdropGroup(child: content),
+        // Words straight on the backdrop take the ink that reads on it.
+        BackdropGroup(
+          child: widget.lights ? FrostedPageInk(child: content) : content,
+        ),
         if (pinned) pinnedBar(),
         if (footer != null) floats ? footSlab(footer) : footBand(footer),
       ],
     );
 
-    return ColoredBox(
+    final drawn = ColoredBox(
       color: t.colorScheme.background,
       child: Material(type: MaterialType.transparency, child: stage),
+    );
+    // An app's outline for the page: the page, its backdrop and its bars are
+    // cut to it, so a bar at a corner runs with the page's corner.
+    final outline = FrostedStyleLayers(
+      widget.style,
+      t.components.scaffold,
+    ).outline;
+    if (outline == null) return drawn;
+    return ClipPath(
+      clipper: ShapeBorderClipper(
+        shape: outline,
+        textDirection: Directionality.of(context),
+      ),
+      child: drawn,
     );
   }
 

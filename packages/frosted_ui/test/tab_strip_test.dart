@@ -58,7 +58,12 @@ Widget _app(FrostedThemeData t) => MaterialApp(
         child: SizedBox(
           width: 300,
           child: FrostedTabBar(
-            tabs: const ['Spending', 'Income', 'Transfers', 'Refunds'],
+            tabs: const [
+              Text('Spending'),
+              Text('Income'),
+              Text('Transfers'),
+              Text('Refunds'),
+            ],
             onChanged: (_) {},
           ),
         ),

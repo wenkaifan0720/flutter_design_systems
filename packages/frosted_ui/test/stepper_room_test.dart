@@ -28,7 +28,7 @@ Future<void> _pump(
             FrostedNumberField(
               value: 250,
               labelText: 'the budget',
-              note: 'a month',
+              note: const Text('a month'),
               money: true,
               onChanged: (_) {},
             ),

@@ -11,9 +11,9 @@ Widget kitActionBarDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Action bar',
   footer: FrostedActionBar(
-    summary: '\$500.00',
-    detail: 'To Jonah Reyes · arrives Thursday',
-    label: 'Transfer',
+    summary: Text('\$500.00'),
+    detail: Text('To Jonah Reyes · arrives Thursday'),
+    label: Text('Transfer'),
     onPressed: () {},
   ),
   sections: [
@@ -26,9 +26,9 @@ Widget kitActionBarDemo(Brightness brightness) => kitScreen(
       'Busy',
       children: [
         FrostedActionBar(
-          summary: '\$500.00',
-          detail: 'To Jonah Reyes',
-          label: 'Transfer',
+          summary: Text('\$500.00'),
+          detail: Text('To Jonah Reyes'),
+          label: Text('Transfer'),
           busy: true,
           onPressed: () {},
         ),
@@ -40,19 +40,19 @@ Widget kitActionBarDemo(Brightness brightness) => kitScreen(
 
 /// Review's footer: the amount and its line beside Transfer.
 Widget kitSpecimenActionBarDocked() => FrostedActionBar(
-  summary: '\$500.00',
-  detail: 'To Jonah Reyes · arrives Thursday',
-  label: 'Transfer',
+  summary: Text('\$500.00'),
+  detail: Text('To Jonah Reyes · arrives Thursday'),
+  label: Text('Transfer'),
   onPressed: () {},
 );
 
 /// A bar standing off the edges on the high glass.
 Widget kitSpecimenActionBarFloating() => FrostedActionBar(
   floating: true,
-  label: 'Remind me Thursday',
+  label: Text('Remind me Thursday'),
   onPressed: () {},
 );
 
 /// The one act across the width.
 Widget kitSpecimenActionBarAlone() =>
-    FrostedActionBar(label: 'Continue', onPressed: () {});
+    FrostedActionBar(label: Text('Continue'), onPressed: () {});

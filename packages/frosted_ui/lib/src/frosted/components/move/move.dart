@@ -9,6 +9,8 @@ import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/styled.dart';
+import '../../parts/words.dart';
 
 /// One step of a [FrostedBreadcrumb]: its [label], and where a press takes
 /// the reader ([onPressed]); the last step is the page itself.
@@ -17,7 +19,7 @@ class FrostedBreadcrumbItem {
   const FrostedBreadcrumbItem(this.label, {this.onPressed, this.key});
 
   /// The step's words.
-  final String label;
+  final Widget label;
 
   /// Where a press goes; null for a step that is not a link.
   final VoidCallback? onPressed;
@@ -33,11 +35,16 @@ class FrostedBreadcrumbItem {
 /// step said to be the current page.
 ///
 /// ```dart
-/// FrostedBreadcrumb(items: [FrostedBreadcrumbItem('Home', onPressed: home), FrostedBreadcrumbItem('Projects', onPressed: projects), FrostedBreadcrumbItem('Lighthouse')])
+/// FrostedBreadcrumb(items: [FrostedBreadcrumbItem(Text('Home'), onPressed: home), FrostedBreadcrumbItem(Text('Projects'), onPressed: projects), FrostedBreadcrumbItem(Text('Lighthouse'))])
 /// ```
 class FrostedBreadcrumb extends StatelessWidget {
   /// The trail of [items], root first.
-  const FrostedBreadcrumb({required this.items, this.semanticLabel, super.key});
+  const FrostedBreadcrumb({
+    required this.items,
+    this.semanticLabel,
+    this.style,
+    super.key,
+  });
 
   /// The steps, root first; the last is the page.
   final List<FrostedBreadcrumbItem> items;
@@ -45,26 +52,40 @@ class FrostedBreadcrumb extends StatelessWidget {
   /// What a screen reader calls the trail.
   final String? semanticLabel;
 
+  /// This part's style, over the theme's `components.breadcrumb`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.breadcrumb],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final children = <Widget>[];
     for (final (i, item) in items.indexed) {
       final last = i == items.length - 1;
       if (i > 0) {
         children.add(
           ExcludeSemantics(
-            child: Icon(
-              FrostedGlyphs.forward,
+            child: FrostedGlyph(
+              RawGlyph.chevronEnd,
               size: 14,
               color: t.colorScheme.textTertiary,
             ),
           ),
         );
       }
-      final word = Text(
+      final word = frostedWords(
+        context,
         item.label,
-        style: last
+        last
             ? t.textTheme.link.semibold.c(t.colorScheme.textPrimary)
             : t.textTheme.link.c(t.colorScheme.textSecondary),
       );
@@ -73,7 +94,7 @@ class FrostedBreadcrumb extends StatelessWidget {
             ? Semantics(
                 key: item.key,
                 selected: last,
-                label: item.label,
+                label: frostedPlainWords(item.label),
                 excludeSemantics: true,
                 // A step that is not a link stands as tall as the links'
                 // targets, so a line holding only the page steps from the
@@ -88,7 +109,7 @@ class FrostedBreadcrumb extends StatelessWidget {
             : FrostedPressable(
                 key: item.key,
                 onPressed: item.onPressed,
-                semanticLabel: item.label,
+                semanticLabel: frostedPlainWords(item.label),
                 role: FrostedPressRole.link,
                 radius: FrostedSpacing.s4,
                 child: word,
@@ -113,6 +134,9 @@ class FrostedBreadcrumb extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedBreadcrumbItem>('items', items))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
@@ -138,6 +162,7 @@ class FrostedPagination extends StatelessWidget {
     required this.selectedIndex,
     this.onChanged,
     this.semanticLabel,
+    this.style,
     super.key,
   }) : assert(pageCount > 0),
        assert(
@@ -183,8 +208,21 @@ class FrostedPagination extends StatelessWidget {
   // A fold's width.
   static const double _fold = 27;
 
+  /// This part's style, over the theme's `components.pagination`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => FrostedDim(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.pagination],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => FrostedDim(
     off: onChanged == null,
     child: LayoutBuilder(
       builder: (context, box) => _pages(context, box.maxWidth),
@@ -192,7 +230,7 @@ class FrostedPagination extends StatelessWidget {
   );
 
   Widget _pages(BuildContext context, double width) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
     final target = FrostedBreakpoints.hitTargetOf(context);
     const d = 36.0;
@@ -200,7 +238,7 @@ class FrostedPagination extends StatelessWidget {
     // An arrow keeps its target's room when it goes inert at an end, its
     // face on [side], so the pages never shift as the selection moves.
     Widget arrow(
-      IconData icon,
+      RawGlyph icon,
       String name,
       bool live,
       int to,
@@ -219,7 +257,11 @@ class FrostedPagination extends StatelessWidget {
               dimension: d,
               child: FrostedDim(
                 off: !(live || onChanged == null),
-                child: Icon(icon, size: 18, color: t.colorScheme.textPrimary),
+                child: FrostedGlyph(
+                  icon,
+                  size: 18,
+                  color: t.colorScheme.textPrimary,
+                ),
               ),
             ),
           ),
@@ -239,7 +281,7 @@ class FrostedPagination extends StatelessWidget {
           // stood an arrow at one end against a chevron at the other.
           // The arrows keep to the row's ends, their targets growing inward.
           arrow(
-            FrostedGlyphs.chevronLeft,
+            RawGlyph.chevronStart,
             words.previous,
             selectedIndex > 0,
             selectedIndex - 1,
@@ -280,22 +322,29 @@ class FrostedPagination extends StatelessWidget {
                     child: Center(
                       widthFactor: 1,
                       heightFactor: 1,
-                      child: Text(
-                        '${page + 1}',
-                        style: page == selectedIndex
-                            ? t.textTheme.labelLarge.tabular.semibold.c(
-                                t.colorScheme.textPrimary,
-                              )
-                            : t.textTheme.labelLarge.tabular.c(
-                                t.colorScheme.textSecondary,
-                              ),
+                      // In the ink of where the figure stands: the chosen
+                      // plate's, or the page's (FrostedPageInk).
+                      child: Builder(
+                        builder: (context) {
+                          final t = FrostedTheme.pageOf(context);
+                          return Text(
+                            '${page + 1}',
+                            style: page == selectedIndex
+                                ? t.textTheme.labelLarge.tabular.semibold.c(
+                                    t.colorScheme.textPrimary,
+                                  )
+                                : t.textTheme.labelLarge.tabular.c(
+                                    t.colorScheme.textSecondary,
+                                  ),
+                          );
+                        },
                       ),
                     ),
                   ),
                 ),
               ),
           arrow(
-            FrostedGlyphs.forward,
+            RawGlyph.chevronEnd,
             words.next,
             selectedIndex < pageCount - 1,
             selectedIndex + 1,
@@ -309,6 +358,9 @@ class FrostedPagination extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('pageCount', pageCount))
       ..add(IntProperty('selectedIndex', selectedIndex))
@@ -323,7 +375,7 @@ class FrostedPagination extends StatelessWidget {
 /// stead). Display only; read aloud as the step's place and its name.
 ///
 /// ```dart
-/// FrostedStepProgress(count: 4, currentStep: 1, name: 'Your details')
+/// FrostedStepProgress(count: 4, currentStep: 1, name: Text('Your details'))
 /// ```
 class FrostedStepProgress extends StatelessWidget {
   /// Step [currentStep] (from 0) of [count], named [name].
@@ -332,6 +384,7 @@ class FrostedStepProgress extends StatelessWidget {
     required this.currentStep,
     required this.name,
     this.phase,
+    this.style,
     super.key,
   }) : assert(count > 0 && currentStep >= 0 && currentStep < count);
 
@@ -342,22 +395,37 @@ class FrostedStepProgress extends StatelessWidget {
   final int currentStep;
 
   /// The step's name.
-  final String name;
+  final Widget name;
 
   /// Words in place of "Step 2 of 4" ("Almost done").
-  final String? phase;
+  final Widget? phase;
+
+  /// This part's style, over the theme's `components.stepProgress`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.stepProgress],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final motion = FrostedMotion.of(context);
     final place =
-        phase ?? FrostedLocalizations.of(context).step(currentStep + 1, count);
+        phase ??
+        Text(FrostedLocalizations.of(context).step(currentStep + 1, count));
     const h = 6.0;
     const end = Radius.circular(h / 2);
     return Semantics(
       container: true,
-      label: '$place, $name',
+      label:
+          '${frostedPlainWords(place) ?? ''}, ${frostedPlainWords(name) ?? ''}',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,12 +464,12 @@ class FrostedStepProgress extends StatelessWidget {
           Text.rich(
             TextSpan(
               children: [
-                TextSpan(
-                  text: place,
-                  style: t.textTheme.labelMedium.c(t.colorScheme.textSecondary),
+                frostedSpan(
+                  place,
+                  t.textTheme.labelMedium.c(t.colorScheme.textSecondary),
                 ),
                 const TextSpan(text: '  '),
-                TextSpan(text: name, style: t.textTheme.titleMedium.semibold),
+                frostedSpan(name, t.textTheme.titleMedium.semibold),
               ],
             ),
           ),
@@ -413,11 +481,14 @@ class FrostedStepProgress extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('count', count))
       ..add(IntProperty('currentStep', currentStep))
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('phase', phase, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('name', name))
+      ..add(DiagnosticsProperty<Widget>('phase', phase, defaultValue: null));
   }
 }
 
@@ -439,6 +510,7 @@ class FrostedPageDots extends StatelessWidget {
     required this.semanticLabel,
     this.onChanged,
     this.position,
+    this.style,
     super.key,
   }) : assert(pageCount > 0, 'Page dots stand for at least one page.'),
        assert(
@@ -465,8 +537,21 @@ class FrostedPageDots extends StatelessWidget {
   /// null follows [selectedIndex].
   final ValueListenable<double>? position;
 
+  /// This part's style, over the theme's `components.pageDots`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.pageDots],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final at = position;
     if (at == null) return _dots(context, null);
     return ValueListenableBuilder<double>(
@@ -476,7 +561,7 @@ class FrostedPageDots extends StatelessWidget {
   }
 
   Widget _dots(BuildContext context, double? where) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final motion = FrostedMotion.of(context);
     final words = FrostedLocalizations.of(context);
     Widget dot(int i) {
@@ -557,6 +642,9 @@ class FrostedPageDots extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IntProperty('pageCount', pageCount))
       ..add(IntProperty('selectedIndex', selectedIndex))

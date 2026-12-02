@@ -11,6 +11,7 @@ import '../../parts/cap.dart';
 import '../../parts/face.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/styled.dart';
 
 /// Where one day of a [FrostedWeekStrip] stands: [complete] done and lit,
 /// [missed] gone by undone, [current] the day under way and not yet done,
@@ -51,6 +52,7 @@ class FrostedWeekStrip extends StatelessWidget {
     required this.days,
     this.onChanged,
     this.hue,
+    this.style,
     super.key,
   }) : assert(days.length == 7, 'A week is seven days.');
 
@@ -67,9 +69,26 @@ class FrostedWeekStrip extends StatelessWidget {
   /// The light the kept days and today's ring wear; null takes the prism's.
   final FrostedHue? hue;
 
+  /// This part's style, over the theme's `components.calendar`: a plate round
+  /// the part, its words and glyphs ([FrostedStyled]); the day beads keep their
+  /// own faces, which say each day's state.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.calendar],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    // The strip stands straight on the page: its words take the page's ink
+    // (FrostedPageInk), today's figure the glass plane's own.
+    final t = FrostedTheme.pageOf(context);
+    final plane = FrostedTheme.of(context);
     final light = hue ?? t.hues.iris;
     final scaler = MediaQuery.textScalerOf(context);
     final beadSize =
@@ -104,8 +123,8 @@ class FrostedWeekStrip extends StatelessWidget {
             radius: BorderRadius.circular(beadSize / 2),
             gradients: [light.dot],
             child: Center(
-              child: Icon(
-                FrostedGlyphs.check,
+              child: FrostedGlyph(
+                RawGlyph.check,
                 size: FrostedChromeMetrics.checkGlyph,
                 color: light.inkDeep,
               ),
@@ -124,7 +143,7 @@ class FrostedWeekStrip extends StatelessWidget {
             child: Center(
               child: _date(
                 date,
-                t.textTheme.labelSmall.c(t.colorScheme.textPrimary),
+                plane.textTheme.labelSmall.c(plane.colorScheme.textPrimary),
               ),
             ),
           );
@@ -225,6 +244,9 @@ class FrostedWeekStrip extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<DateTime>('start', start))
       ..add(IterableProperty<FrostedDayStatus>('days', days))

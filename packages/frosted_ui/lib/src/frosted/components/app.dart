@@ -28,8 +28,8 @@ import 'routes.dart';
 /// void main() => runApp(
 ///   const FrostedApp(
 ///     home: FrostedScaffold(
-///       topBar: FrostedAppBar(title: 'Books'),
-///       body: FrostedListTile(title: 'Middlemarch'),
+///       topBar: FrostedAppBar(title: Text('Books')),
+///       body: FrostedListTile(title: Text('Middlemarch')),
 ///     ),
 ///   ),
 /// );

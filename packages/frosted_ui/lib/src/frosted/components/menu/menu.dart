@@ -1,11 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:ui_core/ui_core.dart';
 import 'package:material_ui/material_ui.dart'
     show Material, MaterialLocalizations, MaterialType;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
 
 import '../../glyphs.dart';
 
@@ -20,6 +20,7 @@ import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../host.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// One choice in a sheet its options: an optional [hue] swatch (a category's
 /// light) or [lead] mark, the [label] in the body type, a quiet [trailing] note
@@ -30,7 +31,7 @@ import '../pressable/pressable.dart';
 /// null [onPressed] leaves it inert.
 ///
 /// ```dart
-/// FrostedOption(label: 'Dining out', hue: t.hue(2).a, selected: true, onPressed: () => Navigator.of(context).pop('dining'))
+/// FrostedOption(label: Text('Dining out'), hue: t.hue(2).a, selected: true, onPressed: () => Navigator.of(context).pop('dining'))
 /// ```
 class FrostedOption extends StatelessWidget {
   /// Creates a [FrostedOption].
@@ -48,7 +49,7 @@ class FrostedOption extends StatelessWidget {
   });
 
   /// The choice's name.
-  final String label;
+  final Widget label;
 
   /// What choosing it does.
   final VoidCallback? onPressed;
@@ -77,7 +78,7 @@ class FrostedOption extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedOption(
-  ///   label: 'Weekly',
+  ///   label: Text('Weekly'),
   ///   selected: true,
   ///   onPressed: pick,
   ///   style: const FrostedStyle(
@@ -85,6 +86,10 @@ class FrostedOption extends StatelessWidget {
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -106,18 +111,18 @@ class FrostedOption extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: frostedPlainWords(label),
       selected: selected,
       radius: t.corner(RawCorner.small, FrostedCorners.r10),
-      // An app's corners for the row's plate (its press and its focus); the
-      // check stays a bead.
+      // An app's corners for the row's plate (its press and its focus), and
+      // for the check.
       shape: s.given(
         FrostedCorners.small,
         own: t.corner(RawCorner.small, FrostedCorners.r10),
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: frostedRowHeight(context, FrostedChromeMetrics.option),
+        constraints: s.roomOr(
+          frostedRowHeight(context, FrostedChromeMetrics.option),
         ),
         child: Padding(
           padding:
@@ -136,22 +141,26 @@ class FrostedOption extends StatelessWidget {
               else if (swatch != null)
                 FrostedHueDot(swatch),
               Expanded(
-                child: frostedCapCentred(
-                  Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: s.words(
-                      selected
-                          ? t.textTheme.titleMedium.semibold
-                          : t.textTheme.titleMedium,
-                    ),
+                child: frostedWords(
+                  context,
+                  label,
+                  s.words(
+                    selected
+                        ? t.textTheme.titleMedium.semibold
+                        : t.textTheme.titleMedium,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  cap: true,
                 ),
               ),
               if (trailing != null)
                 DefaultTextStyle.merge(
-                  style: TextStyle(color: t.colorScheme.textSecondary),
+                  style: TextStyle(
+                    color: FrostedTheme.pageOf(context)
+                        .colorScheme
+                        .textSecondary,
+                  ),
                   child: trailing!,
                 ),
               SizedBox.square(
@@ -166,14 +175,24 @@ class FrostedOption extends StatelessWidget {
                       ? FrostedMaterial.well
                       : FrostedMaterial.paint,
                   radius: BorderRadius.circular(check / 2),
+                  shape: s.given(FrostedCorners.full, own: check / 2),
                   color: fill,
                   wash: selected ? t.glass.wash : null,
-                  ring: s.edge ?? frostedLitEdge(t, t.controlEdge),
+                  ring: s.side != null
+                      ? null
+                      : s.edge ?? frostedLitEdge(t, t.controlEdge),
+                  edge: s.side?.color,
+                  edges: s.side == null
+                      ? const EdgeInsets.all(FrostedChromeMetrics.outline)
+                      : EdgeInsets.all(s.side!.width),
+                  shadows: s.lift(const <BoxShadow>[]),
                   child: selected
                       ? Center(
-                          child: Icon(
-                            FrostedGlyphs.check,
-                            size: FrostedChromeMetrics.optionCheckGlyph,
+                          child: FrostedGlyph(
+                            RawGlyph.check,
+                            size:
+                                s.iconSize ??
+                                FrostedChromeMetrics.optionCheckGlyph,
                             color: s.foreground ?? t.colorScheme.textPrimary,
                           ),
                         )
@@ -191,7 +210,7 @@ class FrostedOption extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('label', label))
+      ..add(DiagnosticsProperty<Widget>('label', label))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -216,13 +235,26 @@ class FrostedOption extends StatelessWidget {
 /// ```
 class FrostedHueDot extends StatelessWidget {
   /// Creates a [FrostedHueDot].
-  const FrostedHueDot(this.color, {super.key});
+  const FrostedHueDot(this.color, {this.style, super.key});
 
   /// The dot's colour.
   final Color color;
 
+  /// This part's style, over the theme's `components.mark`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.mark],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => ExcludeSemantics(
     child: SizedBox.square(
       dimension: FrostedChromeMetrics.swatch,
       child: DecoratedBox(
@@ -234,6 +266,9 @@ class FrostedHueDot extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties.add(ColorProperty('color', color));
   }
 }
@@ -261,7 +296,7 @@ class FrostedMenuItem<T> {
   final T value;
 
   /// The item's words.
-  final String label;
+  final Widget label;
 
   /// A dot of this colour before the words.
   final Color? hue;
@@ -293,7 +328,7 @@ class FrostedMenuItem<T> {
 /// outside, the system back).
 ///
 /// ```dart
-/// Builder(builder: (anchor) => FrostedButton.glass('October 2026', onPressed: () async { final month = await FrostedMenu.show<String>(anchor, title: 'Spent each month', items: months); }))
+/// Builder(builder: (anchor) => FrostedButton.glass(onPressed: () async { final month = await FrostedMenu.show<String>(anchor, title: 'Spent each month', items: months); }, child: Text('October 2026')))
 /// ```
 class FrostedMenu<T> extends StatelessWidget {
   /// Creates a [FrostedMenu].
@@ -303,6 +338,7 @@ class FrostedMenu<T> extends StatelessWidget {
     this.title,
     this.semanticLabel,
     this.width,
+    this.style,
     super.key,
   }) : _rows = null,
        _place = null,
@@ -319,6 +355,7 @@ class FrostedMenu<T> extends StatelessWidget {
     this.title,
     this.semanticLabel,
     this.width,
+    this.style,
   });
 
   final List<FocusNode>? _rows;
@@ -341,7 +378,7 @@ class FrostedMenu<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   /// The caption over the items.
-  final String? title;
+  final Widget? title;
 
   /// What a screen reader calls the menu; null says the [title].
   final String? semanticLabel;
@@ -399,7 +436,7 @@ class FrostedMenu<T> extends StatelessWidget {
         builder: (menuContext) => themes.wrap(
           _MenuKeys<T>(
             items: items,
-            title: title,
+            title: title == null ? null : Text(title),
             label: semanticLabel,
             keyed: keyed,
             width: fitAnchor
@@ -438,8 +475,21 @@ class FrostedMenu<T> extends StatelessWidget {
     return math.max(base, math.min(base * grow, room));
   }
 
+  /// This part's style, over the theme's `components.menuList`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.menuList],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final head = title;
     // The theme's menu style: its fill, edge colour, shape (the corner
@@ -458,20 +508,22 @@ class FrostedMenu<T> extends StatelessWidget {
     final pad =
         s.padding?.resolve(Directionality.of(context)) ??
         const EdgeInsets.all(FrostedChromeMetrics.menuInset);
-    // An app's corners for the menu: its first and last rows take them
-    // concentric, the menu's inset less; the rows between keep their own.
+    // An app's outline for the menu: every row's runs concentric inside it,
+    // the menu's inset less. Its corners: the first and last rows take them
+    // concentric; the rows between keep their own.
+    final shaped = s.outline != null;
     OutlinedBorder? rowCut(int i) => s.within(
       FrostedCorners.medium,
       own: t.corner(RawCorner.large, FrostedChromeMetrics.menuItemRadius),
       by: math.min(pad.left, pad.top),
-      tops: i == 0 && head == null,
-      bottoms: i == items.length - 1,
+      tops: shaped || (i == 0 && head == null),
+      bottoms: shaped || i == items.length - 1,
     );
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
       explicitChildNodes: true,
-      label: semanticLabel ?? head,
+      label: semanticLabel ?? frostedPlainWords(head),
       child: Material(
         type: MaterialType.transparency,
         child: SizedBox(
@@ -505,7 +557,7 @@ class FrostedMenu<T> extends StatelessWidget {
                       place: _place,
                       focusNode: _rows?[i],
                       autofocus: i == _focused,
-                      label: item.label,
+                      label: frostedPlainWords(item.label) ?? '',
                       outline: rowCut(i),
                       hue: item.hue,
                       end: item.trailing,
@@ -528,11 +580,12 @@ class FrostedMenu<T> extends StatelessWidget {
                           FrostedChromeMetrics.menuHeadBottom,
                         ),
                         // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
-                        child: Text(
+                        child: frostedWords(
+                          context,
                           head,
+                          t.textTheme.labelMedium.line(15.6),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: t.textTheme.labelMedium.line(15.6),
                         ),
                       ),
                     if (box.hasBoundedHeight)
@@ -552,11 +605,14 @@ class FrostedMenu<T> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedMenuItem<T>>('items', items))
       ..add(DoubleProperty('width', width, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
@@ -639,8 +695,8 @@ class _MenuRow extends StatelessWidget {
         SizedBox(
           width: FrostedChromeMetrics.menuItemGlyph,
           child: checked
-              ? Icon(
-                  FrostedGlyphs.check,
+              ? FrostedGlyph(
+                  RawGlyph.check,
                   size: FrostedChromeMetrics.menuItemGlyph,
                   color: t.colorScheme.textPrimary,
                 )
@@ -795,7 +851,7 @@ class _MenuKeys<T> extends StatefulWidget {
   final List<FrostedMenuItem<T>> items;
   final ValueChanged<T> onSelected;
   final bool keyed;
-  final String? title;
+  final Widget? title;
   final String? label;
   final double? width;
 
@@ -815,7 +871,8 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
   // Each row's node; the row the keys move to becomes the place.
   List<FocusNode> _nodes() => [
     for (final (i, item) in widget.items.indexed)
-      FocusNode(debugLabel: item.label)..addListener(() => _focused(i)),
+      FocusNode(debugLabel: frostedPlainWords(item.label))
+        ..addListener(() => _focused(i)),
   ];
 
   void _focused(int i) {
@@ -962,7 +1019,10 @@ class _MenuKeysState<T> extends State<_MenuKeys<T>> {
       final n = widget.items.length;
       for (var k = 0; k < n; k++) {
         final i = ((start + k) % n + n) % n;
-        if (_on(i) && widget.items[i].label.toLowerCase().startsWith(typed)) {
+        if (_on(i) &&
+            (frostedPlainWords(widget.items[i].label) ?? '')
+                .toLowerCase()
+                .startsWith(typed)) {
           return i;
         }
       }

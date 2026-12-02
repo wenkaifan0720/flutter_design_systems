@@ -45,7 +45,7 @@ Widget kitScreen({
   return _kitApp(
     brightness: brightness,
     home: FrostedScaffold(
-      topBar: FrostedAppBar(title: title),
+      topBar: FrostedAppBar(title: Text(title)),
       footer: footer,
       body:
           body ??
@@ -187,7 +187,8 @@ String kitMoney(
 
 Widget kitSection(String label, {required List<Widget> children}) => Builder(
   builder: (context) {
-    final t = context.frostedTheme;
+    // The section's name stands straight on the page.
+    final t = FrostedTheme.pageOf(context);
     // Keyed by its label, so a test finds each section (and its golden).
     return RepaintBoundary(
       key: ValueKey('kit-section/$label'),
@@ -253,24 +254,24 @@ Widget kitInRegister(RawRoutePresentation register, Widget child) =>
 /// Move; the sidebar's ink button says its act, Move money, as the
 /// source's does).
 const List<FrostedNavItem> sampleTabs = [
-  FrostedNavItem(Icon(LucideIcons.house), 'Home'),
-  FrostedNavItem(Icon(LucideIcons.chartPie), 'Spending'),
+  FrostedNavItem(Icon(LucideIcons.house), Text('Home')),
+  FrostedNavItem(Icon(LucideIcons.chartPie), Text('Spending')),
   FrostedNavItem.action(
     Icon(LucideIcons.arrowLeftRight),
-    'Move',
-    actionLabel: 'Move money',
+    Text('Move'),
+    actionLabel: Text('Move money'),
   ),
-  FrostedNavItem(Icon(LucideIcons.target), 'Goals'),
-  FrostedNavItem(Icon(LucideIcons.creditCard), 'Cards'),
+  FrostedNavItem(Icon(LucideIcons.target), Text('Goals')),
+  FrostedNavItem(Icon(LucideIcons.creditCard), Text('Cards')),
 ];
 
 /// The owner, as the example app's chrome draws her. Her profile and notifications
 /// are pages the gallery doesn't have, so they open nothing; they're still
 /// given, as an app gives them, so the avatar and the bell draw live.
 const kitMaren = FrostedAccount(
-  name: 'Maren Holt',
+  name: Text('Maren Holt'),
   initials: 'MH',
-  meta: 'Profile and settings',
+  meta: Text('Profile and settings'),
   unread: 1,
   onProfile: _openNothing,
   onNotifications: _openNothing,

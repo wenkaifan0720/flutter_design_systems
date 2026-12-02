@@ -8,6 +8,7 @@ import '../../parts/face.dart';
 import '../../parts/panel.dart';
 import '../../theme.dart';
 import '../forms/forms.dart';
+import '../../parts/styled.dart';
 
 /// A colour chosen by eye or by its hex (shadcn's color picker): a field of
 /// the hue's saturation and brightness to drag a ring across, a rainbow
@@ -26,6 +27,7 @@ class FrostedColorPicker extends StatefulWidget {
     required this.onChanged,
     this.showAlpha = false,
     this.showHex = true,
+    this.style,
     super.key,
   });
 
@@ -41,12 +43,23 @@ class FrostedColorPicker extends StatefulWidget {
   /// Whether it has the hex field.
   final bool showHex;
 
+  /// This part's style, over the theme's `components.colorPicker`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedColorPicker> createState() => _FrostedColorPickerState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(ColorProperty('value', value))
       ..add(ObjectFlagProperty<ValueChanged<Color>>.has('onChanged', onChanged))
@@ -86,7 +99,12 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [widget.style, FrostedTheme.of(context).components.colorPicker],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final words = FrostedLocalizations.of(context);
     final corner = BorderRadius.circular(

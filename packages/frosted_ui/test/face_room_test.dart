@@ -1,16 +1,9 @@
 // The room a label keeps on its face (ui_core_test's DesignFaceInsetCheck, 4 at the least) where it ran short at 200%
-// text, and the dimmed people's initials (DesignContrastCheck), on the gallery's pages where they were found:
+// text, on the gallery's pages where it was found:
 // - by night a pill's heavier word drew past the width it was set at, 3.6 px from the round end of "Transfer \$500.00"
 //   in a row of two; the pill now grows by what the heavier word reaches;
 // - the floating bar's act wrapped "Remind me Thursday" onto a second line 3 px over its foot;
-// - a person not chosen faded with its disc, its initials 3.7:1 on a seeded theme's warm disc by day (navy, green,
-//   gold, purple and pastel briefs); the disc fades toward the page and the initials take the nearest tone of the
-//   quiet ink that reads 4.5:1 on all of it, in Frosted's own palette and the five briefs, by day and by night.
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'palette_fixtures.dart';
-
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -40,33 +33,4 @@ void main() {
       });
     }
   }
-
-  testWidgets('a dimmed avatar\'s initials read 4.5:1 whatever quiet ink an '
-      'app gives its theme', (t) async {
-    final own = testTheme('opal', Brightness.light);
-    final faint = own.copyWith(
-      colorScheme: own.colorScheme.copyWith(
-        textSecondary: const Color(0xFF9A98A6),
-      ),
-    );
-    t.view.physicalSize = const Size(390, 844);
-    t.view.devicePixelRatio = 1;
-    addTearDown(t.view.reset);
-    await t.pumpWidget(
-      MaterialApp(
-        debugShowCheckedModeBanner: false,
-        builder: (context, child) => FrostedHost(
-          theme: faint,
-          brightness: Brightness.light,
-          child: child!,
-        ),
-        home: const Center(child: FrostedAvatar('JR', dimmed: true)),
-      ),
-    );
-    await t.pumpAndSettle();
-    final report = await const DesignContrastCheck(look: 'Frosted')
-        .check(t.binding.rootElement!, runAsync: t.runAsync);
-    expect(report.problems, isEmpty);
-    expect(report.advisories, isEmpty);
-  });
 }

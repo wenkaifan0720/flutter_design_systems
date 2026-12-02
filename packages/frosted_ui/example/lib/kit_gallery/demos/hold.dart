@@ -15,15 +15,15 @@ Widget kitHoldDemo(Brightness brightness) => kitScreen(
       'Disclosure',
       children: [
         const FrostedDisclosure(
-          title: 'What does the plan include?',
+          title: Text('What does the plan include?'),
           initiallyExpanded: true,
           child: Text(
             'Unlimited projects, shared folders and priority support.',
           ),
         ),
         const FrostedDisclosure(
-          title: 'Can I cancel at any time?',
-          meta: 'Billing',
+          title: Text('Can I cancel at any time?'),
+          meta: Text('Billing'),
           child: Text('Yes. Your plan runs to the end of the period.'),
         ),
       ],
@@ -77,17 +77,17 @@ Widget kitHoldDemo(Brightness brightness) => kitScreen(
         FrostedTimeline(
           entries: [
             FrostedTimelineEntry(
-              title: 'Order placed',
-              time: '9:04 AM',
-              meta: 'Two items',
+              title: Text('Order placed'),
+              time: Text('9:04 AM'),
+              meta: Text('Two items'),
             ),
-            FrostedTimelineEntry(title: 'Packed', time: '11:30 AM'),
+            FrostedTimelineEntry(title: Text('Packed'), time: Text('11:30 AM')),
             FrostedTimelineEntry(
-              title: 'Out for delivery',
-              time: '2:15 PM',
+              title: Text('Out for delivery'),
+              time: Text('2:15 PM'),
               current: true,
             ),
-            FrostedTimelineEntry(title: 'Delivered'),
+            FrostedTimelineEntry(title: Text('Delivered')),
           ],
         ),
       ],
@@ -98,9 +98,9 @@ Widget kitHoldDemo(Brightness brightness) => kitScreen(
         FrostedTable(
           semanticsLabel: 'Team',
           columns: [
-            FrostedTableColumn('Name', flex: 2),
-            FrostedTableColumn('Role', flex: 2),
-            FrostedTableColumn('Tasks', numeric: true),
+            FrostedTableColumn(Text('Name'), flex: 2),
+            FrostedTableColumn(Text('Role'), flex: 2),
+            FrostedTableColumn(Text('Tasks'), numeric: true),
           ],
           rows: [
             ['Ines Park', 'Design', 12],
@@ -121,7 +121,7 @@ Widget kitSpecimenBadge() => const Center(
 
 /// A question, closed over its answer.
 Widget kitSpecimenDisclosure() => const FrostedDisclosure(
-  title: 'When does a transfer arrive?',
+  title: Text('When does a transfer arrive?'),
   child: Text(
     'Between Harbor accounts at once; to another bank by the next '
     'working day.',
@@ -134,9 +134,9 @@ Widget kitSpecimenDivider() => const FrostedDivider();
 /// A receipt's lines, the figures tabular at the end.
 Widget kitSpecimenTable() => const FrostedTable(
   columns: [
-    FrostedTableColumn('Item'),
-    FrostedTableColumn('Qty', numeric: true),
-    FrostedTableColumn('Price', numeric: true),
+    FrostedTableColumn(Text('Item')),
+    FrostedTableColumn(Text('Qty'), numeric: true),
+    FrostedTableColumn(Text('Price'), numeric: true),
   ],
   rows: [
     ['Flat white', '2', r'$9.00'],
@@ -147,8 +147,12 @@ Widget kitSpecimenTable() => const FrostedTable(
 /// A transfer on its way.
 Widget kitSpecimenTimelineSteps() => const FrostedTimeline(
   entries: [
-    FrostedTimelineEntry(title: 'Transfer sent', time: '9:02'),
-    FrostedTimelineEntry(title: 'With the bank', time: '9:05', current: true),
-    FrostedTimelineEntry(title: 'Arrives Thursday'),
+    FrostedTimelineEntry(title: Text('Transfer sent'), time: Text('9:02')),
+    FrostedTimelineEntry(
+      title: Text('With the bank'),
+      time: Text('9:05'),
+      current: true,
+    ),
+    FrostedTimelineEntry(title: Text('Arrives Thursday')),
   ],
 );

@@ -32,10 +32,10 @@ void main() {
                   options: const [
                     FrostedRadio(
                       'a',
-                      'Opal',
+                      Text('Opal'),
                       suffix: SizedBox(key: part, width: 44, height: 20),
                     ),
-                    FrostedRadio('b', 'Jade'),
+                    FrostedRadio('b', Text('Jade')),
                   ],
                 ),
               ),

@@ -16,7 +16,7 @@ Widget kitTabsDemo(Brightness brightness) => kitScreen(
         StatefulBuilder(
           builder: (context, setState) => _Chosen(
             builder: (index, set) => FrostedTabBar(
-              tabs: const ['Spending', 'Income', 'Transfers'],
+              tabs: const [Text('Spending'), Text('Income'), Text('Transfers')],
               selectedIndex: index,
               expand: true,
               onChanged: set,
@@ -31,13 +31,13 @@ Widget kitTabsDemo(Brightness brightness) => kitScreen(
         _Chosen(
           builder: (index, set) => FrostedTabBar(
             tabs: const [
-              'Cards',
-              'Budgets',
-              'Goals',
-              'Reports',
-              'Alerts',
-              'Limits',
-              'Rewards',
+              Text('Cards'),
+              Text('Budgets'),
+              Text('Goals'),
+              Text('Reports'),
+              Text('Alerts'),
+              Text('Limits'),
+              Text('Rewards'),
             ],
             selectedIndex: index,
             semanticLabel: 'More sections',
@@ -50,7 +50,7 @@ Widget kitTabsDemo(Brightness brightness) => kitScreen(
       'Inert',
       children: [
         const FrostedTabBar(
-          tabs: ['Spending', 'Income'],
+          tabs: [Text('Spending'), Text('Income')],
           selectedIndex: 0,
           expand: true,
           onChanged: null,
@@ -66,7 +66,7 @@ Widget kitTabsDemo(Brightness brightness) => kitScreen(
 
 /// Three sections sharing the width, the first chosen.
 Widget kitSpecimenTabsFit() => FrostedTabBar(
-  tabs: const ['Spending', 'Income', 'Transfers'],
+  tabs: const [Text('Spending'), Text('Income'), Text('Transfers')],
   selectedIndex: 0,
   expand: true,
   onChanged: (_) {},
@@ -75,13 +75,13 @@ Widget kitSpecimenTabsFit() => FrostedTabBar(
 /// Seven sections scrolling past the edge, the second chosen.
 Widget kitSpecimenTabsScroll() => FrostedTabBar(
   tabs: const [
-    'Cards',
-    'Budgets',
-    'Goals',
-    'Reports',
-    'Alerts',
-    'Limits',
-    'Rewards',
+    Text('Cards'),
+    Text('Budgets'),
+    Text('Goals'),
+    Text('Reports'),
+    Text('Alerts'),
+    Text('Limits'),
+    Text('Rewards'),
   ],
   selectedIndex: 1,
   semanticLabel: 'More sections',

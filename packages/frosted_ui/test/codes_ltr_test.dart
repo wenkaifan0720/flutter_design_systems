@@ -60,7 +60,7 @@ void main() {
       const Center(
         child: FrostedProfileHero(
           initials: 'MH',
-          name: 'Maren Holt',
+          name: Text('Maren Holt'),
           contact: ['maren.holt@example.com', '+1 (415) 555-0142'],
         ),
       ),
@@ -74,7 +74,7 @@ void main() {
       t,
       const FrostedScaffold(
         scroll: false,
-        topBar: FrostedAppBar(title: 'Inventory'),
+        topBar: FrostedAppBar(title: Text('Inventory')),
         body: FrostedInventoryGallery(),
       ),
       rtl: false,

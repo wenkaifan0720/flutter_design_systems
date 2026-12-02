@@ -98,18 +98,18 @@ void main() {
           t,
           Builder(
             builder: (context) => FrostedButton(
-              'Leave',
               onPressed: () => showFrostedDialog<void>(
                 context,
                 builder: (context) => const FrostedDialog(
-                  title: 'Unsaved changes',
-                  message: 'Save your changes before leaving this task?',
-                  confirmLabel: 'Save changes',
-                  cancelLabel: 'Cancel',
+                  title: Text('Unsaved changes'),
+                  message: Text('Save your changes before leaving this task?'),
+                  confirmLabel: Text('Save changes'),
+                  cancelLabel: Text('Cancel'),
                   onConfirm: _noop,
                   onCancel: _noop,
                 ),
               ),
+              child: const Text('Leave'),
             ),
           ),
         ),
@@ -134,18 +134,18 @@ void main() {
           t,
           Builder(
             builder: (anchor) => FrostedButton.glass(
-              'Actions',
               onPressed: () => FrostedMenu.show<String>(
                 anchor,
                 items: const [
-                  FrostedMenuItem('done', 'Mark done'),
+                  FrostedMenuItem('done', Text('Mark done')),
                   FrostedMenuItem(
                     'delete',
-                    'Delete',
+                    Text('Delete'),
                     isDestructiveAction: true,
                   ),
                 ],
               ),
+              child: const Text('Actions'),
             ),
           ),
         ),
@@ -172,12 +172,12 @@ void main() {
             const Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                FrostedEmptyState(title: 'No tasks'),
+                FrostedEmptyState(title: Text('No tasks')),
                 SizedBox(
                   height: 300,
                   child: FrostedErrorState(
-                    title: 'Couldn’t load the workspace',
-                    message: 'Try again to load the team’s latest work.',
+                    title: Text('Couldn’t load the workspace'),
+                    message: Text('Try again to load the team’s latest work.'),
                     onRetry: _noop,
                   ),
                 ),

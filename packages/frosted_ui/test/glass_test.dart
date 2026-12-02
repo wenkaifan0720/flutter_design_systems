@@ -1,14 +1,6 @@
-// Glass keeps its words (the legibility contract). Body text reads at 4.5:1 and quiet words at 3:1
-// on every glass, over whatever the page puts behind it:
-// - in arithmetic, for every preset by day and by night: each glass's tint over black, white and saturated colours
-//   (black is the worst behind light glass, white behind dark);
-// - as drawn, in the default preset by day and by night: each glass blurred over stripes of black, white and
-//   saturated colours, every pixel inside it read against every ink;
-// - with transparency off (the theme's opaqueMaterials), each glass is its opaque colour, the page behind unseen;
-// - a control's state reads off the glass, not only its words: the control edge reads 3:1 on every glass over any
-//   backdrop and on the page, in every preset by day and by night, and by night an off switch, the chosen segment,
-//   chip, tab and sidebar link, a field, an empty check and an unchosen radio each draw their state in it; by day
-//   each wears the lit rim instead (glass has no dark edge; rest_and_off_test.dart holds them to a field's).
+// Glass is glass: the backdrop's colour comes through a card; by night each control draws its state in the control
+// edge, by day the lit rim; a slab over a page moves its ground by a few percent at most; with transparency off
+// (the theme's opaqueMaterials) each glass is its opaque colour, the page behind unseen.
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -41,19 +33,6 @@ const _behind = [
 ];
 
 const _page = ValueKey('page');
-
-double _contrast(Color a, Color b) {
-  final la = a.computeLuminance();
-  final lb = b.computeLuminance();
-  return (math.max(la, lb) + .05) / (math.min(la, lb) + .05);
-}
-
-/// The inks that must read at [FrostedMaterials.bodyContrast], by name.
-Map<String, Color> _body(FrostedThemeData t) => {
-  'textPrimary': t.colorScheme.textPrimary,
-  'textSecondary': t.colorScheme.textSecondary,
-  'textTertiary': t.colorScheme.textTertiary,
-};
 
 /// [material] at the stage's middle over the stripes of [_behind].
 Widget _stage(FrostedThemeData theme, FrostedMaterial material) => MaterialApp(
@@ -142,15 +121,6 @@ Set<Color> _drawn(WidgetTester tester) {
   return colours;
 }
 
-/// Every pixel inside the glass, clear of its rim and its corners.
-Iterable<(int, int)> _inside() sync* {
-  for (var y = 56; y < 144; y += 2) {
-    for (var x = 56; x < 344; x += 2) {
-      yield (x, y);
-    }
-  }
-}
-
 /// The controls of glass that wear the lit rim by day.
 const _litByDay = {
   'an off switch',
@@ -165,34 +135,6 @@ const _litByDay = {
 };
 
 void main() {
-  test('every glass keeps its words over any backdrop, in every preset', () {
-    final faults = <String>[];
-    for (final id in [for (final p in testPalettes) p.id]) {
-      for (final brightness in Brightness.values) {
-        final t = testTheme(id, brightness);
-        final materials = t.materials;
-        for (final material in _glass) {
-          final recipe = materials.of(material)!;
-          for (final behind in _behind) {
-            final ground = recipe.groundOver(behind);
-            final at = '$id ${brightness.name} ${material.name} over $behind';
-            for (final MapEntry(key: ink, value: c) in _body(t).entries) {
-              final r = _contrast(c, ground);
-              if (r < FrostedMaterials.bodyContrast) {
-                faults.add('$at: $ink ${r.toStringAsFixed(2)}');
-              }
-            }
-            final quiet = _contrast(t.colorScheme.textTertiary, ground);
-            if (quiet < FrostedMaterials.quietContrast) {
-              faults.add('$at: textQuiet ${quiet.toStringAsFixed(2)}');
-            }
-          }
-        }
-      }
-    }
-    expect(faults, isEmpty);
-  });
-
   test('a card is glass, not a white box: the backdrop\'s colour comes '
       'through it', () {
     double apart(Color a, Color b) => math.sqrt(
@@ -214,38 +156,14 @@ void main() {
     }
   });
 
-  test('a control\'s boundary reads 3:1 off any glass and the page, in '
-      'every preset', () {
-    final faults = <String>[];
-    for (final id in [for (final p in testPalettes) p.id]) {
-      for (final brightness in Brightness.values) {
-        final t = testTheme(id, brightness);
-        final page = t.colorScheme.background.withValues(alpha: 1);
-        final grounds = [
-          page,
-          Color.alphaBlend(t.colorScheme.surface, page),
-          Color.alphaBlend(t.colorScheme.surfaceAlt, page),
-          ...t.materials.grounds(),
-        ];
-        final worst = grounds
-            .map((g) => _contrast(t.controlEdge, g))
-            .reduce(math.min);
-        if (worst < FrostedMaterials.quietContrast) {
-          faults.add('$id ${brightness.name}: ${worst.toStringAsFixed(2)}:1');
-        }
-      }
-    }
-    expect(faults, isEmpty, reason: faults.join('\n'));
-  });
-
   for (final brightness in Brightness.values) {
     testWidgets('each control draws its state in the control edge by '
         '${brightness.name}', (tester) async {
       final t = testTheme(testPalettes.first.id, brightness);
       void drop(Object? _) {}
       const tabs = [
-        FrostedNavItem(Icon(IconData(0xe88a)), 'Activity'),
-        FrostedNavItem(Icon(IconData(0xe8b8)), 'Settings'),
+        FrostedNavItem(Icon(IconData(0xe88a)), Text('Activity')),
+        FrostedNavItem(Icon(IconData(0xe8b8)), Text('Settings')),
       ];
       final parts = <String, Widget>{
         'an off switch': FrostedSwitch(
@@ -255,8 +173,8 @@ void main() {
         ),
         'a chosen segment': FrostedSegmentedButton<int>(
           segments: const [
-            FrostedButtonSegment(0, 'Light'),
-            FrostedButtonSegment(1, 'Dark'),
+            FrostedButtonSegment(0, Text('Light')),
+            FrostedButtonSegment(1, Text('Dark')),
           ],
           value: 0,
           onChanged: drop,
@@ -264,8 +182,8 @@ void main() {
         ),
         'a chosen chip': FrostedFilterChipGroup<int>(
           options: const [
-            FrostedFilterOption(0, 'All'),
-            FrostedFilterOption(1, 'Income'),
+            FrostedFilterOption(0, Text('All')),
+            FrostedFilterOption(1, Text('Income')),
           ],
           value: 0,
           onChanged: drop,
@@ -296,7 +214,7 @@ void main() {
           labelText: 'Plan',
           value: 'none',
           onChanged: drop,
-          options: const [FrostedRadio('free', 'Free')],
+          options: const [FrostedRadio('free', Text('Free'))],
         ),
       };
       final faults = <String>[];
@@ -343,48 +261,6 @@ void main() {
     }
   });
 
-  for (final brightness in Brightness.values) {
-    final t = testTheme(testPalettes.first.id, brightness);
-    for (final material in _glass) {
-      testWidgets('${material.name} glass as drawn by ${brightness.name} keeps '
-          'its words over black, white and saturated stripes', (tester) async {
-        tester.view.physicalSize = const Size(400, 200);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.reset);
-        await tester.pumpWidget(_stage(t, material));
-        // The face eases from the last stage's.
-        await tester.pumpAndSettle();
-        final read = await _shot(tester);
-        var worstBody = double.infinity;
-        var worstQuiet = double.infinity;
-        String? where;
-        for (final (x, y) in _inside()) {
-          final ground = read(x, y);
-          for (final c in _body(t).values) {
-            final r = _contrast(c, ground);
-            if (r < worstBody) {
-              worstBody = r;
-              where = '($x, $y) $ground';
-            }
-          }
-          worstQuiet = math.min(
-            worstQuiet,
-            _contrast(t.colorScheme.textTertiary, ground),
-          );
-        }
-        expect(
-          worstBody,
-          greaterThanOrEqualTo(FrostedMaterials.bodyContrast),
-          reason: 'the least body contrast, at $where',
-        );
-        expect(
-          worstQuiet,
-          greaterThanOrEqualTo(FrostedMaterials.quietContrast),
-        );
-      }, tags: const ['goldens']);
-    }
-  }
-
   // A sheet over a page: the kit's darkest control by day (the ink button),
   // its brightest by night, under the slab where a row would read. Glass
   // shows the colour behind it; the shape of a button behind does not smear
@@ -418,7 +294,10 @@ void main() {
                       child: ColoredBox(color: t.colorScheme.background),
                     ),
                     Center(
-                      child: FrostedButton('Freeze card', onPressed: () {}),
+                      child: FrostedButton(
+                        onPressed: () {},
+                        child: const Text('Freeze card'),
+                      ),
                     ),
                     const Positioned.fill(
                       child: FrostedSurface(

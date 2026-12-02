@@ -297,8 +297,8 @@ final _cases = <_Case>[
       labelText: 'Room',
       hintText: 'Pick a room',
       options: [
-        FrostedSelectOption('k', 'Kitchen'),
-        FrostedSelectOption('s', 'Study'),
+        FrostedSelectOption('k', Text('Kitchen')),
+        FrostedSelectOption('s', Text('Study')),
       ],
       onChanged: _drop,
     ),
@@ -311,8 +311,8 @@ final _cases = <_Case>[
       labelText: 'Room',
       value: 'k',
       options: [
-        FrostedSelectOption('k', 'Kitchen'),
-        FrostedSelectOption('s', 'Study'),
+        FrostedSelectOption('k', Text('Kitchen')),
+        FrostedSelectOption('s', Text('Study')),
       ],
       onChanged: _drop,
     ),

@@ -7,9 +7,9 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:frosted_ui/frosted_host.dart';
 
 const _places = [
-  FrostedNavItem(Icon(FrostedGlyphs.file), 'Books'),
-  FrostedNavItem(Icon(FrostedGlyphs.search), 'Search'),
-  FrostedNavItem(Icon(FrostedGlyphs.person), 'Settings'),
+  FrostedNavItem(Icon(FrostedGlyphs.file), Text('Books')),
+  FrostedNavItem(Icon(FrostedGlyphs.search), Text('Search')),
+  FrostedNavItem(Icon(FrostedGlyphs.person), Text('Settings')),
 ];
 
 Future<List<GlobalKey<NavigatorState>>> _pump(
@@ -35,7 +35,7 @@ Future<List<GlobalKey<NavigatorState>>> _pump(
         branches: [
           for (final place in _places)
             (context) => FrostedScaffold(
-              body: Center(child: Text('${place.label} root')),
+              body: Center(child: Text('${(place.label as Text).data!} root')),
             ),
         ],
       ),
@@ -57,8 +57,12 @@ void main() {
     await _pump(t);
     expect(find.byType(FrostedWordmark), findsNothing);
     for (final place in _places) {
-      final r = t.getRect(find.text(place.label));
-      expect(r.top, greaterThan(844 - 64 - 12), reason: place.label);
+      final r = t.getRect(find.text((place.label as Text).data!));
+      expect(
+        r.top,
+        greaterThan(844 - 64 - 12),
+        reason: (place.label as Text).data!,
+      );
     }
     final root = t.getRect(find.text('Books root'));
     expect(root.bottom, lessThan(t.getRect(find.text('Books')).top));
@@ -135,7 +139,7 @@ void main() {
 
   testWidgets('a toast stands clear of the tab bar', (t) async {
     await _pump(t);
-    FrostedToast.show(t.element(find.text('Books root')), 'Saved');
+    FrostedToast.show(t.element(find.text('Books root')), const Text('Saved'));
     await t.pumpAndSettle();
     final toast = t.getRect(find.text('Saved'));
     expect(toast.bottom, lessThan(t.getRect(find.text('Books')).top));

@@ -432,8 +432,11 @@ class FrostedTouchTargets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawTapTargetScope(
-    targets: (RawTapTargets.maybeOf(context) ?? FrostedBreakpoints.targets)
-        .copyWith(input: RawInput.touch),
+    targets:
+        (RawTapTargets.maybeOf(context) ??
+                FrostedTheme.maybeOf(context)?.tapTargets ??
+                FrostedThemeData.defaultTapTargets)
+            .copyWith(input: RawInput.touch),
     child: child,
   );
 }

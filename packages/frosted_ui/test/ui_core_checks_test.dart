@@ -32,12 +32,12 @@ void _phone(WidgetTester tester, {double width = 390}) {
 }
 
 const _rooms = [
-  FrostedSelectOption('k', 'Kitchen'),
-  FrostedSelectOption('s', 'Study'),
-  FrostedSelectOption('b', 'Bedroom'),
-  FrostedSelectOption('g', 'Garden'),
-  FrostedSelectOption('h', 'Hall'),
-  FrostedSelectOption('l', 'Loft'),
+  FrostedSelectOption('k', Text('Kitchen')),
+  FrostedSelectOption('s', Text('Study')),
+  FrostedSelectOption('b', Text('Bedroom')),
+  FrostedSelectOption('g', Text('Garden')),
+  FrostedSelectOption('h', Text('Hall')),
+  FrostedSelectOption('l', Text('Loft')),
 ];
 const _fruit = ['Apple', 'Apricot', 'Avocado', 'Banana', 'Cherry', 'Damson'];
 
@@ -169,22 +169,22 @@ void main() {
     final dialogs = <String, (Widget, List<String>)>{
       'its own three': (
         FrostedDialog(
-          title: 'Unsaved changes',
-          message: 'Keep the edits to this goal?',
+          title: const Text('Unsaved changes'),
+          message: const Text('Keep the edits to this goal?'),
           actions: [
-            FrostedButton.glass('Cancel', onPressed: () {}),
-            FrostedButton.glass('Discard', onPressed: () {}),
-            FrostedButton('Save changes', onPressed: () {}),
+            FrostedButton.glass(onPressed: () {}, child: const Text('Cancel')),
+            FrostedButton.glass(onPressed: () {}, child: const Text('Discard')),
+            FrostedButton(onPressed: () {}, child: const Text('Save changes')),
           ],
         ),
         ['Cancel', 'Discard', 'Save changes'],
       ),
       'a cancel and a confirm': (
         FrostedDialog(
-          title: 'Freeze this card?',
-          message: 'Payments stop until you unfreeze it.',
-          cancelLabel: 'Keep it working',
-          confirmLabel: 'Freeze the card',
+          title: const Text('Freeze this card?'),
+          message: const Text('Payments stop until you unfreeze it.'),
+          cancelLabel: const Text('Keep it working'),
+          confirmLabel: const Text('Freeze the card'),
           onCancel: () {},
           onConfirm: () {},
         ),
@@ -247,34 +247,37 @@ void main() {
       ),
       'a menu': (k) => Builder(
         builder: (context) => FrostedButton(
-          'More',
           key: k,
           onPressed: () => FrostedMenu.show<String>(
             context,
             anchor: context,
             items: const [
-              FrostedMenuItem('edit', 'Edit'),
-              FrostedMenuItem('share', 'Share'),
-              FrostedMenuItem('move', 'Move'),
-              FrostedMenuItem('delete', 'Delete', isDestructiveAction: true),
+              FrostedMenuItem('edit', Text('Edit')),
+              FrostedMenuItem('share', Text('Share')),
+              FrostedMenuItem('move', Text('Move')),
+              FrostedMenuItem(
+                'delete',
+                Text('Delete'),
+                isDestructiveAction: true,
+              ),
             ],
           ),
+          child: const Text('More'),
         ),
       ),
       'a date picker': (k) => Builder(
         builder: (context) => FrostedButton(
-          'Due',
           key: k,
           onPressed: () => showFrostedDatePicker(
             context,
             initialDate: DateTime(2026, 11, 12),
             currentDate: DateTime(2026, 11, 12),
           ),
+          child: const Text('Due'),
         ),
       ),
       'a dialog': (k) => Builder(
         builder: (context) => FrostedButton(
-          'Delete',
           key: k,
           onPressed: () => FrostedDialog.show(
             context,
@@ -284,11 +287,11 @@ void main() {
             confirmLabel: 'Delete',
             isDestructiveAction: true,
           ),
+          child: const Text('Delete'),
         ),
       ),
       'a sheet': (k) => Builder(
         builder: (context) => FrostedButton(
-          'Sort',
           key: k,
           onPressed: () => FrostedSheet.show<void>(
             context,
@@ -298,26 +301,27 @@ void main() {
                 Text(w),
             ],
           ),
+          child: const Text('Sort'),
         ),
       ),
       'an action sheet': (k) => Builder(
         builder: (context) => FrostedButton(
-          'Photo',
           key: k,
           onPressed: () => showFrostedActionSheet<String>(
             context,
             builder: (context) => const FrostedActionSheet(
-              title: 'This photo',
+              title: Text('This photo'),
               actions: [
-                FrostedActionSheetAction('Share', value: 'share'),
+                FrostedActionSheetAction(Text('Share'), value: 'share'),
                 FrostedActionSheetAction(
-                  'Delete',
+                  Text('Delete'),
                   value: 'delete',
                   isDestructiveAction: true,
                 ),
               ],
             ),
           ),
+          child: const Text('Photo'),
         ),
       ),
     };

@@ -42,8 +42,8 @@ Future<void> _click(WidgetTester tester, TestGesture mouse, Finder f) async {
 }
 
 Widget _dialog(BuildContext dialogContext) => FrostedDialog(
-  title: 'Delete the book?',
-  cancelLabel: 'Cancel',
+  title: const Text('Delete the book?'),
+  cancelLabel: const Text('Cancel'),
   onCancel: () => Navigator.of(dialogContext).pop(),
 );
 
@@ -54,8 +54,8 @@ void main() {
       _app(
         Builder(
           builder: (context) => FrostedButton(
-            'Delete',
             onPressed: () => showFrostedDialog<void>(context, builder: _dialog),
+            child: const Text('Delete'),
           ),
         ),
       ),
@@ -82,14 +82,14 @@ void main() {
       _app(
         Builder(
           builder: (context) => FrostedListSection(
-            title: 'Books',
+            title: const Text('Books'),
             rows: [
               for (final title in ['Middlemarch', 'Persuasion'])
                 FrostedSwipeActions(
                   key: ValueKey(title),
                   trailing: [
                     FrostedSwipeAction(
-                      label: 'Remove',
+                      label: const Text('Remove'),
                       icon: const Icon(FrostedGlyphs.delete),
                       tone: FrostedSwipeTone.destructive,
                       onPressed: () =>
@@ -97,8 +97,8 @@ void main() {
                     ),
                   ],
                   child: FrostedListTile(
-                    title: title,
-                    meta: 'George Eliot',
+                    title: Text(title),
+                    meta: const Text('George Eliot'),
                     onPressed: () {},
                   ),
                 ),
@@ -136,15 +136,15 @@ void main() {
       _app(
         Builder(
           builder: (context) => FrostedButton(
-            'Sort',
             onPressed: () => showFrostedMenu<String>(
               context,
               anchor: context,
               items: const [
-                FrostedMenuItem('title', 'Title'),
-                FrostedMenuItem('author', 'Author'),
+                FrostedMenuItem('title', Text('Title')),
+                FrostedMenuItem('author', Text('Author')),
               ],
             ),
+            child: const Text('Sort'),
           ),
         ),
       ),

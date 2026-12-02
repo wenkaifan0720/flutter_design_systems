@@ -19,13 +19,13 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
             semanticLabel: 'History',
             items: [
               FrostedButtonGroupItem(
-                label: 'Undo',
+                label: Text('Undo'),
                 icon: Icon(FrostedGlyphs.undo),
                 showLabel: false,
                 onPressed: () {},
               ),
               FrostedButtonGroupItem(
-                label: 'Redo',
+                label: Text('Redo'),
                 icon: Icon(FrostedGlyphs.redo),
                 showLabel: false,
                 onPressed: () {},
@@ -39,7 +39,7 @@ Widget kitActionsDemo(Brightness brightness) => kitScreen(
               items: [
                 for (final (n, word) in const ['Day', 'Week', 'Month'].indexed)
                   FrostedButtonGroupItem(
-                    label: word,
+                    label: Text(word),
                     selected: i == n,
                     onPressed: () => set(n),
                   ),
@@ -68,13 +68,13 @@ Widget kitSpecimenButtonGroup() => Center(
   child: FrostedButtonGroup(
     items: [
       FrostedButtonGroupItem(
-        label: 'Undo',
+        label: Text('Undo'),
         icon: Icon(FrostedGlyphs.undo),
         showLabel: false,
         onPressed: () {},
       ),
       FrostedButtonGroupItem(
-        label: 'Redo',
+        label: Text('Redo'),
         icon: Icon(FrostedGlyphs.redo),
         showLabel: false,
         onPressed: () {},

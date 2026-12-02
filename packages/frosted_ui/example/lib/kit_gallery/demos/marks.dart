@@ -24,7 +24,7 @@ Widget kitMarksDemo(Brightness brightness) => kitScreen(
       children: [
         Builder(
           builder: (context) {
-            final t = context.frostedTheme;
+            final t = FrostedTheme.pageOf(context);
             // A Wrap: at large text the names take a second line.
             return Wrap(
               spacing: FrostedSpacing.s16,
@@ -154,25 +154,25 @@ Widget kitSpecimenChips() => const Wrap(
   spacing: FrostedSpacing.s8,
   runSpacing: FrostedSpacing.s8,
   children: [
-    FrostedTag('Posted', icon: Icon(LucideIcons.check)),
+    FrostedTag(Text('Posted'), icon: Icon(LucideIcons.check)),
     FrostedTag(
-      'On track',
+      Text('On track'),
       icon: Icon(LucideIcons.check),
       tone: FrostedTone.success,
     ),
     FrostedTag(
-      'Behind',
+      Text('Behind'),
       icon: Icon(LucideIcons.clock),
       tone: FrostedTone.warning,
     ),
-    FrostedTag('Over budget', tone: FrostedTone.danger),
+    FrostedTag(Text('Over budget'), tone: FrostedTone.danger),
     FrostedTag(
-      'Frozen',
+      Text('Frozen'),
       icon: Icon(LucideIcons.snowflake),
       tone: FrostedTone.info,
     ),
-    FrostedTag('Credit', variant: FrostedTagVariant.glass),
-    FrostedTag('results', figure: '13'),
+    FrostedTag(Text('Credit'), variant: FrostedTagVariant.glass),
+    FrostedTag(Text('results'), figure: '13'),
   ],
 );
 
@@ -180,7 +180,7 @@ Widget kitSpecimenChips() => const Wrap(
 /// (DERIVED: the ring at rest is drawn from the tokens).
 Widget kitSpecimenCheck() => Builder(
   builder: (context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Wrap(
       spacing: FrostedSpacing.s24,
       runSpacing: FrostedSpacing.s12,

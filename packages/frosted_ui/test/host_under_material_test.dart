@@ -32,16 +32,17 @@ void main() {
           builder: (context) => Column(
             children: [
               FrostedButton(
-                'Save',
-                onPressed: () => FrostedToast.show(context, 'Saved'),
+                onPressed: () =>
+                    FrostedToast.show(context, const Text('Saved')),
+                child: const Text('Save'),
               ),
               FrostedButton(
-                'Remove',
                 onPressed: () => FrostedDialog.show(
                   context,
                   title: 'Remove the book?',
                   confirmLabel: 'Remove it',
                 ),
+                child: const Text('Remove'),
               ),
             ],
           ),
@@ -71,7 +72,7 @@ void main() {
         MaterialApp(
           builder: (context, child) => FrostedHost(child: child!),
           home: FrostedScaffold(
-            topBar: const FrostedAppBar(title: 'Add'),
+            topBar: const FrostedAppBar(title: Text('Add')),
             body: FrostedTextField(labelText: 'Title', controller: controller),
           ),
         ),

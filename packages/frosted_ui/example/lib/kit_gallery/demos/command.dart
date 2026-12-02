@@ -169,9 +169,9 @@ Widget kitCommandDemo(Brightness brightness) => kitScreen(
         Builder(
           builder: (context) => kitRow([
             FrostedButton.glass(
-              'Open the palette',
               onPressed: () =>
                   FrostedCommand.show(context, commands: _commands(context)),
+              child: Text('Open the palette'),
             ),
           ]),
         ),

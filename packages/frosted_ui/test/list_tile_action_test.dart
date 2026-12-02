@@ -33,8 +33,8 @@ void main() {
                 child: SizedBox(
                   width: 420,
                   child: FrostedListTile(
-                    title: 'Write the brief',
-                    meta: 'Due Friday',
+                    title: const Text('Write the brief'),
+                    meta: const Text('Due Friday'),
                     trailing: const Text('2h'),
                     selected: true,
                     onPressed: () => opened++,

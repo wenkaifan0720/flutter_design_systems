@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
@@ -10,6 +9,7 @@ import '../../parts/face.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import '../../parts/words.dart';
 
 /// How large a [FrostedAvatar] stands, and the size of its initials.
 enum FrostedAvatarSize {
@@ -113,6 +113,10 @@ class FrostedAvatar extends StatelessWidget {
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
+  /// and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -126,10 +130,7 @@ class FrostedAvatar extends StatelessWidget {
     final fill = s.fill;
     final (edge, edges) = s.edgeOf(t.glass.edge, FrostedStrokes.regular);
     // Not chosen ([dimmed]), the disc stands at the quieter share, washed
-    // toward the page (a photo faded), its initials in the nearest tone of
-    // the quiet ink that reads 4.5:1 on every colour of the faded disc.
-    // Faded with the disc, the initials fell to 3.7:1 on a seeded theme's
-    // warm disc.
+    // toward the page (a photo faded), its initials in the quiet ink.
     const share = FrostedChromeMetrics.personDimOpacity;
     Color quiet(Color c) =>
         dimmed ? Color.lerp(t.colorScheme.background, c, share)! : c;
@@ -144,22 +145,18 @@ class FrostedAvatar extends StatelessWidget {
             transform: pearl.transform,
           )
         : pearl;
-    final page = t.colorScheme.background.withValues(alpha: 1);
-    final initialsInk = dimmed
-        ? RawPalette.readableTone(
-            t.colorScheme.textSecondary,
-            on: [
-              for (final c in fill == null ? gradient.colors : [quiet(fill)])
-                Color.alphaBlend(c, page),
-            ],
-          )
-        : t.pearl.text;
-    Widget disc = SizedBox.square(
-      dimension: d,
+    final initialsInk = dimmed ? t.colorScheme.textSecondary : t.pearl.text;
+    final box = s.sizeConstraints?.constrain(Size.square(d)) ?? Size.square(d);
+    Widget disc = SizedBox.fromSize(
+      size: box,
       child: FrostedFace(
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(
-          FrostedStyleLayers.radiusOf(cut, d, d / 2),
+          FrostedStyleLayers.radiusOf(
+            cut,
+            box.shortestSide,
+            box.shortestSide / 2,
+          ),
         ),
         shape: cut,
         color: fill == null ? null : quiet(fill),
@@ -169,18 +166,20 @@ class FrostedAvatar extends StatelessWidget {
             : edge.withValues(alpha: edge.a * share),
         edges: edges,
         sheen: t.glass.rim,
-        shadows: selected
-            ? [
-                BoxShadow(
-                  color: t.colorScheme.ringInner,
-                  spreadRadius: FrostedChromeMetrics.personRingInner,
-                ),
-                BoxShadow(
-                  color: t.colorScheme.ringOuter,
-                  spreadRadius: FrostedChromeMetrics.personRingOuter,
-                ),
-              ]
-            : const <BoxShadow>[],
+        shadows: s.lift(
+          (selected
+              ? [
+                  BoxShadow(
+                    color: t.colorScheme.ringInner,
+                    spreadRadius: FrostedChromeMetrics.personRingInner,
+                  ),
+                  BoxShadow(
+                    color: t.colorScheme.ringOuter,
+                    spreadRadius: FrostedChromeMetrics.personRingOuter,
+                  ),
+                ]
+              : const <BoxShadow>[]),
+        ),
         clipChild: image != null,
         child: Stack(
           fit: StackFit.expand,
@@ -287,7 +286,7 @@ class FrostedProfileCount {
 /// caption; all centred. Read as the name, its heading.
 ///
 /// ```dart
-/// FrostedProfileHero(initials: 'MH', name: 'Maren Holt', meta: 'Member since October 2023', contact: const ['maren.holt@example.com', '+1 (415) 555-0142'], counts: const [FrostedProfileCount(5, 'Accounts'), FrostedProfileCount(2, 'Cards'), FrostedProfileCount(3, 'Goals')])
+/// FrostedProfileHero(initials: 'MH', name: Text('Maren Holt'), meta: Text('Member since October 2023'), contact: const ['maren.holt@example.com', '+1 (415) 555-0142'], counts: const [FrostedProfileCount(5, 'Accounts'), FrostedProfileCount(2, 'Cards'), FrostedProfileCount(3, 'Goals')])
 /// ```
 class FrostedProfileHero extends StatelessWidget {
   /// Creates a [FrostedProfileHero].
@@ -297,6 +296,7 @@ class FrostedProfileHero extends StatelessWidget {
     this.meta,
     this.contact = const <String>[],
     this.counts = const <FrostedProfileCount>[],
+    this.style,
     super.key,
   });
 
@@ -304,10 +304,10 @@ class FrostedProfileHero extends StatelessWidget {
   final String initials;
 
   /// The person's name, under the avatar.
-  final String name;
+  final Widget name;
 
   /// The quiet line under the name.
-  final String? meta;
+  final Widget? meta;
 
   /// The lines of how to reach the owner (an email, a phone), set left to
   /// right in any language.
@@ -316,9 +316,22 @@ class FrostedProfileHero extends StatelessWidget {
   /// What the owner holds, three across at the hero's foot.
   final List<FrostedProfileCount> counts;
 
+  /// This part's style, over the theme's `components.header`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.header],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final words = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -334,18 +347,20 @@ class FrostedProfileHero extends StatelessWidget {
         ),
         Semantics(
           header: true,
-          child: Text(
+          child: frostedWords(
+            context,
             name,
+            t.textTheme.headlineLarge.line(31).tracked(-0.025),
             textAlign: TextAlign.center,
-            style: t.textTheme.headlineLarge.line(31).tracked(-0.025),
           ),
         ),
         if (meta case final line?) ...[
           const SizedBox(height: FrostedChromeMetrics.profileGap),
-          Text(
+          frostedWords(
+            context,
             line,
+            t.textTheme.bodyMedium,
             textAlign: TextAlign.center,
-            style: t.textTheme.bodyMedium,
           ),
         ],
         if (contact.isNotEmpty) ...[
@@ -396,7 +411,7 @@ class FrostedProfileHero extends StatelessWidget {
     );
     return Semantics(
       container: true,
-      label: name,
+      label: frostedPlainWords(name),
       explicitChildNodes: true,
       child: Padding(
         padding: const EdgeInsets.only(top: FrostedChromeMetrics.profileTop),
@@ -408,10 +423,13 @@ class FrostedProfileHero extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('initials', initials))
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('meta', meta, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('name', name))
+      ..add(DiagnosticsProperty<Widget>('meta', meta, defaultValue: null))
       ..add(
         IterableProperty<String>(
           'contact',
@@ -447,6 +465,7 @@ class FrostedAvatarGroup extends StatelessWidget {
     this.size = FrostedChromeMetrics.avatarStack,
     this.max = 4,
     this.total,
+    this.style,
     super.key,
   }) : assert(max > 0, 'A group shows at least one avatar.');
 
@@ -462,9 +481,22 @@ class FrostedAvatarGroup extends StatelessWidget {
   /// How many people there are in all, where the page holds only some.
   final int? total;
 
+  /// This part's style, over the theme's `components.avatarGroup`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.avatarGroup],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
     final shown = names.take(max).toList();
     final more = (total ?? names.length) - shown.length;
     final step = size * (1 - FrostedChromeMetrics.avatarStackOverlap);
@@ -564,6 +596,9 @@ class FrostedAvatarGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<String>('names', names))
       ..add(

@@ -65,7 +65,7 @@ final RawInventory frostedInventory = RawInventory(
     // Actions
     RawInventoryEntry.present(
       'Button',
-      (context) => const FrostedButton('Save', onPressed: _none),
+      (context) => const FrostedButton(onPressed: _none, child: Text('Save')),
     ),
     RawInventoryEntry.present(
       'IconButton',
@@ -85,8 +85,8 @@ final RawInventory frostedInventory = RawInventory(
       'ButtonGroup',
       (context) => const FrostedButtonGroup(
         items: [
-          FrostedButtonGroupItem(label: 'Day', onPressed: _none),
-          FrostedButtonGroupItem(label: 'Week', onPressed: _none),
+          FrostedButtonGroupItem(label: Text('Day'), onPressed: _none),
+          FrostedButtonGroupItem(label: Text('Week'), onPressed: _none),
         ],
       ),
     ),
@@ -94,8 +94,8 @@ final RawInventory frostedInventory = RawInventory(
       'ToggleGroup',
       (context) => const FrostedToggleGroup<String>(
         segments: [
-          FrostedButtonSegment('b', 'Bold'),
-          FrostedButtonSegment('i', 'Italic'),
+          FrostedButtonSegment('b', Text('Bold')),
+          FrostedButtonSegment('i', Text('Italic')),
         ],
         selected: {'b'},
         multiSelectionEnabled: true,
@@ -105,9 +105,11 @@ final RawInventory frostedInventory = RawInventory(
     RawInventoryEntry.present(
       'SplitButton',
       (context) => const FrostedSplitButton(
-        label: 'Save',
+        label: Text('Save'),
         onPressed: _none,
-        actions: [FrostedSplitAction(label: 'Save as…', onPressed: _none)],
+        actions: [
+          FrostedSplitAction(label: Text('Save as…'), onPressed: _none),
+        ],
       ),
     ),
     RawInventoryEntry.present(
@@ -152,7 +154,7 @@ final RawInventory frostedInventory = RawInventory(
         value: 250,
         onChanged: _drop,
         labelText: 'the budget',
-        note: 'a month',
+        note: Text('a month'),
         money: true,
       ),
     ),
@@ -166,8 +168,8 @@ final RawInventory frostedInventory = RawInventory(
             labelText: 'Size',
             value: 'm',
             options: [
-              FrostedSelectOption('s', 'Small'),
-              FrostedSelectOption('m', 'Medium'),
+              FrostedSelectOption('s', Text('Small')),
+              FrostedSelectOption('m', Text('Medium')),
             ],
             onChanged: _drop,
           ),
@@ -203,7 +205,10 @@ final RawInventory frostedInventory = RawInventory(
       (context) => const FrostedRadioGroup<String>(
         labelText: 'Plan',
         value: 'a',
-        options: [FrostedRadio('a', 'Monthly'), FrostedRadio('b', 'Yearly')],
+        options: [
+          FrostedRadio('a', Text('Monthly')),
+          FrostedRadio('b', Text('Yearly')),
+        ],
         onChanged: _drop,
       ),
     ),
@@ -234,8 +239,8 @@ final RawInventory frostedInventory = RawInventory(
       'SegmentedButton',
       (context) => const FrostedSegmentedButton<String>(
         segments: [
-          FrostedButtonSegment('d', 'Day'),
-          FrostedButtonSegment('w', 'Week'),
+          FrostedButtonSegment('d', Text('Day')),
+          FrostedButtonSegment('w', Text('Week')),
         ],
         value: 'd',
         onChanged: _drop,
@@ -244,7 +249,7 @@ final RawInventory frostedInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Chip',
-      (context) => const FrostedChip('Vegetarian', onPressed: _none),
+      (context) => const FrostedChip(Text('Vegetarian'), onPressed: _none),
     ),
     RawInventoryEntry.present(
       'Rating',
@@ -285,7 +290,10 @@ final RawInventory frostedInventory = RawInventory(
     RawInventoryEntry.present(
       'WheelPicker',
       (context) => const FrostedWheelPicker<int>(
-        options: [FrostedSelectOption(1, 'One'), FrostedSelectOption(2, 'Two')],
+        options: [
+          FrostedSelectOption(1, Text('One')),
+          FrostedSelectOption(2, Text('Two')),
+        ],
         value: 1,
         semanticLabel: 'Count',
         onChanged: _drop,
@@ -303,20 +311,20 @@ final RawInventory frostedInventory = RawInventory(
         helperText: 'Pick at least one',
         // A chip is a control of its own, not the field's one value.
         mergeSemantics: false,
-        child: FrostedChip('Email', onPressed: _none),
+        child: FrostedChip(Text('Email'), onPressed: _none),
       ),
     ),
     // Navigation
     RawInventoryEntry.present(
       'AppBar',
-      (context) => const FrostedAppBar(title: 'Settings'),
+      (context) => const FrostedAppBar(title: Text('Settings')),
     ),
     RawInventoryEntry.present(
       'NavigationBar',
       (context) => const FrostedNavigationBar(
         items: [
-          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
         selectedIndex: 0,
         onDestinationSelected: _drop,
@@ -326,8 +334,8 @@ final RawInventory frostedInventory = RawInventory(
       'NavigationRail',
       (context) => const FrostedNavigationRail(
         items: [
-          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
       ),
     ),
@@ -335,21 +343,22 @@ final RawInventory frostedInventory = RawInventory(
       'NavigationDrawer',
       (context) => const FrostedNavigationDrawer(
         items: [
-          FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-          FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
+          FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+          FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
         ],
       ),
     ),
     RawInventoryEntry.present(
       'TabBar',
-      (context) => const FrostedTabBar(tabs: ['Overview', 'Activity']),
+      (context) =>
+          const FrostedTabBar(tabs: [Text('Overview'), Text('Activity')]),
     ),
     RawInventoryEntry.present(
       'Breadcrumb',
       (context) => const FrostedBreadcrumb(
         items: [
-          FrostedBreadcrumbItem('Home', onPressed: _none),
-          FrostedBreadcrumbItem('Settings'),
+          FrostedBreadcrumbItem(Text('Home'), onPressed: _none),
+          FrostedBreadcrumbItem(Text('Settings')),
         ],
       ),
     ),
@@ -363,8 +372,11 @@ final RawInventory frostedInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'StepProgress',
-      (context) =>
-          const FrostedStepProgress(count: 4, currentStep: 1, name: 'Details'),
+      (context) => const FrostedStepProgress(
+        count: 4,
+        currentStep: 1,
+        name: Text('Details'),
+      ),
     ),
     RawInventoryEntry.present(
       'PageDots',
@@ -410,30 +422,34 @@ final RawInventory frostedInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'ListTile',
-      (context) => const FrostedListTile(title: 'Wi-Fi', meta: 'Home'),
+      (context) =>
+          const FrostedListTile(title: Text('Wi-Fi'), meta: Text('Home')),
     ),
     RawInventoryEntry.present(
       'ListSection',
       (context) => const FrostedListSection(
-        title: 'Account',
-        rows: [FrostedListTile(title: 'Profile')],
+        title: Text('Account'),
+        rows: [FrostedListTile(title: Text('Profile'))],
       ),
     ),
     RawInventoryEntry.present(
       'SectionHeader',
-      (context) => const FrostedSectionHeader('Recent'),
+      (context) => const FrostedSectionHeader(Text('Recent')),
     ),
     RawInventoryEntry.present(
       'Disclosure',
       (context) => const FrostedDisclosure(
-        title: 'Details',
+        title: Text('Details'),
         child: Text('More about it'),
       ),
     ),
     RawInventoryEntry.present(
       'Table',
       (context) => const FrostedTable(
-        columns: [FrostedTableColumn('Item'), FrostedTableColumn('Qty')],
+        columns: [
+          FrostedTableColumn(Text('Item')),
+          FrostedTableColumn(Text('Qty')),
+        ],
         rows: [
           ['Notebook', '2'],
         ],
@@ -510,13 +526,13 @@ final RawInventory frostedInventory = RawInventory(
       (context) => const FrostedSwipeActions(
         trailing: [
           FrostedSwipeAction(
-            label: 'Delete',
+            label: Text('Delete'),
             icon: Icon(FrostedGlyphs.delete),
             tone: FrostedSwipeTone.destructive,
             onPressed: _none,
           ),
         ],
-        child: FrostedListTile(title: 'Swipe me'),
+        child: FrostedListTile(title: Text('Swipe me')),
       ),
     ),
     RawInventoryEntry.present(
@@ -545,8 +561,8 @@ final RawInventory frostedInventory = RawInventory(
       'Timeline',
       (context) => const FrostedTimeline(
         entries: [
-          FrostedTimelineEntry(title: 'Ordered'),
-          FrostedTimelineEntry(title: 'Shipped', current: true),
+          FrostedTimelineEntry(title: Text('Ordered')),
+          FrostedTimelineEntry(title: Text('Shipped'), current: true),
         ],
       ),
     ),
@@ -556,26 +572,31 @@ final RawInventory frostedInventory = RawInventory(
       (context) => const FrostedAvatarGroup(['Maya Chen', 'Leo Park']),
     ),
     RawInventoryEntry.present('Badge', (context) => const FrostedBadge(3)),
-    RawInventoryEntry.present('Tag', (context) => const FrostedTag('New')),
+    RawInventoryEntry.present(
+      'Tag',
+      (context) => const FrostedTag(Text('New')),
+    ),
     RawInventoryEntry.present(
       'Media',
       (context) => const FrostedMedia(seed: 'Lisbon in May', aspect: 16 / 9),
     ),
     RawInventoryEntry.present(
       'EmptyState',
-      (context) => const FrostedEmptyState(title: 'Nothing here yet'),
+      (context) => const FrostedEmptyState(title: Text('Nothing here yet')),
     ),
     RawInventoryEntry.present(
       'DescriptionList',
       (context) => const FrostedDescriptionList(
-        children: [FrostedKeyValue(label: 'Plan', value: 'Yearly')],
+        children: [FrostedKeyValue(label: Text('Plan'), value: Text('Yearly'))],
       ),
     ),
     // Overlays
     RawInventoryEntry.present(
       'Dialog',
-      (context) =>
-          const FrostedDialog(title: 'Leave this page?', onConfirm: _none),
+      (context) => const FrostedDialog(
+        title: Text('Leave this page?'),
+        onConfirm: _none,
+      ),
     ),
     RawInventoryEntry.present(
       'BottomSheet',
@@ -583,22 +604,24 @@ final RawInventory frostedInventory = RawInventory(
     ),
     RawInventoryEntry.present(
       'Sheet',
-      (context) =>
-          const FrostedSheet(title: 'Filters', children: [Text('Options')]),
+      (context) => const FrostedSheet(
+        title: Text('Filters'),
+        children: [Text('Options')],
+      ),
     ),
     RawInventoryEntry.present(
       'ActionSheet',
       (context) => const FrostedActionSheet<String>(
-        actions: [FrostedActionSheetAction('Share', value: 'share')],
+        actions: [FrostedActionSheetAction(Text('Share'), value: 'share')],
       ),
     ),
     RawInventoryEntry.present(
       'Popover',
       (context) => FrostedPopover(
         builder: (context, controller, _) => FrostedButton.glass(
-          'Filter',
           onPressed: () =>
               controller.isOpen ? controller.close() : controller.open(),
+          child: const Text('Filter'),
         ),
         content: const Text('Only unread'),
       ),
@@ -618,22 +641,22 @@ final RawInventory frostedInventory = RawInventory(
       'Menu',
       (context) => const FrostedMenu<String>(
         items: [
-          FrostedMenuItem('rename', 'Rename'),
-          FrostedMenuItem('delete', 'Delete'),
+          FrostedMenuItem('rename', Text('Rename')),
+          FrostedMenuItem('delete', Text('Delete')),
         ],
         onSelected: _drop,
       ),
     ),
     RawInventoryEntry.present(
       'SnackBar',
-      (context) => const FrostedSnackBar('Saved'),
+      (context) => const FrostedSnackBar(Text('Saved')),
     ),
     RawInventoryEntry.present(
       'Banner',
       (context) => const FrostedBanner(
         icon: Icon(FrostedGlyphs.info),
-        title: 'Card frozen',
-        body: 'Payments stop until you unfreeze it.',
+        title: Text('Card frozen'),
+        body: Text('Payments stop until you unfreeze it.'),
       ),
     ),
     // Feedback
@@ -707,7 +730,7 @@ final RawInventory frostedInventory = RawInventory(
 /// not scroll (`FrostedScaffold(scroll: false)`).
 ///
 /// ```dart
-/// FrostedScaffold(scroll: false, topBar: const FrostedAppBar(title: 'Inventory'), body: const FrostedInventoryGallery())
+/// FrostedScaffold(scroll: false, topBar: const FrostedAppBar(title: Text('Inventory')), body: const FrostedInventoryGallery())
 /// ```
 class FrostedInventoryGallery extends StatelessWidget {
   /// Lists [frostedInventory].
@@ -735,23 +758,29 @@ class FrostedInventoryGallery extends StatelessWidget {
       inventory: frostedInventory,
       controller: controller,
       padding: padding,
-      groupBuilder: (context, group, live, total) => Padding(
-        padding: const EdgeInsets.only(
-          top: FrostedSpacing.s24,
-          bottom: FrostedSpacing.s12,
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                group,
-                style: t.textTheme.titleSmall.c(t.colorScheme.textPrimary),
+      // A group's heading stands on the page, in the page's ink.
+      groupBuilder: (context, group, live, total) {
+        final page = FrostedTheme.pageOf(context);
+        return Padding(
+          padding: const EdgeInsets.only(
+            top: FrostedSpacing.s24,
+            bottom: FrostedSpacing.s12,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  group,
+                  style: page.textTheme.titleSmall.c(
+                    page.colorScheme.textPrimary,
+                  ),
+                ),
               ),
-            ),
-            Text('$live of $total', style: t.textTheme.labelMedium),
-          ],
-        ),
-      ),
+              Text('$live of $total', style: page.textTheme.labelMedium),
+            ],
+          ),
+        );
+      },
       rowBuilder: (context, row, entry, specimen) => KeyedSubtree(
         key: ValueKey('inventory-${row.id}'),
         child: Padding(

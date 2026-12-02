@@ -16,7 +16,6 @@ import '../../glyphs.dart';
 
 import '../../chrome_metrics.dart';
 import '../../localizations.dart';
-import '../../parts/cap.dart';
 import '../../parts/css_gradient.dart';
 import '../../parts/css_shadow.dart';
 import '../../parts/dim.dart';
@@ -28,6 +27,8 @@ import '../../parts/row_line.dart';
 import '../../parts/styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
+import 'list_section.dart';
+import '../../parts/words.dart';
 
 // --- metrics the stylesheet sets that chrome_metrics.dart has no name for --
 
@@ -218,6 +219,10 @@ class FrostedCard extends StatelessWidget {
   ///   child: Text('On pace'),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -306,6 +311,10 @@ class FrostedFacedCard extends StatelessWidget {
   final String? semanticLabel;
 
   /// The card's own style, over `FrostedThemeData.components.card`.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -504,7 +513,7 @@ class FrostedFacedCard extends StatelessWidget {
           child: inside,
         );
       }
-      return s.least(
+      return s.sized(
         // A card is the thinnest glass: the backdrop shows through it. The
         // ghost is the one card of paint, an outline waiting to be filled.
         FrostedFace(
@@ -522,12 +531,14 @@ class FrostedFacedCard extends StatelessWidget {
               : EdgeInsets.all(side.width),
           sheen: sheen,
           ring: ring,
-          shadows: side == null
-              ? shadows
-              : [
-                  for (final shadow in shadows)
-                    if (!identical(shadow, edge)) shadow,
-                ],
+          shadows: s.lift(
+            (side == null
+                ? shadows
+                : [
+                    for (final shadow in shadows)
+                      if (!identical(shadow, edge)) shadow,
+                  ]),
+          ),
           clipChild: rim,
           child: inside,
         ),
@@ -657,20 +668,33 @@ class _Lined extends StatelessWidget {
 /// end (a caption, a small button, a segmented control), 12 under it.
 ///
 /// ```dart
-/// FrostedCardHeader('Transactions', trailing: Text('32 in October', style: t.textTheme.bodySmall))
+/// FrostedCardHeader(Text('Transactions'), trailing: Text('32 in October', style: t.textTheme.bodySmall))
 /// ```
 class FrostedCardHeader extends StatelessWidget {
   /// A tile's head titled [title], with [trailing] at the far end.
-  const FrostedCardHeader(this.title, {this.trailing, super.key});
+  const FrostedCardHeader(this.title, {this.trailing, this.style, super.key});
 
   /// The head's words.
-  final String title;
+  final Widget title;
 
   /// What stands at the head's end.
   final Widget? trailing;
 
+  /// This part's style, over the theme's `components.sectionHeader`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.sectionHeader],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final trailing = this.trailing;
     // .tile-h { align-items: center; justify-content: space-between; gap:
@@ -689,7 +713,7 @@ class FrostedCardHeader extends StatelessWidget {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(title, style: t.textTheme.titleLarge),
+                child: frostedWords(context, title, t.textTheme.titleLarge),
               ),
             ),
             ?trailing,
@@ -702,7 +726,10 @@ class FrostedCardHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('title', title));
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
+    properties.add(DiagnosticsProperty<Widget>('title', title));
   }
 }
 
@@ -712,7 +739,7 @@ class FrostedCardHeader extends StatelessWidget {
 /// heads.
 ///
 /// ```dart
-/// FrostedSectionHeader('Accounts', aside: '5 accounts')
+/// FrostedSectionHeader(Text('Accounts'), aside: Text('5 accounts'))
 /// ```
 class FrostedSectionHeader extends StatelessWidget {
   /// A section's head titled [title], with an [aside] or an [trailing].
@@ -720,20 +747,34 @@ class FrostedSectionHeader extends StatelessWidget {
     this.title, {
     this.aside,
     this.trailing,
+    this.style,
     super.key,
   });
 
   /// The head's words.
-  final String title;
+  final Widget title;
 
   /// The words at the head's end.
-  final String? aside;
+  final Widget? aside;
 
   /// What stands at the head's end after the aside.
   final Widget? trailing;
 
+  /// This part's style, over the theme's `components.sectionHeader`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.sectionHeader],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     if (FrostedBreakpoints.isWide(context)) return const SizedBox.shrink();
     final t = context.frostedTheme;
     final aside = this.aside;
@@ -755,10 +796,11 @@ class FrostedSectionHeader extends StatelessWidget {
           Expanded(
             child: Semantics(
               header: true,
-              child: Text(title, style: t.textTheme.titleLarge),
+              child: frostedWords(context, title, t.textTheme.titleLarge),
             ),
           ),
-          if (aside != null) Text(aside, style: t.textTheme.bodyMedium),
+          if (aside != null)
+            frostedWords(context, aside, t.textTheme.bodyMedium),
           ?trailing,
         ],
       ),
@@ -768,9 +810,12 @@ class FrostedSectionHeader extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('aside', aside, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('aside', aside, defaultValue: null));
   }
 }
 
@@ -783,7 +828,7 @@ class FrostedSectionHeader extends StatelessWidget {
 /// its trailing words. [current] marks the row the page is about among its neighbours.
 ///
 /// ```dart
-/// FrostedListTile(leading: FrostedMonogram('Blue Fern Café', hue: t.hues.coral), title: 'Blue Fern Café', meta: 'Dining out · 8:12 AM', trailing: const FrostedAmount(-6.75), onPressed: open)
+/// FrostedListTile(leading: FrostedMonogram('Blue Fern Café', hue: t.hues.coral), title: Text('Blue Fern Café'), meta: Text('Dining out · 8:12 AM'), trailing: const FrostedAmount(-6.75), onPressed: open)
 /// ```
 class FrostedListTile extends StatelessWidget {
   /// A row titled [title].
@@ -808,10 +853,10 @@ class FrostedListTile extends StatelessWidget {
   final Widget? leading;
 
   /// The row's words.
-  final String title;
+  final Widget title;
 
   /// A quiet line under the title.
-  final String? meta;
+  final Widget? meta;
 
   /// What stands at the row's end (a value, a chevron).
   final Widget? trailing;
@@ -825,7 +870,7 @@ class FrostedListTile extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedListTile(
-  ///   title: 'Write the brief',
+  ///   title: Text('Write the brief'),
   ///   selected: true,
   ///   onPressed: open,
   ///   action: FrostedIconButton(Icon(FrostedGlyphs.more), semanticLabel: 'Actions', onPressed: menu),
@@ -858,12 +903,16 @@ class FrostedListTile extends StatelessWidget {
   ///
   /// ```dart
   /// FrostedListTile(
-  ///   title: 'Notifications',
+  ///   title: Text('Notifications'),
   ///   style: const FrostedStyle(
   ///     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 10)),
   ///   ),
   /// )
   /// ```
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -875,11 +924,21 @@ class FrostedListTile extends StatelessWidget {
       if (selected) WidgetState.selected,
       if (!enabled) WidgetState.disabled,
     }, t);
+    // The chosen row's plate: a shape on the row's own style, else the
+    // outline the section it stands in gives its rows (concentric with the
+    // section's own), else the look's.
+    final plate =
+        s.given(
+          FrostedCorners.small,
+          own: t.corner(RawCorner.medium, FrostedChromeMetrics.rowMarkRadius),
+        ) ??
+        FrostedNested.of(context);
     // .row { align-items: center; gap: 12px; min-height: 52px; padding: 6px 0 }
     Widget row = ConstrainedBox(
-      // At the theme's density, as Material's list tile.
-      constraints: BoxConstraints(
-        minHeight: frostedRowHeight(context, FrostedChromeMetrics.row),
+      // At the theme's density, as Material's list tile; a style's size
+      // in its place.
+      constraints: s.roomOr(
+        frostedRowHeight(context, FrostedChromeMetrics.row),
       ),
       child: Padding(
         padding:
@@ -898,20 +957,21 @@ class FrostedListTile extends StatelessWidget {
                     spacing: FrostedChromeMetrics.rowLineGap,
                     children: [
                       // .row-t { font: 500 16px/1.25 }
-                      frostedCapCentred(
-                        Text(
-                          title,
-                          style: s.words(t.textTheme.titleMedium),
-                          maxLines: titleLines,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                      frostedWords(
+                        context,
+                        title,
+                        s.words(t.textTheme.titleMedium),
+                        maxLines: titleLines,
+                        overflow: TextOverflow.ellipsis,
+                        cap: true,
                       ),
                       // .row-s { font: 400 14px/1.3; color: var(--ink-2);
                       // white-space: nowrap; text-overflow: ellipsis }
                       if (meta != null)
-                        Text(
+                        frostedWords(
+                          context,
                           meta,
-                          style: t.textTheme.bodyMedium.line(18.2),
+                          t.textTheme.bodyMedium.line(18.2),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -925,7 +985,9 @@ class FrostedListTile extends StatelessWidget {
       ),
     );
     final action = this.action;
-    if (action == null) return _pressable(t, s, _marked(t, s, row));
+    if (action == null) {
+      return _pressable(t, s, plate, _marked(t, s, plate, row));
+    }
     // The control stands beside the pressed row, on the one plate under
     // both: never inside the row's merged node.
     return FrostedDim(
@@ -933,10 +995,11 @@ class FrostedListTile extends StatelessWidget {
       child: _marked(
         t,
         s,
+        plate,
         Row(
           spacing: FrostedChromeMetrics.rowGap,
           children: [
-            Expanded(child: _pressable(t, s, row, dim: false)),
+            Expanded(child: _pressable(t, s, plate, row, dim: false)),
             action,
           ],
         ),
@@ -970,13 +1033,17 @@ class FrostedListTile extends StatelessWidget {
   }
 
   /// [row] over the chosen row's plate, while [selected].
-  Widget _marked(FrostedThemeData t, FrostedStyleLayers s, Widget row) {
+  Widget _marked(
+    FrostedThemeData t,
+    FrostedStyleLayers s,
+    OutlinedBorder? plate,
+    Widget row,
+  ) {
     if (!selected) return row;
     final plateCorner = t.corner(
       RawCorner.medium,
       FrostedChromeMetrics.rowMarkRadius,
     );
-    final plate = s.given(FrostedCorners.small, own: plateCorner);
     // .rows--mark .row.this { margin: 0 -10px; padding: 0 10px;
     // border-radius: 12px; background: rgba(255,255,255,.7); box-shadow:
     // inset 0 0 0 1px var(--line) }
@@ -996,7 +1063,14 @@ class FrostedListTile extends StatelessWidget {
             shape: plate,
             color: s.fill ?? t.glass.plane.withValues(alpha: _markFill),
             wash: s.overlay,
-            ring: s.edge ?? frostedLitEdge(t, t.colorScheme.border),
+            ring: s.side != null
+                ? null
+                : s.edge ?? frostedLitEdge(t, t.colorScheme.border),
+            edge: s.side?.color,
+            edges: s.side == null
+                ? const EdgeInsets.all(FrostedChromeMetrics.outline)
+                : EdgeInsets.all(s.side!.width),
+            shadows: s.lift(const <BoxShadow>[]),
           ),
         ),
         row,
@@ -1009,6 +1083,7 @@ class FrostedListTile extends StatelessWidget {
   Widget _pressable(
     FrostedThemeData t,
     FrostedStyleLayers s,
+    OutlinedBorder? plate,
     Widget row, {
     bool dim = true,
   }) {
@@ -1018,7 +1093,6 @@ class FrostedListTile extends StatelessWidget {
       RawCorner.medium,
       FrostedChromeMetrics.rowMarkRadius,
     );
-    final plate = s.given(FrostedCorners.small, own: plateCorner);
     return MergeSemantics(
       child: onPressed == null && enabled
           ? row
@@ -1044,8 +1118,8 @@ class FrostedListTile extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('meta', meta, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('meta', meta, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -1069,7 +1143,7 @@ class FrostedListTile extends StatelessWidget {
 /// clock, a due date), the note in [noteTone]'s ink when it has one.
 ///
 /// ```dart
-/// FrostedRowEnd(amount: const FrostedAmount(-6.75), note: 'Pending', noteIcon: Icon(FrostedGlyphs.clock))
+/// FrostedRowEnd(amount: const FrostedAmount(-6.75), note: Text('Pending'), noteIcon: Icon(FrostedGlyphs.clock))
 /// ```
 class FrostedRowEnd extends StatelessWidget {
   /// A row's end showing [amount], with a [note] under it.
@@ -1078,6 +1152,7 @@ class FrostedRowEnd extends StatelessWidget {
     this.note,
     this.noteIcon,
     this.noteTone,
+    this.style,
     super.key,
   });
 
@@ -1085,7 +1160,7 @@ class FrostedRowEnd extends StatelessWidget {
   final Widget amount;
 
   /// A quiet line under the figure.
-  final String? note;
+  final Widget? note;
 
   /// A glyph before the note.
   final Widget? noteIcon;
@@ -1093,8 +1168,21 @@ class FrostedRowEnd extends StatelessWidget {
   /// The note's tone; null for the quiet ink.
   final FrostedTone? noteTone;
 
+  /// This part's style, over the theme's `components.row`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.row],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final note = this.note;
     final noteIcon = this.noteIcon;
@@ -1122,12 +1210,13 @@ class FrostedRowEnd extends StatelessWidget {
                   child: noteIcon,
                 ),
               Flexible(
-                child: Text(
+                child: frostedWords(
+                  context,
                   note,
-                  style: t.textTheme.labelSmall.c(ink),
+                  t.textTheme.labelSmall.c(ink),
                   maxLines: 1,
-                  softWrap: false,
                   overflow: TextOverflow.ellipsis,
+                  softWrap: false,
                 ),
               ),
             ],
@@ -1139,8 +1228,11 @@ class FrostedRowEnd extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(
         DiagnosticsProperty<Widget>('noteIcon', noteIcon, defaultValue: null),
       )
@@ -1164,6 +1256,7 @@ class FrostedRowGroup extends StatelessWidget {
     required this.children,
     this.timeline = false,
     this.hairlines = false,
+    this.style,
     super.key,
   });
 
@@ -1178,8 +1271,27 @@ class FrostedRowGroup extends StatelessWidget {
 
   static bool _isRow(Widget w) => w is FrostedListTile;
 
+  /// This part's style, over the theme's `components.listSection` (not
+  /// in a [FrostedListSection], whose tile takes that): a plate round the
+  /// part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [
+      style,
+      // A section's tile takes the theme's style; its rows take none again.
+      if (context.findAncestorWidgetOfExactType<FrostedListSection>() == null)
+        FrostedTheme.of(context).components.listSection,
+    ],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final rows = <Widget>[];
     for (var i = 0; i < children.length; i++) {
@@ -1218,6 +1330,9 @@ class FrostedRowGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(FlagProperty('timeline', value: timeline, ifTrue: 'timeline'))
       ..add(FlagProperty('hairlines', value: hairlines, ifTrue: 'hairlines'));
@@ -1228,17 +1343,30 @@ class FrostedRowGroup extends StatelessWidget {
 /// hairline, 10 of room above.
 ///
 /// ```dart
-/// FrostedMonthDivider('September 2026')
+/// FrostedMonthDivider(Text('September 2026'))
 /// ```
 class FrostedMonthDivider extends StatelessWidget {
   /// A divider naming the month [label].
-  const FrostedMonthDivider(this.label, {super.key});
+  const FrostedMonthDivider(this.label, {this.style, super.key});
 
   /// The month's name.
-  final String label;
+  final Widget label;
+
+  /// This part's style, over the theme's `components.sectionHeader`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.sectionHeader],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     // .month-div { font: 600 12px/1; color: var(--ink-2); margin-top: 10px;
     // padding: 16px 0 0; border-top: 1px solid var(--line) }
@@ -1251,11 +1379,10 @@ class FrostedMonthDivider extends StatelessWidget {
           ),
           child: Semantics(
             header: true,
-            child: Text(
+            child: frostedWords(
+              context,
               label,
-              style: t.textTheme.labelSmall.semibold.c(
-                t.colorScheme.textSecondary,
-              ),
+              t.textTheme.labelSmall.semibold.c(t.colorScheme.textSecondary),
             ),
           ),
         ),
@@ -1266,7 +1393,10 @@ class FrostedMonthDivider extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('label', label));
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
+    properties.add(DiagnosticsProperty<Widget>('label', label));
   }
 }
 
@@ -1279,7 +1409,7 @@ class FrostedMonthDivider extends StatelessWidget {
 /// one link.
 ///
 /// ```dart
-/// FrostedKeyValue(label: 'Held in', value: 'Savings ·· 9015', onPressed: openSavings)
+/// FrostedKeyValue(label: Text('Held in'), value: Text('Savings ·· 9015'), onPressed: openSavings)
 /// ```
 class FrostedKeyValue extends StatelessWidget {
   /// One fact: its [label] and [value].
@@ -1292,20 +1422,21 @@ class FrostedKeyValue extends StatelessWidget {
     this.trailing,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   }) : assert(value != null || valueWidget != null, 'a value or a valueWidget');
 
   /// What the fact is.
-  final String label;
+  final Widget label;
 
   /// The fact itself.
-  final String? value;
+  final Widget? value;
 
   /// Draws the value in place of [value]'s words.
   final Widget? valueWidget;
 
   /// A quiet line under the value.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// What a press does; null leaves the fact still.
   final VoidCallback? onPressed;
@@ -1319,17 +1450,35 @@ class FrostedKeyValue extends StatelessWidget {
   /// What stands after the value.
   final Widget? trailing;
 
+  /// This part's style, over the theme's `components.keyValue`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.keyValue],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) =>
       _KeyValueLine(row: this, grid: false, ruled: _Ruled.of(context));
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('value', value, defaultValue: null))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('value', value, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -1378,12 +1527,13 @@ class _KeyValueLine extends StatelessWidget {
     // .kv--grid .kv-v { text-align: left; white-space: normal }
     final value =
         valueWidget ??
-        Text(
+        frostedWords(
+          context,
           row.value!,
-          style: t.textTheme.titleMedium.line(20.8),
-          textAlign: grid ? TextAlign.start : TextAlign.end,
+          t.textTheme.titleMedium.line(20.8),
           maxLines: grid ? null : 1,
           overflow: grid ? null : TextOverflow.ellipsis,
+          textAlign: grid ? TextAlign.start : TextAlign.end,
         );
     // .kv-v--2 { flex-direction: column; gap: 2px } .kv-sub { font: 400
     // 12px/1.3; color: var(--ink-3) }
@@ -1396,17 +1546,16 @@ class _KeyValueLine extends StatelessWidget {
       children: [
         value,
         if (sub != null)
-          Text(
+          frostedWords(
+            context,
             sub,
-            style: t.textTheme.bodySmall
-                .c(t.colorScheme.textTertiary)
-                .line(15.6),
+            t.textTheme.bodySmall.c(t.colorScheme.textTertiary).line(15.6),
             textAlign: grid ? TextAlign.start : TextAlign.end,
           ),
       ],
     );
-    final chevron = Icon(
-      FrostedGlyphs.forward,
+    final chevron = FrostedGlyph(
+      RawGlyph.chevronEnd,
       size: FrostedChromeMetrics.keyValueGlyph,
       color: t.colorScheme.textTertiary,
     );
@@ -1427,7 +1576,7 @@ class _KeyValueLine extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: FrostedChromeMetrics.keyValueGridLineGap,
               children: [
-                Text(row.label, style: t.textTheme.labelMedium),
+                frostedWords(context, row.label, t.textTheme.labelMedium),
                 Row(
                   spacing: FrostedChromeMetrics.keyValuePartsGap,
                   children: [
@@ -1468,7 +1617,11 @@ class _KeyValueLine extends StatelessWidget {
           child: Row(
             spacing: FrostedChromeMetrics.keyValueGap,
             children: [
-              Text(row.label, style: t.textTheme.bodyMedium.line(18.2)),
+              frostedWords(
+                context,
+                row.label,
+                t.textTheme.bodyMedium.line(18.2),
+              ),
               Expanded(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -1506,13 +1659,14 @@ class _KeyValueLine extends StatelessWidget {
 /// its value, the rows after the first ruled (a goal's, the profile's).
 ///
 /// ```dart
-/// FrostedDescriptionList(children: [FrostedKeyValue(label: 'Status', value: 'Pending'), FrostedKeyValue(label: 'Card', value: 'Harbor Card ·· 7730')])
+/// FrostedDescriptionList(children: [FrostedKeyValue(label: Text('Status'), value: Text('Pending')), FrostedKeyValue(label: Text('Card'), value: Text('Harbor Card ·· 7730'))])
 /// ```
 class FrostedDescriptionList extends StatelessWidget {
   /// A list of facts.
   const FrostedDescriptionList({
     required this.children,
     this.grid = false,
+    this.style,
     super.key,
   });
 
@@ -1522,8 +1676,21 @@ class FrostedDescriptionList extends StatelessWidget {
   /// Whether the desktop lays the facts out three across.
   final bool grid;
 
+  /// This part's style, over the theme's `components.keyValue`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.keyValue],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     if (!(grid && FrostedBreakpoints.isWide(context))) {
       // .kv-r + .kv-r { border-top: 1px solid var(--line) }: each line after
       // the first draws the hairline inside its own 52.
@@ -1574,6 +1741,9 @@ class FrostedDescriptionList extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(IterableProperty<FrostedKeyValue>('children', children))
       ..add(FlagProperty('grid', value: grid, ifTrue: 'grid'));
@@ -1590,7 +1760,7 @@ class FrostedDescriptionList extends StatelessWidget {
 /// a button when it [onPressed] takes the suggestion.
 ///
 /// ```dart
-/// FrostedSuggestion(icon: Icon(FrostedGlyphs.sparkles), title: r'Suggested $275', subtitle: 'Your September and October average', hue: t.hues.coral)
+/// FrostedSuggestion(icon: Icon(FrostedGlyphs.sparkles), title: Text(r'Suggested $275'), subtitle: Text('Your September and October average'), hue: t.hues.coral)
 /// ```
 class FrostedSuggestion extends StatelessWidget {
   /// A suggestion titled [title] over [subtitle].
@@ -1603,6 +1773,7 @@ class FrostedSuggestion extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -1610,10 +1781,10 @@ class FrostedSuggestion extends StatelessWidget {
   final Widget icon;
 
   /// The suggestion's words.
-  final String title;
+  final Widget title;
 
   /// The quiet line under them.
-  final String subtitle;
+  final Widget subtitle;
 
   /// The mark's hue.
   final FrostedHue hue;
@@ -1630,8 +1801,22 @@ class FrostedSuggestion extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
+  /// This part's style, over the theme's `components.note`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.note],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final trailing = this.trailing;
     final onPressed = this.onPressed;
@@ -1684,11 +1869,16 @@ class FrostedSuggestion extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FrostedChromeMetrics.rowLineGap,
                 children: [
-                  Text(
+                  frostedWords(
+                    context,
                     title,
-                    style: t.textTheme.titleMedium.semibold.c(hue.ink),
+                    t.textTheme.titleMedium.semibold.c(hue.ink),
                   ),
-                  Text(subtitle, style: t.textTheme.bodyMedium.line(18.2)),
+                  frostedWords(
+                    context,
+                    subtitle,
+                    t.textTheme.bodyMedium.line(18.2),
+                  ),
                 ],
               ),
             ),
@@ -1712,10 +1902,13 @@ class FrostedSuggestion extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<Widget>('icon', icon))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('subtitle', subtitle))
       ..add(DiagnosticsProperty<FrostedHue>('hue', hue))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -1759,7 +1952,7 @@ class _UnreadDot extends StatelessWidget {
 /// is one link when it [onPressed] opens what it is about.
 ///
 /// ```dart
-/// FrostedNote(lead: FrostedMonogram('Northwind Studio'), title: 'Invoice paid', body: 'Northwind Studio paid invoice 1042.', when: 'Fri, Oct 23 · 6:31 AM', onPressed: open)
+/// FrostedNote(lead: FrostedMonogram('Northwind Studio'), title: Text('Invoice paid'), body: Text('Northwind Studio paid invoice 1042.'), when: Text('Fri, Oct 23 · 6:31 AM'), onPressed: open)
 /// ```
 class FrostedNote extends StatelessWidget {
   /// A note: its [lead], [title] over [body], and [when].
@@ -1772,6 +1965,7 @@ class FrostedNote extends StatelessWidget {
     this.onPressed,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -1779,13 +1973,13 @@ class FrostedNote extends StatelessWidget {
   final Widget lead;
 
   /// The note's head.
-  final String title;
+  final Widget title;
 
   /// The note's words.
-  final String body;
+  final Widget body;
 
   /// When it came, at the far end.
-  final String? when;
+  final Widget? when;
 
   /// Whether it is new (a dot, its title heavier).
   final bool unread;
@@ -1799,8 +1993,21 @@ class FrostedNote extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
+  /// This part's style, over the theme's `components.note`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.note],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final when = this.when;
     final onPressed = this.onPressed;
@@ -1827,8 +2034,12 @@ class FrostedNote extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: FrostedChromeMetrics.rowLineGap,
                 children: [
-                  Text(title, style: t.textTheme.titleMedium),
-                  Text(body, style: t.textTheme.bodyMedium.line(18.2)),
+                  frostedWords(context, title, t.textTheme.titleMedium),
+                  frostedWords(
+                    context,
+                    body,
+                    t.textTheme.bodyMedium.line(18.2),
+                  ),
                   // .note-r .cap { margin-top: 4px } on top of the
                   // words' own 1 (`.row-main { gap: 1px }`), on .cap's
                   // 15.6 line (12px/1.3).
@@ -1837,9 +2048,10 @@ class FrostedNote extends StatelessWidget {
                       padding: const EdgeInsets.only(
                         top: FrostedChromeMetrics.noteWhenGap,
                       ),
-                      child: Text(
+                      child: frostedWords(
+                        context,
                         when,
-                        style: t.textTheme.labelMedium.line(15.6),
+                        t.textTheme.labelMedium.line(15.6),
                       ),
                     ),
                 ],
@@ -1849,8 +2061,8 @@ class FrostedNote extends StatelessWidget {
             if (onPressed != null)
               Center(
                 widthFactor: 1,
-                child: Icon(
-                  FrostedGlyphs.forward,
+                child: FrostedGlyph(
+                  RawGlyph.chevronEnd,
                   size: FrostedChromeMetrics.noteGlyph,
                   color: t.colorScheme.textTertiary,
                 ),
@@ -1875,10 +2087,13 @@ class FrostedNote extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body))
-      ..add(StringProperty('when', when, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body))
+      ..add(DiagnosticsProperty<Widget>('when', when, defaultValue: null))
       ..add(FlagProperty('unread', value: unread, ifTrue: 'unread'))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -1899,7 +2114,7 @@ class FrostedNote extends StatelessWidget {
 /// corner, the whole a link when it [onPressed] opens what it is about.
 ///
 /// ```dart
-/// FrostedNoteHero(mark: const FrostedIconMark(Icon(FrostedGlyphs.receipt), size: FrostedMarkSize.large), when: 'New · Today · 9:00 AM', title: 'Rent is due in 4 days', body: r'$1,150.00 to Linden Court Apartments on Nov 1.', action: 'See your bills', onPressed: openBills)
+/// FrostedNoteHero(mark: const FrostedIconMark(Icon(FrostedGlyphs.receipt), size: FrostedMarkSize.large), when: Text('New · Today · 9:00 AM'), title: Text('Rent is due in 4 days'), body: Text(r'$1,150.00 to Linden Court Apartments on Nov 1.'), action: Text('See your bills'), onPressed: openBills)
 /// ```
 class FrostedNoteHero extends StatelessWidget {
   /// A note opened in full: its [mark], [title], [body] and [when].
@@ -1915,6 +2130,7 @@ class FrostedNoteHero extends StatelessWidget {
     this.label,
     this.focusNode,
     this.autofocus = false,
+    this.style,
     super.key,
   });
 
@@ -1922,16 +2138,16 @@ class FrostedNoteHero extends StatelessWidget {
   final Widget mark;
 
   /// When it came.
-  final String when;
+  final Widget when;
 
   /// The note's head.
-  final String title;
+  final Widget title;
 
   /// The note's words.
-  final String body;
+  final Widget body;
 
   /// The link line at the foot.
-  final String? action;
+  final Widget? action;
 
   /// What a press does; null leaves it still.
   final VoidCallback? onPressed;
@@ -1951,8 +2167,22 @@ class FrostedNoteHero extends StatelessWidget {
   /// What a screen reader calls it.
   final String? label;
 
+  /// This part's style, over the theme's `components.note`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.note],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final action = this.action;
     // .note-new { gap: 14px } .note-new-h { gap: 8px } .note-new-m {
@@ -1974,7 +2204,9 @@ class FrostedNoteHero extends StatelessWidget {
             spacing: FrostedChromeMetrics.noteNewHeadGap,
             children: [
               if (unread) const _UnreadDot(),
-              Expanded(child: Text(when, style: t.textTheme.labelMedium)),
+              Expanded(
+                child: frostedWords(context, when, t.textTheme.labelMedium),
+              ),
             ],
           ),
           Row(
@@ -1990,9 +2222,13 @@ class FrostedNoteHero extends StatelessWidget {
                   children: [
                     Semantics(
                       header: true,
-                      child: Text(title, style: t.textTheme.headlineMedium),
+                      child: frostedWords(
+                        context,
+                        title,
+                        t.textTheme.headlineMedium,
+                      ),
                     ),
-                    Text(body, style: t.textTheme.bodyMedium),
+                    frostedWords(context, body, t.textTheme.bodyMedium),
                   ],
                 ),
               ),
@@ -2003,9 +2239,11 @@ class FrostedNoteHero extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: _linkGap,
               children: [
-                Flexible(child: Text(action, style: t.textTheme.link)),
-                Icon(
-                  FrostedGlyphs.forward,
+                Flexible(
+                  child: frostedWords(context, action, t.textTheme.link),
+                ),
+                FrostedGlyph(
+                  RawGlyph.chevronEnd,
                   size: FrostedIconSize.i16,
                   color: t.colorScheme.textTertiary,
                 ),
@@ -2019,11 +2257,14 @@ class FrostedNoteHero extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('when', when))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body))
-      ..add(StringProperty('action', action, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('when', when))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body))
+      ..add(DiagnosticsProperty<Widget>('action', action, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -2045,11 +2286,11 @@ class FrostedNoteHero extends StatelessWidget {
 /// stands at the end.
 ///
 /// ```dart
-/// FrostedNudge(r'Add $110 to stay on track.', action: FrostedButton(r'Add $110', size: FrostedButtonSize.small, onPressed: add))
+/// FrostedNudge(Text(r'Add $110 to stay on track.'), action: FrostedButton(size: FrostedButtonSize.small, onPressed: add, child: Text(r'Add $110')))
 /// ```
 ///
 /// ```dart
-/// FrostedNudge(r'On track for next October at $100 a month.', ok: true)
+/// FrostedNudge(Text(r'On track for next October at $100 a month.'), ok: true)
 /// ```
 class FrostedNudge extends StatelessWidget {
   /// A nudge saying [text].
@@ -2058,11 +2299,12 @@ class FrostedNudge extends StatelessWidget {
     this.icon,
     this.ok = false,
     this.action,
+    this.style,
     super.key,
   });
 
   /// The nudge's words.
-  final String text;
+  final Widget text;
 
   /// The mark's glyph; null for the clock Frosted sets on its warning, or the
   /// check when [ok].
@@ -2074,8 +2316,22 @@ class FrostedNudge extends StatelessWidget {
   /// An act at its end.
   final Widget? action;
 
+  /// This part's style, over the theme's `components.note`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.note],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final action = this.action;
     final ink = ok ? t.colorScheme.moneyIn : t.colorScheme.warning;
@@ -2114,21 +2370,27 @@ class FrostedNudge extends StatelessWidget {
               child: SizedBox(
                 width: FrostedChromeMetrics.nudgeMark,
                 height: FrostedChromeMetrics.nudgeMark,
-                child: IconTheme.merge(
-                  data: IconThemeData(
-                    size: FrostedChromeMetrics.nudgeMarkGlyph,
-                    color: ink,
+                // The mark stands on its own white disc: the glass's ink
+                // where the page's takes the backdrop's (FrostedPageInk).
+                child: FrostedPageInkScope.onFill(
+                  context,
+                  IconTheme.merge(
+                    data: IconThemeData(
+                      size: FrostedChromeMetrics.nudgeMarkGlyph,
+                      color: ink,
+                    ),
+                    child:
+                        icon ??
+                        FrostedGlyph(ok ? RawGlyph.check : RawGlyph.clock),
                   ),
-                  child:
-                      icon ??
-                      Icon(ok ? FrostedGlyphs.check : FrostedGlyphs.clock),
                 ),
               ),
             ),
             Expanded(
-              child: Text(
+              child: frostedWords(
+                context,
                 text,
-                style: t.textTheme.bodyMedium.c(t.colorScheme.textPrimary),
+                t.textTheme.bodyMedium.c(t.colorScheme.textPrimary),
               ),
             ),
             ?action,
@@ -2141,8 +2403,11 @@ class FrostedNudge extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('text', text))
       ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(FlagProperty('ok', value: ok, ifTrue: 'ok'));
   }
@@ -2154,7 +2419,7 @@ class FrostedNudge extends StatelessWidget {
 /// (a frozen card's).
 ///
 /// ```dart
-/// FrostedBanner(icon: Icon(FrostedGlyphs.snowflake), title: 'Your card is frozen', body: 'New purchases and cash withdrawals are declined.')
+/// FrostedBanner(icon: Icon(FrostedGlyphs.snowflake), title: Text('Your card is frozen'), body: Text('New purchases and cash withdrawals are declined.'))
 /// ```
 class FrostedBanner extends StatelessWidget {
   /// A banner titled [title] over [body].
@@ -2163,6 +2428,7 @@ class FrostedBanner extends StatelessWidget {
     required this.title,
     required this.body,
     this.padding,
+    this.style,
     super.key,
   });
 
@@ -2170,17 +2436,32 @@ class FrostedBanner extends StatelessWidget {
   final Widget icon;
 
   /// The banner's head.
-  final String title;
+  final Widget title;
 
   /// The banner's words.
-  final String body;
+  final Widget body;
 
   /// The inset round the mark and the words; 14 16 when null. A page that sets
   /// its own (14 20 for a banner across a desktop page) hands it here.
   final EdgeInsetsGeometry? padding;
 
+  /// This part's style, over the theme's `components.banner`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [style, FrostedTheme.of(context).components.banner],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     // .banner { align-items: flex-start; gap: 12px; padding: 14px 16px;
     // border-radius: var(--r-tile); background: linear-gradient(var(--cold-t),
@@ -2232,13 +2513,15 @@ class FrostedBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: FrostedChromeMetrics.rowLineGap,
               children: [
-                Text(
+                frostedWords(
+                  context,
                   title,
-                  style: t.textTheme.titleMedium.semibold.c(t.colorScheme.cold),
+                  t.textTheme.titleMedium.semibold.c(t.colorScheme.cold),
                 ),
-                Text(
+                frostedWords(
+                  context,
                   body,
-                  style: t.textTheme.bodyMedium
+                  t.textTheme.bodyMedium
                       .c(t.colorScheme.textPrimary)
                       .line(18.2),
                 ),
@@ -2253,10 +2536,13 @@ class FrostedBanner extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DiagnosticsProperty<Widget>('icon', icon))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body))
       ..add(
         DiagnosticsProperty<EdgeInsetsGeometry>(
           'padding',

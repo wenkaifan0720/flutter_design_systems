@@ -26,6 +26,7 @@ class FrostedBareField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     this.hintText,
+    this.hint,
     this.labelText,
     this.onChanged,
     this.onSubmitted,
@@ -50,6 +51,9 @@ class FrostedBareField extends StatelessWidget {
 
   /// The placeholder.
   final String? hintText;
+
+  /// The placeholder as a widget of the app's own, in place of [hintText].
+  final Widget? hint;
 
   /// What a screen reader calls the field.
   final String? labelText;
@@ -130,6 +134,7 @@ class FrostedBareField extends StatelessWidget {
               cursorColor: t.colorScheme.textPrimary,
               decoration: _bareDecoration(
                 hint: hintText,
+                hintWidget: hint,
                 hintStyle: style.c(t.colorScheme.textTertiary),
               ),
             ),
@@ -148,6 +153,7 @@ class FrostedBareField extends StatelessWidget {
       )
       ..add(DiagnosticsProperty<FocusNode>('focusNode', focusNode))
       ..add(StringProperty('hintText', hintText))
+      ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('labelText', labelText))
       ..add(
         ObjectFlagProperty<ValueChanged<String>?>.has('onChanged', onChanged),
@@ -195,23 +201,29 @@ class FrostedBareField extends StatelessWidget {
 // box round it and centres the line by alignment.
 // InputDecoration.collapsed alone leaves the constraints and density to the
 // theme.
-InputDecoration _bareDecoration({String? hint, TextStyle? hintStyle}) =>
-    InputDecoration(
-      hintText: hint,
-      hintStyle: hintStyle,
-      isCollapsed: true,
-      isDense: false,
-      contentPadding: EdgeInsets.zero,
-      visualDensity: VisualDensity.standard,
-      constraints: const BoxConstraints(),
-      filled: false,
-      border: InputBorder.none,
-      enabledBorder: InputBorder.none,
-      focusedBorder: InputBorder.none,
-      disabledBorder: InputBorder.none,
-      errorBorder: InputBorder.none,
-      focusedErrorBorder: InputBorder.none,
-    );
+InputDecoration _bareDecoration({
+  String? hint,
+  Widget? hintWidget,
+  TextStyle? hintStyle,
+}) => InputDecoration(
+  hintText: hintWidget == null ? hint : null,
+  hint: hintWidget == null
+      ? null
+      : DefaultTextStyle.merge(style: hintStyle, child: hintWidget),
+  hintStyle: hintStyle,
+  isCollapsed: true,
+  isDense: false,
+  contentPadding: EdgeInsets.zero,
+  visualDensity: VisualDensity.standard,
+  constraints: const BoxConstraints(),
+  filled: false,
+  border: InputBorder.none,
+  enabledBorder: InputBorder.none,
+  focusedBorder: InputBorder.none,
+  disabledBorder: InputBorder.none,
+  errorBorder: InputBorder.none,
+  focusedErrorBorder: InputBorder.none,
+);
 
 /// Whether the list a text entry opens stands open, for the entry under it
 /// to say on its own node (expanded, or collapsed): a combobox's or a tag

@@ -114,9 +114,8 @@ class FrostedHost extends StatelessWidget {
     final night = packed(
       darkTheme ?? theme?.darkTwin ?? FrostedThemeData.opal(Brightness.dark),
     );
-    final t = wanted == Brightness.dark
-        ? night
-        : packed(theme ?? FrostedThemeData.opal());
+    final day = packed(theme ?? FrostedThemeData.opal());
+    final t = wanted == Brightness.dark ? night : day;
     final motion = FrostedMotion.of(context);
     // One light under the whole app: every page's backdrop paints its part.
     final app = FrostedLightFrame(
@@ -130,6 +129,7 @@ class FrostedHost extends StatelessWidget {
       child: AnimatedFrostedTheme(
         data: t,
         darkData: night,
+        lightData: day,
         duration: motion.base,
         curve: motion.curve,
         child: AnnotatedRegion<SystemUiOverlayStyle>(
@@ -205,7 +205,7 @@ class _HostMark extends StatelessWidget {
 /// shell's bar on a media tab). Nothing in it blurs.
 ///
 /// ```dart
-/// FrostedMediaGround(child: FrostedAppBar(title: 'Clips'))
+/// FrostedMediaGround(child: FrostedAppBar(title: Text('Clips')))
 /// ```
 class FrostedMediaGround extends StatelessWidget {
   /// Creates a [FrostedMediaGround].

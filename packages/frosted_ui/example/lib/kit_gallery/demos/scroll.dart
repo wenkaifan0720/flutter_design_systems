@@ -87,7 +87,8 @@ Widget kitScrollDemo(Brightness brightness) => kitScreen(
             onRefresh: () => Future<void>.delayed(const Duration(seconds: 1)),
             child: ListView(
               children: [
-                for (final item in _items.take(5)) FrostedListTile(title: item),
+                for (final item in _items.take(5))
+                  FrostedListTile(title: Text(item)),
               ],
             ),
           ),
@@ -115,7 +116,7 @@ class _Pane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final tint = hue?.call(t.hues);
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -167,7 +168,9 @@ class _AreaState extends State<_Area> {
       semanticLabel: 'Lists',
       child: ListView(
         controller: _scroll,
-        children: [for (final item in _items) FrostedListTile(title: item)],
+        children: [
+          for (final item in _items) FrostedListTile(title: Text(item)),
+        ],
       ),
     ),
   );

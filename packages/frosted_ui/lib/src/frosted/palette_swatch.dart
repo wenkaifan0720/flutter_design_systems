@@ -31,7 +31,7 @@ import 'theme.dart';
 ///     for (final palette in palettes)
 ///       FrostedRadio(
 ///         palette.id,
-///         palette.label,
+///         Text(palette.label),
 ///         suffix: FrostedPaletteSwatch(palette),
 ///       ),
 ///   ],

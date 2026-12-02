@@ -27,18 +27,18 @@ void _noop() {}
 void _drop(Object? _) {}
 
 const _segments = <FrostedButtonSegment<String>>[
-  FrostedButtonSegment('d', 'Day'),
-  FrostedButtonSegment('w', 'Week'),
+  FrostedButtonSegment('d', Text('Day')),
+  FrostedButtonSegment('w', Text('Week')),
 ];
 
 const _sizes = <FrostedSelectOption<String>>[
-  FrostedSelectOption('s', 'Small'),
-  FrostedSelectOption('m', 'Medium'),
+  FrostedSelectOption('s', Text('Small')),
+  FrostedSelectOption('m', Text('Medium')),
 ];
 
 const _places = <FrostedNavItem>[
-  FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'),
-  FrostedNavItem(Icon(FrostedGlyphs.person), 'You'),
+  FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')),
+  FrostedNavItem(Icon(FrostedGlyphs.person), Text('You')),
 ];
 
 /// A part of the review's state matrix: how to build it enabled or not and
@@ -84,8 +84,14 @@ final stateParts = <StatePart>[
     _p(
       'Button · ${glass ? 'glass' : 'ink'}',
       (on, _) => glass
-          ? FrostedButton.glass('Book', onPressed: on ? _noop : null)
-          : FrostedButton('Book', onPressed: on ? _noop : null),
+          ? FrostedButton.glass(
+              onPressed: on ? _noop : null,
+              child: const Text('Book'),
+            )
+          : FrostedButton(
+              onPressed: on ? _noop : null,
+              child: const Text('Book'),
+            ),
     ),
   _p(
     'Icon button',
@@ -99,8 +105,14 @@ final stateParts = <StatePart>[
     'Button group',
     (on, _) => FrostedButtonGroup(
       items: [
-        FrostedButtonGroupItem(label: 'Day', onPressed: on ? _noop : null),
-        FrostedButtonGroupItem(label: 'Week', onPressed: on ? _noop : null),
+        FrostedButtonGroupItem(
+          label: const Text('Day'),
+          onPressed: on ? _noop : null,
+        ),
+        FrostedButtonGroupItem(
+          label: const Text('Week'),
+          onPressed: on ? _noop : null,
+        ),
       ],
     ),
   ),
@@ -111,7 +123,10 @@ final stateParts = <StatePart>[
     (on, _) => Center(
       heightFactor: 1,
       child: FrostedToggleGroup<String>(
-        segments: const [..._segments, FrostedButtonSegment('m', 'Month')],
+        segments: const [
+          ..._segments,
+          FrostedButtonSegment('m', Text('Month')),
+        ],
         selected: const {'d'},
         onSelectionChanged: on ? _drop : null,
       ),
@@ -120,9 +135,11 @@ final stateParts = <StatePart>[
   _p(
     'Split button',
     (on, _) => FrostedSplitButton(
-      label: 'Save',
+      label: const Text('Save'),
       onPressed: on ? _noop : null,
-      actions: const [FrostedSplitAction(label: 'Save as', onPressed: _noop)],
+      actions: const [
+        FrostedSplitAction(label: Text('Save as'), onPressed: _noop),
+      ],
     ),
   ),
   _p(
@@ -142,7 +159,11 @@ final stateParts = <StatePart>[
       onChanged: on ? _drop : null,
     ),
   ),
-  _p('Chip', (on, _) => FrostedChip('Vegan', onPressed: _noop, isEnabled: on)),
+  _p(
+    'Chip',
+    (on, _) =>
+        FrostedChip(const Text('Vegan'), onPressed: _noop, isEnabled: on),
+  ),
   _p(
     'Checkbox',
     (on, wrong) => FrostedCheckbox(
@@ -156,7 +177,7 @@ final stateParts = <StatePart>[
   _p(
     'Check row',
     (on, _) => FrostedCheckRow(
-      label: 'Agree',
+      label: const Text('Agree'),
       value: false,
       onChanged: _drop,
       enabled: on,
@@ -168,8 +189,8 @@ final stateParts = <StatePart>[
       labelText: 'Plan',
       value: 'a',
       options: [
-        FrostedRadio('a', 'Monthly', enabled: on),
-        FrostedRadio('b', 'Yearly', enabled: on),
+        FrostedRadio('a', const Text('Monthly'), enabled: on),
+        FrostedRadio('b', const Text('Yearly'), enabled: on),
       ],
       errorText: wrong ? 'Pick a plan' : null,
       onChanged: _drop,
@@ -191,8 +212,8 @@ final stateParts = <StatePart>[
       width: 320,
       child: FrostedFilterChipGroup<String>(
         options: const [
-          FrostedFilterOption('a', 'All'),
-          FrostedFilterOption('b', 'Some'),
+          FrostedFilterOption('a', Text('All')),
+          FrostedFilterOption('b', Text('Some')),
         ],
         value: 'a',
         onChanged: on ? _drop : null,
@@ -210,7 +231,7 @@ final stateParts = <StatePart>[
   _p(
     'Switch row',
     (on, _) => FrostedSwitchRow(
-      label: 'Wi-Fi',
+      label: const Text('Wi-Fi'),
       value: false,
       onChanged: on ? _drop : null,
     ),
@@ -258,7 +279,10 @@ final stateParts = <StatePart>[
     'Option',
     (on, _) => SizedBox(
       width: 280,
-      child: FrostedOption(label: 'Monthly', onPressed: on ? _noop : null),
+      child: FrostedOption(
+        label: const Text('Monthly'),
+        onPressed: on ? _noop : null,
+      ),
     ),
   ),
   _p(
@@ -266,8 +290,8 @@ final stateParts = <StatePart>[
     (on, _) => SizedBox(
       width: 320,
       child: FrostedListTile(
-        title: 'Wi-Fi',
-        meta: 'Home',
+        title: const Text('Wi-Fi'),
+        meta: const Text('Home'),
         onPressed: _noop,
         enabled: on,
       ),
@@ -393,7 +417,7 @@ final stateParts = <StatePart>[
       labelText: 'Notify me',
       errorText: wrong ? 'Pick one' : null,
       enabled: on,
-      child: FrostedChip('Email', onPressed: _noop, isEnabled: on),
+      child: FrostedChip(const Text('Email'), onPressed: _noop, isEnabled: on),
     ),
     press: false,
     error: true,
@@ -421,7 +445,8 @@ final stateParts = <StatePart>[
   _p(
     'Tab bar',
     // Live, so that Tab reaches it: an inert bar takes no focus.
-    (on, _) => const FrostedTabBar(tabs: ['One', 'Two'], onChanged: _drop),
+    (on, _) =>
+        const FrostedTabBar(tabs: [Text('One'), Text('Two')], onChanged: _drop),
     press: false,
     disable: false,
     why: _destination,
@@ -603,19 +628,19 @@ Widget _radios(String kind, String? initial, FocusNode before) {
                     value: chosen,
                     onChanged: choose,
                     options: const [
-                      FrostedRadio('A', 'A'),
-                      FrostedRadio('B', 'B', enabled: false),
-                      FrostedRadio('C', 'C'),
-                      FrostedRadio('D', 'D'),
+                      FrostedRadio('A', Text('A')),
+                      FrostedRadio('B', Text('B'), enabled: false),
+                      FrostedRadio('C', Text('C')),
+                      FrostedRadio('D', Text('D')),
                     ],
                   )
                 : FrostedToggleGroup<String>(
                     semanticLabel: 'Alignment',
                     segments: const [
-                      FrostedButtonSegment('A', 'A'),
-                      FrostedButtonSegment('B', 'B'),
-                      FrostedButtonSegment('C', 'C'),
-                      FrostedButtonSegment('D', 'D'),
+                      FrostedButtonSegment('A', Text('A')),
+                      FrostedButtonSegment('B', Text('B')),
+                      FrostedButtonSegment('C', Text('C')),
+                      FrostedButtonSegment('D', Text('D')),
                     ],
                     selected: {?chosen},
                     onSelectionChanged: (next) => choose(next.single),

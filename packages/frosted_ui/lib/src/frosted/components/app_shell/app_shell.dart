@@ -17,6 +17,7 @@ import '../../theme.dart';
 import '../glass.dart' show FrostedBackdropView;
 import '../nav_bar.dart' show FrostedNavItem;
 import '../pressable/pressable.dart' show FrostedFocusRing;
+import '../../parts/words.dart';
 
 /// An app's frame: its places in Frosted's glass tab bar along the foot of a
 /// phone or a tablet, and in the sidebar down the start edge from 1024 wide,
@@ -39,7 +40,7 @@ import '../pressable/pressable.dart' show FrostedFocusRing;
 /// full-screen editor does.
 ///
 /// ```dart
-/// FrostedAppShell(header: const FrostedWordmark('Harbor'), destinations: const [FrostedNavItem(Icon(FrostedGlyphs.house), 'Home'), FrostedNavItem(Icon(FrostedGlyphs.person), 'Account')], branches: [(context) => const Text('Home'), (context) => const Text('Account')])
+/// FrostedAppShell(header: const FrostedWordmark('Harbor'), destinations: const [FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home')), FrostedNavItem(Icon(FrostedGlyphs.person), Text('Account'))], branches: [(context) => const Text('Home'), (context) => const Text('Account')])
 /// ```
 class FrostedAppShell extends StatefulWidget {
   /// A frame over [destinations], each opening its page from [branches].
@@ -107,7 +108,7 @@ class FrostedAppShell extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(
-        IterableProperty<String>('destinations', [
+        IterableProperty<Widget>('destinations', [
           for (final d in destinations) d.label,
         ]),
       )
@@ -169,8 +170,8 @@ class _FrostedAppShellState extends State<FrostedAppShell> {
       destinations: [
         for (final item in widget.destinations)
           RawNavigationDestination(
-            label: item.label,
-            icon: _drawnByTheItem,
+            label: frostedPlainWords(item.label) ?? '',
+            icon: const SizedBox.shrink(),
             data: item,
           ),
       ],
@@ -288,10 +289,6 @@ class _Bar extends StatelessWidget {
   }
 }
 
-/// The glyph a destination hands ui_core's shell, which draws nothing of it:
-/// the item's own widget is drawn.
-const IconData _drawnByTheItem = IconData(0x20);
-
 /// A tab: its glyph 4 over its word in the faint ink; the chosen one in the
 /// ink, its word semibold, its glyph the chosen one.
 class _Tab extends StatelessWidget {
@@ -342,12 +339,13 @@ class _Tab extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
+              frostedWords(
+                context,
                 item.label,
+                shown.$2,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: shown.$2,
               ),
             ],
           ),
@@ -451,11 +449,12 @@ class _Link extends StatelessWidget {
             child: selected ? (item.selectedIcon ?? item.icon) : item.icon,
           ),
           Expanded(
-            child: Text(
+            child: frostedWords(
+              context,
               item.label,
+              shown.$2,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: shown.$2,
             ),
           ),
         ],

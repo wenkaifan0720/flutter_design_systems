@@ -56,7 +56,7 @@ void main() {
             FrostedSelect<String>(
               labelText: 'Shelf',
               value: 'read',
-              options: const [FrostedSelectOption('read', 'Read')],
+              options: const [FrostedSelectOption('read', Text('Read'))],
               onChanged: (_) {},
             ),
             FrostedDateField(
@@ -71,8 +71,8 @@ void main() {
                 fill: true,
                 value: 0,
                 segments: const [
-                  FrostedButtonSegment(0, 'Paper'),
-                  FrostedButtonSegment(1, 'Ebook'),
+                  FrostedButtonSegment(0, Text('Paper')),
+                  FrostedButtonSegment(1, Text('Ebook')),
                 ],
                 onChanged: (_) {},
               ),
@@ -134,7 +134,7 @@ void main() {
             FrostedSelect<String>(
               labelText: 'Shelf',
               value: 'read',
-              options: const [FrostedSelectOption('read', 'Read')],
+              options: const [FrostedSelectOption('read', Text('Read'))],
               onChanged: (_) {},
             ),
           ],
@@ -155,8 +155,8 @@ void main() {
           FrostedSelect<String>(
             value: 'all',
             options: const [
-              FrostedSelectOption('all', 'All'),
-              FrostedSelectOption('read', 'Read'),
+              FrostedSelectOption('all', Text('All')),
+              FrostedSelectOption('read', Text('Read')),
             ],
             onChanged: (_) {},
           ),
@@ -339,9 +339,9 @@ void main() {
         t,
         FrostedSegmentedButton<String>(
           segments: const [
-            FrostedButtonSegment('system', 'System'),
-            FrostedButtonSegment('light', 'Light'),
-            FrostedButtonSegment('dark', 'Dark'),
+            FrostedButtonSegment('system', Text('System')),
+            FrostedButtonSegment('light', Text('Light')),
+            FrostedButtonSegment('dark', Text('Dark')),
           ],
           value: 'system',
           onChanged: (_) {},

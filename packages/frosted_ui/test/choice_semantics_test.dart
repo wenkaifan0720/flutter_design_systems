@@ -98,8 +98,8 @@ void main() {
   });
 
   const segments = [
-    FrostedButtonSegment('d', 'Day'),
-    FrostedButtonSegment('w', 'Week'),
+    FrostedButtonSegment('d', Text('Day')),
+    FrostedButtonSegment('w', Text('Week')),
   ];
   final cases = <String, (Widget, ({_Flags on, _Flags off}))>{
     'FrostedSegmentedButton': (
@@ -133,8 +133,8 @@ void main() {
     'FrostedFilterChipGroup': (
       FrostedFilterChipGroup<String>(
         options: const [
-          FrostedFilterOption('d', 'Day'),
-          FrostedFilterOption('w', 'Week'),
+          FrostedFilterOption('d', Text('Day')),
+          FrostedFilterOption('w', Text('Week')),
         ],
         value: 'd',
         semanticLabel: 'View',
@@ -145,8 +145,8 @@ void main() {
     'FrostedChoices': (
       FrostedChoices<String>(
         options: const [
-          FrostedSelectOption('d', 'Day'),
-          FrostedSelectOption('w', 'Week'),
+          FrostedSelectOption('d', Text('Day')),
+          FrostedSelectOption('w', Text('Week')),
         ],
         value: 'd',
         semanticLabel: 'View',
@@ -157,8 +157,8 @@ void main() {
     'FrostedIconPicker': (
       FrostedIconPicker(
         icons: const [
-          FrostedIconChoice(FrostedGlyphs.plane, 'Day'),
-          FrostedIconChoice(FrostedGlyphs.house, 'Week'),
+          FrostedIconChoice(Icon(FrostedGlyphs.plane), 'Day'),
+          FrostedIconChoice(Icon(FrostedGlyphs.house), 'Week'),
         ],
         value: 'Day',
         onChanged: (_) {},

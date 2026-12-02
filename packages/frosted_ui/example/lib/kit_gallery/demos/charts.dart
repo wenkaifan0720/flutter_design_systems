@@ -153,7 +153,7 @@ Widget kitSpecimenSpendChart() => const Column(
 /// by month, where $150 a month leads it, and the target.
 Widget kitSpecimenGoalChart() => Builder(
   builder: (context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: FrostedSpacing.s10,

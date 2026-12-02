@@ -47,8 +47,9 @@ void main() {
   testWidgets('at 200% a button grows by its words and holds them inside', (
     t,
   ) async {
-    Widget button() =>
-        Align(child: FrostedButton('Transfer', onPressed: () {}));
+    Widget button() => Align(
+      child: FrostedButton(onPressed: () {}, child: const Text('Transfer')),
+    );
     await _pump(t, button());
     final rest = t.getSize(find.byType(FrostedButton)).height;
     await _pump(t, button(), scale: 2);
@@ -65,7 +66,10 @@ void main() {
       Align(
         child: SizedBox(
           width: 200,
-          child: FrostedButton('Remind me Thursday morning', onPressed: () {}),
+          child: FrostedButton(
+            onPressed: () {},
+            child: const Text('Remind me Thursday morning'),
+          ),
         ),
       ),
       scale: 2,
@@ -88,7 +92,7 @@ void main() {
     Widget parts() => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FrostedChip('Design', selected: true, onPressed: () {}),
+        FrostedChip(const Text('Design'), selected: true, onPressed: () {}),
         FrostedMultiSelect<String>(
           labelText: 'Tags',
           values: const ['Review'],
@@ -126,7 +130,7 @@ void main() {
   ) async {
     const part = Align(
       alignment: AlignmentDirectional.centerStart,
-      child: FrostedTag('results', figure: '13'),
+      child: FrostedTag(Text('results'), figure: '13'),
     );
     await _pump(t, part);
     final rest = t.getSize(find.byType(FrostedTag));
@@ -144,10 +148,12 @@ void main() {
     await _pump(
       t,
       const FrostedListSection(
-        title: 'Accounts',
-        aside: '3 accounts',
+        title: Text('Accounts'),
+        aside: Text('3 accounts'),
         tile: false,
-        rows: [FrostedListTile(title: 'Everyday', meta: 'Checking')],
+        rows: [
+          FrostedListTile(title: Text('Everyday'), meta: Text('Checking')),
+        ],
       ),
     );
     // The section's column: the head, then its glass.
@@ -178,9 +184,9 @@ void main() {
     await _pump(
       t,
       FrostedDialog(
-        title: 'Delete Lisbon in May?',
-        confirmLabel: 'Delete',
-        cancelLabel: 'Keep',
+        title: const Text('Delete Lisbon in May?'),
+        confirmLabel: const Text('Delete'),
+        cancelLabel: const Text('Keep'),
         isDestructiveAction: true,
         onConfirm: () {},
         onCancel: () {},
@@ -204,8 +210,8 @@ void main() {
       t,
       FrostedToggleGroup<String>(
         segments: const [
-          FrostedButtonSegment('l', 'Left'),
-          FrostedButtonSegment('r', 'Right'),
+          FrostedButtonSegment('l', Text('Left')),
+          FrostedButtonSegment('r', Text('Right')),
         ],
         selected: const {'l'},
         onSelectionChanged: (_) {},
@@ -301,9 +307,9 @@ void main() {
       const FrostedStats(
         variant: FrostedStatVariant.cells,
         children: [
-          FrostedFigure(1326.44, caption: 'Due', note: 'Nov 12'),
-          FrostedFigure(2673.56, caption: 'Available'),
-          FrostedFigure(4000, caption: 'Limit', cents: false),
+          FrostedFigure(1326.44, caption: Text('Due'), note: Text('Nov 12')),
+          FrostedFigure(2673.56, caption: Text('Available')),
+          FrostedFigure(4000, caption: Text('Limit'), cents: false),
         ],
       ),
       scale: 2,
@@ -353,7 +359,7 @@ void main() {
         initiallyOpen: true,
         trailing: [
           FrostedSwipeAction(
-            label: 'Delete',
+            label: const Text('Delete'),
             icon: const Icon(FrostedGlyphs.delete),
             tone: FrostedSwipeTone.destructive,
             onPressed: () {},
@@ -368,7 +374,7 @@ void main() {
         await _pump(t, row(), direction: direction);
         expect(
           t.getSize(find.byType(FrostedSwipeActions)).height,
-          greaterThanOrEqualTo(FrostedBreakpoints.targets.touch.height),
+          greaterThanOrEqualTo(FrostedThemeData.defaultTapTargets.touch.height),
         );
         expect(Directionality.of(t.element(find.text('DELETE'))), direction);
       }
@@ -383,8 +389,8 @@ void main() {
       children: [
         FrostedFilterChipGroup<String>(
           options: const [
-            FrostedFilterOption('all', 'All'),
-            FrostedFilterOption('in', 'Income'),
+            FrostedFilterOption('all', Text('All')),
+            FrostedFilterOption('in', Text('Income')),
           ],
           value: 'all',
           onChanged: (_) {},
@@ -392,8 +398,8 @@ void main() {
         FrostedSegmentedButton<String>(
           label: 'Theme',
           segments: const [
-            FrostedButtonSegment('light', 'Light'),
-            FrostedButtonSegment('dark', 'Dark'),
+            FrostedButtonSegment('light', Text('Light')),
+            FrostedButtonSegment('dark', Text('Dark')),
           ],
           value: 'light',
           onChanged: (_) {},
@@ -426,15 +432,15 @@ void main() {
       '($direction)',
       (t) async {
         Widget row() => FrostedFormRow(
-          label: 'Backdrop',
+          label: const Text('Backdrop'),
           trailing: FrostedSegmentedButton<String>(
             label: 'Backdrop',
             // Short enough to stand beside 'Backdrop' at 1x in the test
             // font, whose every glyph is an em wide.
             segments: const [
-              FrostedButtonSegment('dawn', 'Dawn'),
-              FrostedButtonSegment('dusk', 'Dusk'),
-              FrostedButtonSegment('sky', 'Sky'),
+              FrostedButtonSegment('dawn', Text('Dawn')),
+              FrostedButtonSegment('dusk', Text('Dusk')),
+              FrostedButtonSegment('sky', Text('Sky')),
             ],
             value: 'dawn',
             onChanged: (_) {},

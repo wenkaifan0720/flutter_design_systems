@@ -11,8 +11,8 @@ Widget _select({String? labelText}) => MaterialApp(
       child: FrostedSelect<String>(
         labelText: labelText,
         options: const [
-          FrostedSelectOption('k', 'Kitchen'),
-          FrostedSelectOption('s', 'Study'),
+          FrostedSelectOption('k', Text('Kitchen')),
+          FrostedSelectOption('s', Text('Study')),
         ],
         value: 'k',
         onChanged: (_) {},

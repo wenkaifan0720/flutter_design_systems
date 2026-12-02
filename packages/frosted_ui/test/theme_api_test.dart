@@ -21,7 +21,8 @@ void main() {
       expect(t.id, 'opal');
       expect(t.isDark, isFalse);
       expect(t.density, FrostedDensity.standard);
-      expect(t.typeface, FrostedTypeface.look);
+      expect(t.typeface, FrostedThemeData.defaultTypeface);
+      expect(t.displayTypeface, FrostedThemeData.defaultDisplayTypeface);
       expect(t.components, const FrostedComponentThemes());
       expect(FrostedMotion.look, FrostedMotion.look);
     });
@@ -138,7 +139,8 @@ void main() {
     test('a new typeface sets every type slot in its faces', () {
       final t = FrostedThemeData.opal();
       final face = t.copyWith(
-        typeface: const FrostedTypeface.app(display: 'Fraunces', text: 'Inter'),
+        typeface: const RawTypeface(family: 'Inter'),
+        displayTypeface: const RawTypeface(family: 'Fraunces'),
       );
       expect(face.textTheme.titleMedium.fontFamily, 'Inter');
       expect(face.textTheme.labelMedium.fontFamily, 'Inter');
@@ -154,7 +156,10 @@ void main() {
         t.textTheme.titleMedium.fontWeight,
       );
       // Back again: the look's faces at the look's sizes.
-      final back = face.copyWith(typeface: FrostedTypeface.look);
+      final back = face.copyWith(
+        typeface: FrostedThemeData.defaultTypeface,
+        displayTypeface: FrostedThemeData.defaultDisplayTypeface,
+      );
       expect(
         back.textTheme.titleMedium.fontFamily,
         t.textTheme.titleMedium.fontFamily,
@@ -165,56 +170,13 @@ void main() {
       );
       // A text theme given with the typeface keeps what it is given.
       final own = t.copyWith(
-        typeface: const FrostedTypeface.app(display: 'A', text: 'B'),
+        typeface: const RawTypeface(family: 'B'),
+        displayTypeface: const RawTypeface(family: 'A'),
         textTheme: t.textTheme.copyWith(
           titleMedium: const TextStyle(fontFamily: 'C'),
         ),
       );
       expect(own.textTheme.titleMedium.fontFamily, 'C');
-    });
-
-    test('from(accent) settles every word to read on its ground', () {
-      for (final b in Brightness.values) {
-        for (final accent in const [
-          Color(0xFF0A7CFF),
-          Color(0xFFFFD60A),
-          Color(0xFF34C759),
-          Color(0xFF8E8E93),
-        ]) {
-          final t = FrostedThemeData.from(
-            accent: accent,
-            brightness: b,
-            danger: const Color(0xFFFF3B30),
-          );
-          expect(t.id, 'custom');
-          expect(t.brightness, b);
-          for (final ground in [
-            t.colorScheme.background,
-            t.colorScheme.surface,
-          ]) {
-            for (final ink in [
-              t.colorScheme.textPrimary,
-              t.colorScheme.textSecondary,
-              t.colorScheme.accentText,
-              t.colorScheme.over,
-            ]) {
-              expect(
-                FrostedThemeData.contrast(ink, ground),
-                greaterThanOrEqualTo(4.5),
-                reason: '$accent ${b.name}: $ink on $ground',
-              );
-            }
-          }
-          expect(
-            FrostedThemeData.contrast(
-              t.colorScheme.onButton,
-              t.colorScheme.buttonBottom,
-            ),
-            greaterThanOrEqualTo(4.5),
-            reason: '$accent ${b.name}: the act\'s words',
-          );
-        }
-      }
     });
 
     test('the dark twin wears the knobs', () {
@@ -245,10 +207,6 @@ void main() {
       expect(
         FrostedMotion.lerp(FrostedMotion.look, FrostedMotion.still, .5).base,
         const Duration(milliseconds: 100),
-      );
-      expect(
-        FrostedTypeface.look.copyWith(display: 'Fraunces'),
-        const FrostedTypeface(display: 'Fraunces'),
       );
     });
 

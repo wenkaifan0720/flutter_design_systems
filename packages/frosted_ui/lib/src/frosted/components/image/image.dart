@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawCorner;
 import '../../chrome_metrics.dart';
 import '../../theme.dart';
 import '../host.dart';
+import '../../parts/styled.dart';
 
 /// A picture: a photo ([image]) fading in over a ground of the system's own
 /// making, in a hairline frame of the glass edge with corners of 14. The ground
@@ -37,6 +38,7 @@ class FrostedMedia extends StatelessWidget {
     this.fit = BoxFit.cover,
     this.label,
     this.child,
+    this.style,
     super.key,
   });
 
@@ -61,8 +63,21 @@ class FrostedMedia extends StatelessWidget {
   /// A part laid over the picture, in the night's ink.
   final Widget? child;
 
+  /// This part's style, over the theme's `components.media`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.media],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     final night = FrostedTheme.darkOf(context);
     final corners = BorderRadius.circular(
@@ -128,6 +143,9 @@ class FrostedMedia extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<ImageProvider>('image', image, defaultValue: null),

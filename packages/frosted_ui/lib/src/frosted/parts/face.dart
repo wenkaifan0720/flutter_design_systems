@@ -59,23 +59,6 @@ Color? frostedSlabRing(FrostedThemeData t) =>
 // The luminance of the darkest place on the theme's dawn: its ground, or a
 // wash of its light over it at its strongest.
 
-/// The ink of a destructive act's word over its [tint] (the danger hue's
-/// subtle share, over the page's ground): the theme's danger hue, moved
-/// toward the words' ink until it holds 4.5:1 on the tint, day and night.
-Color frostedDangerInk(FrostedThemeData t, Color tint) {
-  final ground = Color.alphaBlend(
-    tint,
-    t.colorScheme.background.withValues(alpha: 1),
-  );
-  final hue = t.colorScheme.danger.withValues(alpha: 1);
-  final words = t.colorScheme.textPrimary.withValues(alpha: 1);
-  for (var k = 0.0; k <= 1; k += .05) {
-    final ink = Color.lerp(hue, words, k)!;
-    if (FrostedThemeData.contrast(ink, ground) >= 4.6) return ink;
-  }
-  return words;
-}
-
 /// How far a part's frost has cleared, for the faces under it: 0 at rest,
 /// [hover] under a pointer, 1 while the keyboard holds it. The keyboard's
 /// focus, said in glass: the frost wipes partway clear (less blur, less
@@ -536,8 +519,8 @@ class _RenderRise extends RenderBox {
   }
 }
 
-/// Whether [rim] is a part's dark boundary (it holds 3:1 on light glass, as
-/// an empty check's ring does): white light over it would take the outline
+/// Whether [rim] is a part's dark boundary (a dark line, mostly opaque, as
+/// an empty check's ring is): white light over it would take the outline
 /// away, so a lit part keeps it and catches the light just inside it.
 bool frostedRimIsBoundary(Color rim) =>
     rim.a >= .5 && rim.withValues(alpha: 1).computeLuminance() < .3;
@@ -676,6 +659,82 @@ List<double> frostedSaturate(double s) => <double>[
 /// on the [edges] it has), then its child.
 ///
 /// Its [material] decides what is under the fill. Paint is the fill alone.
+/// The theme's corner style ([RawCornerScale.style]) on a face drawn at
+/// [borderRadius]: each corner cut in [style], as a part's own `corners`
+/// cut it. A face round to half its shorter side (a pill, a bead, a switch's
+/// track) keeps its round form: a stadium bevelled would be a hexagon.
+@immutable
+class _ThemeCut extends OutlinedBorder {
+  /// [borderRadius]'s corners in [style].
+  const _ThemeCut({
+    required this.style,
+    required this.borderRadius,
+    super.side,
+  });
+
+  /// How each corner is cut.
+  final RawCornerStyle style;
+
+  /// Each corner's radius.
+  final BorderRadius borderRadius;
+
+  OutlinedBorder _at(Rect rect) {
+    final half = rect.shortestSide / 2;
+    final r = borderRadius;
+    final full = [
+      r.topLeft,
+      r.topRight,
+      r.bottomLeft,
+      r.bottomRight,
+    ].every((c) => c.x >= half - .01 && c.y >= half - .01);
+    return full
+        ? RoundedRectangleBorder(side: side, borderRadius: borderRadius)
+        : RawCornerBorder(side: side, style: style, borderRadius: borderRadius);
+  }
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.all(side.strokeInset);
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      _at(rect).getOuterPath(rect, textDirection: textDirection);
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      _at(rect).getInnerPath(rect, textDirection: textDirection);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) =>
+      _at(rect).paint(canvas, rect, textDirection: textDirection);
+
+  @override
+  _ThemeCut scale(double t) => _ThemeCut(
+    style: style,
+    borderRadius: borderRadius * t,
+    side: side.scale(t),
+  );
+
+  @override
+  _ThemeCut copyWith({BorderSide? side}) => _ThemeCut(
+    style: style,
+    borderRadius: borderRadius,
+    side: side ?? this.side,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ThemeCut &&
+      other.style == style &&
+      other.borderRadius == borderRadius &&
+      other.side == side;
+
+  @override
+  int get hashCode => Object.hash(style, borderRadius, side);
+
+  @override
+  String toString() => '_ThemeCut(${style.name}, $borderRadius)';
+}
+
 /// Glass first blurs what is behind it inside its shape (sharing one read of
 /// the backdrop with its neighbours under a `BackdropGroup` when it is a
 /// sheer, pane or well; bars and slabs stand over other glass and read it
@@ -788,11 +847,22 @@ class FrostedFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A styled part's outermost face draws its style's face slots in place of
+    // its own (FrostedStyled.face); the faces inside it draw their own.
+    final offered = FrostedPartFace.offeredTo(context);
+    if (offered != null) {
+      return FrostedPartFace.taken(child: _styledBy(offered, context));
+    }
     // A change of outline from one state to another (an app's corners, a
     // style's shape) eases with the paint, as the rest of the face does:
     // the clip, the blur and the paint follow the eased outline, so no
     // corner snaps.
-    final outline = shape ?? RoundedRectangleBorder(borderRadius: radius);
+    final style = context.frostedTheme.shapeScheme.corners.style;
+    final outline =
+        shape ??
+        (style == RawCornerStyle.round
+            ? RoundedRectangleBorder(borderRadius: radius)
+            : _ThemeCut(style: style, borderRadius: radius));
     final motion = FrostedMotion.of(context);
     return TweenAnimationBuilder<ShapeBorder?>(
       tween: _OutlineTween(end: outline),
@@ -800,6 +870,35 @@ class FrostedFace extends StatelessWidget {
       curve: motion.curve,
       builder: (context, eased, _) =>
           _drawn(context, eased is OutlinedBorder ? eased : outline),
+    );
+  }
+
+  // This face with [p]'s slots in place of its own: an app's fill is laid
+  // as paint (no glass, no gradients under it), as the parts' own styles
+  // draw one; an app's side takes the face's ring with it.
+  FrostedFace _styledBy(FrostedPartFace p, BuildContext context) {
+    final side = p.side;
+    final none =
+        side != null && (side.style == BorderStyle.none || side.width <= 0);
+    final fill = p.fill;
+    return FrostedFace(
+      material: fill != null ? FrostedMaterial.paint : material,
+      radius: radius,
+      shape: p.outlineIn(context.frostedTheme) ?? shape,
+      color: fill ?? color,
+      gradients: fill != null ? const <Gradient>[] : gradients,
+      wash: p.overlay ?? wash,
+      edge: side != null ? (none ? null : side.color) : p.edge ?? edge,
+      edges: side != null && !none ? EdgeInsets.all(side.width) : edges,
+      sheen: sheen,
+      ring: side != null || p.edge != null ? null : ring,
+      litFromAbove: litFromAbove,
+      shadows:
+          p.shadows ??
+          (p.depth == null ? shadows : frostedAtDepth(shadows, p.depth!)),
+      padding: p.padding ?? padding,
+      clipChild: clipChild,
+      child: child,
     );
   }
 
@@ -828,6 +927,15 @@ class FrostedFace extends StatelessWidget {
     if (inside != null && recipe != null) {
       inside = FrostedOnGlass(child: inside);
     }
+    // Words on a fill (glass, a plate of paint) keep the theme's own ink
+    // where the page's take the backdrop's (FrostedPageInk).
+    final page = FrostedPageInkScope.maybeOf(context);
+    if (inside != null &&
+        page != null &&
+        page.on &&
+        (recipe != null || page.carries(color, gradients, wash: wash))) {
+      inside = FrostedPageInkScope.onFill(context, inside);
+    }
     // A part's focus clears its own face and lights its own rim, not the
     // faces it holds.
     final clearing = FrostedClearing.of(context);
@@ -849,6 +957,17 @@ class FrostedFace extends StatelessWidget {
         : recipe.tint;
     final rim = ring ?? recipe?.rim;
     final t = context.frostedTheme;
+    // Over the night sky, a fill of paint that lets the sky through (a chosen
+    // plate on the page) softens what is behind it as sheer glass does: no
+    // star reads as a mark beside its words. Glass blurs its own.
+    final c = color;
+    final softens =
+        recipe == null &&
+        t.backdrop.kind == FrostedBackdropKind.night &&
+        c != null &&
+        c.a > 0 &&
+        c.a < 1 &&
+        !FrostedOnGlass.of(context);
     // Lit, its rim catches the light: the ring when it has one, else its
     // edge, else a white ring fades in where the ring would stand. A rim
     // that is the part's dark boundary stays, and the light comes in just
@@ -873,6 +992,10 @@ class FrostedFace extends StatelessWidget {
       }
     }
     final motion = FrostedMotion.of(context);
+    // Glass's rim and sheen catch the theme's light (FrostedRim): its
+    // strength, its width and the side it comes from.
+    final knob = recipe == null ? FrostedRim.look : t.rim;
+    Color? caught(Color? c) => c == null ? null : knob.lit(c);
     Widget face = _FacePaint(
       style: _FaceStyle(
         base: base,
@@ -880,9 +1003,9 @@ class FrostedFace extends StatelessWidget {
         gradients: gradients,
         wash: wash,
         edge: edgeLit,
-        sheen: sheen ?? recipe?.sheen,
+        sheen: caught(sheen ?? recipe?.sheen),
         shade: recipe?.shade,
-        ring: ringLit,
+        ring: caught(ringLit),
         glint: glint,
         shadows: shadows.isEmpty && recipe != null && !onGlass
             ? recipe.shadows
@@ -893,6 +1016,7 @@ class FrostedFace extends StatelessWidget {
       edged: edge != null,
       edges: edges,
       litFromAbove: litFromAbove,
+      rim: knob,
       textDirection: direction,
       duration: motion.fast,
       curve: motion.curve,
@@ -931,7 +1055,31 @@ class FrostedFace extends StatelessWidget {
             Positioned.fill(
               child: clip(CustomPaint(painter: _Lift(recipe.floor))),
             ),
+          // The theme's grain over the blur.
+          if (!t.grain.isNone)
+            Positioned.fill(
+              child: clip(
+                CustomPaint(
+                  painter: _Grain(
+                    t.grain,
+                    MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+                  ),
+                ),
+              ),
+            ),
         ],
+        if (softens)
+          Positioned.fill(
+            child: clip(
+              BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: t.materials.sheer.blur,
+                  sigmaY: t.materials.sheer.blur,
+                ),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
         face,
       ],
     );
@@ -962,6 +1110,70 @@ class _Lift extends CustomPainter {
 
   @override
   bool shouldRepaint(_Lift oldDelegate) => oldDelegate.floor != floor;
+}
+
+/// Frost's grain ([FrostedGrain]) over a glass: one tile of speckle, light
+/// and dark, repeated at the grain's scale and laid at its amount. A speck
+/// is [FrostedGrain.scale] device pixels across, so the frost stays as fine
+/// on a sharp screen as on a coarse one, and a larger speck is smoothed into
+/// a soft grain, as sandblasted glass's is, never a block.
+class _Grain extends CustomPainter {
+  const _Grain(this.grain, this.devicePixelRatio);
+
+  final FrostedGrain grain;
+
+  final double devicePixelRatio;
+
+  static ui.Image? _tile;
+
+  // 128 square of speckle, made once: a quarter of the pixels darker, a
+  // quarter lighter, each by how far its draw falls from the middle.
+  static ui.Image get tile => _tile ??= () {
+    const n = 128;
+    final random = math.Random(7);
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    for (var y = 0; y < n; y++) {
+      for (var x = 0; x < n; x++) {
+        final v = random.nextDouble();
+        final Color? speck = v < .25
+            ? Color.fromRGBO(0, 0, 0, (.25 - v) * 4)
+            : v > .75
+            ? Color.fromRGBO(255, 255, 255, (v - .75) * 4)
+            : null;
+        if (speck != null) {
+          canvas.drawRect(
+            Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1),
+            Paint()..color = speck,
+          );
+        }
+      }
+    }
+    return recorder.endRecording().toImageSync(n, n);
+  }();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final speck = grain.scale <= 0 ? 1.0 : grain.scale;
+    final scale = speck / devicePixelRatio;
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..color = Color.fromRGBO(0, 0, 0, grain.amount.clamp(0.0, 1.0))
+        ..filterQuality = speck > 1 ? FilterQuality.low : FilterQuality.none
+        ..shader = ImageShader(
+          tile,
+          TileMode.repeated,
+          TileMode.repeated,
+          Matrix4.diagonal3Values(scale, scale, 1).storage,
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_Grain oldDelegate) =>
+      oldDelegate.grain != grain ||
+      oldDelegate.devicePixelRatio != devicePixelRatio;
 }
 
 /// What a face paints for its state: the part that eases when the state
@@ -1069,6 +1281,7 @@ class _FacePaint extends ImplicitlyAnimatedWidget {
     required this.edged,
     required this.edges,
     required this.litFromAbove,
+    required this.rim,
     required this.textDirection,
     required this.child,
     required super.duration,
@@ -1081,6 +1294,7 @@ class _FacePaint extends ImplicitlyAnimatedWidget {
   final bool edged;
   final EdgeInsets edges;
   final bool litFromAbove;
+  final FrostedRim rim;
   final TextDirection? textDirection;
   final Widget child;
 
@@ -1120,6 +1334,7 @@ class _FacePaintState extends AnimatedWidgetBaseState<_FacePaint> {
         glint: s.glint,
         shadows: s.shadows,
         litFromAbove: widget.litFromAbove,
+        rim: widget.rim,
         textDirection: widget.textDirection,
       ),
       child: widget.child,
@@ -1144,6 +1359,7 @@ class _FacePainter extends CustomPainter {
     required this.glint,
     required this.shadows,
     required this.litFromAbove,
+    required this.rim,
     required this.textDirection,
   });
 
@@ -1167,7 +1383,19 @@ class _FacePainter extends CustomPainter {
   final Color? glint;
   final List<BoxShadow> shadows;
   final bool litFromAbove;
+  final FrostedRim rim;
   final TextDirection? textDirection;
+
+  // Where the sheen's light comes from: 1 px (the rim's width) toward the
+  // light, straight above for Frosted's own.
+  Offset get _toLight {
+    if (rim.angle == 0) return Offset(0, rim.width);
+    final a = rim.angle * math.pi / 180;
+    return Offset(-math.sin(a), math.cos(a)) * rim.width;
+  }
+
+  // The ring's width.
+  double get _ringWidth => FrostedChromeMetrics.outline * rim.width;
 
   /// The paint of the edge or the ring: [color] even all round, or, lit
   /// from above, at its full strength along the top, fading down the sides
@@ -1175,8 +1403,18 @@ class _FacePainter extends CustomPainter {
   Paint _rim(Color color, Rect rect) => litFromAbove
       ? (Paint()
           ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
+            begin: rim.angle == 0
+                ? Alignment.topCenter
+                : Alignment(
+                    math.sin(rim.angle * math.pi / 180),
+                    -math.cos(rim.angle * math.pi / 180),
+                  ),
+            end: rim.angle == 0
+                ? Alignment.bottomCenter
+                : Alignment(
+                    -math.sin(rim.angle * math.pi / 180),
+                    math.cos(rim.angle * math.pi / 180),
+                  ),
             colors: [
               color,
               color.withValues(alpha: color.a * .3),
@@ -1246,7 +1484,7 @@ class _FacePainter extends CustomPainter {
         Path.combine(
           PathOperation.difference,
           Path()..addRRect(inner),
-          Path()..addRRect(inner.shift(const Offset(0, 1))),
+          Path()..addRRect(inner.shift(_toLight)),
         ),
         Paint()..color = light,
       );
@@ -1257,7 +1495,7 @@ class _FacePainter extends CustomPainter {
         Path()
           ..fillType = PathFillType.evenOdd
           ..addRRect(inner)
-          ..addRRect(inner.deflate(FrostedChromeMetrics.outline)),
+          ..addRRect(inner.deflate(_ringWidth)),
         _rim(inRing, rect),
       );
     }
@@ -1350,11 +1588,7 @@ class _FacePainter extends CustomPainter {
     final light = sheen;
     if (light != null) {
       canvas.drawPath(
-        Path.combine(
-          PathOperation.difference,
-          inner,
-          inner.shift(const Offset(0, 1)),
-        ),
+        Path.combine(PathOperation.difference, inner, inner.shift(_toLight)),
         Paint()..color = light,
       );
     }
@@ -1364,10 +1598,7 @@ class _FacePainter extends CustomPainter {
         Path()
           ..fillType = PathFillType.evenOdd
           ..addPath(inner, Offset.zero)
-          ..addPath(
-            pathIn(rect, width + FrostedChromeMetrics.outline),
-            Offset.zero,
-          ),
+          ..addPath(pathIn(rect, width + _ringWidth), Offset.zero),
         _rim(inRing, rect),
       );
     }
@@ -1441,7 +1672,8 @@ class _FacePainter extends CustomPainter {
       old.glint != glint ||
       !_same(old.shadows, shadows) ||
       old.textDirection != textDirection ||
-      old.litFromAbove != litFromAbove;
+      old.litFromAbove != litFromAbove ||
+      old.rim != rim;
 
   static bool _same<T>(List<T> a, List<T> b) {
     if (identical(a, b)) return true;

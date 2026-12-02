@@ -5,6 +5,6 @@ import 'package:frosted_ui/frosted_ui.dart';
 
 /// Every target reaches Frosted's finger floor, 40 by 40.
 final AccessibilityGuideline touchFloorGuideline = MinimumTapTargetGuideline(
-  size: FrostedBreakpoints.targets.touch,
+  size: FrostedThemeData.defaultTapTargets.touch,
   link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );

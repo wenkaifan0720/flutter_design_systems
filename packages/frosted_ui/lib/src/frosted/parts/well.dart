@@ -9,6 +9,7 @@ import '../theme.dart';
 import 'dim.dart';
 import 'face.dart';
 import 'styled.dart';
+import 'words.dart';
 
 // The field parts every text control stands on: its label, its help or
 // error line and its well. Plumbing of the components.
@@ -20,21 +21,22 @@ class FrostedFieldLabel extends StatelessWidget {
   const FrostedFieldLabel(this.text, {super.key});
 
   /// The label's words.
-  final String text;
+  final Widget text;
 
   @override
   Widget build(BuildContext context) => Semantics(
     excludeSemantics: true,
-    child: Text(
+    child: frostedWords(
+      context,
       text,
-      style: context.frostedTheme.textTheme.labelSmall.line(15.6),
+      FrostedTheme.pageOf(context).textTheme.labelSmall.line(15.6),
     ),
   );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(StringProperty('text', text));
+    properties.add(DiagnosticsProperty<Widget>('text', text));
   }
 }
 
@@ -44,7 +46,7 @@ class FrostedFieldHint extends StatelessWidget {
   const FrostedFieldHint(this.text, {this.error = false, super.key});
 
   /// The line's words.
-  final String text;
+  final Widget text;
 
   /// Whether it says what is wrong: led by the danger mark in the over ink,
   /// announced as it appears.
@@ -52,21 +54,23 @@ class FrostedFieldHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     if (error) {
       return Semantics(
         liveRegion: true,
-        child: FrostedErrorWords(child: Text(text)),
+        child: FrostedErrorWords(
+          child: frostedWords(context, text, const TextStyle()),
+        ),
       );
     }
-    return Text(text, style: t.textTheme.bodySmall.line(15.6));
+    return frostedWords(context, text, t.textTheme.bodySmall.line(15.6));
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', text))
+      ..add(DiagnosticsProperty<Widget>('text', text))
       ..add(DiagnosticsProperty<bool>('error', error));
   }
 }
@@ -84,7 +88,7 @@ class FrostedErrorWords extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final style = t.textTheme.bodySmall.line(15.6).c(t.colorScheme.over);
     final scaler = MediaQuery.textScalerOf(context);
     final line = scaler.scale(style.fontSize!) * style.height!;
@@ -99,8 +103,8 @@ class FrostedErrorWords extends StatelessWidget {
             child: SizedBox(
               height: line,
               child: Center(
-                child: Icon(
-                  FrostedGlyphs.danger,
+                child: FrostedGlyph(
+                  RawGlyph.error,
                   size: scaler.scale(13),
                   color: t.colorScheme.over,
                 ),
@@ -193,7 +197,7 @@ class FrostedLabelInk extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.frostedTheme;
+    final t = FrostedTheme.pageOf(context);
     final motion = FrostedMotion.of(context);
     final style = t.textTheme.labelSmall.line(15.6);
     final rest = style.color ?? t.colorScheme.textSecondary;
@@ -228,7 +232,9 @@ Widget frostedFieldColumn(
   bool hint = true,
   Widget Function(Widget hint)? hintBuilder,
 }) {
-  final t = context.frostedTheme;
+  // The label and the help stand straight on the page: the page's ink
+  // (FrostedPageInk).
+  final t = FrostedTheme.pageOf(context);
   final words = parts.error ?? parts.helper;
   return Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -368,7 +374,7 @@ class FrostedWell extends StatelessWidget {
       shape: cut,
       child: well,
     );
-    return FrostedFade(opacity: enabled ? 1 : .5, child: s.least(lit));
+    return FrostedFade(opacity: enabled ? 1 : .5, child: s.sized(lit));
   }
 
   @override

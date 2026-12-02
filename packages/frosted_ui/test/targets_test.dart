@@ -48,7 +48,7 @@ void main() {
       ),
     );
     expect(t.takeException(), isNull);
-    final target = Size.square(FrostedBreakpoints.targets.touch.height);
+    final target = Size.square(FrostedThemeData.defaultTapTargets.touch.height);
     expect(t.getSize(find.byType(FrostedBell)), target);
     expect(t.getSize(find.byType(FrostedCheckbox)), target);
     // The track is wider than the floor: it keeps its 44.
@@ -103,7 +103,7 @@ void main() {
     expect(t.takeException(), isNull);
     final entry = t.getSemantics(find.byType(EditableText));
     expect(entry.getSemanticsData().label, 'Tags');
-    expect(entry.rect.height, FrostedBreakpoints.targets.touch.height);
+    expect(entry.rect.height, FrostedThemeData.defaultTapTargets.touch.height);
     await expectLater(t, meetsGuideline(touchFloorGuideline));
     semantics.dispose();
   });

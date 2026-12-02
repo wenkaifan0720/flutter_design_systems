@@ -28,6 +28,7 @@ class FrostedLinearProgressIndicator extends StatefulWidget {
     this.value,
     this.valueLabel,
     this.minHeight = FrostedChromeMetrics.sliderTrack,
+    this.style,
     super.key,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
@@ -43,6 +44,16 @@ class FrostedLinearProgressIndicator extends StatefulWidget {
   /// The tube's height.
   final double minHeight;
 
+  /// This part's style, over the theme's `components.progress`: its own face's
+  /// fill, edge or side, outline, shadows, depth and room
+  /// ([FrostedStyled.face]), its size, and its words and glyphs.
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
+  /// `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedLinearProgressIndicator> createState() =>
       _FrostedLinearProgressIndicatorState();
@@ -50,6 +61,9 @@ class FrostedLinearProgressIndicator extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(StringProperty('label', label))
@@ -91,16 +105,37 @@ class _FrostedLinearProgressIndicatorState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled.face(
+    layers: [widget.style, FrostedTheme.of(context).components.progress],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     _sync();
     final t = context.frostedTheme;
     final motion = FrostedMotion.of(context);
     final h = widget.minHeight;
     final end = Radius.circular(h / 2);
     final value = widget.value;
+    // An app's outline for the track: the fill runs concentric inside it,
+    // the track's side less (it pushes the fill in); nothing given, the
+    // look's round ends.
+    final track = FrostedStyleLayers(
+      widget.style,
+      t.components.progress,
+      const <WidgetState>{},
+      t,
+    );
+    final fillCut = track.within(
+      FrostedCorners.full,
+      own: h / 2,
+      by: frostedSideWidth(track.side),
+      height: h,
+    );
     final band = FrostedFace(
       material: FrostedMaterial.paint,
       radius: BorderRadius.all(end),
+      shape: fillCut,
       gradients: [t.hues.iris.band],
     );
     final Widget fill = value == null
@@ -187,6 +222,7 @@ class FrostedCircularProgressIndicator extends StatefulWidget {
     this.valueLabel,
     this.size = FrostedChromeMetrics.loadingRing,
     this.strokeWidth = FrostedChromeMetrics.loadingStroke,
+    this.style,
     super.key,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
@@ -205,6 +241,14 @@ class FrostedCircularProgressIndicator extends StatefulWidget {
   /// The ring's line.
   final double strokeWidth;
 
+  /// This part's style, over the theme's `components.progress`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
   State<FrostedCircularProgressIndicator> createState() =>
       _FrostedCircularProgressIndicatorState();
@@ -212,6 +256,9 @@ class FrostedCircularProgressIndicator extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('value', value, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
@@ -258,7 +305,12 @@ class _FrostedCircularProgressIndicatorState
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [widget.style, FrostedTheme.of(context).components.progress],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     _sync();
     final t = context.frostedTheme;
     final motion = FrostedMotion.of(context);
@@ -382,18 +434,23 @@ class _ArcPainter extends CustomPainter {
 class FrostedSkeleton extends StatelessWidget {
   /// A block [width] by [height] (null width takes the room it is given),
   /// cut to [shape] (the theme's small corner by default).
-  const FrostedSkeleton({this.width, this.height = 16, this.shape, super.key})
-    : lines = 0;
+  const FrostedSkeleton({
+    this.width,
+    this.height = 16,
+    this.shape,
+    this.style,
+    super.key,
+  }) : lines = 0;
 
   /// [lines] lines of text, 8 apart, the last at 60%.
-  const FrostedSkeleton.text({this.lines = 3, super.key})
+  const FrostedSkeleton.text({this.lines = 3, this.style, super.key})
     : width = null,
       height = 12,
       shape = null,
       assert(lines > 0, 'A text skeleton has at least one line.');
 
   /// An avatar's round, [size] across.
-  const FrostedSkeleton.circle({double size = 40, super.key})
+  const FrostedSkeleton.circle({double size = 40, this.style, super.key})
     : width = size,
       height = size,
       shape = const CircleBorder(),
@@ -412,8 +469,21 @@ class FrostedSkeleton extends StatelessWidget {
   /// How many lines of text it stands for, for [FrostedSkeleton.text].
   final int lines;
 
+  /// This part's style, over the theme's `components.skeleton`: a plate
+  /// round the part, its words and glyphs ([FrostedStyled]).
+  ///
+  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  final FrostedStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FrostedStyled(
+    layers: [style, FrostedTheme.of(context).components.skeleton],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     Widget bone(double? w, OutlinedBorder outline) => _Bone(
       width: w,
@@ -454,6 +524,9 @@ class FrostedSkeleton extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('width', width))
       ..add(DoubleProperty('height', height))

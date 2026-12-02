@@ -30,31 +30,31 @@ class _LiveState<T> extends State<_Live<T>> {
 }
 
 const _ranges = [
-  FrostedButtonSegment('1m', '1M'),
-  FrostedButtonSegment('3m', '3M'),
-  FrostedButtonSegment('1y', '1Y'),
-  FrostedButtonSegment('all', 'All'),
+  FrostedButtonSegment('1m', Text('1M')),
+  FrostedButtonSegment('3m', Text('3M')),
+  FrostedButtonSegment('1y', Text('1Y')),
+  FrostedButtonSegment('all', Text('All')),
 ];
 
 const _whens = [
-  FrostedButtonSegment('today', 'Today'),
-  FrostedButtonSegment('tomorrow', 'Tomorrow'),
-  FrostedButtonSegment('date', 'Choose a date'),
+  FrostedButtonSegment('today', Text('Today')),
+  FrostedButtonSegment('tomorrow', Text('Tomorrow')),
+  FrostedButtonSegment('date', Text('Choose a date')),
 ];
 
 const _goalIcons = [
-  FrostedIconChoice(LucideIcons.plane, 'Plane'),
-  FrostedIconChoice(LucideIcons.shield, 'Shield'),
-  FrostedIconChoice(LucideIcons.bike, 'Bike'),
-  FrostedIconChoice(LucideIcons.house, 'Home'),
-  FrostedIconChoice(LucideIcons.car, 'Car'),
-  FrostedIconChoice(LucideIcons.gift, 'Gift'),
-  FrostedIconChoice(LucideIcons.heart, 'Heart'),
-  FrostedIconChoice(LucideIcons.laptop, 'Laptop'),
-  FrostedIconChoice(LucideIcons.graduationCap, 'Study'),
-  FrostedIconChoice(LucideIcons.palmtree, 'Holiday'),
-  FrostedIconChoice(LucideIcons.pawPrint, 'Pet'),
-  FrostedIconChoice(LucideIcons.sparkles, 'Something else'),
+  FrostedIconChoice(Icon(LucideIcons.plane), 'Plane'),
+  FrostedIconChoice(Icon(LucideIcons.shield), 'Shield'),
+  FrostedIconChoice(Icon(LucideIcons.bike), 'Bike'),
+  FrostedIconChoice(Icon(LucideIcons.house), 'Home'),
+  FrostedIconChoice(Icon(LucideIcons.car), 'Car'),
+  FrostedIconChoice(Icon(LucideIcons.gift), 'Gift'),
+  FrostedIconChoice(Icon(LucideIcons.heart), 'Heart'),
+  FrostedIconChoice(Icon(LucideIcons.laptop), 'Laptop'),
+  FrostedIconChoice(Icon(LucideIcons.graduationCap), 'Study'),
+  FrostedIconChoice(Icon(LucideIcons.palmtree), 'Holiday'),
+  FrostedIconChoice(Icon(LucideIcons.pawPrint), 'Pet'),
+  FrostedIconChoice(Icon(LucideIcons.sparkles), 'Something else'),
 ];
 
 Widget kitSelectionDemo(Brightness brightness) => kitScreen(
@@ -142,26 +142,30 @@ Widget kitSpecimenIconPicker() => _Live<String?>(
 Widget kitSpecimenQuickActions() => FrostedQuickActions([
   FrostedQuickAction(
     Icon(LucideIcons.arrowLeftRight),
-    'Transfer',
+    Text('Transfer'),
     onPressed: () {},
   ),
-  FrostedQuickAction(Icon(LucideIcons.receipt), 'Pay a bill', onPressed: () {}),
+  FrostedQuickAction(
+    Icon(LucideIcons.receipt),
+    Text('Pay a bill'),
+    onPressed: () {},
+  ),
   FrostedQuickAction(
     Icon(LucideIcons.piggyBank),
-    'Add to goal',
+    Text('Add to goal'),
     onPressed: () {},
   ),
-  FrostedQuickAction(Icon(LucideIcons.split), 'Split', onPressed: () {}),
+  FrostedQuickAction(Icon(LucideIcons.split), Text('Split'), onPressed: () {}),
 ]);
 
 // --- Activity's scope chips and Spending's month switch (controls.dart) ---
 
 const _scopes = [
-  FrostedFilterOption('all', 'All'),
-  FrostedFilterOption('in', 'Money in'),
-  FrostedFilterOption('out', 'Money out'),
-  FrostedFilterOption('card', 'Harbor Card'),
-  FrostedFilterOption('every', 'Everyday'),
+  FrostedFilterOption('all', Text('All')),
+  FrostedFilterOption('in', Text('Money in')),
+  FrostedFilterOption('out', Text('Money out')),
+  FrostedFilterOption('card', Text('Harbor Card')),
+  FrostedFilterOption('every', Text('Everyday')),
 ];
 
 Widget kitSpecimenFilterChips() => _Live<String>(

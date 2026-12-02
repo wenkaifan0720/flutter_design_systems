@@ -31,8 +31,8 @@ import 'package:frosted_ui/frosted_ui.dart';
 void main() => runApp(
   const FrostedApp(
     home: FrostedScaffold(
-      topBar: FrostedAppBar(title: 'Books'),
-      body: FrostedListTile(title: 'Stoner', meta: 'John Williams'),
+      topBar: FrostedAppBar(title: Text('Books')),
+      body: FrostedListTile(title: Text('Stoner'), meta: Text('John Williams')),
     ),
   ),
 );
@@ -76,8 +76,8 @@ FrostedApp(
     brightness: Brightness.dark,
   ),
   home: const FrostedScaffold(
-    topBar: FrostedAppBar(title: 'Books'),
-    body: FrostedListTile(title: 'Stoner'),
+    topBar: FrostedAppBar(title: Text('Books')),
+    body: FrostedListTile(title: Text('Stoner')),
   ),
 )
 ```
@@ -96,43 +96,632 @@ palette's act.
 
 ## Make it yours
 
+Every value Frosted draws is open. The theme carries the look's signature (its glass, its light and its backdrop),
+each part's slot in `components` and its `style:` carry the rest, and a widget goes wherever words and glyphs did.
+Left alone, Frosted draws as it did on 1.0.
+
 - **Light and dark.** `FrostedApp(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it. A change of theme or brightness eases across.
-- **Your own colours.** `FrostedApp(theme:, darkTheme:)` (and `FrostedHost`'s) takes the themes the Colour section
-  builds; a dark theme left out is the light theme's night. The shadows and the glass tints come with the palette and
-  `copyWith` doesn't take them, so glass never turns to paint; `opaqueMaterials: true` is the solid form, for high
-  contrast.
+- **Your own colours.** `FrostedThemeData.from(accent:, brightness:)` builds a palette from one accent, and
+  `FrostedApp(theme:, darkTheme:)` (and `FrostedHost`'s) takes the two themes; a dark theme left out is the light
+  theme's night. `copyWith` sets any of the theme's colours, shadows and glass tints as given.
+- **Glass.** `thickness:` (`FrostedGlassThickness.ultraThin` to `.ultraThick`) moves every glass's blur and tint
+  together; `grain: FrostedGrain.fine` or `.coarse` frosts it, its specks sized in device pixels;
+  `rim: FrostedRim(width:, strength:, angle:)` sets the rim of light along each pane's edge and the side the light comes
+  from (`FrostedRim.none` takes it away); `materials:` sets each recipe outright. `opaqueMaterials: true` draws the
+  solid form, as the host does when the platform asks for high contrast.
+- **Backdrop and light.** `backdrop:` is what the glass shows: `FrostedBackdrop.dawn()` (the palette's three washes,
+  the default), `.night()` (a night sky), `.plain([color])`, `.image(provider)` (your app's picture) or
+  `.decoration(decoration)` (any `Decoration`: a gradient, a pattern). `lights: theme.lights.copyWith(strength:)`
+  dims or deepens the washes. Words that stand straight on the backdrop (a tab bar's other tabs, a field's label, a
+  heading) take the ink that reads on it: the night's light ink over the night sky or a dark picture by day, the
+  day's dark ink over a light one by night; words on glass keep the glass's. A picture is measured once decoded;
+  `.image(provider, brightness: Brightness.dark)` says it outright. Your own words on the page read
+  `FrostedTheme.pageOf(context)` for the same ink.
 - **Density.** `FrostedDensity.standard`, `.comfortable` (one step tighter, as Flutter's `VisualDensity` names it)
-  and `.compact` (two steps). `FrostedApp(density:)` stands over both themes, so a stored palette and a density go
-  together; left null it is `FrostedDensity.adaptivePlatformDensity`: compact on macOS, Windows and Linux, standard on
-  touch. Each step takes 4 off the height of a button, a chip, a segment and a toggle, and off list, settings, form and
-  menu rows; a field keeps its line's height, and no target goes under 40.
-- **Corners.** `FrostedThemeData.shapeScheme` holds the corner steps, and `FrostedThemeData.shapeLimits` keeps each
-  to a band that still reads as glass: a field from 8 to 16, a card from 12 to 24, a sheet from 16 to 28.
-  `FrostedStyle(corners:)` names a step per corner (`RawCorners` by start and end, so they turn right to left); a part
-  of several pieces (a segmented button, a menu) takes them on its outer corners, and a style's `shape` wins over
-  them. `theme.corner(step, own)` moves a corner of your own part as Frosted's move. The ink button (`FrostedButton`)
-  keeps its pill: corners or a shape that square its ends fail a debug assert. A switch's bead, a slider's thumb, a
-  radio and a calendar's day stay round.
-- **Icons.** Every part that shows an app's glyph takes a widget: an `Icon` of `FrostedGlyphs` or of any set, an
-  SVG, a painted mark. The part sizes and inks it through `IconTheme`, so `Icon(FrostedGlyphs.house)` with no size or
-  colour takes the part's.
-- **Typeface.** `FrostedTypeface.app(display:, text:)` sets a brand's own faces, or faces for a script the bundled
-  ones lack.
-- **One part, or one subtree.** A value comes from the part's `style:`, then its component theme
-  (`FrostedThemeData.components`), then Frosted's own. `FrostedStyle` has the slots of Material's `ButtonStyle`
-  (`fill`, `foreground`, `edge`, `overlay`, `side`, `shape`, `padding`, `minimumSize`, `textStyle`,
-  `iconSize`), each a `WidgetStateProperty` resolved per state; a `shape` takes any `OutlinedBorder`, and glass, edge
-  and focus are cut to it. `FrostedTheme(data:)` themes one subtree, `AnimatedFrostedTheme` eases between two, and
+  and `.compact` (two steps); a positive step, `FrostedDensity(horizontal: 1, vertical: 1)`, is roomier.
+  `FrostedApp(density:)` stands over both themes; left null it is `FrostedDensity.adaptivePlatformDensity`: compact
+  on macOS, Windows and Linux, standard on touch. Each step moves the height of a button, a chip, a segment, a toggle
+  and a row by 4; a field keeps its line's height, and every target keeps `tapTargets`' floor (40 unless given).
+- **Corners.** `shapeScheme` holds the corner steps (6, 10, 12, 18 and 22): `defaultShapeScheme.corners.scaled(0.75)`
+  tightens every part, `.scaled(1.25)` rounds them, and `.copyWith(style: RawCornerStyle.continuous)` gives the
+  moulded corners of a pressed pane (`.bevel` and the others cut them as named, past glass's own form). Pills,
+  switches, beads and discs stay round. `theme.corner(step, own)` moves a corner of your own part as Frosted's move.
+- **One part's corners and shape.** `FrostedStyle(corners:)` names a step per corner (`RawCorners` by start and end,
+  so they turn right to left); a part of several pieces (a segmented button, a menu) takes them on its outer corners,
+  and a fill inside runs concentric with them: the outer radius less the inset, never below square, unless the
+  fill's own style gives a shape. A style's `shape`, any `OutlinedBorder`, wins over its corners, the ink act's too:
+  glass, edge and focus are cut to it.
+- **Type.** `typeface:` and `displayTypeface:` take a `RawTypeface` (family, package, cap height): a brand's own
+  faces, or faces for a script the bundled ones lack. Labels centre their capitals by the cap height given.
+  `fontFamilyFallback:` reaches every style.
+- **Motion.** `motion: FrostedMotion(fast:, base:, slow:, curve:)` sets every timing; `FrostedMotion.still` stills
+  them. Reduce Motion holds them still whatever the theme says.
+- **Words and glyphs as widgets.** Every label, title, message and glyph takes a widget. A `Text` is drawn in
+  Frosted's type and names its part to a screen reader; any other widget is laid out as given in the part's text
+  style and icon colour. A glyph is an `Icon(FrostedGlyphs.house)`, an SVG or a painted mark, sized and inked through
+  `IconTheme`; `glyphs:` swaps the glyphs the parts draw themselves (a close, a chevron). Fields take `label:`,
+  `helper:`, `error:` and `hint:` widgets beside their `labelText:`-style words, which stay what a screen reader
+  hears.
+- **Component themes and states.** Each part has its slot in the theme's `components`
+  (`copyWith(components: theme.components.copyWith(listTile: FrostedStyle(...)))`), or takes a `FrostedStyle` as its
+  `style:`. `FrostedStyle` has the slots of Material's `ButtonStyle` (`fill`, `foreground`, `edge`, `overlay`,
+  `side`, `shape`, `padding`, `minimumSize`, `fixedSize`, `maximumSize`, `textStyle`, `iconSize`, `depth`,
+  `shadows`), each a `WidgetStateProperty` resolved per state; a value left null falls through to the next layer. Every
+  part reads each slot that applies to what it draws (its style, then its theme slot, then the look), so a checkbox's
+  `fixedSize`, a field's `minimumSize` or a button's `shape` changes that part; a slot that can't apply is named in
+  the part's docs. A box smaller than 40 keeps a 40 target.
+- **One subtree.** `FrostedTheme(data:)` themes a subtree, `AnimatedFrostedTheme` eases between two, and
   `FrostedTheme.of(context)` reads the theme in scope. `FrostedCorners`, `FrostedSpacing`, `FrostedStrokes` and
   `FrostedMotion` are the constants for parts of your own.
-- **What stays.** The canvas's washes of light, the rim of light along each pane's top, the hues, the ink button's
-  pill, a press read as the face dimming, the 40 px target floor and the motion.
 - **Pages.** `FrostedApp` pushes its routes on `FrostedPageRoute`; push your own pages on it too. `FrostedTheme` hands
-  the same motion to an app on material_ui: a pushed page clears in as it
-  settles 24 px toward the end, on every platform, and on iOS a drag from the leading edge still goes back. On
-  Flutter's own `MaterialApp` (`package:flutter/material.dart`), give its theme
-  `PageTransitionsTheme(builders: frostedPageTransitions)`. A `FrostedPage` moves so wherever it is pushed.
+  the same motion to an app on material_ui: a pushed page clears in as it settles 24 px toward the end, on every
+  platform, and on iOS a drag from the leading edge still goes back. On Flutter's own `MaterialApp`
+  (`package:flutter/material.dart`), give its theme `PageTransitionsTheme(builders: frostedPageTransitions)`. A
+  `FrostedPage` moves so wherever it is pushed.
+
+### Every part's size and shape
+
+Through the theme, one app style reaches every part: here 28 square choices, a wider switch, controls 40 tall, a 12
+radius and a 2 px edge on the fields.
+
+```dart
+final appTheme = FrostedThemeData.opal().copyWith(
+  components: FrostedComponentThemes(
+    checkbox: FrostedStyle.from(fixedSize: const Size.square(28)),
+    radio: FrostedStyle.from(fixedSize: const Size.square(28)),
+    switchTheme: FrostedStyle.from(fixedSize: const Size(52, 30)),
+    button: FrostedStyle.from(
+      minimumSize: const Size(0, 40),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    ),
+    textField: FrostedStyle.from(
+      minimumSize: const Size(0, 40),
+      side: const BorderSide(width: 2, color: Color(0xFF2350A8)),
+    ),
+  ),
+);
+```
+
+On one part, its `style:` wins over the theme's: a small square check, its tap target still 40.
+
+```dart
+Widget agree(bool value, ValueChanged<bool?> onChanged) => FrostedCheckbox(
+  value: value,
+  semanticLabel: 'I agree',
+  onChanged: onChanged,
+  style: FrostedStyle.from(
+    fixedSize: const Size.square(20),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(4)),
+    ),
+  ),
+);
+```
+
+### Five presets
+
+Five starting points built with the API above alone; the example app carries them with Frosted's own in
+`example/lib/presets/frosted_presets.dart`. Each is a style (what it changes over a theme, no colours of its own) and
+its own palette, so a style also goes over any palette of yours: `FrostedApp(theme: studioStyle(myTheme(Brightness.light)),
+darkTheme: studioStyle(myTheme(Brightness.dark)))`. Copy the one nearest your brand and change what you like. Each block
+carries the helpers it uses.
+
+**Studio.** A work tool: a plain ground, faint light, thin glass, compact controls 36 tall with small square checks
+and a small switch, tighter corners, one face, quick motion and the chosen row in the accent's tint, its words in the
+accent's ink, in indigo.
+
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
+
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Studio: a plain ground with the washes at 0.4, thin glass, compact
+/// controls 36 tall with small square checks (18) and a small switch,
+/// corners at three quarters, the heads in the text face, quicker motion,
+/// and the chosen row in the accent's subtle tint, as a desktop sidebar
+/// marks it, its words in the accent's ink.
+FrostedThemeData studioStyle(FrostedThemeData base) => base.copyWith(
+  components: _parts(
+    _chosenTint(base),
+    mark: 18,
+    track: const Size(36, 20),
+    check: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(4)),
+    ),
+    height: 36,
+  ),
+  backdrop: const FrostedBackdrop.plain(),
+  lights: base.lights.copyWith(strength: 0.4),
+  thickness: FrostedGlassThickness.thin,
+  density: FrostedDensity.compact,
+  shapeScheme: _corners(0.75),
+  displayTypeface: FrostedThemeData.defaultTypeface,
+  motion: const FrostedMotion(
+    fast: Duration(milliseconds: 90),
+    base: Duration(milliseconds: 150),
+    slow: Duration(milliseconds: 240),
+  ),
+);
+
+/// Quartz: indigo.
+FrostedThemeData quartzPalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFF5B50E6),
+  brightness: brightness,
+  id: 'quartz',
+);
+```
+
+**Wallpaper.** Glass over a picture: the thickest frost and a coarse grain so words read over any photograph, the light
+from the upper left, roomy controls 56 tall with large choices and a wide switch, Bricolage for every word, rounder
+corners and the chosen row in the accent's tint, its words in its ink, in garnet. A sweep of
+the palette's light stands in for the picture here (glowing over the night's ground after dark); give yours with
+`FrostedBackdrop.image(AssetImage('assets/wallpaper.jpg'))`.
+
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
+
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Wallpaper: an app's picture behind the glass (here a sweep of the
+/// palette's light stands in for it: give yours with
+/// `FrostedBackdrop.image(AssetImage('assets/wallpaper.jpg'))`), the
+/// thickest frost with a coarse grain so words read over it, the rim lit
+/// from the upper left, roomier controls 56 tall with large choices (28) and
+/// a wide switch, Bricolage for every word, corners a quarter rounder and the
+/// chosen row in the accent's subtle tint, its words in the accent's ink.
+FrostedThemeData wallpaperStyle(FrostedThemeData base) {
+  final light = base.lights;
+  // By night the washes glow over the night's ground, so words still read.
+  Color wash(Color c) => base.isDark
+      ? Color.alphaBlend(c.withValues(alpha: .3), base.colorScheme.background)
+      : c;
+  return base.copyWith(
+    backdrop: FrostedBackdrop.decoration(
+      BoxDecoration(
+        gradient: SweepGradient(
+          center: const Alignment(-0.4, -0.6),
+          colors: [
+            for (final c in [light.lilac, light.rose, light.peach, light.lilac])
+              wash(c),
+          ],
+        ),
+      ),
+    ),
+    components: _parts(
+      _chosenTint(base),
+      mark: 28,
+      track: const Size(52, 30),
+      height: 56,
+    ),
+    typeface: FrostedThemeData.defaultDisplayTypeface,
+    thickness: FrostedGlassThickness.ultraThick,
+    grain: FrostedGrain.coarse,
+    rim: const FrostedRim(angle: -40),
+    density: const FrostedDensity(horizontal: 1, vertical: 1),
+    shapeScheme: _corners(1.25),
+  );
+}
+
+/// Garnet: a deep red.
+FrostedThemeData garnetPalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFFC42648),
+  brightness: brightness,
+  id: 'garnet',
+);
+```
+
+**Porcelain.** Solid panes on a plain ground, corners half as round, square-cut checks and switch, controls 44 tall,
+chips and fields edged in the hairline's ink and the chosen row in the accent's tint, its words in its ink, in
+porcelain blue: glass where it helps, none where it doesn't.
+
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
+
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Porcelain: solid panes (`opaqueMaterials`) on a plain ground, corners
+/// half as round, square-cut checks and switch, controls 44 tall, chips and
+/// fields edged in the hairline's ink, the chosen row in the accent's subtle
+/// tint, its words in the accent's ink.
+FrostedThemeData porcelainStyle(FrostedThemeData base) => base.copyWith(
+  opaqueMaterials: true,
+  backdrop: const FrostedBackdrop.plain(),
+  shapeScheme: _corners(0.5),
+  components: _parts(
+    _chosenTint(base),
+    mark: 22,
+    track: const Size(44, 24),
+    check: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(5)),
+    ),
+    toggle: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(Radius.circular(7)),
+    ),
+    height: 44,
+    edge: BorderSide(color: base.colorScheme.border),
+  ),
+);
+
+/// Porcelain's palette: the cobalt of painted porcelain, lighter by night.
+FrostedThemeData porcelainPalette(Brightness brightness) =>
+    FrostedThemeData.from(
+      accent: brightness == Brightness.dark
+          ? const Color(0xFF8AAAF0)
+          : const Color(0xFF2350A8),
+      brightness: brightness,
+      id: 'porcelain',
+    );
+```
+
+**Thick glass.** Heavy, frosted panes with a fine grain, a soft, wider rim, moulded (continuous) corners a quarter
+larger, moulded checks, controls 52 tall lifted deeper and the chosen row in the accent's tint, its words in its ink,
+in jade: calm and tactile.
+
+```dart
+/// Frosted's corners times [factor], in [style].
+RawShapeScheme _corners(
+  double factor, {
+  RawCornerStyle style = RawCornerStyle.round,
+}) => FrostedThemeData.defaultShapeScheme.copyWith(
+  corners: FrostedThemeData.defaultShapeScheme.corners
+      .scaled(factor)
+      .copyWith(style: style),
+);
+
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Thick glass: heavy frost with a fine grain, a softer, wider rim and
+/// continuous corners a quarter larger, as a moulded pane's, moulded checks
+/// (26), controls 52 tall lifted deeper (depth 1.6), and the chosen row in
+/// the accent's subtle tint, its words in the accent's ink.
+FrostedThemeData thickGlassStyle(FrostedThemeData base) => base.copyWith(
+  components: _parts(
+    _chosenTint(base),
+    mark: 26,
+    track: const Size(50, 28),
+    check: const RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.all(Radius.circular(9)),
+    ),
+    height: 52,
+    depth: 1.6,
+  ),
+  thickness: FrostedGlassThickness.thick,
+  grain: FrostedGrain.fine,
+  rim: const FrostedRim(width: 1.5, strength: 0.6),
+  shapeScheme: _corners(1.25, style: RawCornerStyle.continuous),
+);
+
+/// Jade: green.
+FrostedThemeData jadePalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFF00834A),
+  brightness: brightness,
+  id: 'jade',
+);
+```
+
+**Clear.** The thinnest glass with a bright rim over a smooth sweep of the palette's light (glowing over the night's
+ground after dark), small choices and a slim switch, controls 40 tall with half the lift, the chosen row in the
+accent's tint, its words in its ink, in copper: crisp and airy.
+
+```dart
+/// [base]'s component themes with the chosen row in the accent's subtle tint,
+/// its words and by day the chosen chip's in the accent's text ink.
+FrostedComponentThemes _chosenTint(FrostedThemeData base) {
+  final c = base.colorScheme;
+  final chosen = FrostedStyle(
+    fill: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentSubtle : null,
+    ),
+    foreground: WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.selected) ? c.accentText : null,
+    ),
+  );
+  return base.components.copyWith(
+    listTile: chosen,
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
+    // with the accent's words on it, by night with the plate's own light ink,
+    // which reads best on the lit glass.
+    chip: base.isDark ? null : FrostedStyle(foreground: chosen.foreground),
+  );
+}
+
+/// [components] with the choices at [mark] (a checkbox and a radio [mark]
+/// square, the checkbox cut to [check] where given), the switch's track at
+/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// tall and the chips 12 shorter, the chips and fields edged by [edge] and
+/// the buttons and chips at [depth] where given. Every target keeps the floor
+/// of 40.
+FrostedComponentThemes _parts(
+  FrostedComponentThemes components, {
+  required double mark,
+  required Size track,
+  OutlinedBorder? check,
+  OutlinedBorder? toggle,
+  double? height,
+  BorderSide? edge,
+  double? depth,
+}) {
+  final tall = height == null ? null : Size(0, height);
+  final chip = height == null ? null : Size(0, height - 12);
+  return components.copyWith(
+    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    radio: FrostedStyle.from(fixedSize: Size.square(mark)),
+    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    button: FrostedStyle.from(minimumSize: tall, depth: depth),
+    chip: components.chip.merge(
+      FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
+    ),
+    textField: FrostedStyle.from(minimumSize: tall, side: edge),
+  );
+}
+
+/// Clear: the thinnest glass, no grain, a bright rim, over a smooth sweep of
+/// the palette's washes (by night glowing over the night's ground: no point
+/// of light shows through clear glass under words), small choices (20) and
+/// a slim switch, controls 40 tall with half the lift, the chosen row in the
+/// accent's subtle tint and its words in the accent's ink.
+FrostedThemeData clearStyle(FrostedThemeData base) {
+  final light = base.lights;
+  return base.copyWith(
+    components: _parts(
+      _chosenTint(base),
+      mark: 20,
+      track: const Size(38, 22),
+      height: 40,
+      depth: 0.5,
+    ),
+    thickness: FrostedGlassThickness.ultraThin,
+    rim: const FrostedRim(strength: 1.6),
+    backdrop: FrostedBackdrop.decoration(
+      BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            for (final c in [light.lilac, light.rose, light.peach])
+              base.isDark
+                  ? Color.alphaBlend(
+                      c.withValues(alpha: .3),
+                      base.colorScheme.background,
+                    )
+                  : c,
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Copper: a burnt orange.
+FrostedThemeData copperPalette(Brightness brightness) => FrostedThemeData.from(
+  accent: const Color(0xFFC7470A),
+  brightness: brightness,
+  id: 'copper',
+);
+```
 
 ## Good to know
 
@@ -150,7 +739,7 @@ palette's act.
   scale at 200%. Call `await frostedLoadFonts()` after
   `WidgetsFlutterBinding.ensureInitialized()` and before `runApp` so the first frame is set in the bundled faces.
   `FrostedHost.navigatorOf(context)` reaches the navigator over the whole app.
-- **The shell.** `FrostedAppShell` puts its destinations (`FrostedNavItem(Icon(FrostedGlyphs.house), 'Home')`, with a
+- **The shell.** `FrostedAppShell` puts its destinations (`FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home'))`, with a
   `selectedIcon` for the chosen one) in a floating glass tab bar at a phone's foot and in a sidebar from 1024 wide; pass the current one in `selectedIndex` and change it in `onDestinationSelected`. Each
   destination keeps its own stack of pages: a pushed page keeps the sidebar beside it while the tab bar steps away
   (`hideBarOnPush`), back pops it, and choosing the current destination again pops to its first page. `header` is the
