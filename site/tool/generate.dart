@@ -449,6 +449,9 @@ void renderComponent(String slug, String root, String relativeFile) {
       'group': escape(component.group),
       'lead': html(lead),
       'lookPicker': lookPicker('look', selected: own ? id : null),
+      'styleRows':
+          chipRow('label-style', 'Style', 'preset') +
+          chipRow('label-palette', 'Palette', 'palette'),
       'firstLook': id,
       'firstLookName': escape(looks[id]!['name']),
       'firstLookPackage': looks[id]!['package'],

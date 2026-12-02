@@ -24,10 +24,11 @@
 //                                       [--widths 1440,390] [--jobs 4] [--out report.json]
 //                                       [--browser path/to/chrome] [--shots dir] [--page 0]
 //
-// First it checks the Stint page around the app (--page 0 skips it): its accent menu stays hidden
+// First it checks the Stint page around the app (--page 0 skips it): its palette row stays hidden
 // until the running edition names its palettes, lists six with the look's own chosen, keeps a
 // choice across a reload and is rebuilt for another look; its tap-target note names the floor of
-// what reaches the app (a pointer's on a desktop, a finger's on a phone).
+// what reaches the app (a pointer's on a desktop, a finger's on a phone). Each row of choices is
+// one radiogroup: one tab stop, at the chosen option, and arrow keys, Home and End choose.
 //
 // With --shots, the screen as each failing control left it is saved there.
 //
@@ -494,7 +495,8 @@ async function run(browser, edition, width) {
   return results;
 }
 
-// The Stint page: its accent menu and tap-target note, on a desktop and on a phone.
+// The Stint page: its palette and style rows, their keys and the tap-target note, on a desktop and
+// on a phone.
 async function checkPage(browser) {
   const results = [];
   const record = (width, control, problem) => results.push({edition: '(page)', width, screen: 'stint page',
@@ -502,12 +504,13 @@ async function checkPage(browser) {
   const address = look => new URL('../stint/?look=' + look, args.base).href;
   const menu = page => page.evaluate(() => {
     const group = document.querySelector('[data-set="accent"]');
-    return {hidden: group.hidden, options: [...group.querySelectorAll('button')].map(b =>
-      ({id: b.dataset.value, name: b.textContent.trim(), pressed: b.getAttribute('aria-pressed') === 'true'}))};
+    return {hidden: group.closest('.prow').hidden, options: [...group.querySelectorAll('[role="radio"]')].map(b =>
+      ({id: b.dataset.value, name: b.textContent.trim(), pressed: b.getAttribute('aria-checked') === 'true',
+        tabbable: b.tabIndex === 0}))};
   });
   const listed = page => page.waitForFunction(() => {
     const group = document.querySelector('[data-set="accent"]');
-    return !group.hidden && group.querySelector('button');
+    return !group.closest('.prow').hidden && group.querySelector('[role="radio"]');
   }, null, {timeout: 90000});
   const [first, second] = editions.length > 1 ? editions : [editions[0], looks.find(l => l !== editions[0])];
 
@@ -539,9 +542,9 @@ async function checkPage(browser) {
         own.options.length !== 6 ? 'lists ' + own.options.length + ': ' + names.join(', ')
           : new Set(names).size !== 6 || names.some(n => !n) ? 'names repeat or are empty: ' + names.join(', ')
           : !own.options[0].pressed || own.options.slice(1).some(o => o.pressed) ? 'the look\'s own is not the one chosen'
+          : own.options.filter(o => o.tabbable).length !== 1 || !own.options[0].tabbable ? 'not one tab stop at the chosen palette'
           : null);
       // The note names the floor of what reaches the app here.
-      if (phone) await page.click('.quick-more');
       await page.click('[data-toggle="targets"]');
       // The note follows the app's answer.
       await page.waitForFunction(() => document.querySelector('#quick-note').textContent.includes('Tap targets'),
@@ -552,9 +555,26 @@ async function checkPage(browser) {
       if (phone) continue;
 
       // A choice is kept across a reload, as every other setting is.
+      // Keys: from the chosen palette, ArrowRight twice chooses the third, End the last, Home the
+      // first; then a click chooses the third again.
       const pick = own.options[2];
-      await page.locator('#palette-menu summary').click();
-      await page.click('[data-set="accent"] button[data-value="' + pick.id + '"]');
+      const keys = [];
+      await page.focus('[data-set="accent"] [aria-checked="true"]');
+      for (const key of ['ArrowRight', 'ArrowRight', 'End', 'Home', 'ArrowLeft']) {
+        await page.keyboard.press(key);
+        // The row shows what the app has in effect: wait for its answer.
+        await page.waitForFunction(() => document.activeElement?.getAttribute('aria-checked') === 'true',
+          null, {timeout: 10000}).catch(() => {});
+        keys.push(await page.evaluate(() => {
+          const a = document.activeElement;
+          return a.getAttribute('aria-checked') === 'true' && a.tabIndex === 0 ? a.dataset.value : 'off:' + a.dataset.value;
+        }));
+      }
+      const ids = own.options.map(o => o.id);
+      const order = [ids[1], ids[2], ids.at(-1), ids[0], ids.at(-1)];
+      record(width, 'Palette row keys (arrows, Home, End, wrap)',
+        keys.join() === order.join() ? null : 'went ' + keys.join(' ') + ', not ' + order.join(' '));
+      await page.click('[data-set="accent"] [data-value="' + pick.id + '"]');
       await page.waitForFunction(id => new URL(location.href).searchParams.get('palette') === id, pick.id);
       await page.reload({waitUntil: 'domcontentloaded'});
       await listed(page);
@@ -565,20 +585,19 @@ async function checkPage(browser) {
 
       // Flutter's own libraries have no style presets of ours: no Style menu.
       const reference = Boolean(lookData[first]?.reference);
-      const styleHidden = await page.locator('#style-menu').isHidden();
+      const styleHidden = await page.locator('.prow:has([data-set="preset"])').isHidden();
       if (reference || styleHidden) {
-        record(width, 'Style menu only for a look with presets', reference && styleHidden ? null
-          : reference ? 'shows a Style menu for Flutter\'s own library' : 'hides the Style menu');
+        record(width, 'Style row only for a look with presets', reference && styleHidden ? null
+          : reference ? 'shows a Style row for Flutter\'s own library' : 'hides the Style row');
       } else {
-      await page.locator('#style-menu summary').click();
-      const style = page.locator('[data-set="preset"] button').nth(1);
+      const style = page.locator('[data-set="preset"] [role="radio"]').nth(1);
       const preset = await style.getAttribute('data-value');
       await style.click();
-      await page.waitForFunction(id => document.querySelector('[data-set="preset"] [aria-pressed="true"]')?.dataset.value === id, preset);
+      await page.waitForFunction(id => document.querySelector('[data-set="preset"] [aria-checked="true"]')?.dataset.value === id, preset);
       await page.reload({waitUntil: 'domcontentloaded'});
       await listed(page);
       const saved = new URL(page.url()).searchParams;
-      const activeStyle = await page.locator('[data-set="preset"] [aria-pressed="true"]').getAttribute('data-value');
+      const activeStyle = await page.locator('[data-set="preset"] [aria-checked="true"]').getAttribute('data-value');
       record(width, 'Style and palette kept together across a reload',
         saved.get('preset') === preset && activeStyle === preset && saved.get('palette') === pick.id &&
         saved.has('brightness') && (await menu(page)).options.find(o => o.pressed)?.id === pick.id

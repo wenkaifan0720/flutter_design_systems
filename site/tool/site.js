@@ -8,6 +8,9 @@ const servedLook = specimens.dataset.look || page.defaultLook;
 const variants = new Map([[servedLook, specimens.innerHTML]]);
 document.querySelector('#look-pages').hidden = true;
 const loadError = document.querySelector('#look-error');
+const styleGroup = document.querySelector('.comp-bar [data-set="preset"]');
+const paletteGroup = document.querySelector('.comp-bar [data-set="palette"]');
+let catalog = {styles: [], colors: []};
 let revision = 0;
 
 const look = 'own' in specimens.dataset && !params.has('look') ? servedLook :
@@ -32,6 +35,8 @@ const resize = new ResizeObserver(entries => {
 });
 
 function renderSettings() {
+  showChoice(styleGroup, state.preset);
+  state.palette = fillChoices(paletteGroup, paletteChoices(catalog, state.theme), state.palette) ?? state.palette;
   for (const example of specimens.querySelectorAll('[data-example]')) {
     const target = new URL(page.root + 'examples/', location.href);
     const iframe = example.querySelector('iframe');
@@ -108,9 +113,8 @@ async function renderLook(id) {
   const option = select.selectedOptions[0];
   document.title = document.querySelector('h1').textContent + ' in ' + option.dataset.name + ' · Flutter Design Systems';
   document.querySelector('#swatch').style.background = option.dataset.swatch;
-  const catalog = appearanceOptions(option);
-  state.preset = populateSelect(document.querySelector('#style-select'), catalog.styles, state.preset);
-  state.palette = populateSelect(document.querySelector('#palette-select'), catalog.palettes, state.palette);
+  catalog = appearanceOptions(option);
+  state.preset = fillChoices(styleGroup, catalog.styles.map(([id, name]) => ({id, name})), state.preset) ?? state.preset;
   packageLink.href = 'https://pub.dev/packages/' + option.dataset.package;
   packageLink.firstChild.textContent = option.dataset.name + ' on pub.dev ';
   for (const viewport of specimens.querySelectorAll('.viewport')) {
@@ -186,9 +190,9 @@ select.addEventListener('change', () => {
   state.palette = 'preset';
   renderLook(select.value);
 });
-for (const [id, key] of [['style-select','preset'],['palette-select','palette']]) {
-  document.getElementById(id).addEventListener('change', event => {
-    state[key] = event.target.value;
+for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette']]) {
+  onChoice(group, value => {
+    state[key] = value;
     renderSettings();
   });
 }

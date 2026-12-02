@@ -44,12 +44,30 @@ String lookPicker(String id, {String? selected}) {
       '<span class="chevron" aria-hidden="true"></span></div>';
 }
 
-/// The Desktop and Phone frame widths, for an example and for Stint.
+/// The Desktop and Phone frame widths of a component example.
 String frameButtons(String label, {required bool desktopPressed}) =>
     '<div class="frame-options" role="group" aria-label="$label">'
     '<button type="button" data-width="1440" aria-pressed="$desktopPressed" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button>'
     '<button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button>'
     '</div>';
+
+/// A labelled row of one-choice chips, which a script fills: hidden until it does.
+String chipRow(String id, String label, String set, {String group = ''}) =>
+    '<div class="prow" hidden><span class="prow-label" id="$id">$label</span>'
+    '<div class="scroller"><div class="chips" role="radiogroup" aria-labelledby="${group.isEmpty ? id : '$group $id'}" data-set="$set"></div></div></div>';
+
+/// A segmented one-choice control. Each option is its value, its label and, optionally, an icon
+/// class and the language of its label.
+String segment(String set, String labelledBy, List<List<String>> options) {
+  final buttons = [
+    for (final (i, o) in options.indexed)
+      '<button type="button" class="opt" role="radio" data-value="${o[0]}" aria-checked="false" tabindex="${i == 0 ? 0 : -1}"'
+          '${o.length > 3 ? ' lang="${o[3]}"' : ''}>'
+          '${o.length > 2 && o[2].isNotEmpty ? '<i class="${o[2]}" aria-hidden="true"></i>' : ''}'
+          '<span class="lbl" data-t="${o[1]}">${o[1]}</span></button>',
+  ];
+  return '<div class="segc" role="radiogroup" aria-labelledby="$labelledBy" data-set="$set">${buttons.join()}</div>';
+}
 
 /// A row of page actions.
 String actions(List<String> links) =>
@@ -305,14 +323,15 @@ String lookFacts(String id, Json look) {
       ])
         '<template data-sample="$style/$palette">${escape(presetSample(id, look, style, palette))}</template>',
   ].join();
-  String picker(String label, String key, [String options = '']) =>
-      '<label>$label <span class="look-select"><select id="$key">$options</select><i class="chevron" aria-hidden="true"></i></span></label>';
   final paletteCode = File.fromUri(source.uri.resolve('palettes.dart'))
       .readAsStringSync();
   return '''
 <section class="look-facts" id="styles"><h2>Style presets</h2>
 <p>Compare the same Stint workspace in $name’s default style and a preset. Choose a palette for both, or keep each preset’s own colours.</p>
-<div class="gallery-controls">${picker('Style', 'style-select')}${picker('Palette', 'palette-select')}${picker('Brightness', 'brightness-select', '<option value="day">Day</option><option value="night">Night</option>')}</div>
+<div class="gallery-rows">${chipRow('label-gallery-style', 'Style', 'preset')}${chipRow('label-gallery-palette', 'Palette', 'palette')}<div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div>${segment('brightness', 'label-brightness', [
+    ['day', 'Day'],
+    ['night', 'Night'],
+  ])}</div></div></div>
 <div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>
 <figure><figcaption id="preset-name"></figcaption><div class="mini-app" aria-busy="true"><iframe title="Selected preset in Stint"></iframe></div></figure></div>
 <p><a class="primary-link" id="gallery-stint" href="../../stint/?look=$id">Open this style in Stint →</a></p>
@@ -353,62 +372,65 @@ void renderStint() {
         <ul class="editions">${studyPackages.keys.map((id) => '<li><a href="?look=$id">${escape(looks[id]!['name'])}</a></li>').join()}</ul>
       </div>
       <div class="workbench study" id="study" data-start="$first" hidden>
-        <div class="tools">${frameButtons('App frame width', desktopPressed: false)}<div class="study-display"><span class="frame-size"></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a></div></div>
-        ${quickControls()}
+        ${studyPanel(first)}
         <div class="stage"><div class="viewport"><div class="frame"><iframe title="Stint app"></iframe></div></div></div>
       </div>''',
   );
 }
 
-/// The Stint page's quick controls: each changes the running app in place.
-/// Theme, text size and language stay in view on a phone; the rest open
-/// under More.
-String quickControls() {
-  String choices(String key, String label, List<List<String>> options) =>
-      '<div class="seg" role="group" aria-labelledby="quick-$key" data-set="$key">'
-      '<span class="seg-label" id="quick-$key">$label</span>'
-      '${options.map((o) => '<button type="button" data-value="${o[0]}" aria-pressed="false"${o.length > 2 ? ' lang="${o[2]}"' : ''}>${o[1]}</button>').join()}'
-      '</div>';
+/// The Stint page's settings panel. Look (style and palette) leads; View, Language and
+/// Accessibility follow on a quieter band, all in view. Each choice changes the running app in
+/// place; the palette row stays hidden until the edition names its palettes.
+String studyPanel(String first) {
+  String item(
+    String key,
+    String label,
+    List<List<String>> options, [
+    String extra = '',
+  ]) =>
+      '<span class="qitem"><span class="qcap" id="cap-$key">$label</span>${segment(key, 'group-view cap-$key', options)}$extra</span>';
   String toggle(String key, String label) =>
-      '<button type="button" data-toggle="$key" aria-pressed="false"><i class="check" aria-hidden="true"></i>$label</button>';
-  String toggles(String id, String label, List<String> buttons) =>
-      '<div class="seg" role="group" aria-labelledby="quick-$id">'
-      '<span class="seg-label" id="quick-$id">$label</span>${buttons.join()}</div>';
-  return '<div class="tools quick" role="group" aria-label="App settings">'
-      '${choices('theme', 'Theme', [
-        ['day', 'Day'],
-        ['night', 'Night'],
-      ])}'
-      '<div class="appearance-menus"><details id="style-menu"><summary>Style</summary><div class="seg" data-set="preset" role="group" aria-label="Style"></div></details>'
-      '<details id="palette-menu"><summary>Palette</summary>${accentChoices()}</details></div>'
-      '${choices('scale', 'Text', [
-        ['1', '100%'],
-        ['1.5', '150%'],
-        ['2', '200%'],
-      ])}'
-      '${choices('lang', 'Language', [
-        ['en', 'English', 'en'],
-        ['ar', 'العربية', 'ar'],
-        ['ja', '日本語', 'ja'],
-        ['de', 'Deutsch', 'de'],
-      ])}'
-      '<button type="button" class="quick-more" aria-expanded="false" aria-controls="quick-extra">More</button>'
-      '<div class="quick-extra" id="quick-extra">'
-      '${choices('density', 'Density', [
-        ['standard', 'Standard'],
-        ['compact', 'Compact'],
-      ]).replaceFirst('</div>', '<span class="seg-off" hidden></span></div>')}'
-      '${toggles('access', 'Accessibility', [toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text')])}'
-      '${toggles('show', 'Show', [toggle('targets', 'Tap targets'), toggle('reader', 'Screen reader')])}'
+      '<button type="button" class="toggle" data-toggle="$key" aria-pressed="false"><i class="box" aria-hidden="true"></i>$label</button>';
+  String quiet(String id, String label, String body, {bool group = true}) =>
+      '<div class="pgroup"${group ? ' role="group" aria-labelledby="group-$id"' : ''}>'
+      '<span class="pg-label" id="group-$id">$label</span>'
+      '<div class="scroller"><div class="qrow">$body</div></div></div>';
+  return '<div class="panel" role="group" aria-label="App settings">'
+      '<div class="panel-top"><span class="pg-label" id="group-look">Look</span>'
+      '<div class="study-display"><span class="frame-size"></span><a class="open-preview" href="../examples/?stint=$first" target="_blank" rel="noopener">Open full app <span aria-hidden="true">↗</span></a></div></div>'
+      '<div class="prime" role="group" aria-labelledby="group-look">'
+      '${chipRow('label-style', 'Style', 'preset', group: 'group-look')}'
+      '${chipRow('label-palette', 'Palette', 'accent', group: 'group-look')}'
+      '</div><div class="quiet-groups">'
+      '${quiet('view', 'View', [
+        item('width', 'Device', [
+          ['1440', 'Desktop', 'monitor'],
+          ['390', 'Phone', 'phone'],
+        ]),
+        item('theme', 'Theme', [
+          ['day', 'Day'],
+          ['night', 'Night'],
+        ]),
+        item('scale', 'Text', [
+          ['1', '100%'],
+          ['1.5', '150%'],
+          ['2', '200%'],
+        ]),
+        item('density', 'Density', [
+          ['standard', 'Standard'],
+          ['compact', 'Compact'],
+        ], '<span class="seg-off" hidden></span>'),
+      ].join())}'
+      '${quiet('lang', 'Language', segment('lang', 'group-lang', [
+        ['en', 'English', '', 'en'],
+        ['ar', 'العربية', '', 'ar'],
+        ['ja', '日本語', '', 'ja'],
+        ['de', 'Deutsch', '', 'de'],
+      ]), group: false)}'
+      '${quiet('access', 'Accessibility', [toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Tap targets'), toggle('reader', 'Screen reader')].join())}'
       '</div></div>'
       '<p class="quick-note" id="quick-note" hidden></p>';
 }
-
-/// The accent control: empty and hidden until the running edition names its
-/// palettes (the look's own first), which stint.js lists here.
-String accentChoices() =>
-    '<div class="seg" role="group" aria-labelledby="quick-accent" data-set="accent" hidden>'
-    '<span class="seg-label" id="quick-accent">Palette</span></div>';
 
 void renderNotFound() {
   pageFile(

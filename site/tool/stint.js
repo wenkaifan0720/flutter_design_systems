@@ -4,14 +4,14 @@ const studyFrame = study.querySelector('iframe');
 const viewport = study.querySelector('.viewport');
 const stage = study.querySelector('.stage');
 const scaleLabel = study.querySelector('.frame-size');
-const quick = study.querySelector('.quick');
+const panel = study.querySelector('.panel');
 const quickNote = study.querySelector('#quick-note');
-const more = quick.querySelector('.quick-more');
-const accentGroup = quick.querySelector('[data-set="accent"]');
+const accentGroup = panel.querySelector('[data-set="accent"]');
+const presetGroup = panel.querySelector('[data-set="preset"]');
 let width = ['390', '1440'].includes(params.get('width')) ? params.get('width')
   : matchMedia('(max-width: 760px)').matches ? '390' : '1440';
 
-// The app's settings the quick controls change in place, by message: the
+// The app's settings the panel's controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
 const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
 const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0']};
@@ -51,13 +51,14 @@ function same(key, a, b) {
 }
 
 function showChoices() {
-  const state = {...chosen, ...effective};
-  for (const group of quick.querySelectorAll('[data-set]')) {
-    for (const button of group.querySelectorAll('[data-value]')) {
-      button.setAttribute('aria-pressed', same(group.dataset.set, button.dataset.value, state[group.dataset.set]));
-    }
+  const state = {...chosen, ...effective, width};
+  showPalettes(offered, state.theme);
+  for (const group of panel.querySelectorAll('[data-set]')) {
+    const key = group.dataset.set;
+    const option = [...group.querySelectorAll('[data-value]')].find(b => same(key, b.dataset.value, state[key]));
+    showChoice(group, option?.dataset.value);
   }
-  for (const button of quick.querySelectorAll('[data-toggle]')) {
+  for (const button of panel.querySelectorAll('[data-toggle]')) {
     button.setAttribute('aria-pressed', state[button.dataset.toggle] === toggleValues[button.dataset.toggle][0]);
   }
   stage.classList.toggle('night', state.theme === 'night');
@@ -79,29 +80,22 @@ function floorWords(app) {
   return 'the ' + square(app.floor) + (app.input === 'touch' ? ' touch' : '') + ' floor';
 }
 
-// The accent menu lists the palettes the running edition offers, the look's own first. It stays
-// hidden until the edition names them, and empties while another edition loads.
+// The palette row lists the palettes the running edition offers, the look's own first, each with
+// the look's colours for it by day or by night (the edition's swatch where the look names none).
+// It stays hidden until the edition names them, and empties while another edition loads.
+let offered = [];
 let shownPalettes = '';
-function showPalettes(palettes) {
+function showPalettes(palettes, theme = 'day') {
   const valid = (Array.isArray(palettes) ? palettes : []).filter(p =>
     p && typeof p.id === 'string' && typeof p.name === 'string' && /^#[0-9a-f]{6}$/i.test(p.swatch));
-  const key = JSON.stringify(valid);
+  const key = JSON.stringify(valid) + theme;
   if (key === shownPalettes) return;
   shownPalettes = key;
-  for (const button of accentGroup.querySelectorAll('button')) button.remove();
-  for (const p of valid) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.dataset.value = p.id;
-    button.setAttribute('aria-pressed', 'false');
-    const dot = document.createElement('i');
-    dot.className = 'dot';
-    dot.setAttribute('aria-hidden', 'true');
-    dot.style.background = p.swatch;
-    button.append(dot, p.name);
-    accentGroup.append(button);
-  }
-  accentGroup.hidden = valid.length === 0;
+  offered = valid;
+  const colors = new Map(appearanceOptions(selector.selectedOptions[0]).colors.map(p => [p.id, p]));
+  fillChoices(accentGroup, valid.map(p => p.id === 'preset' ? {id: p.id, name: p.name, own: true}
+    : {id: p.id, name: p.name, dots: colors.get(p.id)?.[theme] || [p.swatch]}),
+    ({...chosen, ...effective}).accent);
 }
 
 function forget(key) {
@@ -159,9 +153,10 @@ addEventListener('message', event => {
   address.searchParams.set('brightness', next.theme);
   history.replaceState(null, '', address);
   setLook(selector.value, {}, false);
-  const offered = [...data.palettes];
-  if (next.preset && next.preset !== 'default') offered.unshift({id:'preset',name:'Preset colours',swatch:offered[0].swatch});
-  showPalettes(offered);
+  const palettes = [...data.palettes];
+  // The edition can answer before it names its palettes.
+  if (palettes.length && next.preset && next.preset !== 'default') palettes.unshift({id:'preset',name:'Preset colours',swatch:palettes[0].swatch});
+  offered = palettes;
   if (Object.keys(pending).length) {
     const changes = pending;
     pending = {};
@@ -192,35 +187,26 @@ function showStudy() {
     return;
   }
   const density = option.dataset.density !== 'false';
-  const densityGroup = quick.querySelector('[data-set="density"]');
-  for (const button of densityGroup.querySelectorAll('button')) button.hidden = !density;
-  const off = densityGroup.querySelector('.seg-off');
+  const densityGroup = panel.querySelector('[data-set="density"]');
+  densityGroup.hidden = !density;
+  const off = densityGroup.parentElement.querySelector('.seg-off');
   off.textContent = density ? '' : 'One density in ' + name;
   off.hidden = density;
   // Flutter's own libraries have no style presets of ours.
   const styles = appearanceOptions(option).styles;
-  study.querySelector('#style-menu').hidden = styles.length === 0;
   if (!styles.length && 'preset' in chosen) forget('preset');
   const url = frameUrl(id);
   study.querySelector('.open-preview').href = url;
   studyFrame.title = 'Stint team planner in ' + name;
-  for (const button of study.querySelectorAll('[data-width]')) {
-    button.setAttribute('aria-pressed', button.dataset.width === width);
-  }
   sizeStudy();
   // Only a new edition loads the frame; every other change reaches the
   // running app by message.
   if (openLook !== id) {
     openLook = id;
     effective = null;
+    offered = [];
     showPalettes([]);
-    const group = document.querySelector('[data-set="preset"]');
-    group.replaceChildren(...styles.map(([id,name]) => {
-      const button = document.createElement('button');
-      button.type = 'button'; button.dataset.value = id; button.textContent = name;
-      button.addEventListener('click', () => choose('preset', id));
-      return button;
-    }));
+    fillChoices(presetGroup, styles.map(([id, name]) => ({id, name})), chosen.preset || 'default');
     studyFrame.returnFocus = document.activeElement === studyFrame ? null : document.activeElement;
     studyFrame.src = url;
   }
@@ -236,31 +222,18 @@ selector.addEventListener('change', () => {
   forget('preset');
   showStudy();
 });
-for (const button of study.querySelectorAll('[data-width]')) {
-  button.addEventListener('click', () => {
-    width = button.dataset.width;
+// The style and palette chips come and go with the edition; each group listens once.
+for (const group of panel.querySelectorAll('[data-set]')) {
+  onChoice(group, value => {
+    if (group.dataset.set !== 'width') return choose(group.dataset.set, value);
+    width = value;
     showStudy();
   });
 }
-for (const group of quick.querySelectorAll('[data-set]')) {
-  for (const button of group.querySelectorAll('[data-value]')) {
-    button.addEventListener('click', () => choose(group.dataset.set, button.dataset.value));
-  }
-}
-// The accent menu's buttons come and go with the edition.
-accentGroup.addEventListener('click', event => {
-  const button = event.target.closest('button[data-value]');
-  if (button) choose('accent', button.dataset.value);
-});
-for (const button of quick.querySelectorAll('[data-toggle]')) {
+for (const button of panel.querySelectorAll('[data-toggle]')) {
   button.addEventListener('click', () => {
     const [on, off] = toggleValues[button.dataset.toggle];
     choose(button.dataset.toggle, button.getAttribute('aria-pressed') === 'true' ? off : on);
   });
 }
-more.addEventListener('click', () => {
-  const open = more.getAttribute('aria-expanded') !== 'true';
-  more.setAttribute('aria-expanded', open);
-  quick.classList.toggle('expanded', open);
-});
 showStudy();

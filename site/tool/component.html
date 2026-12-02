@@ -1,13 +1,12 @@
       <div class="breadcrumb"><a data-follow-look href="{{root}}#components">Components</a> <span aria-hidden="true">/</span> {{group}}</div>
       <h1>{{title}}</h1>
       <div class="lead">{{lead}}</div>
-      <div class="look-bar">
-        {{lookPicker}}
-        <label for="style-select">Style</label><select id="style-select"></select>
-        <label for="palette-select">Palette</label><select id="palette-select"></select>
+      <div class="look-bar comp-bar">
+        <div class="look-line">{{lookPicker}}
         <a class="look-details" id="look-details" data-follow-look href="{{root}}looks/{{firstLook}}/">About this look</a>
         <a class="stint-link" data-follow-look href="{{root}}stint/?look={{firstLook}}">Stint app</a>
-        <a id="package-link" href="https://pub.dev/packages/{{firstLookPackage}}">{{firstLookName}} on pub.dev <span aria-hidden="true">↗</span></a>
+        <a id="package-link" href="https://pub.dev/packages/{{firstLookPackage}}">{{firstLookName}} on pub.dev <span aria-hidden="true">↗</span></a></div>
+        {{styleRows}}
       </div>
       <noscript><p class="nojs-note">Enable JavaScript to switch design systems and run the Flutter preview.</p></noscript>
       <p class="look-pages" id="look-pages">The code and parameters below are {{firstLookName}}'s. This page in each look: {{lookLinks}}.</p>

@@ -140,13 +140,104 @@ function appearanceOptions(option) {
   };
 }
 
-// Fills a picker; a look without choices hides it and its label.
-function populateSelect(select, entries, selected) {
-  const label = document.querySelector('label[for="' + select.id + '"]');
-  select.hidden = entries.length === 0;
-  if (label) label.hidden = select.hidden;
-  select.replaceChildren(...entries.map(([id,name]) => new Option(name, id)));
-  if (!entries.length) return selected;
-  select.value = entries.some(([id]) => id === selected) ? selected : entries[0][0];
-  return select.value;
+// The palette chips for a look with presets: the preset's own colours first, then each palette's
+// colours by day or by night. Flutter's own libraries have none.
+function paletteChoices(catalog, theme) {
+  if (!catalog.styles.length) return [];
+  return [{id: 'preset', name: 'Preset colours', own: true},
+    ...catalog.colors.map(p => ({id: p.id, name: p.name, dots: p[theme] || p.day}))];
 }
+
+// One choice among several, drawn as chips or segments: a radiogroup with one tab stop, at the
+// chosen option. Arrow keys move and choose, wrapping at the ends; Home and End go to the ends.
+function showChoice(group, value) {
+  const options = [...group.querySelectorAll('[role="radio"]')];
+  const chosen = options.find(option => option.dataset.value === value);
+  for (const option of options) {
+    option.setAttribute('aria-checked', option === chosen);
+    option.tabIndex = option === (chosen || options.find(o => !o.hidden)) ? 0 : -1;
+  }
+  if (chosen) keepInView(chosen);
+}
+
+function onChoice(group, choose) {
+  group.addEventListener('click', event => {
+    const option = event.target.closest('[role="radio"]');
+    if (option && group.contains(option)) choose(option.dataset.value);
+  });
+  group.addEventListener('keydown', event => {
+    const options = [...group.querySelectorAll('[role="radio"]')].filter(o => !o.hidden);
+    let index = options.indexOf(event.target.closest('[role="radio"]'));
+    if (index < 0) return;
+    switch (event.key) {
+      case 'ArrowRight': case 'ArrowDown': index = (index + 1) % options.length; break;
+      case 'ArrowLeft': case 'ArrowUp': index = (index - 1 + options.length) % options.length; break;
+      case 'Home': index = 0; break;
+      case 'End': index = options.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    options[index].focus();
+    choose(options[index].dataset.value);
+  });
+}
+
+// Fills a row of chips from {id, name, dots, own} entries and returns the chosen id; no entries
+// hide the row. Focus inside the row stays on the same choice.
+function fillChoices(group, entries, selected) {
+  const focused = group.contains(document.activeElement) ? document.activeElement.dataset.value : null;
+  group.replaceChildren(...entries.map(entry => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.setAttribute('role', 'radio');
+    chip.dataset.value = entry.id;
+    if (entry.dots || entry.own) {
+      const mark = document.createElement('span');
+      mark.className = entry.own ? 'own-colours' : 'dots';
+      mark.setAttribute('aria-hidden', 'true');
+      for (const color of entry.dots || []) {
+        const dot = document.createElement('i');
+        dot.style.background = color;
+        mark.append(dot);
+      }
+      chip.append(mark);
+    }
+    const name = document.createElement('span');
+    name.className = 'lbl';
+    name.dataset.t = entry.name;
+    name.textContent = entry.name;
+    chip.append(name);
+    return chip;
+  }));
+  group.closest('.prow').hidden = entries.length === 0;
+  const value = entries.some(entry => entry.id === selected) ? selected : entries[0]?.id;
+  showChoice(group, value);
+  if (focused) group.querySelector('[data-value="' + CSS.escape(focused) + '"]')?.focus({preventScroll: true});
+  fade(group.closest('.scroller'));
+  return value;
+}
+
+// On a phone a row scrolls sideways in one line: the chosen option is brought into view, and a
+// fade marks the side with more.
+function keepInView(option) {
+  const row = option.closest('.scroller');
+  // A row of several groups (View) starts at its first; focus scrolls to the rest.
+  if (!row || row.scrollWidth <= row.clientWidth || row.querySelectorAll('[role="radiogroup"]').length > 1) return;
+  const pad = 34;
+  const start = option.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+  const end = start + option.offsetWidth;
+  if (end > row.scrollLeft + row.clientWidth - pad) row.scrollLeft = end - row.clientWidth + pad;
+  else if (start < row.scrollLeft + pad) row.scrollLeft = Math.max(0, start - pad);
+  fade(row);
+}
+
+function fade(row) {
+  if (!row) return;
+  row.classList.toggle('fade-start', row.scrollLeft > 2);
+  row.classList.toggle('fade-end', row.scrollLeft + row.clientWidth < row.scrollWidth - 2);
+}
+document.addEventListener('scroll', event => {
+  if (event.target.classList?.contains('scroller')) fade(event.target);
+}, true);
+addEventListener('resize', () => document.querySelectorAll('.scroller').forEach(fade));

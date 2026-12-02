@@ -1,22 +1,25 @@
 const directory = document.querySelector('#look-directory');
 const id = directory.value;
 const catalog = appearanceOptions(directory.selectedOptions[0]);
-const styleMenu = document.querySelector('#style-select');
-const paletteMenu = document.querySelector('#palette-select');
-const mode = document.querySelector('#brightness-select');
+const styleGroup = document.querySelector('#styles [data-set="preset"]');
+const paletteGroup = document.querySelector('#styles [data-set="palette"]');
+const modeGroup = document.querySelector('#styles [data-set="brightness"]');
 const pairs = [...document.querySelectorAll('.mini-app iframe')];
-
-populateSelect(styleMenu, catalog.styles, params.get('preset') || catalog.styles[1]?.[0]);
-populateSelect(paletteMenu, catalog.palettes, params.get('palette'));
-mode.value = (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day';
+const chosen = {
+  preset: fillChoices(styleGroup, catalog.styles.map(([id, name]) => ({id, name})),
+    params.get('preset') || catalog.styles[1]?.[0]),
+  palette: params.get('palette'),
+  theme: (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day',
+};
 
 function showGallery() {
-  const preset = styleMenu.value;
-  const palette = paletteMenu.value;
-  const theme = mode.value;
+  chosen.palette = fillChoices(paletteGroup, paletteChoices(catalog, chosen.theme), chosen.palette);
+  showChoice(styleGroup, chosen.preset);
+  showChoice(modeGroup, chosen.theme);
+  const {preset, palette, theme} = chosen;
   const options = {look:id, preset, palette, theme, brightness:theme};
   setLook(id, options);
-  document.querySelector('#preset-name').textContent = styleMenu.selectedOptions[0].text;
+  document.querySelector('#preset-name').textContent = catalog.styles.find(([id]) => id === preset)[1];
   const app = new URL('../../stint/', location.href);
   app.search = new URLSearchParams(options);
   document.querySelector('#gallery-stint').href = app;
@@ -49,7 +52,7 @@ function showGallery() {
     }
     button.append(strip, color.name);
     button.addEventListener('click', () => {
-      paletteMenu.value = color.id;
+      chosen.palette = color.id;
       showGallery();
     });
     return button;
@@ -66,7 +69,12 @@ addEventListener('message', event => {
   frame.parentElement.setAttribute('aria-busy', 'false');
 });
 
-for (const control of [styleMenu,paletteMenu,mode]) control.addEventListener('change', showGallery);
+for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette'], [modeGroup, 'theme']]) {
+  onChoice(group, value => {
+    chosen[key] = value;
+    showGallery();
+  });
+}
 const resize = new ResizeObserver(entries => {
   for (const entry of entries) {
     const frame = entry.target.querySelector('iframe');
