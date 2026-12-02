@@ -1,3 +1,8 @@
+## 2.0.2
+
+- ASCII and custom glyph frames keep their bottom border and its labels below wrapped content when the height falls
+  between grid lines.
+
 ## 2.0.1
 
 - A screen reader hears which of `TermPageDots`' dots (with `onChanged`) is the page shown: that dot reads selected

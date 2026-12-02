@@ -717,8 +717,13 @@ void termPaintBoxGlyphs(
   final cw = grid.cellWidth;
   final lh = grid.lineHeight;
   final cols = (size.width / cw + 0.01).floor();
-  final rows = (size.height / lh + 0.01).floor();
-  if (cols < 2 || rows < 2) return;
+  final lines = size.height / lh;
+  if (cols < 2 || lines + 0.01 < 2) return;
+  // The child and border labels use the actual height, which can include
+  // part of a line. Keep the corners on the first and last line and space
+  // the side glyphs evenly between them.
+  final rows = lines.round();
+  final rowStep = (size.height - lh) / (rows - 1);
   TextPainter set(String s) => TextPainter(
     text: TextSpan(text: s, style: style),
     textDirection: TextDirection.ltr,
@@ -728,7 +733,7 @@ void termPaintBoxGlyphs(
   final down = set(glyphs.vertical);
   void at(TextPainter p, int col, int row) => p.paint(
     canvas,
-    Offset(col * cw + (cw - p.width) / 2, row * lh + (lh - p.height) / 2),
+    Offset(col * cw + (cw - p.width) / 2, row * rowStep + (lh - p.height) / 2),
   );
   bool cut(List<TermGap> gaps, int col) =>
       gaps.any((g) => g.start < (col + 1) * cw - 0.5 && g.end > col * cw + 0.5);
