@@ -15,7 +15,7 @@ dependencies:
   terminal_ui:
     path: ../
   # An example imports the foundation itself too (its inventory, say).
-  ui_core: ^2.0.0
+  ui_core: ^2.0.2
 
 
 dev_dependencies:

@@ -317,6 +317,7 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
         ]),
         controller: _controller,
         isScrollable: true,
+        scrollInsets: EdgeInsets.symmetric(horizontal: grid.cols(2)),
         tabs: [
           for (final label in widget.tabs)
             RawTab(label: termWordsOf(label) ?? '', enabled: enabled),
@@ -383,15 +384,22 @@ class _TermTabBarState extends State<TermTabBar> with TickerProviderStateMixin {
                               ),
                               SizedBox(width: cw),
                             ],
-                            Builder(
-                              builder: (context) => termLabel(
-                                context,
-                                widget.tabs[i],
-                                maxLines: 1,
-                                softWrap: false,
-                                style: DefaultTextStyle.of(context).style
-                                    .merge(own.textStyle),
-                                iconSize: own.iconSize,
+                            Flexible(
+                              child: Builder(
+                                builder: (context) => termLabel(
+                                  context,
+                                  widget.tabs[i],
+                                  maxLines: 1,
+                                  softWrap: false,
+                                  textDirection: RawTabBar.labelDirectionOf(
+                                    context,
+                                    tab.label,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: DefaultTextStyle.of(context).style
+                                      .merge(own.textStyle),
+                                  iconSize: own.iconSize,
+                                ),
                               ),
                             ),
                           ],

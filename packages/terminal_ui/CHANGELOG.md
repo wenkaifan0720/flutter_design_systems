@@ -1,3 +1,7 @@
+## 2.0.3
+
+- Long tab labels end with an ellipsis before the scroll chevrons and keep their number in view.
+
 ## 2.0.2
 
 - ASCII and custom glyph frames keep their bottom border and its labels below wrapped content when the height falls
