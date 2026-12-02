@@ -293,6 +293,7 @@ class ApplianceToggleGroup<T> extends StatelessWidget {
                       ),
               ),
               corners: false,
+              colors: c,
             );
             return Padding(
               padding: const EdgeInsets.symmetric(
@@ -465,6 +466,7 @@ class ApplianceSplitButton extends StatelessWidget {
             ? BorderRadiusDirectional.horizontal(start: r)
             : BorderRadiusDirectional.horizontal(end: r);
         final face = look
+            .at(states)
             .rimOn(
               applianceKeyFace(
                 c,
@@ -474,6 +476,7 @@ class ApplianceSplitButton extends StatelessWidget {
                 focused: states.contains(WidgetState.focused),
                 radius: theme.radiusKey,
               ),
+              colors: c,
             )
             .copyWith(
               radius: radius.resolve(Directionality.of(context)),

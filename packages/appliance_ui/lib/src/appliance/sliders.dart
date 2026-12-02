@@ -143,6 +143,7 @@ class _Cap extends StatelessWidget {
               )
             : c.printDisabled,
       ),
+      colors: c,
     );
     // The cap's moulded size and form, unless an app gives its own.
     return SizedBox.fromSize(

@@ -627,7 +627,10 @@ Widget _navKeyPaint(
     ...states,
     if (current) WidgetState.selected,
   });
-  final face = layered.on(_navFace(theme, states, current, theme.radiusKey));
+  final face = layered.on(
+    _navFace(theme, states, current, theme.radiusKey),
+    colors: theme.colors,
+  );
   return applianceTapTarget(
     context,
     layered,

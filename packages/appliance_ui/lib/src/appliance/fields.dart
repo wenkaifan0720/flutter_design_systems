@@ -571,6 +571,7 @@ class _ApplianceInputGroupState extends State<ApplianceInputGroup> {
                   ? (error ? c.danger : c.focus)
                   : c.focus.withValues(alpha: 0),
             ),
+            colors: c,
           );
           // What the well holds stays inside the corners it is drawn
           // with, an app's own included.
@@ -773,6 +774,7 @@ class ApplianceOtpField extends StatelessWidget {
                   : c.focus.withValues(alpha: 0),
             ),
           ),
+          colors: theme.colors,
         );
         // A style's sizes hold each cell.
         final box = layered.sizeOf(Size(cell * 0.75, cell));

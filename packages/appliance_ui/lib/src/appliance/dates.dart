@@ -232,7 +232,10 @@ Widget _day(
 ]) {
   final theme = ApplianceTheme.of(context);
   final c = theme.colors;
-  final layered = RawStyleOf([style, theme.calendarStyle], states);
+  final layered = RawStyleOf(
+    [style, theme.calendarStyle],
+    {...states, if (!day.enabled) WidgetState.disabled},
+  );
   final pressed = states.contains(WidgetState.pressed);
   final focused = states.contains(WidgetState.focused);
   final previewEnd = day.inPreview && day.isPreviewEnd;
@@ -300,7 +303,7 @@ Widget _day(
           _DayKey(
             side: height - 2 * ApplianceSpacing.tight,
             child: AnimatedApplianceSurface(
-              face: layered.on(face),
+              face: layered.on(face, colors: c),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -613,6 +616,7 @@ class _PickerKeyState extends State<_PickerKey> {
                   ? (error ? c.danger : c.focus)
                   : c.focus.withValues(alpha: 0),
             ),
+            colors: c,
           );
           // The key's height, or taller as the text grows: the date wraps
           // before it is cut.
@@ -1288,10 +1292,10 @@ class ApplianceTimePicker extends StatelessWidget {
   );
 
   Widget _picker(BuildContext context) {
-    final look = RawStyleOf([
-      style,
-      ApplianceTheme.of(context).displayStyle,
-    ], const {});
+    final look = RawStyleOf(
+      [style, ApplianceTheme.of(context).displayStyle],
+      {if (onChanged == null) WidgetState.disabled},
+    );
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final change = onChanged;
@@ -1319,6 +1323,7 @@ class ApplianceTimePicker extends StatelessWidget {
               fill: look.fill ?? c.display,
               radius: theme.radiusWell,
             ),
+            colors: c,
           ),
         ),
         child: applianceWindowFigures(

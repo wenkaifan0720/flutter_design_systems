@@ -87,6 +87,7 @@ class AppliancePanel extends StatelessWidget {
           travel: pressed ? 0.5 : 0,
           focus: c.signal.withValues(alpha: applianceControlLight(states)),
         ),
+        colors: c,
       );
       Widget inner = Padding(
         padding:

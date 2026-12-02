@@ -237,6 +237,7 @@ class _PageKey extends StatelessWidget {
             focused: states.contains(WidgetState.focused),
             radius: theme.radiusSmallKey,
           ),
+          colors: c,
         );
         return applianceTapTarget(
           context,

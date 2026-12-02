@@ -150,13 +150,14 @@ ApplianceFace applianceNestedFace(
   Set<WidgetState> states = const {},
   double inset = 0,
 }) {
+  final colors = ApplianceTheme.of(context).colors;
   final nest = ApplianceNest.maybeOf(context, fill);
-  if (nest == null) return layered.on(face);
+  if (nest == null) return layered.on(face, colors: colors);
   final mine = RawStyleOf([own], states);
   if (mine.shape != null || mine.borderRadius != null || mine.corners != null) {
-    return layered.on(face);
+    return layered.on(face, colors: colors);
   }
-  final drawn = layered.on(face, corners: false);
+  final drawn = layered.on(face, corners: false, colors: colors);
   final outer = nest.outer;
   return outer == null
       ? drawn

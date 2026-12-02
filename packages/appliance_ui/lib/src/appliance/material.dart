@@ -45,6 +45,7 @@ class ApplianceFace with Diagnosticable {
     this.focusReach = 0,
     this.edge = _clear,
     this.edgeWidth = 1.5,
+    this.rimWidth,
     this.shape,
     this.shadows,
   });
@@ -160,6 +161,10 @@ class ApplianceFace with Diagnosticable {
   /// gives its own.
   final double edgeWidth;
 
+  /// Width of the moulded rim when a disabled part receives an app side.
+  /// A null width retains the material's ordinary relief and placement.
+  final double? rimWidth;
+
   /// An outline of the app's own the face is moulded to (a bevelled, notched
   /// or star border), its light and shade, rim, edge and focus light all
   /// following the border's path; it wins over [radius] and [borderRadius].
@@ -206,6 +211,7 @@ class ApplianceFace with Diagnosticable {
     double? focusReach,
     Color? edge,
     double? edgeWidth,
+    double? rimWidth,
     OutlinedBorder? shape,
     List<BoxShadow>? shadows,
   }) => ApplianceFace(
@@ -223,6 +229,7 @@ class ApplianceFace with Diagnosticable {
     focusReach: focusReach ?? this.focusReach,
     edge: edge ?? this.edge,
     edgeWidth: edgeWidth ?? this.edgeWidth,
+    rimWidth: rimWidth ?? this.rimWidth,
     shape: shape ?? this.shape,
     shadows: shadows ?? this.shadows,
   );
@@ -309,6 +316,7 @@ class ApplianceFace with Diagnosticable {
     focusReach: focusReach,
     edge: edge,
     edgeWidth: edgeWidth,
+    rimWidth: rimWidth,
     shape: shape,
     shadows: shadows,
   );
@@ -335,6 +343,9 @@ class ApplianceFace with Diagnosticable {
       focusReach: at(a.focusReach, b.focusReach),
       edge: Color.lerp(a.edge, b.edge, t)!,
       edgeWidth: at(a.edgeWidth, b.edgeWidth),
+      rimWidth: a.rimWidth == null && b.rimWidth == null
+          ? null
+          : at(a.rimWidth ?? 1, b.rimWidth ?? 1),
       shape: a.shape == null || b.shape == null
           ? (t < 0.5 ? a.shape : b.shape)
           : ShapeBorder.lerp(a.shape, b.shape, t) as OutlinedBorder?,
@@ -361,6 +372,7 @@ class ApplianceFace with Diagnosticable {
       other.focusReach == focusReach &&
       other.edge == edge &&
       other.edgeWidth == edgeWidth &&
+      other.rimWidth == rimWidth &&
       other.shape == shape &&
       listEquals(other.shadows, shadows);
 
@@ -380,6 +392,7 @@ class ApplianceFace with Diagnosticable {
     focusReach,
     edge,
     edgeWidth,
+    rimWidth,
     shape,
     shadows == null ? null : Object.hashAll(shadows!),
   );
@@ -406,6 +419,7 @@ class ApplianceFace with Diagnosticable {
         ),
       )
       ..add(DoubleProperty('edgeWidth', edgeWidth, defaultValue: 1.5))
+      ..add(DoubleProperty('rimWidth', rimWidth, defaultValue: null))
       ..add(
         DiagnosticsProperty<OutlinedBorder>('shape', shape, defaultValue: null),
       )
@@ -653,16 +667,18 @@ void paintApplianceFace(
 
   // The rim: a fine edge round a raised or sunken part, so plastic on
   // plastic still has an outline.
-  final rimAlpha = raised * (night ? 0.5 : 0.26) + sunk * (night ? 0.4 : 0.24);
-  if (rimAlpha > 0) {
+  final rim = _rimInk(face, colors, contrast, raised, sunk);
+  if (rim != null) {
+    final width = face.rimWidth ?? 1;
+    final outline = face.rimWidth != null || sunk > raised
+        ? r.deflate(width / 2)
+        : r.inflate(0.5);
     canvas.drawRRect(
-      raised >= sunk ? r.inflate(0.5) : r.deflate(0.5),
+      outline,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1
-        ..color = contrast
-            ? colors.printMuted
-            : shade.withValues(alpha: math.min(rimAlpha, 1)),
+        ..strokeWidth = width
+        ..color = rim,
     );
   }
   if (face.edge.a > 0 && face.edgeWidth > 0) {
@@ -801,17 +817,18 @@ void _paintShapedFace(
     );
   }
   canvas.restore();
-  final rimAlpha = raised * (night ? 0.5 : 0.26) + sunk * (night ? 0.4 : 0.24);
-  if (rimAlpha > 0) {
-    canvas.drawPath(
-      outline,
-      stroke(
-        contrast
-            ? colors.printMuted
-            : shade.withValues(alpha: math.min(rimAlpha, 1)),
-        1,
-      ),
-    );
+  final rim = _rimInk(face, colors, contrast, raised, sunk);
+  if (rim != null) {
+    final width = face.rimWidth;
+    if (width == null) {
+      canvas.drawPath(outline, stroke(rim, 1));
+    } else {
+      canvas
+        ..save()
+        ..clipPath(outline)
+        ..drawPath(outline, stroke(rim, width * 2))
+        ..restore();
+    }
   }
   if (face.edge.a > 0 && face.edgeWidth > 0) {
     // Inside the outline, as a rounded face's edge is.
@@ -873,6 +890,29 @@ Color applianceFocusLight(
     const Color(0xFFFFE8BD),
     warmth,
   )!.withValues(alpha: focus.a);
+}
+
+// The native relief or, on a level disabled face, the key's parting-line ink.
+Color? _rimInk(
+  ApplianceFace face,
+  ApplianceColors colors,
+  bool contrast,
+  double raised,
+  double sunk,
+) {
+  if (face.rimWidth == 0) return null;
+  final night = colors.brightness == Brightness.dark;
+  final alpha = raised * (night ? 0.5 : 0.26) + sunk * (night ? 0.4 : 0.24);
+  if (alpha > 0) {
+    return contrast
+        ? colors.printMuted
+        : colors.shade.withValues(alpha: math.min(alpha, 1));
+  }
+  if (face.rimWidth == null) return null;
+  return _scaled(
+    contrast ? colors.printMuted : colors.seamShade,
+    face.seam > 0 ? face.seam : 0.6,
+  );
 }
 
 Color _scaled(Color c, double by) =>
@@ -1629,7 +1669,33 @@ class _LampPainter extends CustomPainter {
 /// its `side`'s colour (a fine edge over the rim). The depth, the light and
 /// the corners stay the look's.
 extension ApplianceStyleFace on RawStyleOf {
-  /// [face] in these layers' colours.
+  // A plain colour keeps the error or disabled ink, including on a face
+  // that normally has only moulded relief.
+  (Color?, double?) _rule(ApplianceFace face, ApplianceColors? colors) {
+    final line = side?.color;
+    final rim = edge;
+    if (line == null && rim == null) return (null, null);
+    final error = states.contains(WidgetState.error);
+    final disabled = states.contains(WidgetState.disabled);
+    if (colors == null || (!error && !disabled)) return (line ?? rim, null);
+    final rest = at(
+      states.difference(const {WidgetState.error, WidgetState.disabled}),
+    );
+    if (line != null && line != rest.side?.color) {
+      return (line, disabled && !error ? 0 : null);
+    }
+    if (rim != null && rim != rest.edge) {
+      return (rim, disabled && !error ? 0 : null);
+    }
+    if (error) return (colors.danger, null);
+    final width = side?.style == BorderStyle.none
+        ? 0.0
+        : side?.width ?? face.edgeWidth;
+    return (_clear, width);
+  }
+
+  /// [face] in these layers' colours. With [colors], its error or disabled
+  /// rule keeps the theme colour under a plain app side.
   ///
   /// A `corners` names each corner's step (drawn at the theme's scale where
   /// the face is drawn, [ApplianceFace.resolveCorners]); a `shape` gives
@@ -1639,11 +1705,15 @@ extension ApplianceStyleFace on RawStyleOf {
   /// `shape`, `borderRadius` or `corners` as given. A key whose corners
   /// mean something else (one inside a composite whose outer corners take
   /// the style's) passes [corners] false.
-  ApplianceFace on(ApplianceFace face, {bool corners = true}) {
+  ApplianceFace on(
+    ApplianceFace face, {
+    bool corners = true,
+    ApplianceColors? colors,
+  }) {
     final fill = this.fill;
     final foreground = this.foreground;
     final side = this.side;
-    final edge = side?.color ?? this.edge;
+    final (edge, rimWidth) = _rule(face, colors);
     final own = corners ? this.corners : null;
     final shape = corners ? this.shape : null;
     // A shape's radii win; else a style's borderRadius.
@@ -1667,7 +1737,8 @@ extension ApplianceStyleFace on RawStyleOf {
       bottom: fill,
       foreground: foreground,
       edge: edge,
-      edgeWidth: side?.width,
+      edgeWidth: side?.style == BorderStyle.none ? 0 : side?.width,
+      rimWidth: rimWidth,
       corners: own,
       borderRadius: radii,
       shape: outline,
@@ -1687,9 +1758,9 @@ extension ApplianceStyleFace on RawStyleOf {
   /// `depth` and `shadows`; its colours and corners stay as they are. For a
   /// key inside a part whose `fill` and corners mean the part's own (a
   /// stepper's window, a toolbar's frame).
-  ApplianceFace rimOn(ApplianceFace face) {
+  ApplianceFace rimOn(ApplianceFace face, {ApplianceColors? colors}) {
     final side = this.side;
-    final edge = side?.color ?? this.edge;
+    final (edge, rimWidth) = _rule(face, colors);
     final depth = this.depth;
     final shadows = this.shadows;
     if (edge == null && side == null && depth == null && shadows == null) {
@@ -1697,7 +1768,8 @@ extension ApplianceStyleFace on RawStyleOf {
     }
     return face.copyWith(
       edge: edge,
-      edgeWidth: side?.width,
+      edgeWidth: side?.style == BorderStyle.none ? 0 : side?.width,
+      rimWidth: rimWidth,
       lift: depth,
       shadows: shadows,
     );

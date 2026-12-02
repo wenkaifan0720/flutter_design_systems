@@ -1,3 +1,7 @@
+## 2.0.1
+
+- A plain app side draws the danger colour on invalid fields and the native moulded rim or seam on disabled controls, at the app’s width. A side or edge that supplies a colour for that state takes precedence.
+
 ## 2.0.0
 
 - **2.0: make Appliance yours.** Every value Appliance draws is open, and a widget goes wherever words did. An app

@@ -358,7 +358,10 @@ class _ApplianceComboboxState<T extends Object>
               // A style's sizes hold the well, as a text field's.
               child: layered.constrain(
                 AnimatedApplianceSurface(
-                  face: layered.on(_wellFace(theme, states, error: error)),
+                  face: layered.on(
+                    _wellFace(theme, states, error: error),
+                    colors: theme.colors,
+                  ),
                   child: Padding(
                     padding:
                         layered.padding(Directionality.of(context)) ??
@@ -636,7 +639,10 @@ class _ApplianceTagInputState<T extends Object>
                   ? SystemMouseCursors.text
                   : SystemMouseCursors.basic,
               child: AnimatedApplianceSurface(
-                face: layered.on(_wellFace(theme, states, error: error)),
+                face: layered.on(
+                  _wellFace(theme, states, error: error),
+                  colors: theme.colors,
+                ),
                 child: ConstrainedBox(
                   constraints: layered.boxOf(
                     BoxConstraints(minHeight: theme.controlHeight),
@@ -922,6 +928,7 @@ class ApplianceChip extends StatelessWidget {
           // selected.
           focus: applianceLitFocus(c, states, lit: latches && !disabled),
         ),
+        colors: c,
       );
       final content = Padding(
         padding:
@@ -1124,10 +1131,10 @@ class ApplianceDropZone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final look = RawStyleOf([
-      style,
-      ApplianceTheme.of(context).panelStyle,
-    ], const {});
+    final look = RawStyleOf(
+      [style, ApplianceTheme.of(context).panelStyle],
+      {if (onPressed == null) WidgetState.disabled},
+    );
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final t = theme.textTheme;
@@ -1144,6 +1151,7 @@ class ApplianceDropZone extends StatelessWidget {
                   radius: theme.radiusPanel,
                   fill: look.fill ?? c.trough,
                 ),
+                colors: c,
               )
               .copyWith(
                 lift: look.depth ?? -1.4,

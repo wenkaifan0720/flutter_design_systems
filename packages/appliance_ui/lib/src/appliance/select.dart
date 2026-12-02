@@ -277,6 +277,7 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
                           : c.focus)
                     : c.focus.withValues(alpha: 0),
               ),
+              colors: c,
             );
             // A style's fixedSize and maximumSize hold the key too.
             final box = layered.sizeOf(Size(0, height));
@@ -730,7 +731,7 @@ class _SelectListState<T> extends State<_SelectList<T>> {
                       height: rowHeight,
                       child: AnimatedApplianceSurface(
                         control: false,
-                        face: row.fill == null ? face : row.on(face),
+                        face: row.fill == null ? face : row.on(face, colors: c),
                         child: Padding(
                           padding:
                               row.padding(Directionality.of(context)) ??

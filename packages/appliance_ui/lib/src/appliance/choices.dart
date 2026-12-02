@@ -110,6 +110,7 @@ class ApplianceCheckbox extends StatelessWidget {
             foreground: disabled ? c.printDisabled : c.print,
             focus: c.signal.withValues(alpha: applianceControlLight(states)),
           ),
+          colors: c,
         );
         return applianceTapTarget(
           context,
@@ -343,6 +344,7 @@ class _PresetKey extends StatelessWidget {
         travel: 0,
         focus: applianceLitFocus(c, states, lit: chosen && !disabled),
       ),
+      colors: c,
     );
     final side = layered.squareOf(ApplianceRadio.size);
     return SizedBox.square(
@@ -802,6 +804,7 @@ class ApplianceSwitch extends StatelessWidget {
                   ? c.onSignal
                   : c.print,
             ),
+            colors: c,
           );
           // The slot as an app sizes it, its cap half its length and as
           // much shorter than it as Appliance's.
@@ -1215,6 +1218,7 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
           direction,
         );
         final trough = _troughFace(
+          c,
           frame,
           ApplianceFace(
             top: c.trough,
@@ -1327,8 +1331,11 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
 
   // The trough in the frame's colours, rim and depth; its corners are the
   // frame's outer ones (applianceOuterCorners).
-  static ApplianceFace _troughFace(RawStyleOf frame, ApplianceFace face) =>
-      frame.on(face, corners: false);
+  static ApplianceFace _troughFace(
+    ApplianceColors colors,
+    RawStyleOf frame,
+    ApplianceFace face,
+  ) => frame.on(face, corners: false, colors: colors);
 
   // A position: a radio of the selector's group, checked when chosen, not a
   // button. The group's arrows choose the next position and wrap; Home and
@@ -1934,7 +1941,7 @@ class ApplianceStepper extends StatelessWidget {
               : ApplianceFace.key(c, radius: theme.radiusKey);
           // The window takes the fill; the keys a style's rim and relief.
           final face = layered
-              .rimOn(disabled ? base.asDisabled(c) : base)
+              .rimOn(disabled ? base.asDisabled(c) : base, colors: c)
               .copyWith(
                 foreground:
                     layered.foreground ??

@@ -418,6 +418,7 @@ class _ApplianceTextFieldState extends State<ApplianceTextField> {
                     : c.signal)
                 .withValues(alpha: applianceControlLight(states)),
       ),
+      colors: theme.colors,
     );
     final height = layered.minimumSize?.height ?? theme.controlHeight;
     final Widget editable = RawTextEntryBox(
