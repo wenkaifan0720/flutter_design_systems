@@ -26,9 +26,13 @@ class NeumorphicLineChart extends StatelessWidget {
     this.height = 180,
     this.format,
     this.loading = false,
-  }) : assert(height >= 60);
+  }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The accessible name of the chart.
@@ -123,10 +127,13 @@ class NeumorphicBarChart extends StatelessWidget {
     this.height = 180,
     this.format,
     this.loading = false,
-  }) : assert(height > 0),
-       assert(height >= 60);
+  }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The accessible name of the chart.
@@ -222,10 +229,13 @@ class NeumorphicAreaChart extends StatelessWidget {
     this.height = 180,
     this.format,
     this.loading = false,
-  }) : assert(height > 0),
-       assert(height >= 60);
+  }) : assert(height > 0);
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The accessible name of the chart.

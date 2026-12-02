@@ -56,7 +56,10 @@ void main() {
           Column(
             children: [
               _Rated(log: log),
-              NeumorphicButton('After', onPressed: () => after++),
+              NeumorphicButton(
+                onPressed: () => after++,
+                child: const Text('After'),
+              ),
             ],
           ),
         ),

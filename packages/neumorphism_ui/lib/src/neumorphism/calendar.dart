@@ -11,19 +11,18 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'controls.dart';
 import 'frames.dart';
-import 'glyphs.dart';
-import 'internal/cell_bank.dart' show neumorphicControlWidth;
-import 'internal/panel.dart';
+import 'helpers/cell_bank.dart' show neumorphicControlWidth;
+import 'helpers/panel.dart';
 import 'localizations.dart';
 import 'raised.dart';
-import 'styled.dart';
 import 'chrome_metrics.dart';
 import 'theme.dart';
-import 'internal/reach.dart' show neumorphicAtEnd;
-import 'internal/day_face.dart';
-import 'internal/out_of_use.dart';
-import 'internal/moulded.dart';
-import 'internal/relief.dart';
+import 'helpers/reach.dart' show neumorphicAtEnd;
+import 'helpers/day_face.dart';
+import 'helpers/out_of_use.dart';
+import 'helpers/moulded.dart';
+import 'helpers/relief.dart';
+import 'helpers/icon_slot.dart';
 
 bool _sameMonth(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month;
@@ -40,7 +39,6 @@ Widget _header(
 }) {
   final t = NeumorphicTheme.of(context);
   final words = NeumorphicLocalizations.of(context);
-  final rtl = Directionality.of(context) == TextDirection.rtl;
   final title = Semantics(
     header: true,
     liveRegion: true,
@@ -51,13 +49,13 @@ Widget _header(
     ),
   );
   final back = NeumorphicIconButton(
-    rtl ? NeumorphicGlyphs.chevronRight : NeumorphicGlyphs.chevronLeft,
+    neumorphicGlyph(context, RawGlyph.chevronStart),
     semanticLabel: words.previousMonth,
     onPressed: h.previous,
   );
   final forward = neumorphicAtEnd(
     NeumorphicIconButton(
-      rtl ? NeumorphicGlyphs.chevronLeft : NeumorphicGlyphs.chevronRight,
+      neumorphicGlyph(context, RawGlyph.chevronEnd),
       semanticLabel: words.nextMonth,
       onPressed: h.next,
     ),
@@ -103,7 +101,7 @@ Widget _day(
   final previewEnd = day.isPreviewEnd && (day.inRange || day.inPreview);
   final end = day.selected || day.isRangeStart || day.isRangeEnd || previewEnd;
   final look = neumorphicStyleOf(
-    [style, t.datePickerTheme],
+    [style, t.datePickerStyle],
     {...states, if (end) WidgetState.selected},
   );
   final cell = t.shapes.corner(t.shapes.cap);
@@ -131,7 +129,7 @@ Widget _day(
           ? null
           : _Channel(
               c,
-              t.relief,
+              neumorphicElevation(t, look),
               run,
               cap: t.shapes.cap,
               flat: NeumorphicFlatScope.of(context),
@@ -151,7 +149,7 @@ Widget _day(
               hovered: run == null && states.contains(WidgetState.hovered),
               pressed: states.contains(WidgetState.pressed),
               style: style,
-              themeStyle: t.datePickerTheme,
+              themeStyle: t.datePickerStyle,
               states: {...states, if (!enabled) WidgetState.disabled},
               child: _figure(t, day, end: end, look: look),
             ),
@@ -289,7 +287,7 @@ TextStyle _figureStyle(
   NeumorphicThemeData t,
   RawCalendarDayDetails day, {
   required bool end,
-  required NeumorphicStyleOf look,
+  required RawStyleOf look,
 }) => t.textTheme.body.tabular
     .copyWith(
       // The chosen days' and today's figures are in the pigment: the well says chosen, the underline says today.
@@ -307,7 +305,7 @@ Widget _figure(
   NeumorphicThemeData t,
   RawCalendarDayDetails day, {
   required bool end,
-  required NeumorphicStyleOf look,
+  required RawStyleOf look,
 }) {
   final c = t.colors;
   // The figure stands on the face's middle; its mark hangs under it, in the room the day keeps below (no day's number
@@ -405,6 +403,10 @@ class NeumorphicCalendar extends StatefulWidget {
   final int? firstWeekday;
 
   /// The day cells' own style, before the date picker's theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The narrowest a month is laid out: seven cells of 44, room for a day's cap with its figure and dash at a 1.3 text
@@ -665,6 +667,10 @@ class NeumorphicDateRangePicker extends StatefulWidget {
   final String Function(int nights)? nightsLabel;
 
   /// The day cells' own style, before the date picker's theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -820,20 +826,20 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
   return showNeumorphicDialog<RawDateRange>(
     context,
     builder: (context) => NeumorphicDialog(
-      title: title ?? words.chooseDate,
+      title: Text(title ?? words.chooseDate),
       content: [NeumorphicDateRangePicker(controller: controller)],
       actions: [
         NeumorphicButton(
-          words.cancel,
           onPressed: () => Navigator.of(context).pop(),
+          child: Text(words.cancel),
         ),
         ListenableBuilder(
           listenable: controller,
           builder: (context, _) => NeumorphicButton.filled(
-            doneLabel ?? words.done,
             onPressed: controller.selectedRange?.isComplete ?? false
                 ? () => Navigator.of(context).pop(controller.selectedRange)
                 : null,
+            child: Text(doneLabel ?? words.done),
           ),
         ),
       ],

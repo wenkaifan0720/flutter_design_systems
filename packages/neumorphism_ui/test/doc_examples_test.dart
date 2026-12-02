@@ -5,24 +5,29 @@
 // caller's own (a callback, a controller, a value) is made first, as the caller would; a controller is disposed
 // once its tree is gone.
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
+import 'package:neumorphism_ui/src/neumorphism/styled.dart'
+    show NeumorphicStatesScope, neumorphicRim;
 // The parts the main library leaves to the look's own parts, which their docs still show.
 import 'package:neumorphism_ui/src/neumorphism/chart.dart' show NeumorphicChart;
 import 'package:neumorphism_ui/src/neumorphism/controls.dart'
     show NeumorphicTapFace;
-import 'package:neumorphism_ui/src/neumorphism/internal/out_of_use.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/moulded.dart'
+    show neumorphicStateInk, neumorphicStyleOf;
+import 'package:neumorphism_ui/src/neumorphism/helpers/out_of_use.dart'
     show NeumorphicOutOfUse;
-import 'package:neumorphism_ui/src/neumorphism/layout.dart' show NeumorphicFill;
 import 'package:neumorphism_ui/src/neumorphism/ornaments.dart'
     show NeumorphicEngraved, NeumorphicMark;
 
 import 'doc_examples.dart';
+import 'palettes.dart';
 import 'support.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
@@ -78,14 +83,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
-// neumorphicFontFamily: compiled, not run (it loads a font file).
-Future<void> _compiled0(BuildContext context) async {
-  final bytes = rootBundle.load('assets/fonts/Manrope-400.ttf');
-  final loader = FontLoader(neumorphicFontFamily('Manrope'))..addFont(bytes);
-  await loader.load();
-  _keep(loader);
-}
-
 // neumorphicLoadFonts: compiled, not run (it starts an app).
 Future<void> _compiled1(BuildContext context) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -108,7 +105,6 @@ void main() {
   });
 
   test('the examples compiled but not run are here', () {
-    expect(_compiled0, isA<Function>());
     expect(_compiled1, isA<Function>());
     expect(_compiled2, isA<Function>());
   });
@@ -120,20 +116,20 @@ void main() {
         builder: (context, child) => NeumorphicHost(child: child!),
         home: const BooksPage(),
       ),
-      'NeumorphicHost with a palette': (context) => MaterialApp(
-        builder: (context, child) => NeumorphicHost(
-          palette: NeumorphicThemeData.palettes[1],
-          child: child!,
-        ),
+      'NeumorphicApp': (context) =>
+          const NeumorphicApp(title: 'Shelf', home: BooksPage()),
+      'NeumorphicPageRoute': (context) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          Navigator.of(context).push(
+            NeumorphicPageRoute<void>(builder: (context) => const BooksPage()),
+          );
+        });
+        return null;
+      },
+      'NeumorphicHost by night': (context) => MaterialApp(
+        builder: (context, child) =>
+            NeumorphicHost(brightness: Brightness.dark, child: child!),
         home: const Text('Home'),
-      ),
-      'NeumorphicHost with a stored palette': (context) => NeumorphicHost(
-        palette: NeumorphicThemeData.palettes.firstWhere((p) => p.id == saved),
-        child: child,
-      ),
-      'NeumorphicThemeData.preset': (context) => NeumorphicThemeData.preset(
-        NeumorphicThemeData.palettes[1].id,
-        Brightness.dark,
       ),
       'NeumorphicTextFormField': (context) => NeumorphicTextFormField(
         labelText: 'Title',
@@ -147,15 +143,15 @@ void main() {
         onChanged: (day) => setState(() => started = day),
       ),
       'NeumorphicAppShell': (context) => NeumorphicAppShell(
-        header: const NeumorphicBrandRow('Shelf'),
+        header: const NeumorphicBrandRow(name: Text('Shelf')),
         destinations: const [
-          RawNavigationDestination(
-            label: 'Books',
-            icon: NeumorphicGlyphs.house,
+          NeumorphicDestination(
+            label: Text('Books'),
+            icon: Icon(NeumorphicGlyphs.house),
           ),
-          RawNavigationDestination(
-            label: 'Settings',
-            icon: NeumorphicGlyphs.settings,
+          NeumorphicDestination(
+            label: Text('Settings'),
+            icon: Icon(NeumorphicGlyphs.settings),
           ),
         ],
         branches: [
@@ -170,8 +166,11 @@ void main() {
         return NeumorphicButtonGroup(
           semanticLabel: 'Week',
           items: [
-            NeumorphicButtonGroupItem('Previous', onPressed: back),
-            NeumorphicButtonGroupItem('Next', onPressed: on),
+            NeumorphicButtonGroupItem(
+              label: const Text('Previous'),
+              onPressed: back,
+            ),
+            NeumorphicButtonGroupItem(label: const Text('Next'), onPressed: on),
           ],
         );
       },
@@ -179,8 +178,8 @@ void main() {
       'NeumorphicToggleGroup': (context) => NeumorphicToggleGroup<String>(
         semanticLabel: 'Text',
         items: const [
-          NeumorphicButtonSegment('b', 'Bold'),
-          NeumorphicButtonSegment('i', 'Italic'),
+          NeumorphicButtonSegment('b', label: Text('Bold')),
+          NeumorphicButtonSegment('i', label: Text('Italic')),
         ],
         selected: const {'b'},
         onChanged: (next) {},
@@ -189,9 +188,14 @@ void main() {
         void save() {}
         void copy() {}
         return NeumorphicSplitButton(
-          'Save',
+          label: const Text('Save'),
           onPressed: save,
-          actions: [NeumorphicSplitAction('Save as copy', onPressed: copy)],
+          actions: [
+            NeumorphicSplitAction(
+              label: const Text('Save as copy'),
+              onPressed: copy,
+            ),
+          ],
         );
       },
       'NeumorphicCalendar': (context) {
@@ -273,24 +277,31 @@ void main() {
         ],
         labels: ['Mon', 'Tue', 'Wed'],
       ),
-      'NeumorphicBrandRow': (context) => const NeumorphicBrandRow('Your home'),
+      'NeumorphicBrandRow': (context) =>
+          const NeumorphicBrandRow(name: Text('Your home')),
       'NeumorphicRailSet': (context) => const NeumorphicRailSet(
-        label: 'People',
+        label: Text('People'),
         children: [
-          NeumorphicWhoRow(initials: 'MA', name: 'A name', isFirst: true),
+          NeumorphicWhoRow(initials: 'MA', name: Text('A name'), isFirst: true),
         ],
       ),
       'NeumorphicRailLink': (context) => NeumorphicRailLink(
-        label: 'A place',
-        figure: '21.0',
+        label: const Text('A destination'),
+        figure: const Text('21.0'),
         live: true,
         selected: true,
         onPressed: () {},
       ),
       'NeumorphicNavigationDrawer': (context) {
         const destinations = [
-          NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-          NeumorphicNavItem(label: 'Rooms', icon: NeumorphicGlyphs.info),
+          NeumorphicNavItem(
+            label: Text('Home'),
+            icon: Icon(NeumorphicGlyphs.house),
+          ),
+          NeumorphicNavItem(
+            label: Text('Rooms'),
+            icon: Icon(NeumorphicGlyphs.info),
+          ),
         ];
         const selected = 0;
         void open(int index) {}
@@ -302,8 +313,14 @@ void main() {
       },
       'NeumorphicNavigationRail': (context) {
         const destinations = [
-          NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-          NeumorphicNavItem(label: 'Rooms', icon: NeumorphicGlyphs.info),
+          NeumorphicNavItem(
+            label: Text('Home'),
+            icon: Icon(NeumorphicGlyphs.house),
+          ),
+          NeumorphicNavItem(
+            label: Text('Rooms'),
+            icon: Icon(NeumorphicGlyphs.info),
+          ),
         ];
         const selected = 0;
         void open(int index) {}
@@ -315,12 +332,15 @@ void main() {
       },
       'NeumorphicNavigationBar': (context) => NeumorphicNavigationBar(
         items: const [
-          NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
+          NeumorphicNavItem(
+            label: Text('Home'),
+            icon: Icon(NeumorphicGlyphs.house),
+          ),
         ],
         onDestinationSelected: (index) {},
       ),
       'NeumorphicTab': (context) => const NeumorphicTab(
-        NeumorphicGlyphs.house,
+        Icon(NeumorphicGlyphs.house),
         'Today',
         ValueKey('open-today'),
       ),
@@ -328,7 +348,7 @@ void main() {
         const a = Text('Left');
         const b = Text('Right');
         return const NeumorphicScaffold(
-          topBar: NeumorphicAppBar(title: 'A page'),
+          topBar: NeumorphicAppBar(title: Text('A page')),
           body: NeumorphicSections(
             children: [
               NeumorphicRow(spans: [7, 5], children: [a, b]),
@@ -341,7 +361,7 @@ void main() {
         const b = Text('Right');
         return const NeumorphicSections(
           children: [
-            NeumorphicPageHead(title: 'A page'),
+            NeumorphicPageHead(title: Text('A page')),
             NeumorphicRow(spans: [7, 5], children: [a, b]),
           ],
         );
@@ -349,16 +369,11 @@ void main() {
       'NeumorphicBackButton': (context) =>
           NeumorphicBackButton(onPressed: () {}),
       'NeumorphicAppBar': (context) => NeumorphicAppBar(
-        title: 'A page',
+        title: const Text('A page'),
         leading: NeumorphicAppBar.autoLeading(
           context,
           key: const ValueKey('back'),
         ),
-      ),
-      'NeumorphicInput': (context) => NeumorphicInput(
-        key: const ValueKey('name'),
-        hintText: 'A name',
-        onChanged: (text) {},
       ),
       'NeumorphicMedia': (context) => const NeumorphicMedia(
         slotId: 'item-1',
@@ -366,31 +381,31 @@ void main() {
         semanticLabel: 'A piece',
       ),
       'NeumorphicMedia (2)': (context) => const NeumorphicMedia(
-        glyph: NeumorphicGlyphs.lamp,
+        glyph: Icon(NeumorphicGlyphs.lamp),
         semanticLabel: 'A lamp',
       ),
       'NeumorphicPictureCard': (context) {
         void open() {}
         return NeumorphicPictureCard(
           slotId: 'item-1',
-          title: 'First piece',
-          subtitle: 'Kind A',
-          trailing: const NeumorphicTag('New'),
+          title: const Text('First piece'),
+          subtitle: const Text('Kind A'),
+          trailing: const NeumorphicTag(label: Text('New')),
           onPressed: open,
         );
       },
       'NeumorphicPictureCard (2)': (context) => const NeumorphicPictureCard(
-        glyph: NeumorphicGlyphs.armchair,
-        title: 'A chair',
-        figure: '62',
+        glyph: Icon(NeumorphicGlyphs.armchair),
+        title: Text('A chair'),
+        figure: Text('62'),
       ),
       'NeumorphicLoadingState': (context) =>
           const NeumorphicLoadingState(semanticLabel: 'Loading rooms'),
       'NeumorphicErrorState': (context) {
         void retry() {}
         return NeumorphicErrorState(
-          title: 'Could not load',
-          message: 'Check your connection.',
+          title: const Text('Could not load'),
+          message: const Text('Check your connection.'),
           onRetry: retry,
         );
       },
@@ -446,7 +461,7 @@ void main() {
           endActions: [
             RawSwipeAction(
               label: 'Delete',
-              destructive: true,
+              isDestructiveAction: true,
               onPressed: remove,
             ),
           ],
@@ -468,7 +483,7 @@ void main() {
         );
       },
       'NeumorphicStyle': (context) => NeumorphicChip(
-        'Jazz',
+        label: const Text('Jazz'),
         onPressed: () {},
         style: NeumorphicStyle(
           shape: WidgetStateProperty.resolveWith(
@@ -501,47 +516,53 @@ void main() {
         );
       },
       'NeumorphicButton': (context) => NeumorphicButton(
-        'Open',
-        icon: NeumorphicGlyphs.arrowRight,
+        icon: const Icon(NeumorphicGlyphs.arrowRight),
         onPressed: () {},
+        child: const Text('Open'),
       ),
       'NeumorphicButton.filled': (context) => NeumorphicButton.filled(
-        'Turn off',
-        icon: NeumorphicGlyphs.power,
+        icon: const Icon(NeumorphicGlyphs.power),
         onPressed: () {},
+        child: const Text('Turn off'),
       ),
       'NeumorphicButton.text': (context) {
         void skip() {}
-        return NeumorphicButton.text('Skip for now', onPressed: skip);
+        return NeumorphicButton.text(
+          onPressed: skip,
+          child: const Text('Skip for now'),
+        );
       },
       'NeumorphicLink': (context) =>
-          NeumorphicLink('Details', onPressed: () {}),
+          NeumorphicLink(onPressed: () {}, child: const Text('Details')),
       'NeumorphicRoundButton': (context) => NeumorphicRoundButton(
-        NeumorphicGlyphs.plus,
+        const Icon(NeumorphicGlyphs.plus),
         size: 52,
         semanticLabel: 'Up',
         onPressed: () {},
       ),
       'NeumorphicRoundButton.filled': (context) => NeumorphicRoundButton.filled(
-        NeumorphicGlyphs.power,
+        const Icon(NeumorphicGlyphs.power),
         semanticLabel: 'Turn off',
         onPressed: () {},
       ),
       'NeumorphicIconButton': (context) {
         void add() {}
         return NeumorphicIconButton(
-          NeumorphicGlyphs.plus,
+          const Icon(NeumorphicGlyphs.plus),
           semanticLabel: 'Add',
           onPressed: add,
         );
       },
       'NeumorphicChip': (context) => const NeumorphicChip(
-        'All secure',
-        icon: NeumorphicGlyphs.shieldCheck,
+        label: Text('All secure'),
+        icon: Icon(NeumorphicGlyphs.shieldCheck),
         live: true,
       ),
       'NeumorphicLatchGroup': (context) => NeumorphicLatchGroup(
-        options: const [NeumorphicLatch('Day'), NeumorphicLatch('Week')],
+        options: const [
+          NeumorphicLatch(label: Text('Day')),
+          NeumorphicLatch(label: Text('Week')),
+        ],
         value: 'Day',
         onChanged: (v) {},
       ),
@@ -553,8 +574,10 @@ void main() {
       ),
       'NeumorphicSendButton': (context) =>
           NeumorphicSendButton(onPressed: () {}),
-      'NeumorphicSelectField': (context) =>
-          NeumorphicSelectField(value: 'Every day', onPressed: () {}),
+      'NeumorphicSelectField': (context) => NeumorphicSelectField(
+        value: const Text('Every day'),
+        onPressed: () {},
+      ),
       'NeumorphicChoiceBox': (context) => NeumorphicChoiceBox(
         selected: true,
         onPressed: () {},
@@ -562,8 +585,8 @@ void main() {
       ),
       'NeumorphicChoices': (context) => NeumorphicChoices(
         options: const [
-          NeumorphicChoice('All'),
-          NeumorphicChoice('Some', note: 'A small note'),
+          NeumorphicChoice(label: Text('All')),
+          NeumorphicChoice(label: Text('Some'), note: Text('A small note')),
         ],
         value: 'All',
         onChanged: (v) {},
@@ -571,14 +594,14 @@ void main() {
       'NeumorphicNumberField': (context) => NeumorphicNumberField(
         value: 2,
         min: 1,
-        unit: 'people',
+        unit: const Text('people'),
         onChanged: (value) {},
       ),
       'NeumorphicSwitch': (context) =>
           NeumorphicSwitch(value: true, onChanged: (v) {}),
       'NeumorphicSwitchRow': (context) => NeumorphicSwitchRow(
-        label: 'Reminders',
-        subtitle: 'On, at 09:00',
+        label: const Text('Reminders'),
+        subtitle: const Text('On, at 09:00'),
         value: true,
         onChanged: (v) {},
       ),
@@ -589,11 +612,9 @@ void main() {
       ),
       'NeumorphicProgress': (context) => const NeumorphicProgress(
         value: .21,
-        start: '0:25:12',
-        end: '1:58:00',
+        start: Text('0:25:12'),
+        end: Text('1:58:00'),
       ),
-      'NeumorphicRoundCheckbox': (context) =>
-          NeumorphicRoundCheckbox(value: true, onChanged: (v) {}),
       'NeumorphicTextSelectionControls': (context) => TextField(
         selectionControls: NeumorphicTextSelectionControls.of(
           Theme.of(context).platform,
@@ -626,7 +647,9 @@ void main() {
         void choose(String value) {}
         return NeumorphicSelect<String>(
           labelText: 'Space',
-          options: const [NeumorphicMenuItem('quiet', 'Quiet room')],
+          options: const [
+            NeumorphicMenuItem('quiet', label: Text('Quiet room')),
+          ],
           value: space,
           onChanged: choose,
         );
@@ -640,20 +663,25 @@ void main() {
           onChanged: change,
         );
       },
+      'NeumorphicCheckbox.round': (context) {
+        const done = false;
+        void change(bool? value) {}
+        return NeumorphicCheckbox.round(value: done, onChanged: change);
+      },
       'NeumorphicCheckRow': (context) {
         const remember = false;
         void change(bool? value) {}
         return NeumorphicCheckRow(
-          label: 'Remember this',
+          label: const Text('Remember this'),
           value: remember,
           onChanged: change,
         );
       },
       'NeumorphicRadio': (context) => const NeumorphicRadio(
         'next',
-        'Next day',
-        note: 'Tomorrow by 18:00',
-        trailingText: '£6.00',
+        label: Text('Next day'),
+        note: Text('Tomorrow by 18:00'),
+        trailingText: Text('£6.00'),
       ),
       'NeumorphicRadioGroup': (context) {
         const time = 'day';
@@ -661,11 +689,29 @@ void main() {
         return NeumorphicRadioGroup<String>(
           semanticLabel: 'Time',
           options: const [
-            NeumorphicRadio('day', 'Day'),
-            NeumorphicRadio('night', 'Night'),
+            NeumorphicRadio('day', label: Text('Day')),
+            NeumorphicRadio('night', label: Text('Night')),
           ],
           value: time,
           onChanged: choose,
+        );
+      },
+      'NeumorphicPaletteSwatch': (context) {
+        const paletteId = 'porcelain';
+        const palettes = neumorphicPalettes;
+        void setPalette(String id) {}
+        return NeumorphicRadioGroup<String>(
+          semanticLabel: 'Palette',
+          value: paletteId,
+          onChanged: setPalette,
+          options: [
+            for (final palette in palettes)
+              NeumorphicRadio(
+                palette.id,
+                label: Text(palette.label),
+                suffix: NeumorphicPaletteSwatch(palette),
+              ),
+          ],
         );
       },
       'NeumorphicSegmentedButton': (context) {
@@ -674,8 +720,8 @@ void main() {
         return NeumorphicSegmentedButton<String>(
           semanticLabel: 'Period',
           segments: const [
-            NeumorphicButtonSegment('day', 'Day'),
-            NeumorphicButtonSegment('week', 'Week'),
+            NeumorphicButtonSegment('day', label: Text('Day')),
+            NeumorphicButtonSegment('week', label: Text('Week')),
           ],
           value: period,
           onChanged: choose,
@@ -691,7 +737,7 @@ void main() {
         const names = ['Lease.pdf'];
         void remove(int index) {}
         return NeumorphicFileUpload(
-          hint: 'PDF or image, up to 10 MB',
+          hint: const Text('PDF or image, up to 10 MB'),
           onPressed: pick,
           files: names,
           onRemove: remove,
@@ -745,7 +791,7 @@ void main() {
       'NeumorphicRangeSlider': (context) {
         void setPrice(RawRangeValues values) {}
         return NeumorphicRangeSlider(
-          label: 'Price',
+          labelText: 'Price',
           values: const RawRangeValues(60, 140),
           max: 300,
           onChanged: setPrice,
@@ -761,7 +807,7 @@ void main() {
             onChanged: (colour) {},
           ),
       'NeumorphicFlatScope': (context) => NeumorphicFlatScope(
-        child: NeumorphicButton('Save', onPressed: () {}),
+        child: NeumorphicButton(onPressed: () {}, child: const Text('Save')),
       ),
       'NeumorphicSurface': (context) => const NeumorphicSurface(
         cast: NeumorphicSurfaceLevel.part,
@@ -769,11 +815,15 @@ void main() {
         child: Text('Raised content'),
       ),
       'NeumorphicSlab': (context) => const NeumorphicSlab(
-        child: NeumorphicKvRow('A label', 'A value', isFirst: true),
+        child: NeumorphicKvRow(
+          label: Text('A label'),
+          value: Text('A value'),
+          isFirst: true,
+        ),
       ),
       'NeumorphicWell': (context) => const NeumorphicWell(
         padding: EdgeInsets.all(14),
-        child: NeumorphicStepRow(time: '09:00', title: 'A step'),
+        child: NeumorphicStepRow(time: Text('09:00'), title: Text('A step')),
       ),
       'NeumorphicText': (context) => const NeumorphicText(
         'Lights on: *5 of 9*',
@@ -781,56 +831,66 @@ void main() {
       ),
       'NeumorphicEyebrow': (context) => const NeumorphicEyebrow('TODAY'),
       'NeumorphicSectionHeader': (context) => const NeumorphicSectionHeader(
-        title: 'This week',
-        subtitle: '3 of 7 done',
+        title: Text('This week'),
+        subtitle: Text('3 of 7 done'),
       ),
       'NeumorphicCard': (context) => const NeumorphicCard(
-        title: 'This week',
-        subtitle: '3 of 7 done',
-        children: [NeumorphicKvRow('A label', 'A value', isFirst: true)],
+        title: Text('This week'),
+        subtitle: Text('3 of 7 done'),
+        children: [
+          NeumorphicKvRow(
+            label: Text('A label'),
+            value: Text('A value'),
+            isFirst: true,
+          ),
+        ],
       ),
       'NeumorphicWallSet': (context) => const NeumorphicWallSet(
-        title: 'Modes',
-        subtitle: 'Next at 22:30',
+        title: Text('Modes'),
+        subtitle: Text('Next at 22:30'),
         child: NeumorphicPushGroup(items: []),
       ),
-      'NeumorphicSubHead': (context) =>
-          const NeumorphicSubHead('Rooms', subtitle: 'Three available'),
+      'NeumorphicSubHead': (context) => const NeumorphicSubHead(
+        title: Text('Rooms'),
+        subtitle: Text('Three available'),
+      ),
       'NeumorphicPageHead': (context) => const NeumorphicPageHead(
-        overline: 'Today, 13:05',
-        title: 'A page',
-        subtitle: '4 items',
+        overline: Text('Today, 13:05'),
+        title: Text('A page'),
+        subtitle: Text('4 items'),
       ),
       'NeumorphicLabel': (context) => const NeumorphicLabel('EMAIL'),
       'NeumorphicStatus': (context) =>
-          const NeumorphicStatus('On, 30%', live: true),
-      'NeumorphicTag': (context) => const NeumorphicTag('New'),
+          const NeumorphicStatus(label: Text('On, 30%'), live: true),
+      'NeumorphicTag': (context) => const NeumorphicTag(label: Text('New')),
       'NeumorphicDivider': (context) => const NeumorphicDivider(space: 24),
       'NeumorphicListSection': (context) {
         void open() {}
         return NeumorphicListSection(
-          label: 'Account',
-          children: [NeumorphicListTile(title: 'Profile', onPressed: open)],
+          label: const Text('Account'),
+          children: [
+            NeumorphicListTile(title: const Text('Profile'), onPressed: open),
+          ],
         );
       },
       'NeumorphicDisclosure': (context) {
         const details = 'Breakfast and parking.';
         return const NeumorphicDisclosure(
-          title: 'What is included?',
+          title: Text('What is included?'),
           child: Text(details),
         );
       },
       'NeumorphicTable': (context) => const NeumorphicTable(
         columns: [
-          NeumorphicTableColumn('Item'),
-          NeumorphicTableColumn('Paid', numeric: true),
+          NeumorphicTableColumn(label: Text('Item')),
+          NeumorphicTableColumn(label: Text('Paid'), numeric: true),
         ],
         rows: [
           NeumorphicTableRow(['Dinner', '84.00']),
         ],
       ),
       'NeumorphicChromeScope': (context) => const NeumorphicChromeScope(
-        brand: NeumorphicBrand(name: 'Home'),
+        brand: NeumorphicBrand(name: Text('Home')),
         nav: [],
         selectedIndex: 0,
         child: Text('Page content'),
@@ -839,11 +899,6 @@ void main() {
           const NeumorphicHost(child: Text('Themed content')),
       'NeumorphicPreview': (context) => const NeumorphicPreview(
         child: NeumorphicScaffold(body: Text('A preview')),
-      ),
-      'NeumorphicInventoryGallery': (context) => const NeumorphicScaffold(
-        scroll: false,
-        topBar: NeumorphicAppBar(title: 'Components'),
-        body: NeumorphicInventoryGallery(),
       ),
       'NeumorphicThemeData.shapeScheme': (context) =>
           NeumorphicThemeData.porcelain().copyWith(
@@ -902,8 +957,6 @@ void main() {
         fill: 1,
         children: [Icon(NeumorphicGlyphs.house), Text('The flexible label')],
       ),
-      'NeumorphicAutoRow': (context) =>
-          const NeumorphicAutoRow(children: [Text('First'), Text('Second')]),
       'NeumorphicGridOf': (context) => const NeumorphicGridOf(
         columns: 2,
         children: [Text('First'), Text('Second')],
@@ -912,13 +965,13 @@ void main() {
         start: const Text('Title'),
         end: const Text('Details'),
       ),
-      'NeumorphicBalancedText': (context) => const NeumorphicBalancedText(
-        'A balanced heading',
-        style: TextStyle(fontSize: 24),
-      ),
       'NeumorphicBeside': (context) => NeumorphicBeside(
         object: const NeumorphicMonogram('AB'),
-        child: const NeumorphicKvRow('A word', 'A value', isFirst: true),
+        child: const NeumorphicKvRow(
+          label: Text('A word'),
+          value: Text('A value'),
+          isFirst: true,
+        ),
       ),
       'NeumorphicLocalizations': (context) {
         const home = Text('Home');
@@ -931,7 +984,7 @@ void main() {
         const index = 0;
         void select(int index) {}
         return NeumorphicTabBar(
-          tabs: const ['Today', 'Week'],
+          tabs: const [Text('Today'), Text('Week')],
           selectedIndex: index,
           onChanged: select,
         );
@@ -948,7 +1001,7 @@ void main() {
       'NeumorphicStepProgress': (context) => const NeumorphicStepProgress(
         count: 4,
         currentStep: 1,
-        name: 'Choose a space',
+        name: Text('Choose a space'),
       ),
       'NeumorphicPagination': (context) => NeumorphicPagination(
         count: 12,
@@ -960,9 +1013,9 @@ void main() {
         void rooms() {}
         return NeumorphicBreadcrumb(
           crumbs: [
-            NeumorphicCrumb('Home', onPressed: home),
-            NeumorphicCrumb('Rooms', onPressed: rooms),
-            const NeumorphicCrumb('Kitchen'),
+            NeumorphicCrumb(label: const Text('Home'), onPressed: home),
+            NeumorphicCrumb(label: const Text('Rooms'), onPressed: rooms),
+            const NeumorphicCrumb(label: Text('Kitchen')),
           ],
         );
       },
@@ -972,41 +1025,51 @@ void main() {
           semanticLabel: 'Rooms',
           height: 220,
           children: [
-            for (final room in rooms) NeumorphicPictureCard(title: room),
+            for (final room in rooms) NeumorphicPictureCard(title: Text(room)),
           ],
         );
       },
       'NeumorphicLed': (context) => const NeumorphicLed(),
-      'NeumorphicLiveText': (context) =>
-          const NeumorphicLiveText('On, 30%', icon: NeumorphicGlyphs.flame),
+      'NeumorphicLiveText': (context) => const NeumorphicLiveText(
+        'On, 30%',
+        icon: Icon(NeumorphicGlyphs.flame),
+      ),
       'NeumorphicShapeMark': (context) =>
           const NeumorphicShapeMark(NeumorphicMarkShape.ring),
       'NeumorphicMonogram': (context) =>
           const NeumorphicMonogram('MA', led: true),
       'NeumorphicIconWell': (context) =>
-          const NeumorphicIconWell(NeumorphicGlyphs.lock, live: true),
+          const NeumorphicIconWell(Icon(NeumorphicGlyphs.lock), live: true),
       'NeumorphicBrandMark': (context) => const NeumorphicBrandMark(size: 36),
       'NeumorphicMark': (context) => const NeumorphicMark(size: 44),
       'NeumorphicEngraved': (context) => const NeumorphicEngraved(),
       'NeumorphicPopover': (context) => NeumorphicPopover(
         semanticLabel: 'Opening hours',
         trigger: (context, toggle) =>
-            NeumorphicButton('Hours', onPressed: toggle),
+            NeumorphicButton(onPressed: toggle, child: const Text('Hours')),
         content: const Text('Nine to six'),
       ),
       'NeumorphicHoverCard': (context) {
         void openMarta() {}
         return NeumorphicHoverCard(
           content: const Text('Host since 2019'),
-          child: NeumorphicLink('Marta', onPressed: openMarta),
+          child: NeumorphicLink(
+            onPressed: openMarta,
+            child: const Text('Marta'),
+          ),
         );
       },
       'NeumorphicSheet': (context) {
         void apply() {}
         const filters = Text('Filters');
         return NeumorphicSheet(
-          title: 'Filters',
-          actions: [NeumorphicButton.filled('Show 12 rooms', onPressed: apply)],
+          title: const Text('Filters'),
+          actions: [
+            NeumorphicButton.filled(
+              onPressed: apply,
+              child: const Text('Show 12 rooms'),
+            ),
+          ],
           child: filters,
         );
       },
@@ -1016,7 +1079,7 @@ void main() {
           showNeumorphicSheet<void>(
             context,
             builder: (context, close) => NeumorphicSheet(
-              title: 'Filters',
+              title: const Text('Filters'),
               onClose: close,
               child: filters,
             ),
@@ -1065,18 +1128,6 @@ void main() {
         const child = Text('Content');
         return const NeumorphicToaster(child: child);
       },
-      'showNeumorphicToast': (context) {
-        void release() {}
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          showNeumorphicToast(
-            context,
-            message: 'Table held',
-            actionLabel: 'Undo',
-            onAction: release,
-          );
-        });
-        return null;
-      },
       'NeumorphicDatePicker': (context) {
         final date = DateTime(2026, 11, 14);
         void chooseDate(DateTime date) {}
@@ -1112,11 +1163,11 @@ void main() {
           showNeumorphicDialog<bool>(
             context,
             builder: (context) => NeumorphicDialog(
-              title: 'Keep this?',
+              title: const Text('Keep this?'),
               actions: [
                 NeumorphicButton.filled(
-                  'Keep',
                   onPressed: () => Navigator.pop(context, true),
+                  child: const Text('Keep'),
                 ),
               ],
             ),
@@ -1127,9 +1178,11 @@ void main() {
       'NeumorphicDialog': (context) {
         void save() {}
         return NeumorphicDialog(
-          title: 'Save changes?',
-          message: 'Your changes will be kept.',
-          actions: [NeumorphicButton.filled('Save', onPressed: save)],
+          title: const Text('Save changes?'),
+          message: const Text('Your changes will be kept.'),
+          actions: [
+            NeumorphicButton.filled(onPressed: save, child: const Text('Save')),
+          ],
         );
       },
       'showNeumorphicBottomSheet': (context) {
@@ -1137,8 +1190,10 @@ void main() {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           showNeumorphicBottomSheet<void>(
             context,
-            builder: (context) =>
-                const NeumorphicBottomSheet(title: 'Filters', child: filters),
+            builder: (context) => const NeumorphicBottomSheet(
+              title: Text('Filters'),
+              child: filters,
+            ),
           );
         });
         return null;
@@ -1147,15 +1202,20 @@ void main() {
         void apply() {}
         const filters = Text('Filters');
         return NeumorphicBottomSheet(
-          title: 'Filters',
-          actions: [NeumorphicButton.filled('Apply', onPressed: apply)],
+          title: const Text('Filters'),
+          actions: [
+            NeumorphicButton.filled(
+              onPressed: apply,
+              child: const Text('Apply'),
+            ),
+          ],
           child: filters,
         );
       },
       'NeumorphicMenu': (context) {
         void choose(String value) {}
         return NeumorphicMenu<String>(
-          items: const [NeumorphicMenuItem('copy', 'Copy')],
+          items: const [NeumorphicMenuItem('copy', label: Text('Copy'))],
           onSelected: choose,
         );
       },
@@ -1165,7 +1225,7 @@ void main() {
           showNeumorphicMenu<String>(
             context,
             anchor: rect,
-            items: const [NeumorphicMenuItem('copy', 'Copy')],
+            items: const [NeumorphicMenuItem('copy', label: Text('Copy'))],
           );
         });
         return null;
@@ -1189,7 +1249,7 @@ void main() {
         return NeumorphicTooltip(
           message: 'Share',
           child: NeumorphicRoundButton(
-            NeumorphicGlyphs.info,
+            const Icon(NeumorphicGlyphs.info),
             semanticLabel: 'Share',
             onPressed: share,
           ),
@@ -1198,9 +1258,9 @@ void main() {
       'NeumorphicSnackBar': (context) {
         void undo() {}
         return NeumorphicSnackBar(
-          'Saved',
+          message: const Text('Saved'),
           tone: NeumorphicTone.success,
-          actionLabel: 'Undo',
+          actionLabel: const Text('Undo'),
           onAction: undo,
         );
       },
@@ -1217,37 +1277,37 @@ void main() {
         return null;
       },
       'NeumorphicTimelineStop': (context) => const NeumorphicTimelineStop(
-        time: '19:45',
-        title: 'Doors open',
+        time: Text('19:45'),
+        title: Text('Doors open'),
         state: NeumorphicStepStatus.live,
       ),
       'NeumorphicTimeline': (context) => const NeumorphicTimeline(
         stops: [
-          NeumorphicTimelineStop(time: '18:00', title: 'Booked'),
+          NeumorphicTimelineStop(time: Text('18:00'), title: Text('Booked')),
           NeumorphicTimelineStop(
-            time: '19:45',
-            title: 'Seated',
+            time: Text('19:45'),
+            title: Text('Seated'),
             state: NeumorphicStepStatus.live,
           ),
         ],
       ),
       'NeumorphicDescriptionList': (context) =>
           const NeumorphicDescriptionList([
-            NeumorphicDescription('Table', '12'),
-            NeumorphicDescription('Guests', '4'),
+            NeumorphicDescription(term: Text('Table'), details: Text('12')),
+            NeumorphicDescription(term: Text('Guests'), details: Text('4')),
           ]),
       'NeumorphicMeter': (context) => const NeumorphicMeter(
-        label: 'Storage',
+        label: Text('Storage'),
         value: 42,
         max: 50,
         high: 45,
-        valueLabel: '42 of 50 GB',
+        valueLabel: Text('42 of 50 GB'),
       ),
       'NeumorphicStatusView': (context) {
         void retry() {}
         return NeumorphicStatusView.error(
-          title: 'Could not load',
-          message: 'Check your connection.',
+          title: const Text('Could not load'),
+          message: const Text('Check your connection.'),
           onAction: retry,
         );
       },
@@ -1255,74 +1315,88 @@ void main() {
           const NeumorphicRuled(child: Text('A row')),
       'NeumorphicList': (context) => const NeumorphicList(
         children: [
-          NeumorphicKvRow('A', '1', isFirst: true),
-          NeumorphicKvRow('B', '2'),
+          NeumorphicKvRow(label: Text('A'), value: Text('1'), isFirst: true),
+          NeumorphicKvRow(label: Text('B'), value: Text('2')),
         ],
       ),
-      'NeumorphicKvRow': (context) =>
-          const NeumorphicKvRow('A label', 'A value', isFirst: true),
+      'NeumorphicKvRow': (context) => const NeumorphicKvRow(
+        label: Text('A label'),
+        value: Text('A value'),
+        isFirst: true,
+      ),
       'NeumorphicTotalRow': (context) =>
-          const NeumorphicTotalRow('Total', '1,204'),
+          const NeumorphicTotalRow(label: Text('Total'), value: Text('1,204')),
       'NeumorphicStepRow': (context) => const NeumorphicStepRow(
-        time: '19:45',
-        title: 'A step, now',
-        value: '21.5',
+        time: Text('19:45'),
+        title: Text('A step, now'),
+        value: Text('21.5'),
         state: NeumorphicStepStatus.live,
       ),
       'NeumorphicWhoRow': (context) => const NeumorphicWhoRow(
         initials: 'MA',
-        name: 'A name',
-        note: 'Here since 17:40',
+        name: Text('A name'),
+        note: Text('Here since 17:40'),
         led: true,
         isFirst: true,
       ),
       'NeumorphicListTile': (context) => NeumorphicListTile(
-        title: 'A title',
-        subtitle: 'A small line',
-        leading: const NeumorphicIconWell(NeumorphicGlyphs.lock, live: true),
-        trailing: const NeumorphicStatus('Held'),
-        action: NeumorphicButton('Open', onPressed: () {}),
+        title: const Text('A title'),
+        subtitle: const Text('A small line'),
+        leading: const NeumorphicIconWell(
+          Icon(NeumorphicGlyphs.lock),
+          live: true,
+        ),
+        trailing: const NeumorphicStatus(label: Text('Held')),
+        action: NeumorphicButton(onPressed: () {}, child: const Text('Open')),
       ),
       'NeumorphicTodoRow': (context) => NeumorphicTodoRow(
-        title: 'A thing to do',
-        note: 'Due today',
+        title: const Text('A thing to do'),
+        note: const Text('Due today'),
         live: true,
         onChanged: (v) {},
       ),
       'NeumorphicLevelRow': (context) => NeumorphicLevelRow(
-        icon: NeumorphicGlyphs.lamp,
-        title: 'A lamp',
-        state: 'On, 30%',
+        icon: const Icon(NeumorphicGlyphs.lamp),
+        title: const Text('A lamp'),
+        state: const Text('On, 30%'),
         value: true,
         level: .3,
-        figure: '30%',
+        figure: const Text('30%'),
         onChanged: (v) {},
         onLevelChanged: (v) {},
       ),
       'NeumorphicStats': (context) => const NeumorphicStats([
-        NeumorphicStat('Using now', '1.8', 'kW'),
-        NeumorphicStat('Made', '3.0', 'kWh'),
+        NeumorphicStat(
+          label: Text('Using now'),
+          value: Text('1.8'),
+          unit: Text('kW'),
+        ),
+        NeumorphicStat(
+          label: Text('Made'),
+          value: Text('3.0'),
+          unit: Text('kWh'),
+        ),
       ]),
       'NeumorphicFigure': (context) => const NeumorphicFigure(
-        '17.8',
-        unit: 'kWh used',
-        delta: '9% below yesterday',
-        icon: NeumorphicGlyphs.trendingDown,
+        value: Text('17.8'),
+        unit: Text('kWh used'),
+        delta: Text('9% below yesterday'),
+        icon: Icon(NeumorphicGlyphs.trendingDown),
       ),
       'NeumorphicNudge': (context) => NeumorphicNudge(
-        title: 'This has been on since 16:10.',
-        note: 'Nobody is using it.',
-        icon: NeumorphicGlyphs.lamp,
+        title: const Text('This has been on since 16:10.'),
+        note: const Text('Nobody is using it.'),
+        icon: const Icon(NeumorphicGlyphs.lamp),
         action: NeumorphicButton.filled(
-          'Turn off',
-          icon: NeumorphicGlyphs.power,
+          icon: const Icon(NeumorphicGlyphs.power),
           onPressed: () {},
+          child: const Text('Turn off'),
         ),
       ),
       'NeumorphicFormGroup': (context) {
         const ways = [
-          NeumorphicButtonSegment('card', 'Card'),
-          NeumorphicButtonSegment('bank', 'Bank'),
+          NeumorphicButtonSegment('card', label: Text('Card')),
+          NeumorphicButtonSegment('bank', label: Text('Bank')),
         ];
         const way = 'card';
         void setWay(String way) {}
@@ -1337,8 +1411,8 @@ void main() {
         );
       },
       'NeumorphicEmptyState': (context) => const NeumorphicEmptyState(
-        title: 'Nothing here yet',
-        body: 'It will show up here when the first one comes in.',
+        title: Text('Nothing here yet'),
+        body: Text('It will show up here when the first one comes in.'),
       ),
       'NeumorphicBorder': (context) {
         final border = const NeumorphicCircleBorder().fit(
@@ -1347,8 +1421,23 @@ void main() {
         final padding = border.dimensions;
         return padding;
       },
-      'NeumorphicRoundedBorder': (context) =>
-          const NeumorphicRoundedBorder(radius: 20),
+      'NeumorphicRoundedBorder': (context) => const NeumorphicRoundedBorder(
+        borderRadius: BorderRadiusDirectional.only(
+          topStart: Radius.circular(20),
+          bottomEnd: Radius.circular(8),
+        ),
+      ),
+      'NeumorphicShapes.nested': (context) {
+        final cell = NeumorphicShapes.nested(
+          const NeumorphicRoundedBorder(radius: 12),
+          4,
+        );
+        _keep(cell);
+        return null;
+      },
+      'NeumorphicThemeData.shapeRanges': (context) => NeumorphicThemeData
+          .shapeRanges
+          .contains(NeumorphicThemeData.defaultShapeScheme),
       'NeumorphicStadiumBorder': (context) =>
           const NeumorphicStadiumBorder(maxRadius: 24),
       'NeumorphicCircleBorder': (context) =>
@@ -1362,12 +1451,12 @@ void main() {
       'NeumorphicActionSheet': (context) {
         void act(String choice) {}
         return NeumorphicActionSheet<String>(
-          title: 'This booking',
+          title: const Text('This booking'),
           actions: const [
-            NeumorphicActionSheetAction('move', 'Move it'),
+            NeumorphicActionSheetAction('move', label: Text('Move it')),
             NeumorphicActionSheetAction(
               'cancel',
-              'Cancel it',
+              label: Text('Cancel it'),
               destructive: true,
             ),
           ],
@@ -1375,7 +1464,9 @@ void main() {
         );
       },
       'showNeumorphicActionSheet': (context) {
-        const actions = [NeumorphicActionSheetAction('move', 'Move it')];
+        const actions = [
+          NeumorphicActionSheetAction('move', label: Text('Move it')),
+        ];
         WidgetsBinding.instance.addPostFrameCallback((_) async {
           final choice = await showNeumorphicActionSheet<String>(
             context,
@@ -1405,27 +1496,37 @@ void main() {
           ),
         );
       },
-      'NeumorphicStyleOf': (context) {
-        final style = NeumorphicTheme.of(context).cardTheme;
+      'RawStyleOf': (context) {
+        final style = NeumorphicTheme.of(context).cardStyle;
         const states = <WidgetState>{};
         final colors = NeumorphicTheme.of(context).colors;
-        final look = NeumorphicStyleOf([
+        final look = RawStyleOf([
           style,
-          NeumorphicTheme.of(context).chipTheme,
+          NeumorphicTheme.of(context).chipStyle,
         ], states);
         final fill = look.fill ?? colors.faceStart;
         return fill;
       },
-      'neumorphicRim': (context) {
-        final style = NeumorphicTheme.of(context).cardTheme;
+      'neumorphicStateInk': (context) {
+        final style = NeumorphicTheme.of(context).textFieldStyle;
         final theme = NeumorphicTheme.of(context);
-        final look = NeumorphicStyleOf([style, theme.cardTheme], const {});
+        const states = {WidgetState.error};
+        final look = neumorphicStateInk(
+          neumorphicStyleOf([style, theme.textFieldStyle], states),
+          theme.colors,
+        );
+        return look;
+      },
+      'neumorphicRim': (context) {
+        final style = NeumorphicTheme.of(context).cardStyle;
+        final theme = NeumorphicTheme.of(context);
+        final look = RawStyleOf([style, theme.cardStyle], const {});
         final rim = neumorphicRim(theme, look, theme.colors.edge);
         return rim;
       },
       'NeumorphicBanner': (context) => const NeumorphicBanner(
-        'Your card expires soon.',
-        title: 'Renew your card',
+        message: Text('Your card expires soon.'),
+        title: Text('Renew your card'),
         tone: NeumorphicTone.warning,
       ),
       'NeumorphicCircularProgressIndicator': (context) =>
@@ -1437,18 +1538,21 @@ void main() {
       'NeumorphicLinearProgressIndicator': (context) =>
           const NeumorphicLinearProgressIndicator(
             value: .4,
-            label: 'Uploading',
-            note: '4 of 10 files',
+            label: Text('Uploading'),
+            note: Text('4 of 10 files'),
           ),
       'NeumorphicSkeleton': (context) => MediaQuery(
         data: MediaQuery.of(context).copyWith(disableAnimations: true),
         child: const NeumorphicSkeleton.lines(3),
       ),
       'NeumorphicSuccessState': (context) {
-        final nextButton = NeumorphicButton.filled('Next', onPressed: () {});
+        final nextButton = NeumorphicButton.filled(
+          onPressed: () {},
+          child: const Text('Next'),
+        );
         return NeumorphicSuccessState(
-          title: 'All set',
-          message: 'Your changes are saved.',
+          title: const Text('All set'),
+          message: const Text('Your changes are saved.'),
           action: nextButton,
         );
       },
@@ -1468,6 +1572,39 @@ void main() {
           home: home,
         );
       },
+      'NeumorphicThemeData': (context) => NeumorphicThemeData(
+        colors: NeumorphicThemeData.porcelain().colors,
+        relief: const NeumorphicReliefStyle(form: NeumorphicForm.convex),
+      ),
+      'NeumorphicThemeData.glyphs': (context) =>
+          NeumorphicThemeData.porcelain().copyWith(
+            glyphs: NeumorphicThemeData.lucide.merge(
+              const RawGlyphs.icons({
+                RawGlyph.more: NeumorphicGlyphs.ellipsisVertical,
+              }),
+            ),
+          ),
+      'NeumorphicReliefStyle': (context) =>
+          NeumorphicThemeData.porcelain().copyWith(
+            relief: const NeumorphicReliefStyle(
+              form: NeumorphicForm.convex,
+              intensity: 1.2,
+              light: AlignmentDirectional.topEnd,
+            ),
+          ),
+      'NeumorphicReliefStyle.slot': (context) => const NeumorphicStyle(
+        slots: {
+          NeumorphicReliefStyle.slot: WidgetStatePropertyAll(
+            NeumorphicReliefStyle(form: NeumorphicForm.dome),
+          ),
+        },
+      ),
+      'NeumorphicReliefStyle.asStyle': (context) => NeumorphicButton(
+        style: const NeumorphicReliefStyle(form: NeumorphicForm.convex)
+            .asStyle(),
+        onPressed: () {},
+        child: const Text('Play'),
+      ),
       'NeumorphicThemeData.from': (context) {
         final theme = NeumorphicThemeData.from(
           ground: const Color(0xFFE8E3ED),
@@ -1571,12 +1708,12 @@ void main() {
       'NeumorphicPushGroup': (context) => const NeumorphicPushGroup(
         items: [
           NeumorphicPush(
-            icon: NeumorphicGlyphs.sun,
+            icon: Icon(NeumorphicGlyphs.sun),
             label: 'Day',
             note: 'Ran 06:45',
           ),
           NeumorphicPush(
-            icon: NeumorphicGlyphs.moon,
+            icon: Icon(NeumorphicGlyphs.moon),
             label: 'Night',
             note: 'Since 22:30',
             selected: true,
@@ -1584,7 +1721,7 @@ void main() {
         ],
       ),
       'NeumorphicNote': (context) => const NeumorphicNote(
-        icon: NeumorphicGlyphs.zap,
+        icon: Icon(NeumorphicGlyphs.zap),
         title: 'A short note about the page.',
       ),
       'NeumorphicDial': (context) => NeumorphicDial(
@@ -1593,7 +1730,7 @@ void main() {
         max: 30,
         now: 21,
         label: 'Rising to',
-        labelIcon: NeumorphicGlyphs.flame,
+        labelIcon: const Icon(NeumorphicGlyphs.flame),
         figure: '21.5°',
         sub: 'Now 21.0°',
         onDecrease: () {},
@@ -1626,7 +1763,7 @@ void main() {
         figure: '21.0°',
         name: 'A zone',
         note: 'Rising to 21.5°',
-        noteIcon: NeumorphicGlyphs.flame,
+        noteIcon: Icon(NeumorphicGlyphs.flame),
         live: true,
       ),
       'NeumorphicKnob': (context) => const NeumorphicKnob(value: .38),

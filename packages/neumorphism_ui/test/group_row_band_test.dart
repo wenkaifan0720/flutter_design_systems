@@ -17,8 +17,12 @@ Widget _group() => RepaintBoundary(
     padding: const EdgeInsets.all(20),
     child: NeumorphicListSection(
       children: [
-        NeumorphicSwitchRow(label: 'Reminders', value: true, onChanged: (_) {}),
-        NeumorphicListTile(title: 'Time', onPressed: () {}),
+        NeumorphicSwitchRow(
+          label: const Text('Reminders'),
+          value: true,
+          onChanged: (_) {},
+        ),
+        NeumorphicListTile(title: const Text('Time'), onPressed: () {}),
       ],
     ),
   ),

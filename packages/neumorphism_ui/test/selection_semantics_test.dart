@@ -26,13 +26,13 @@ void main() {
               mainAxisSize: MainAxisSize.min,
               children: [
                 NeumorphicIconButton(
-                  NeumorphicGlyphs.plus,
+                  const Icon(NeumorphicGlyphs.plus),
                   semanticLabel: 'Pin',
                   selected: true,
                   onPressed: () {},
                 ),
                 NeumorphicIconButton(
-                  NeumorphicGlyphs.plus,
+                  const Icon(NeumorphicGlyphs.plus),
                   semanticLabel: 'Mute',
                   onPressed: () {},
                 ),

@@ -6,7 +6,10 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/styled.dart'
+    show NeumorphicStatesScope;
 
+import 'palettes.dart';
 import 'support.dart';
 
 Widget _app(
@@ -24,7 +27,7 @@ Widget _app(
     pageBuilder: (context, _, _) => builder(context),
   ),
   builder: (context, child) => NeumorphicTheme(
-    data: NeumorphicThemeData.preset(preset, brightness),
+    data: neumorphicPaletteTheme(preset, brightness),
     child: MediaQuery(
       data: MediaQuery.of(context).copyWith(
         disableAnimations: reduce,
@@ -68,11 +71,11 @@ Future<BuildContext> _mount(
 }
 
 const _items = <NeumorphicMenuItem<String>>[
-  NeumorphicMenuItem('apple', 'Apple'),
-  NeumorphicMenuItem('banana', 'Banana', enabled: false),
+  NeumorphicMenuItem('apple', label: Text('Apple')),
+  NeumorphicMenuItem('banana', label: Text('Banana'), enabled: false),
   NeumorphicMenuItem.divider(),
-  NeumorphicMenuItem('cherry', 'Cherry', selected: true),
-  NeumorphicMenuItem('date', 'Date'),
+  NeumorphicMenuItem('cherry', label: Text('Cherry'), selected: true),
+  NeumorphicMenuItem('date', label: Text('Date')),
 ];
 
 class _Words extends NeumorphicLocalizationsEn {
@@ -114,15 +117,15 @@ void main() {
                   showNeumorphicDialog<String>(
                     host,
                     builder: (context) => NeumorphicDialog(
-                      title: 'Keep changes?',
+                      title: const Text('Keep changes?'),
                       actions: [
                         NeumorphicButton(
-                          'Keep',
                           onPressed: () => Navigator.of(context).pop('kept'),
+                          child: const Text('Keep'),
                         ),
                         NeumorphicButton(
-                          'Cancel',
                           onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Cancel'),
                         ),
                       ],
                     ),
@@ -177,17 +180,17 @@ void main() {
                       showNeumorphicDialog<String>(
                         host,
                         builder: (context) => NeumorphicDialog(
-                          title: 'Keep this time?',
+                          title: const Text('Keep this time?'),
                           actions: [
                             NeumorphicButton(
-                              'Not now',
                               onPressed: () =>
                                   Navigator.of(context).pop('not now'),
+                              child: const Text('Not now'),
                             ),
                             NeumorphicButton.filled(
-                              'Keep it',
                               onPressed: () =>
                                   Navigator.of(context).pop('kept'),
+                              child: const Text('Keep it'),
                             ),
                           ],
                         ),
@@ -237,7 +240,7 @@ void main() {
   testWidgets(
     'a root route carries nested theme, direction, words and text scale',
     (tester) async {
-      final nested = NeumorphicThemeData.tyrian(Brightness.dark);
+      final nested = neumorphicPaletteTheme('tyrian', Brightness.dark);
       late BuildContext host;
       await tester.pumpWidget(
         _app(
@@ -273,7 +276,7 @@ void main() {
           builder: (context) {
             raised = context;
             return const NeumorphicBottomSheet(
-              title: 'Nested sheet',
+              title: Text('Nested sheet'),
               child: Text('Contents'),
             );
           },
@@ -356,7 +359,7 @@ void main() {
         tester,
         child: NeumorphicTooltip(
           message: 'Save to your recipes',
-          child: NeumorphicButton('Save', onPressed: () {}),
+          child: NeumorphicButton(onPressed: () {}, child: const Text('Save')),
         ),
       );
       final data = tester.getSemantics(find.text('Save')).getSemanticsData();
@@ -378,7 +381,7 @@ void main() {
         host,
         builder: (context) {
           dialog = context;
-          return const NeumorphicDialog(title: 'Question');
+          return const NeumorphicDialog(title: Text('Question'));
         },
       ),
     );
@@ -414,7 +417,7 @@ void main() {
     unawaited(
       showNeumorphicDialog<void>(
         host,
-        builder: (_) => const NeumorphicDialog(title: 'Question'),
+        builder: (_) => const NeumorphicDialog(title: Text('Question')),
       ),
     );
     await tester.pumpAndSettle();
@@ -434,7 +437,7 @@ void main() {
       showNeumorphicDialog<void>(
         host,
         barrierDismissible: false,
-        builder: (_) => const NeumorphicDialog(title: 'Question'),
+        builder: (_) => const NeumorphicDialog(title: Text('Question')),
       ),
     );
     await tester.pumpAndSettle();
@@ -453,7 +456,7 @@ void main() {
     void open() => showNeumorphicBottomSheet<void>(
       host,
       builder: (_) => const NeumorphicBottomSheet(
-        title: 'Filters',
+        title: Text('Filters'),
         child: SizedBox(height: 250, child: Text('Contents')),
       ),
     );
@@ -605,6 +608,9 @@ void main() {
       await tester.pumpAndSettle();
       second.requestFocus();
       await tester.pump();
+      // A plain snack bar stays 4 s at least, whatever shorter duration it is given.
+      await tester.pump(const Duration(seconds: 3));
+      expect(find.text('Saved'), findsOneWidget);
       await tester.pump(const Duration(seconds: 2));
       await tester.pumpAndSettle();
       expect(second.hasFocus, isTrue);
@@ -672,7 +678,7 @@ void main() {
     unawaited(
       showNeumorphicDialog<void>(
         host,
-        builder: (_) => const NeumorphicDialog(title: 'Dialog'),
+        builder: (_) => const NeumorphicDialog(title: Text('Dialog')),
       ),
     );
     await tester.pump();
@@ -696,7 +702,7 @@ void main() {
           showNeumorphicBottomSheet<void>(
             host,
             builder: (_) => const NeumorphicBottomSheet(
-              title: 'Sheet',
+              title: Text('Sheet'),
               child: Text('Body'),
             ),
           );
@@ -732,7 +738,7 @@ void main() {
     },
   );
 
-  for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+  for (final preset in neumorphicPalettes.map((p) => p.id)) {
     for (final brightness in Brightness.values) {
       for (final width in [390.0, 768.0, 1024.0, 1440.0]) {
         testWidgets(
@@ -753,10 +759,13 @@ void main() {
               showNeumorphicDialog<void>(
                 host,
                 builder: (context) => NeumorphicDialog(
-                  title: longLine,
-                  message: longLine,
+                  title: const Text(longLine),
+                  message: const Text(longLine),
                   actions: [
-                    NeumorphicButton.filled('Confirm', onPressed: () {}),
+                    NeumorphicButton.filled(
+                      onPressed: () {},
+                      child: const Text('Confirm'),
+                    ),
                   ],
                 ),
               ),
@@ -769,9 +778,12 @@ void main() {
               showNeumorphicBottomSheet<void>(
                 host,
                 builder: (_) => NeumorphicBottomSheet(
-                  title: longLine,
+                  title: const Text(longLine),
                   actions: [
-                    NeumorphicButton.filled('Confirm', onPressed: () {}),
+                    NeumorphicButton.filled(
+                      onPressed: () {},
+                      child: const Text('Confirm'),
+                    ),
                   ],
                   child: const Text(longLine),
                 ),
@@ -785,7 +797,10 @@ void main() {
               showNeumorphicMenu<String>(
                 host,
                 anchor: Rect.fromLTWH(width - 70, 480, 50, 40),
-                items: [const NeumorphicMenuItem('long', longLine), ..._items],
+                items: [
+                  const NeumorphicMenuItem('long', label: Text(longLine)),
+                  ..._items,
+                ],
               ),
             );
             await tester.pumpAndSettle();

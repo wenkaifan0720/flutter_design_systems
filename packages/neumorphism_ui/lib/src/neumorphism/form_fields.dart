@@ -2,22 +2,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 
 import 'component_themes.dart';
 import 'controls.dart';
 import 'format.dart';
-import 'glyphs.dart';
-import 'internal/cap_label.dart';
-import 'internal/eased_lines.dart';
-import 'internal/error_line.dart';
-import 'internal/error_mark.dart';
-import 'internal/moulded.dart' show neumorphicStyleOf;
-import 'internal/out_of_use.dart';
+import 'helpers/cap_label.dart';
+import 'helpers/eased_lines.dart';
+import 'helpers/error_line.dart';
+import 'helpers/error_mark.dart';
+import 'helpers/moulded.dart' show neumorphicGivenSize, neumorphicStyleOf;
+import 'helpers/out_of_use.dart';
 import 'localizations.dart';
 import 'pickers.dart';
 import 'styled.dart';
 import 'theme.dart';
+import 'helpers/icon_slot.dart';
+
+import 'package:ui_core/ui_core.dart';
 
 /// A [NeumorphicTextField] in a [Form], as Material's `TextFormField` is: its [validator] runs when the form validates
 /// (or as [autovalidateMode] says) and what it returns stands under the groove as the field's error, with the look's
@@ -239,6 +240,11 @@ class NeumorphicDateField extends StatefulWidget {
   final bool autofocus;
 
   /// The groove's face and words, before the text-field component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override
@@ -315,7 +321,7 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       style: widget.style,
-      themeStyle: t.textFieldTheme,
+      themeStyle: t.textFieldStyle,
       // A field: its focus deepens its groove and lights its label, as a text field's does, and never raises the face.
       showFocus: false,
       onStatesChanged: (states) {
@@ -333,7 +339,7 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
           };
           final look = neumorphicStyleOf([
             widget.style,
-            t.textFieldTheme,
+            t.textFieldStyle,
           ], states);
           final words = t.textTheme.body.merge(look.textStyle);
           return NeumorphicOutOfUse(
@@ -343,10 +349,13 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
               child: NeumorphicFieldBox(
                 style: widget.style,
                 states: states,
+                // The density's air, as the select's; a height the app gives sets the face itself.
                 child: Padding(
-                  padding: t.density.padding(
-                    const EdgeInsets.symmetric(vertical: 10),
-                  ),
+                  padding: neumorphicGivenSize(look) != null
+                      ? EdgeInsets.zero
+                      : t.density.padding(
+                          const EdgeInsets.symmetric(vertical: 10),
+                        ),
                   child: Row(
                     children: [
                       Expanded(
@@ -372,11 +381,15 @@ class _NeumorphicDateFieldState extends State<NeumorphicDateField> {
                             ? const NeumorphicErrorMark(
                                 key: ValueKey<bool>(true),
                               )
-                            : Icon(
+                            : KeyedSubtree(
                                 key: const ValueKey<bool>(false),
-                                NeumorphicGlyphs.calendarDays,
-                                size: look.iconSize ?? 18,
-                                color: look.foreground ?? t.colors.inkSecondary,
+                                child: neumorphicGlyph(
+                                  context,
+                                  RawGlyph.calendar,
+                                  size: look.iconSize ?? 18,
+                                  color:
+                                      look.foreground ?? t.colors.inkSecondary,
+                                ),
                               ),
                       ),
                     ],

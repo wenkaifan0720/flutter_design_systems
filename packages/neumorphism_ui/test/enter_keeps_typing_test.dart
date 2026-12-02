@@ -3,7 +3,6 @@
 // the arrows work, letters do nothing). So the fields that stay after Enter (a combobox's, a multi-select's, a
 // command palette's search) take it in onEditingComplete with no onSubmitted.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
@@ -160,7 +159,6 @@ void main() {
           Builder(
             builder: (context) => Center(
               child: NeumorphicButton(
-                'Commands',
                 onPressed: () => showNeumorphicCommand(
                   context,
                   commands: [
@@ -168,6 +166,7 @@ void main() {
                       RawCommand(label: name, onPressed: () => ran.add(name)),
                   ],
                 ),
+                child: const Text('Commands'),
               ),
             ),
           ),

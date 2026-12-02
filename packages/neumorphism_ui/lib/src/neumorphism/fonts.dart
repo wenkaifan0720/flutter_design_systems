@@ -1,24 +1,10 @@
-/// Where Neumorphism's faces come from: Manrope, bundled in the package that [neumorphicFontPackage] names, or by the host
-/// app when it names none.
+/// Where Neumorphism's faces come from: Manrope, bundled in the package, and [neumorphicLoadFonts], which loads them
+/// before the first frame.
 library;
 
 import 'package:flutter/services.dart';
 
-/// The package that bundles Neumorphism's faces, or null when the app does. Every Neumorphism text style passes it as
-/// `TextStyle.package`.
-// ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
-const String? neumorphicFontPackage = 'neumorphism_ui';
-
-/// [family] under the name Flutter registers it by: `Manrope` when the app bundles it, `packages/neumorphism_ui/Manrope` from the
-/// package. A test that loads the faces itself loads them under this name.
-///
-/// ```dart
-/// final loader = FontLoader(neumorphicFontFamily('Manrope'))..addFont(bytes);
-/// await loader.load();
-/// ```
-String neumorphicFontFamily(String family) => neumorphicFontPackage == null
-    ? family
-    : 'packages/$neumorphicFontPackage/$family';
+import 'helpers/fonts.dart';
 
 /// The faces Neumorphism bundles, by family, each file's name under `assets/fonts/`.
 const Map<String, List<String>> _faces = {

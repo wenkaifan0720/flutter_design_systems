@@ -6,17 +6,18 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import 'internal/corners.dart';
-import 'internal/geometry.dart';
+import 'helpers/corners.dart';
+import 'helpers/geometry.dart';
 import 'localizations.dart';
 import 'controls.dart';
 import 'component_themes.dart';
 import 'chrome_metrics.dart';
 import 'theme.dart';
-import 'internal/moulded.dart';
+import 'helpers/moulded.dart';
+import 'helpers/relief.dart';
 
 /// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
-bool neumorphicTouchEditing(TargetPlatform platform) => switch (platform) {
+bool _touchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.android ||
   TargetPlatform.fuchsia ||
   TargetPlatform.iOS => true,
@@ -45,7 +46,7 @@ class NeumorphicTextSelectionControls extends TextSelectionControls
 
   /// The controls for [platform].
   static NeumorphicTextSelectionControls of(TargetPlatform platform) =>
-      neumorphicTouchEditing(platform) ? touch : desktop;
+      _touchEditing(platform) ? touch : desktop;
 
   final bool _touch;
   static const double _side = 22;
@@ -124,7 +125,11 @@ class NeumorphicTextContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Selection-menu styling before menuTheme.
+  /// Selection-menu styling before menuStyle.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// Where the selection is: the menu stands above it, or below when there is no room.
@@ -163,8 +168,8 @@ class NeumorphicTextContextMenu extends StatelessWidget {
     if (buttonItems.isEmpty) return const SizedBox.shrink();
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final touch = neumorphicTouchEditing(defaultTargetPlatform);
-    final look = neumorphicStyleOf([style, t.menuTheme], const {});
+    final touch = _touchEditing(defaultTargetPlatform);
+    final look = neumorphicStyleOf([style, t.menuStyle], const {});
     final border =
         neumorphicCut(
           context,
@@ -180,28 +185,30 @@ class NeumorphicTextContextMenu extends StatelessWidget {
                     )
                   : BorderSide.none),
         );
+    final relief = neumorphicElevation(t, look);
+    Color shown(Color color) =>
+        color.withValues(alpha: math.min(1.0, color.a * relief.strength));
     Widget frame(Widget child) => DecoratedBox(
       decoration: ShapeDecoration(
         color: look.fill ?? c.ground,
         shape: border,
-        shadows: [
-          BoxShadow(
-            color: c.highlight,
-            offset: c.lit(const Offset(-3, -3)),
-            blurRadius: 10,
-          ),
-          BoxShadow(
-            color: c.shadow,
-            offset: c.lit(const Offset(4, 4)),
-            blurRadius: 12,
-          ),
-        ],
+        shadows:
+            relief.shadows ??
+            [
+              BoxShadow(
+                color: shown(c.highlight),
+                offset: c.lit(const Offset(-3, -3)) * relief.depth,
+                blurRadius: 10 * relief.depth * relief.blur,
+              ),
+              BoxShadow(
+                color: shown(c.shadow),
+                offset: c.lit(const Offset(4, 4)) * relief.depth,
+                blurRadius: 12 * relief.depth * relief.blur,
+              ),
+            ],
       ),
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minWidth: look.minimumSize?.width ?? 0,
-          minHeight: look.minimumSize?.height ?? 0,
-        ),
+        constraints: neumorphicSizeConstraints(look),
         child: Padding(
           padding:
               (look.padding(Directionality.of(context)) ?? EdgeInsets.zero) +

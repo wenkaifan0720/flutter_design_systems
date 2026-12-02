@@ -21,7 +21,7 @@ Future<(Rect field, Rect list)> _open(
     key: const Key('room'),
     labelText: 'Room',
     value: 'Living room',
-    options: [for (final r in _rooms) NeumorphicMenuItem(r, r)],
+    options: [for (final r in _rooms) NeumorphicMenuItem(r, label: Text(r))],
     onChanged: (_) {},
   );
   await tester.pumpWidget(

@@ -16,13 +16,13 @@ Future<void> _show(WidgetTester tester, {bool selected = true}) async {
       Padding(
         padding: const EdgeInsets.all(16),
         child: NeumorphicListTile(
-          title: 'Proof the studio map',
-          subtitle: 'Open studio',
+          title: const Text('Proof the studio map'),
+          subtitle: const Text('Open studio'),
           selected: selected,
           isFirst: true,
           onPressed: () => _opened++,
           action: NeumorphicIconButton(
-            NeumorphicGlyphs.ellipsis,
+            const Icon(NeumorphicGlyphs.ellipsis),
             semanticLabel: 'Task actions',
             size: 38,
             onPressed: () => _menus++,

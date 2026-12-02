@@ -6,6 +6,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/frames.dart'
+    show neumorphicTones;
+import 'package:neumorphism_ui/src/neumorphism/styled.dart'
+    show NeumorphicStatesScope;
 import 'package:neumorphism_ui/src/neumorphism/controls.dart'
     show NeumorphicTapFace;
 
@@ -111,7 +115,7 @@ void main() {
         ),
       ];
       final theme = NeumorphicThemeData.porcelain().copyWith(
-        cardTheme: const NeumorphicStyle(
+        cardStyle: const NeumorphicStyle(
           foreground: WidgetStatePropertyAll(Colors.red),
           textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 14)),
         ),
@@ -131,8 +135,8 @@ void main() {
                 child: const Column(children: children),
               ),
               _ => NeumorphicCard(
-                title: 'Heading',
-                subtitle: 'Meta',
+                title: const Text('Heading'),
+                subtitle: const Text('Meta'),
                 style: style,
                 children: children,
               ),
@@ -284,9 +288,14 @@ void main() {
       await _mount(
         tester,
         NeumorphicSplitButton(
-          'Save',
+          label: const Text('Save'),
           onPressed: () {},
-          actions: [NeumorphicSplitAction('Save a copy', onPressed: () {})],
+          actions: [
+            NeumorphicSplitAction(
+              label: const Text('Save a copy'),
+              onPressed: () {},
+            ),
+          ],
           style: const NeumorphicStyle(fill: WidgetStatePropertyAll(green)),
         ),
         theme,
@@ -363,23 +372,26 @@ void main() {
     (
       'slab',
       (s) => NeumorphicSlab(style: s, child: _content),
-      (t, s) => t.copyWith(cardTheme: s),
+      (t, s) => t.copyWith(cardStyle: s),
     ),
     (
       'well',
       (s) => NeumorphicWell(style: s, child: _content),
-      (t, s) => t.copyWith(cardTheme: s),
+      (t, s) => t.copyWith(cardStyle: s),
     ),
     (
       'card',
       (s) => NeumorphicCard(style: s, children: const [_content]),
-      (t, s) => t.copyWith(cardTheme: s),
+      (t, s) => t.copyWith(cardStyle: s),
     ),
     (
       'dialog',
-      (s) =>
-          NeumorphicDialog(style: s, title: 'Title', content: const [_content]),
-      (t, s) => t.copyWith(dialogTheme: s),
+      (s) => NeumorphicDialog(
+        style: s,
+        title: const Text('Title'),
+        content: const [_content],
+      ),
+      (t, s) => t.copyWith(dialogStyle: s),
     ),
     (
       'sheet',
@@ -391,25 +403,25 @@ void main() {
           child: _content,
         ),
       ),
-      (t, s) => t.copyWith(sheetTheme: s),
+      (t, s) => t.copyWith(sheetStyle: s),
     ),
     (
       'menu',
       (s) => NeumorphicMenu<int>(
         style: s,
-        items: const [NeumorphicMenuItem(1, 'Content')],
+        items: const [NeumorphicMenuItem(1, label: Text('Content'))],
       ),
-      (t, s) => t.copyWith(menuTheme: s),
+      (t, s) => t.copyWith(menuStyle: s),
     ),
     (
       'tooltip',
       (s) => NeumorphicTooltipFace(style: s, message: 'Content'),
-      (t, s) => t.copyWith(tooltipTheme: s),
+      (t, s) => t.copyWith(tooltipStyle: s),
     ),
     (
       'snack',
-      (s) => NeumorphicSnackBar('Content', style: s),
-      (t, s) => t.copyWith(snackBarTheme: s),
+      (s) => NeumorphicSnackBar(message: const Text('Content'), style: s),
+      (t, s) => t.copyWith(snackBarStyle: s),
     ),
   ];
   for (final (name, part, setTheme) in parts) {

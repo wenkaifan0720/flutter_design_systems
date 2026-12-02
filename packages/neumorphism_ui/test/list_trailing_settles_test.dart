@@ -35,9 +35,9 @@ void main() {
                         leading: NeumorphicMonogram(
                           title.substring(0, 2).toUpperCase(),
                         ),
-                        title: title,
-                        subtitle: author,
-                        trailing: NeumorphicTag(status),
+                        title: Text(title),
+                        subtitle: Text(author),
+                        trailing: NeumorphicTag(label: Text(status)),
                         onPressed: () {},
                       ),
                   ],

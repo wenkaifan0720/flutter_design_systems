@@ -4,8 +4,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/field_list.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/field_list.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanel;
 
 import 'support.dart';
@@ -16,7 +16,7 @@ final _fields = <String, Widget Function()>{
   'a select': () => NeumorphicSelect<String>(
     labelText: 'Room',
     value: 'Bedroom',
-    options: [for (final r in _rooms) NeumorphicMenuItem(r, r)],
+    options: [for (final r in _rooms) NeumorphicMenuItem(r, label: Text(r))],
     onChanged: (_) {},
   ),
   'a combobox': () => NeumorphicCombobox<String>(

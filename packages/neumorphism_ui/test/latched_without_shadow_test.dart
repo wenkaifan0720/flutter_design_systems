@@ -6,6 +6,7 @@ import 'package:neumorphism_ui/src/neumorphism/theme.dart'
     show NeumorphicPigment;
 
 import 'flat_stage.dart';
+import 'palettes.dart';
 import 'support.dart';
 
 // In use: a bank or box out of use lies flat with its colours toward the ground, and its pigment with it.
@@ -19,9 +20,9 @@ void main() {
   });
 
   group('latched against unlatched, with no shadow visible', () {
-    for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+    for (final preset in neumorphicPalettes.map((p) => p.id)) {
       for (final b in Brightness.values) {
-        final t = NeumorphicThemeData.preset(preset, b);
+        final t = neumorphicPaletteTheme(preset, b);
         final name = '$preset ${b.name}';
 
         Future<int> count(WidgetTester tester, Widget part) async {
@@ -34,8 +35,14 @@ void main() {
           '$name a latch carries the pigment, an unlatched one none',
           (tester) async {
             const options = [
-              NeumorphicLatch('One', icon: NeumorphicGlyphs.flame),
-              NeumorphicLatch('Two', icon: NeumorphicGlyphs.leaf),
+              NeumorphicLatch(
+                label: Text('One'),
+                icon: Icon(NeumorphicGlyphs.flame),
+              ),
+              NeumorphicLatch(
+                label: Text('Two'),
+                icon: Icon(NeumorphicGlyphs.leaf),
+              ),
             ];
             final on = await count(
               tester,
@@ -64,7 +71,10 @@ void main() {
         testWidgets('$name a latch with no icon still carries an LED', (
           tester,
         ) async {
-          const options = [NeumorphicLatch('One'), NeumorphicLatch('Two')];
+          const options = [
+            NeumorphicLatch(label: Text('One')),
+            NeumorphicLatch(label: Text('Two')),
+          ];
           final on = await count(
             tester,
             const SizedBox(
@@ -97,7 +107,10 @@ void main() {
             ),
             0,
           );
-          const push = NeumorphicPush(icon: NeumorphicGlyphs.sun, label: 'A');
+          const push = NeumorphicPush(
+            icon: Icon(NeumorphicGlyphs.sun),
+            label: 'A',
+          );
           expect(
             await count(
               tester,
@@ -106,7 +119,7 @@ void main() {
                 child: NeumorphicPushGroup(
                   items: [
                     NeumorphicPush(
-                      icon: NeumorphicGlyphs.sun,
+                      icon: Icon(NeumorphicGlyphs.sun),
                       label: 'A',
                       selected: true,
                     ),

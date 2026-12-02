@@ -9,7 +9,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/reach.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/reach.dart'
     show NeumorphicTallTarget;
 
 import 'support.dart';
@@ -57,9 +57,13 @@ void main() {
       Wrap(
         spacing: 8,
         children: [
-          NeumorphicChip('All', selected: true, onPressed: () {}),
-          NeumorphicChip('Unread', onPressed: () {}),
-          NeumorphicChip('Draft', onDeleted: () {}),
+          NeumorphicChip(
+            label: const Text('All'),
+            selected: true,
+            onPressed: () {},
+          ),
+          NeumorphicChip(label: const Text('Unread'), onPressed: () {}),
+          NeumorphicChip(label: const Text('Draft'), onDeleted: () {}),
         ],
       ),
     );
@@ -96,8 +100,16 @@ void main() {
       NeumorphicChoices(
         value: 'basic',
         options: const [
-          NeumorphicChoice('Basic', note: 'One room', value: 'basic'),
-          NeumorphicChoice('Home', note: 'Every room', value: 'home'),
+          NeumorphicChoice(
+            label: Text('Basic'),
+            note: Text('One room'),
+            value: 'basic',
+          ),
+          NeumorphicChoice(
+            label: Text('Home'),
+            note: Text('Every room'),
+            value: 'home',
+          ),
         ],
         onChanged: (_) {},
       ),
@@ -119,19 +131,21 @@ void main() {
           NeumorphicMenu<String>(
             autofocus: false,
             items: const [
-              NeumorphicMenuItem('copy', 'Copy'),
-              NeumorphicMenuItem('share', 'Share'),
+              NeumorphicMenuItem('copy', label: Text('Copy')),
+              NeumorphicMenuItem('share', label: Text('Share')),
             ],
             onSelected: (_) {},
           ),
           const NeumorphicTooltipFace(message: 'A tooltip says one thing'),
           const NeumorphicSnackBar(
-            'The thermostat is back online',
-            title: 'Connected',
+            message: Text('The thermostat is back online'),
+            title: Text('Connected'),
           ),
           NeumorphicActionSheet<String>(
-            title: 'Bedroom',
-            actions: const [NeumorphicActionSheetAction('share', 'Share')],
+            title: const Text('Bedroom'),
+            actions: const [
+              NeumorphicActionSheetAction('share', label: Text('Share')),
+            ],
             onSelected: (_) {},
             onCancel: () {},
           ),
@@ -258,7 +272,7 @@ void main() {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             NeumorphicRoundButton(
-              NeumorphicGlyphs.plus,
+              const Icon(NeumorphicGlyphs.plus),
               semanticLabel: 'Add',
               onPressed: () {},
             ),
@@ -373,7 +387,7 @@ void main() {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           NeumorphicTabBar(
-            tabs: const ['Overview', 'Activity', 'Files'],
+            tabs: const [Text('Overview'), Text('Activity'), Text('Files')],
             onChanged: (_) {},
           ),
           NeumorphicCalendar(
@@ -412,14 +426,14 @@ void main() {
           neumorphicApp(
             Builder(
               builder: (context) => NeumorphicButton(
-                'Help',
                 onPressed: () => showNeumorphicBottomSheet<void>(
                   context,
                   builder: (_) => const NeumorphicBottomSheet(
-                    title: 'How can we help?',
+                    title: Text('How can we help?'),
                     child: Text('Ask us anything'),
                   ),
                 ),
+                child: const Text('Help'),
               ),
             ),
             width: width,

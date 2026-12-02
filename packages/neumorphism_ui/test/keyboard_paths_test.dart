@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanelRowRaise;
 
 import 'support.dart';
@@ -34,31 +34,37 @@ final _parts = <String, _Build>{
   ),
   // An action of a split button's menu, reached from the button.
   'NeumorphicSplitAction': (hit) => NeumorphicSplitButton(
-    'Start',
+    label: const Text('Start'),
     onPressed: () {},
-    actions: [NeumorphicSplitAction('Later', onPressed: hit)],
+    actions: [
+      NeumorphicSplitAction(label: const Text('Later'), onPressed: hit),
+    ],
   ),
-  'NeumorphicBanner': (hit) => NeumorphicBanner('Saved', onDismiss: hit),
+  'NeumorphicBanner': (hit) =>
+      NeumorphicBanner(message: const Text('Saved'), onDismiss: hit),
   'NeumorphicDisclosure': (hit) => NeumorphicDisclosure(
-    title: 'Details',
+    title: const Text('Details'),
     expanded: false,
     onExpansionChanged: hit == null ? null : (_) => hit(),
     child: const Text('More'),
   ),
   'NeumorphicTableRow': (hit) => NeumorphicTable(
-    columns: const [NeumorphicTableColumn('Name')],
+    columns: const [NeumorphicTableColumn(label: Text('Name'))],
     rows: [
       NeumorphicTableRow(['Room'], onPressed: hit),
     ],
   ),
   'NeumorphicNavigationDrawer': (hit) => NeumorphicNavigationDrawer(
     items: const [
-      NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
+      NeumorphicNavItem(
+        label: Text('Home'),
+        icon: Icon(NeumorphicGlyphs.house),
+      ),
     ],
     onDestinationSelected: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicTabBar': (hit) => NeumorphicTabBar(
-    tabs: const ['Overview', 'Activity'],
+    tabs: const [Text('Overview'), Text('Activity')],
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicPageDots': (hit) => NeumorphicPageDots(
@@ -80,7 +86,7 @@ final _parts = <String, _Build>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicIconButton': (hit) => NeumorphicIconButton(
-    NeumorphicGlyphs.plus,
+    const Icon(NeumorphicGlyphs.plus),
     semanticLabel: 'Add',
     onPressed: hit,
   ),
@@ -109,10 +115,13 @@ final _parts = <String, _Build>{
     height: 600,
     child: NeumorphicAppShell(
       destinations: const [
-        RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.house),
-        RawNavigationDestination(
-          label: 'Settings',
-          icon: NeumorphicGlyphs.settings,
+        NeumorphicDestination(
+          label: Text('Books'),
+          icon: Icon(NeumorphicGlyphs.house),
+        ),
+        NeumorphicDestination(
+          label: Text('Settings'),
+          icon: Icon(NeumorphicGlyphs.settings),
         ),
       ],
       branches: [(_) => const Text('Books'), (_) => const Text('Settings')],
@@ -121,7 +130,7 @@ final _parts = <String, _Build>{
   ),
   'NeumorphicSelect': (hit) => NeumorphicSelect<String>(
     labelText: 'Space',
-    options: const [NeumorphicMenuItem('room', 'Room')],
+    options: const [NeumorphicMenuItem('room', label: Text('Room'))],
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicCheckbox': (hit) => NeumorphicCheckbox(
@@ -131,53 +140,64 @@ final _parts = <String, _Build>{
   ),
   'NeumorphicCheckRow': (hit) => NeumorphicCheckRow(
     value: false,
-    label: 'Agree',
+    label: const Text('Agree'),
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicRadioGroup': (hit) => NeumorphicRadioGroup<String>(
     semanticLabel: 'Space',
-    options: const [NeumorphicRadio('room', 'Room')],
+    options: const [NeumorphicRadio('room', label: Text('Room'))],
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicSegmentedButton': (hit) => NeumorphicSegmentedButton<String>(
     semanticLabel: 'Period',
-    segments: const [NeumorphicButtonSegment('day', 'Day')],
+    segments: const [NeumorphicButtonSegment('day', label: Text('Day'))],
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicBottomSheet': (hit) => SizedBox(
     height: 300,
     child: NeumorphicBottomSheet(
-      title: 'Options',
+      title: const Text('Options'),
       onClose: hit,
       child: const Text('Choose'),
     ),
   ),
   'NeumorphicMenu': (hit) => NeumorphicMenu<String>(
     autofocus: false,
-    items: const [NeumorphicMenuItem('copy', 'Copy')],
+    items: const [NeumorphicMenuItem('copy', label: Text('Copy'))],
     onSelected: hit == null ? null : (_) => hit(),
   ),
-  'NeumorphicSnackBar': (hit) =>
-      NeumorphicSnackBar('Saved', actionLabel: 'Undo', onAction: hit),
+  'NeumorphicSnackBar': (hit) => NeumorphicSnackBar(
+    message: const Text('Saved'),
+    actionLabel: const Text('Undo'),
+    onAction: hit,
+  ),
   'NeumorphicTap': (hit) =>
       NeumorphicTap(onPressed: hit, child: const Text('Open')),
-  'NeumorphicLink': (hit) => NeumorphicLink('Open', onPressed: hit),
-  'NeumorphicRoundButton': (hit) =>
-      NeumorphicRoundButton(Icons.add, semanticLabel: 'Add', onPressed: hit),
-  'NeumorphicChip': (hit) => NeumorphicChip('All', onPressed: hit),
+  'NeumorphicLink': (hit) =>
+      NeumorphicLink(onPressed: hit, child: const Text('Open')),
+  'NeumorphicRoundButton': (hit) => NeumorphicRoundButton(
+    const Icon(Icons.add),
+    semanticLabel: 'Add',
+    onPressed: hit,
+  ),
+  'NeumorphicChip': (hit) =>
+      NeumorphicChip(label: const Text('All'), onPressed: hit),
   'NeumorphicLatchGroup': (hit) => NeumorphicLatchGroup(
-    options: const [NeumorphicLatch('Day'), NeumorphicLatch('Week')],
+    options: const [
+      NeumorphicLatch(label: Text('Day')),
+      NeumorphicLatch(label: Text('Week')),
+    ],
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicTextField': (hit) =>
       NeumorphicTextField(onChanged: hit == null ? null : (_) => hit()),
   'NeumorphicSendButton': (hit) => NeumorphicSendButton(onPressed: hit),
   'NeumorphicSelectField': (hit) =>
-      NeumorphicSelectField(value: 'Town', onPressed: hit),
+      NeumorphicSelectField(value: const Text('Town'), onPressed: hit),
   'NeumorphicChoiceBox': (hit) =>
       NeumorphicChoiceBox(onPressed: hit, child: const Text('One')),
   'NeumorphicChoices': (hit) => NeumorphicChoices(
-    options: const [NeumorphicChoice('One')],
+    options: const [NeumorphicChoice(label: Text('One'))],
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicNumberField': (hit) => NeumorphicNumberField(
@@ -189,7 +209,7 @@ final _parts = <String, _Build>{
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicSwitchRow': (hit) => NeumorphicSwitchRow(
-    label: 'Enabled',
+    label: const Text('Enabled'),
     value: false,
     onChanged: hit == null ? null : (_) => hit(),
   ),
@@ -198,37 +218,45 @@ final _parts = <String, _Build>{
     value: .5,
     onChanged: hit == null ? null : (_) => hit(),
   ),
-  'NeumorphicRoundCheckbox': (hit) =>
-      NeumorphicRoundCheckbox(onChanged: hit == null ? null : (_) => hit()),
   'NeumorphicListTile': (hit) =>
-      NeumorphicListTile(title: 'Open', onPressed: hit),
+      NeumorphicListTile(title: const Text('Open'), onPressed: hit),
   'NeumorphicTodoRow': (hit) => NeumorphicTodoRow(
-    title: 'Task',
+    title: const Text('Task'),
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicLevelRow': (hit) => NeumorphicLevelRow(
-    icon: Icons.light,
-    title: 'Lamp',
-    state: 'Off',
+    icon: const Icon(Icons.light),
+    title: const Text('Lamp'),
+    state: const Text('Off'),
     onChanged: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicNavigationBar': (hit) => NeumorphicNavigationBar(
-    items: const [NeumorphicNavItem(label: 'Home', icon: Icons.home)],
+    items: const [
+      NeumorphicNavItem(label: Text('Home'), icon: Icon(Icons.home)),
+    ],
     onDestinationSelected: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicNavItem': (hit) => NeumorphicNavigationBar(
-    items: [NeumorphicNavItem(label: 'Home', icon: Icons.home, onPressed: hit)],
+    items: [
+      NeumorphicNavItem(
+        label: const Text('Home'),
+        icon: const Icon(Icons.home),
+        onPressed: hit,
+      ),
+    ],
   ),
   'NeumorphicRailLink': (hit) =>
-      NeumorphicRailLink(label: 'Home', onPressed: hit),
+      NeumorphicRailLink(label: const Text('Home'), onPressed: hit),
   'NeumorphicBackButton': (hit) => NeumorphicBackButton(onPressed: hit),
-  'NeumorphicButton': (hit) => NeumorphicButton('Save', onPressed: hit),
-  'NeumorphicInput': (hit) =>
-      NeumorphicInput(onChanged: hit == null ? null : (_) => hit()),
-  'NeumorphicPictureCard': (hit) =>
-      NeumorphicPictureCard(glyph: Icons.photo, title: 'Photo', onPressed: hit),
+  'NeumorphicButton': (hit) =>
+      NeumorphicButton(onPressed: hit, child: const Text('Save')),
+  'NeumorphicPictureCard': (hit) => NeumorphicPictureCard(
+    glyph: const Icon(Icons.photo),
+    title: const Text('Photo'),
+    onPressed: hit,
+  ),
   'NeumorphicErrorState': (hit) =>
-      NeumorphicErrorState(title: 'Failed', onRetry: hit),
+      NeumorphicErrorState(title: const Text('Failed'), onRetry: hit),
   'NeumorphicBay': (hit) => NeumorphicRelief(
     title: 'House',
     courses: [
@@ -255,7 +283,13 @@ final _parts = <String, _Build>{
     onDay: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicPush': (hit) => NeumorphicPushGroup(
-    items: [NeumorphicPush(icon: Icons.sunny, label: 'Day', onPressed: hit)],
+    items: [
+      NeumorphicPush(
+        icon: const Icon(Icons.sunny),
+        label: 'Day',
+        onPressed: hit,
+      ),
+    ],
   ),
   'NeumorphicDial': (hit) => NeumorphicDial(
     value: 40,
@@ -271,8 +305,8 @@ final _parts = <String, _Build>{
   ),
   'NeumorphicCrumb': (hit) => NeumorphicBreadcrumb(
     crumbs: [
-      NeumorphicCrumb('Home', onPressed: hit),
-      const NeumorphicCrumb('Kitchen'),
+      NeumorphicCrumb(label: const Text('Home'), onPressed: hit),
+      const NeumorphicCrumb(label: Text('Kitchen')),
     ],
   ),
   'NeumorphicCarouselView': (hit) => NeumorphicCarouselView(
@@ -288,19 +322,29 @@ final _parts = <String, _Build>{
   ),
   'NeumorphicButtonGroupItem': (hit) => NeumorphicButtonGroup(
     semanticLabel: 'Days',
-    items: [NeumorphicButtonGroupItem('Today', onPressed: hit)],
+    items: [
+      NeumorphicButtonGroupItem(label: const Text('Today'), onPressed: hit),
+    ],
   ),
   'NeumorphicSplitButton': (hit) => NeumorphicSplitButton(
-    'Start',
+    label: const Text('Start'),
     onPressed: hit,
-    actions: [NeumorphicSplitAction('Later', onPressed: () {})],
+    actions: [
+      NeumorphicSplitAction(label: const Text('Later'), onPressed: () {}),
+    ],
   ),
   'NeumorphicNavigationRail': (hit) => SizedBox(
     height: 300,
     child: NeumorphicNavigationRail(
       items: const [
-        NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-        NeumorphicNavItem(label: 'Rooms', icon: NeumorphicGlyphs.lamp),
+        NeumorphicNavItem(
+          label: Text('Home'),
+          icon: Icon(NeumorphicGlyphs.house),
+        ),
+        NeumorphicNavItem(
+          label: Text('Rooms'),
+          icon: Icon(NeumorphicGlyphs.lamp),
+        ),
       ],
       selectedIndex: 1,
       onDestinationSelected: hit == null ? null : (_) => hit(),
@@ -310,15 +354,15 @@ final _parts = <String, _Build>{
   'NeumorphicSheet': (hit) => SizedBox(
     height: 400,
     child: NeumorphicSheet(
-      title: 'Filters',
+      title: const Text('Filters'),
       onClose: hit,
       child: const Text('Warm white'),
     ),
   ),
   'NeumorphicStatusView': (hit) => NeumorphicStatusView(
     status: NeumorphicStatusKind.error,
-    title: 'Could not load',
-    actionLabel: 'Try again',
+    title: const Text('Could not load'),
+    actionLabel: const Text('Try again'),
     onAction: hit,
   ),
   'NeumorphicActionSheet': (hit) => NeumorphicActionSheet<String>(
@@ -343,14 +387,14 @@ final _parts = <String, _Build>{
   // The menu over a control: Shift+F10 from the control opens it, its first command lit.
   'NeumorphicContextMenu': (hit) => NeumorphicContextMenu(
     menuChildren: [RawMenuEntry(label: 'Rename', onPressed: hit)],
-    child: NeumorphicButton('Hall lamp', onPressed: () {}),
+    child: NeumorphicButton(onPressed: () {}, child: const Text('Hall lamp')),
   ),
   'NeumorphicCommand': (hit) => NeumorphicCommand(
     commands: const [RawCommand(label: 'New scene')],
     onRun: hit == null ? null : (_) => hit(),
   ),
   'NeumorphicRangeSlider': (hit) => NeumorphicRangeSlider(
-    label: 'Comfort',
+    labelText: 'Comfort',
     values: const RawRangeValues(.2, .8),
     onChanged: hit == null ? null : (_) => hit(),
   ),
@@ -613,7 +657,6 @@ void main() {
   });
   for (final MapEntry(key: name, value: build) in _parts.entries) {
     final text = {
-      'NeumorphicInput',
       'NeumorphicTextField',
       'NeumorphicTextFormField',
       'NeumorphicSearchField',

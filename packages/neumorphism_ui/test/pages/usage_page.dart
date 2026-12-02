@@ -1,6 +1,8 @@
 // A period's numbers. Star: NeumorphicTwoWayBars, a day of two directions over an engraved axis, under one NeumorphicFigure, with NeumorphicShareBars for how
 // it splits and NeumorphicColumnBars for how it compares. Copy it for a report: a total, what made it up, how it did against last time.
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 class UsagePage extends StatelessWidget {
   const UsagePage({super.key});
@@ -8,17 +10,24 @@ class UsagePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    const head = NeumorphicPageHead(overline: 'So far today', title: 'Usage');
+    const head = NeumorphicPageHead(
+      overline: Text('So far today'),
+      title: Text('Usage'),
+    );
     const figure = NeumorphicFigure(
-      '17.8',
-      unit: 'units used',
-      delta: '9% below yesterday by now',
-      icon: NeumorphicGlyphs.trendingDown,
+      value: Text('17.8'),
+      unit: Text('units used'),
+      delta: Text('9% below yesterday by now'),
+      icon: Icon(NeumorphicGlyphs.trendingDown),
     );
     const stats = NeumorphicStats([
-      NeumorphicStat('Using now', '1.8', 'a day'),
-      NeumorphicStat('Returned', '3.0'),
-      NeumorphicStat('Cost', '€4.22'),
+      NeumorphicStat(
+        label: Text('Using now'),
+        value: Text('1.8'),
+        unit: Text('a day'),
+      ),
+      NeumorphicStat(label: Text('Returned'), value: Text('3.0')),
+      NeumorphicStat(label: Text('Cost'), value: Text('€4.22')),
     ]);
     const bars = NeumorphicTwoWayBars(
       above: [
@@ -69,7 +78,10 @@ class UsagePage extends StatelessWidget {
     const week = NeumorphicColumn(
       gap: 10,
       children: [
-        NeumorphicSubHead('Last 7 days', subtitle: 'Wed 17.8 → 20.6'),
+        NeumorphicSubHead(
+          title: Text('Last 7 days'),
+          subtitle: Text('Wed 17.8 → 20.6'),
+        ),
         NeumorphicGrow(
           child: NeumorphicColumnBars(
             values: [23.9, 22.1, 25.3, 24.7, 21.8, 22.4, 17.8],
@@ -81,16 +93,26 @@ class UsagePage extends StatelessWidget {
       ],
     );
     const today = NeumorphicCard(
-      title: 'By the hour',
-      subtitle: '00:00 to 20:10',
+      title: Text('By the hour'),
+      subtitle: Text('00:00 to 20:10'),
       children: [
         figure,
         bars,
         NeumorphicList(
           children: [
-            NeumorphicKvRow('Highest hour', '1.9 at 18:00', isFirst: true),
-            NeumorphicKvRow('Lowest hour', '0.4 at 11:00'),
-            NeumorphicKvRow('Back at most', '0.6 at 12:00'),
+            NeumorphicKvRow(
+              label: Text('Highest hour'),
+              value: Text('1.9 at 18:00'),
+              isFirst: true,
+            ),
+            NeumorphicKvRow(
+              label: Text('Lowest hour'),
+              value: Text('0.4 at 11:00'),
+            ),
+            NeumorphicKvRow(
+              label: Text('Back at most'),
+              value: Text('0.6 at 12:00'),
+            ),
           ],
         ),
       ],
@@ -98,12 +120,12 @@ class UsagePage extends StatelessWidget {
     return NeumorphicScaffold(
       rail: const [
         NeumorphicRailSet(
-          label: 'Other periods',
+          label: Text('Other periods'),
           gap: 4,
           children: [
-            NeumorphicRailLink(label: 'This week', figure: '131'),
-            NeumorphicRailLink(label: 'This month', figure: '412'),
-            NeumorphicRailLink(label: 'This year', figure: '4,820'),
+            NeumorphicRailLink(label: Text('This week'), figure: Text('131')),
+            NeumorphicRailLink(label: Text('This month'), figure: Text('412')),
+            NeumorphicRailLink(label: Text('This year'), figure: Text('4,820')),
           ],
         ),
       ],
@@ -117,7 +139,7 @@ class UsagePage extends StatelessWidget {
                   children: [
                     today,
                     NeumorphicCard(
-                      title: 'How it splits',
+                      title: Text('How it splits'),
                       children: [
                         shares,
                         NeumorphicGrow(child: week),
@@ -131,13 +153,13 @@ class UsagePage extends StatelessWidget {
               children: [
                 NeumorphicColumn(gap: 14, children: [head, figure]),
                 NeumorphicCard(
-                  title: 'By the hour',
-                  subtitle: '00:00 to 20:10',
+                  title: Text('By the hour'),
+                  subtitle: Text('00:00 to 20:10'),
                   children: [bars],
                 ),
                 stats,
                 NeumorphicCard(
-                  title: 'How it splits',
+                  title: Text('How it splits'),
                   children: [shares, week],
                 ),
               ],

@@ -138,7 +138,7 @@ void main() {
     addTearDown(tester.view.reset);
     Widget key(String name, double above) => Padding(
       padding: EdgeInsets.only(top: above),
-      child: NeumorphicButton(name, onPressed: () {}),
+      child: NeumorphicButton(onPressed: () {}, child: Text(name)),
     );
     // The aside's keys stand level with the list's, staggered, so a reading order across the row would interleave
     // them: a, x, b, y, c.
@@ -162,9 +162,11 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
       walked.add(
-        FocusManager.instance.primaryFocus!.context!
-            .findAncestorWidgetOfExactType<NeumorphicButton>()!
-            .label,
+        (FocusManager.instance.primaryFocus!.context!
+                    .findAncestorWidgetOfExactType<NeumorphicButton>()!
+                    .child
+                as Text)
+            .data!,
       );
     }
     expect(walked, ['a', 'b', 'c', 'x', 'y']);

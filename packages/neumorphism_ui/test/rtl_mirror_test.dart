@@ -12,14 +12,18 @@ void main() {
   final parts = <String, (Widget Function(), Finder)>{
     'button with an icon': (
       () => NeumorphicButton(
-        'Save',
-        icon: NeumorphicGlyphs.plus,
+        icon: const Icon(NeumorphicGlyphs.plus),
         onPressed: () {},
+        child: const Text('Save'),
       ),
       find.byIcon(NeumorphicGlyphs.plus),
     ),
     'switch row': (
-      () => NeumorphicSwitchRow(label: 'Share', value: true, onChanged: (_) {}),
+      () => NeumorphicSwitchRow(
+        label: const Text('Share'),
+        value: true,
+        onChanged: (_) {},
+      ),
       find.byType(NeumorphicSwitch),
     ),
     'checkbox and its label': (
@@ -37,8 +41,8 @@ void main() {
       () => NeumorphicSegmentedButton<String>(
         semanticLabel: 'Plan',
         segments: const [
-          NeumorphicButtonSegment('m', 'Monthly'),
-          NeumorphicButtonSegment('y', 'Yearly'),
+          NeumorphicButtonSegment('m', label: Text('Monthly')),
+          NeumorphicButtonSegment('y', label: Text('Yearly')),
         ],
         value: 'y',
         onChanged: (_) {},
@@ -47,8 +51,10 @@ void main() {
     ),
     'list tile': (
       () => NeumorphicListSection(
-        label: 'Account',
-        children: [NeumorphicListTile(title: 'Profile', onPressed: () {})],
+        label: const Text('Account'),
+        children: [
+          NeumorphicListTile(title: const Text('Profile'), onPressed: () {}),
+        ],
       ),
       find.text('Profile'),
     ),
@@ -62,7 +68,7 @@ void main() {
     'deletable chip': (
       () => Align(
         alignment: AlignmentDirectional.centerStart,
-        child: NeumorphicChip('Warm', onDeleted: () {}),
+        child: NeumorphicChip(label: const Text('Warm'), onDeleted: () {}),
       ),
       find.text('Warm'),
     ),

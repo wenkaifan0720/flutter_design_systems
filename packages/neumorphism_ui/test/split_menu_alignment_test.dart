@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/controls.dart'
     show NeumorphicTapFace;
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanel;
 
 import 'support.dart';
@@ -20,14 +20,17 @@ void main() {
           neumorphicApp(
             Center(
               child: NeumorphicSplitButton(
-                'Save',
+                label: const Text('Save'),
                 onPressed: () {},
                 actions: [
-                  NeumorphicSplitAction('Save a copy', onPressed: () {}),
+                  NeumorphicSplitAction(
+                    label: const Text('Save a copy'),
+                    onPressed: () {},
+                  ),
                   if (withIcon)
                     NeumorphicSplitAction(
-                      'Save a copy in another folder',
-                      icon: NeumorphicGlyphs.check,
+                      label: const Text('Save a copy in another folder'),
+                      icon: const Icon(NeumorphicGlyphs.check),
                       onPressed: () {},
                     ),
                 ],

@@ -191,8 +191,11 @@ void main() {
       const Size.square(28),
       () => _Value<bool?>(
         false,
-        (v, set) =>
-            NeumorphicCheckRow(value: v, label: 'Remember', onChanged: set),
+        (v, set) => NeumorphicCheckRow(
+          value: v,
+          label: const Text('Remember'),
+          onChanged: set,
+        ),
       ),
     ),
     'a radio': (
@@ -203,8 +206,8 @@ void main() {
           semanticLabel: 'Delivery',
           value: v,
           options: const [
-            NeumorphicRadio('standard', 'Standard'),
-            NeumorphicRadio('express', 'Express'),
+            NeumorphicRadio('standard', label: Text('Standard')),
+            NeumorphicRadio('express', label: Text('Express')),
           ],
           onChanged: set,
         ),
@@ -242,8 +245,11 @@ void main() {
       null,
       () => _Value<bool>(
         false,
-        (v, set) =>
-            NeumorphicSwitchRow(value: v, label: 'Weekly', onChanged: set),
+        (v, set) => NeumorphicSwitchRow(
+          value: v,
+          label: const Text('Weekly'),
+          onChanged: set,
+        ),
       ),
     ),
   };
@@ -286,8 +292,8 @@ void main() {
       final stage = _Stage(tester, dark);
       await stage.pump(
         NeumorphicListTile(
-          title: 'Wi-Fi',
-          subtitle: 'Home',
+          title: const Text('Wi-Fi'),
+          subtitle: const Text('Home'),
           leading: const NeumorphicWell(
             small: true,
             padding: EdgeInsets.all(8),
@@ -316,7 +322,7 @@ void main() {
       'a key': (live) => Align(
         alignment: AlignmentDirectional.centerStart,
         child: NeumorphicIconButton(
-          NeumorphicGlyphs.check,
+          const Icon(NeumorphicGlyphs.check),
           semanticLabel: 'Done',
           onPressed: live ? () {} : null,
         ),

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'flat_stage.dart';
+import 'palettes.dart';
 import 'support.dart';
 
 void main() {
@@ -28,7 +29,7 @@ void main() {
         await pumpFlat(
           tester,
           e.value,
-          NeumorphicThemeData.preset('porcelain', Brightness.light),
+          neumorphicPaletteTheme('porcelain', Brightness.light),
         );
         expect(find.byType(NeumorphicEmptyState), findsOneWidget);
       });

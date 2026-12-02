@@ -23,13 +23,13 @@ int _opened = 0, _pressed = 0;
 
 Widget _key(_Kind kind) => switch (kind) {
   _Kind.round40 => NeumorphicRoundButton(
-    NeumorphicGlyphs.ellipsis,
+    const Icon(NeumorphicGlyphs.ellipsis),
     size: 40,
     semanticLabel: _keyLabel,
     onPressed: () => _pressed++,
   ),
   _Kind.iconButton => NeumorphicIconButton(
-    NeumorphicGlyphs.ellipsis,
+    const Icon(NeumorphicGlyphs.ellipsis),
     semanticLabel: _keyLabel,
     onPressed: () => _pressed++,
   ),
@@ -58,8 +58,8 @@ Future<void> _show(
           width: width,
           child: NeumorphicListTile(
             key: _tile,
-            title: title,
-            subtitle: _subtitle,
+            title: Text(title),
+            subtitle: const Text(_subtitle),
             leading: const NeumorphicMonogram('PS'),
             trailing: trailing,
             selected: selected,
@@ -232,7 +232,7 @@ void main() {
           tester,
           width: 380,
           direction: direction,
-          action: NeumorphicButton('Open', onPressed: () {}),
+          action: NeumorphicButton(onPressed: () {}, child: const Text('Open')),
         );
         final button = _rect(tester, find.byType(NeumorphicButton));
         final title = _rect(tester, find.text(_title));
@@ -254,7 +254,7 @@ void main() {
         tester,
         width: 320,
         scale: 2,
-        trailing: const NeumorphicStatus('Due today'),
+        trailing: const NeumorphicStatus(label: Text('Due today')),
         action: _key(_Kind.iconButton),
       );
       final tile = _rect(tester, find.byKey(_tile));

@@ -2,6 +2,8 @@
 // them keeps its words.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 import 'support.dart';
 
@@ -15,14 +17,14 @@ void main() {
     check(
       'long',
       () => NeumorphicListTile(
-        title: long,
-        subtitle: longLine,
+        title: const Text(long),
+        subtitle: const Text(longLine),
         leading: const NeumorphicMonogram('AC'),
-        trailing: const NeumorphicStatus(long),
-        action: NeumorphicButton(long, onPressed: () {}),
+        trailing: const NeumorphicStatus(label: Text(long)),
+        action: NeumorphicButton(onPressed: () {}, child: const Text(long)),
       ),
     );
-    check('plain', () => const NeumorphicListTile(title: 'A row'));
+    check('plain', () => const NeumorphicListTile(title: Text('A row')));
     check(
       'in a list',
       () => NeumorphicList(
@@ -30,8 +32,11 @@ void main() {
           for (var i = 0; i < 5; i++)
             NeumorphicListTile(
               isFirst: i == 0,
-              title: 'Row $i',
-              action: NeumorphicButton('Open', onPressed: () {}),
+              title: Text('Row $i'),
+              action: NeumorphicButton(
+                onPressed: () {},
+                child: const Text('Open'),
+              ),
             ),
         ],
       ),
@@ -39,14 +44,14 @@ void main() {
     check(
       'picture and action',
       () => NeumorphicListTile(
-        title: longLine,
+        title: const Text(longLine),
         leading: const NeumorphicMedia(
           slotId: 'x',
           aspect: 1,
           width: 56,
           semanticLabel: 'x',
         ),
-        action: NeumorphicButton('Open', onPressed: () {}),
+        action: NeumorphicButton(onPressed: () {}, child: const Text('Open')),
       ),
     );
   });
@@ -57,8 +62,8 @@ void main() {
     check(
       'row, long',
       () => NeumorphicSwitchRow(
-        label: long,
-        subtitle: longLine,
+        label: const Text(long),
+        subtitle: const Text(longLine),
         value: true,
         onChanged: (_) {},
       ),
@@ -68,16 +73,16 @@ void main() {
   group('NeumorphicPictureCard', () {
     check(
       'plain',
-      () => const NeumorphicPictureCard(slotId: 'x', title: 'A piece'),
+      () => const NeumorphicPictureCard(slotId: 'x', title: Text('A piece')),
     );
     check(
       'long',
       () => NeumorphicPictureCard(
         slotId: 'x',
-        title: long,
-        subtitle: longLine,
-        figure: '1,000,000',
-        trailing: const NeumorphicTag(long),
+        title: const Text(long),
+        subtitle: const Text(longLine),
+        figure: const Text('1,000,000'),
+        trailing: const NeumorphicTag(label: Text(long)),
         onPressed: () {},
       ),
     );
@@ -91,9 +96,9 @@ void main() {
           for (var i = 0; i < 3; i++)
             NeumorphicPictureCard(
               slotId: 'p$i',
-              title: 'Piece $i',
-              figure: '$i',
-              trailing: const NeumorphicTag('New'),
+              title: Text('Piece $i'),
+              figure: Text('$i'),
+              trailing: const NeumorphicTag(label: Text('New')),
             ),
         ],
       ),
@@ -105,7 +110,11 @@ void main() {
       'an object and long words',
       () => NeumorphicBeside(
         object: const NeumorphicMonogram('X'),
-        child: const NeumorphicKvRow(long, longLine, isFirst: true),
+        child: const NeumorphicKvRow(
+          label: Text(long),
+          value: Text(longLine),
+          isFirst: true,
+        ),
       ),
     );
     check(
@@ -140,10 +149,10 @@ void main() {
       'words',
       () => NeumorphicChoices(
         options: const [
-          NeumorphicChoice('All'),
-          NeumorphicChoice('Behaviour'),
-          NeumorphicChoice('Feeding'),
-          NeumorphicChoice('Near Mint'),
+          NeumorphicChoice(label: Text('All')),
+          NeumorphicChoice(label: Text('Behaviour')),
+          NeumorphicChoice(label: Text('Feeding')),
+          NeumorphicChoice(label: Text('Near Mint')),
         ],
         value: 'All',
         onChanged: (_) {},
@@ -153,9 +162,15 @@ void main() {
       'with notes',
       () => const NeumorphicChoices(
         options: [
-          NeumorphicChoice('Near Mint', note: 'Minimal sleeve lines'),
-          NeumorphicChoice('Light Marks', note: 'Sharp corners'),
-          NeumorphicChoice('Play Wear', note: 'Some'),
+          NeumorphicChoice(
+            label: Text('Near Mint'),
+            note: Text('Minimal sleeve lines'),
+          ),
+          NeumorphicChoice(
+            label: Text('Light Marks'),
+            note: Text('Sharp corners'),
+          ),
+          NeumorphicChoice(label: Text('Play Wear'), note: Text('Some')),
         ],
         value: 'Play Wear',
       ),
@@ -163,7 +178,10 @@ void main() {
     check(
       'long',
       () => const NeumorphicChoices(
-        options: [NeumorphicChoice(long), NeumorphicChoice('B')],
+        options: [
+          NeumorphicChoice(label: Text(long)),
+          NeumorphicChoice(label: Text('B')),
+        ],
       ),
     );
     check(
@@ -171,7 +189,10 @@ void main() {
       () => const NeumorphicColumn(
         children: [
           NeumorphicChoices(options: []),
-          NeumorphicChoices(options: [NeumorphicChoice('Only')], value: 'Only'),
+          NeumorphicChoices(
+            options: [NeumorphicChoice(label: Text('Only'))],
+            value: 'Only',
+          ),
         ],
       ),
     );
@@ -181,9 +202,21 @@ void main() {
     check(
       'stats',
       () => const NeumorphicStats([
-        NeumorphicStat('Average', '3,023', 'six periods'),
-        NeumorphicStat('This period', '1,204,000', 'of 3,000,000'),
-        NeumorphicStat('Left', '943', 'to the 30th'),
+        NeumorphicStat(
+          label: Text('Average'),
+          value: Text('3,023'),
+          unit: Text('six periods'),
+        ),
+        NeumorphicStat(
+          label: Text('This period'),
+          value: Text('1,204,000'),
+          unit: Text('of 3,000,000'),
+        ),
+        NeumorphicStat(
+          label: Text('Left'),
+          value: Text('943'),
+          unit: Text('to the 30th'),
+        ),
       ]),
     );
     check(
@@ -191,7 +224,7 @@ void main() {
       () => const NeumorphicNumberField(
         value: 1204,
         onChanged: null,
-        unit: 'people',
+        unit: Text('people'),
         helperText: longLine,
       ),
     );
@@ -202,7 +235,7 @@ void main() {
         runSpacing: 6,
         children: [
           for (final w in const ['All', 'Kind A', long])
-            NeumorphicChip(w, onPressed: () {}),
+            NeumorphicChip(label: Text(w), onPressed: () {}),
         ],
       ),
     );
@@ -224,7 +257,11 @@ void main() {
   }
 
   testWidgets('a chip is as wide as its word', (tester) async {
-    await pump(tester, 390, const Wrap(children: [NeumorphicChip('Kind A')]));
+    await pump(
+      tester,
+      390,
+      const Wrap(children: [NeumorphicChip(label: Text('Kind A'))]),
+    );
     expect(tester.getSize(find.byType(NeumorphicChip)).width, lessThan(120));
   });
 
@@ -239,7 +276,10 @@ void main() {
           const Expanded(
             child: Text('A title worth reading', key: ValueKey('title')),
           ),
-          NeumorphicButton('A very long action label here', onPressed: () {}),
+          NeumorphicButton(
+            onPressed: () {},
+            child: const Text('A very long action label here'),
+          ),
         ],
       ),
     );
@@ -257,7 +297,7 @@ void main() {
       390,
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: NeumorphicButton('Open', onPressed: () {}),
+        child: NeumorphicButton(onPressed: () {}, child: const Text('Open')),
       ),
     );
     expect(tester.getSize(find.byType(NeumorphicButton)).width, lessThan(120));
@@ -266,7 +306,11 @@ void main() {
       390,
       Align(
         alignment: AlignmentDirectional.centerStart,
-        child: NeumorphicButton('Open', wide: true, onPressed: () {}),
+        child: NeumorphicButton(
+          wide: true,
+          onPressed: () {},
+          child: const Text('Open'),
+        ),
       ),
     );
     expect(tester.getSize(find.byType(NeumorphicButton)).width, 350);

@@ -26,29 +26,35 @@ import 'editing.dart';
 import 'entries.dart'
     show NeumorphicRadioGroup, NeumorphicRating, NeumorphicSegmentedButton;
 import 'frames.dart';
-import 'glyphs.dart';
-import 'internal/cap_label.dart';
-import 'internal/eased_lines.dart';
-import 'internal/error_line.dart';
-import 'internal/field_hooks.dart';
-import 'internal/geometry.dart' show cssLinear;
-import 'internal/field_list.dart' show NeumorphicFieldListOwner;
-import 'internal/panel.dart';
-import 'internal/reach.dart';
-import 'internal/text_entry.dart';
+import 'helpers/cap_label.dart';
+import 'helpers/eased_lines.dart';
+import 'helpers/error_line.dart';
+import 'helpers/field_hooks.dart';
+import 'helpers/geometry.dart' show cssLinear;
+import 'helpers/field_list.dart' show NeumorphicFieldListOwner;
+import 'helpers/panel.dart';
+import 'helpers/reach.dart';
+import 'helpers/text_entry.dart';
 import 'localizations.dart';
 import 'shapes.dart';
 import 'tell.dart' show NeumorphicCircularProgressIndicator;
 import 'theme.dart';
 import 'wheel_picker.dart' show NeumorphicWheelPicker;
-import 'internal/out_of_use.dart';
-import 'internal/moulded.dart';
-import 'internal/relief.dart';
+import 'helpers/out_of_use.dart';
+import 'helpers/moulded.dart';
+import 'helpers/corners.dart';
+import 'helpers/relief.dart';
+import 'styled.dart';
+import 'helpers/icon_slot.dart';
+
+import 'helpers/slot.dart';
 
 /// A field's label above it: the words a text field draws, silent because the input speaks them itself.
 class _Label extends StatelessWidget {
-  const _Label(this.words, {this.lit = false});
-  final String words;
+  const _Label(this.label, {this.lit = false});
+
+  /// The label: a [Text] drawn in the field's lettering, or any widget.
+  final Widget label;
 
   /// Whether its field has focus: it names itself in the pigment's ink, as a text field's label does.
   final bool lit;
@@ -59,7 +65,7 @@ class _Label extends StatelessWidget {
       lit: lit,
       style: NeumorphicTheme.of(context).textTheme.caption
           .copyWith(fontWeight: FontWeight.w700),
-      child: ExcludeSemantics(child: Text(words)),
+      child: ExcludeSemantics(child: label),
     ),
   );
 }
@@ -134,7 +140,7 @@ class _BareEditor extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final look = neumorphicStyleOf(
-      [style, t.textFieldTheme],
+      [style, t.textFieldStyle],
       {if (!enabled) WidgetState.disabled},
     );
     final text = neumorphicEntryStyle(
@@ -241,6 +247,10 @@ class NeumorphicPasswordField extends StatelessWidget {
   final bool newPassword;
 
   /// Visual slots before the text-field component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -394,6 +404,10 @@ class NeumorphicInputGroup extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Visual slots before the text-field component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -513,7 +527,7 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
           ListenableBuilder(
             listenable: _focus,
             builder: (context, _) =>
-                _Label(widget.labelText!, lit: _focus.hasFocus),
+                _Label(Text(widget.labelText!), lit: _focus.hasFocus),
           ),
         // The face keeps the density's height and the reach round it the platform's target, as a text field's: the
         // reach is the field's one node, and a press in it off the face reaches the line (in a 40-tall face the seat
@@ -741,6 +755,10 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
   final bool enabled;
 
   /// Visual slots before the text-field component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -756,7 +774,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (labelText != null) _Label(labelText!),
+          if (labelText != null) _Label(Text(labelText!)),
           RawCombobox<T>(
             options: options,
             search: search,
@@ -792,8 +810,9 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
                 // focus restarts the text input, and in a browser the restarted input takes no typing.
                 onEditingComplete: field.submit,
                 trailing: ExcludeSemantics(
-                  child: Icon(
-                    NeumorphicGlyphs.chevronsUpDown,
+                  child: neumorphicGlyph(
+                    context,
+                    RawGlyph.sortable,
                     size: 18,
                     color: t.colors.inkTertiary,
                   ),
@@ -801,7 +820,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
               ),
             ),
             optionBuilder: (context, option, states) => NeumorphicPanelRow(
-              label: words(option),
+              label: Text(words(option)),
               states: states,
               checked: states.contains(WidgetState.selected),
               inset: list.row,
@@ -943,6 +962,10 @@ class NeumorphicMultiSelect<T extends Object> extends StatefulWidget {
   final String? helperText;
 
   /// Visual slots before the text-field component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -1018,7 +1041,7 @@ class _NeumorphicMultiSelectState<T extends Object>
     final shape = t.shapes.corner(t.shapes.well);
     final off = widget.onChanged == null;
     Widget chip(T value, VoidCallback? onDeleted) => NeumorphicChip(
-      words(value),
+      label: Text(words(value)),
       dense: true,
       isEnabled: !off,
       onDeleted: onDeleted,
@@ -1030,7 +1053,7 @@ class _NeumorphicMultiSelectState<T extends Object>
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (widget.labelText != null) _Label(widget.labelText!),
+          if (widget.labelText != null) _Label(Text(widget.labelText!)),
           // The entry says the help and the error, from ui_core's decorator; the lines are drawn under the field.
           RawInputDecorator(
             helperText: widget.helperText,
@@ -1120,7 +1143,7 @@ class _NeumorphicMultiSelectState<T extends Object>
                 );
               },
               optionBuilder: (context, option, states) => NeumorphicPanelRow(
-                label: words(option),
+                label: Text(words(option)),
                 states: states,
                 checked: widget.values.contains(option),
                 inset: list.row,
@@ -1208,7 +1231,7 @@ class _SearchFailedState extends State<_SearchFailed> {
           focusNode: _unfocusable,
           semanticLabel: label,
           builder: (context, states, _) => NeumorphicPanelRow(
-            label: label,
+            label: Text(label),
             states: {
               ...states,
               if (widget.failure.focused) WidgetState.focused,
@@ -1236,9 +1259,13 @@ class NeumorphicFormField extends StatelessWidget {
   /// Creates a [NeumorphicFormField].
   const NeumorphicFormField({
     super.key,
+    this.style,
     required this.child,
+    this.label,
     this.labelText,
+    this.helper,
     this.helperText,
+    this.error,
     this.errorText,
     this.required = false,
     this.enabled = true,
@@ -1248,11 +1275,21 @@ class NeumorphicFormField extends StatelessWidget {
   /// The control.
   final Widget child;
 
+  /// The label drawn above it, in place of [labelText]'s words; a screen reader reads [labelText], or the label's
+  /// words when it is a [Text].
+  final Widget? label;
+
   /// The words above it.
   final String? labelText;
 
+  /// The help drawn under it, in place of [helperText]'s words.
+  final Widget? helper;
+
   /// Supporting words under it.
   final String? helperText;
+
+  /// The failure drawn under it, in place of [errorText]'s words; the field is in error while either is given.
+  final Widget? error;
 
   /// Validation words; they replace the help.
   final String? errorText;
@@ -1306,73 +1343,109 @@ class NeumorphicFormField extends StatelessWidget {
     _ => null,
   };
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.formFieldStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.formFieldStyle,
+    ], NeumorphicStatesScope.of(context));
     final isGroup = group ?? _isGroup(child);
     // A group or a control that already says the label's words on its own node: the field draws the label but does not
     // say it, so it is read once, not "Depth, Depth" (ui_core's rule, which applies when a field decides for itself).
+    // The words a screen reader reads; a widget slot draws in their place.
+    final labelWords =
+        labelText ?? neumorphicWordsOf(label) ?? (label == null ? null : '');
+    final helperWords =
+        helperText ?? neumorphicWordsOf(helper) ?? (helper == null ? null : '');
+    final errorWords =
+        errorText ?? neumorphicWordsOf(error) ?? (error == null ? null : '');
     final own = _ownName(child)?.trim().toLowerCase();
     final heard =
-        own != null && own.isNotEmpty && own == labelText?.trim().toLowerCase();
+        own != null &&
+        own.isNotEmpty &&
+        own == labelWords?.trim().toLowerCase();
     return RawInputDecorator(
       mergeSemantics: !isGroup,
-      labelText: heard ? null : labelText,
-      helperText: helperText,
-      errorText: errorText,
+      labelText: heard ? null : labelWords,
+      helperText: helperWords,
+      errorText: errorWords,
       required: required,
       enabled: enabled,
       requiredHint: NeumorphicLocalizations.of(context).requiredField,
-      builder: (context, parts) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if ((parts.labelText ?? (heard ? labelText : null)) case final shown?)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: DefaultTextStyle.merge(
-                // The one label style every field names itself in: a text field's, a select's, a date field's.
-                style: t.textTheme.caption.copyWith(
-                  fontWeight: FontWeight.w700,
-                  color: parts.enabled ? null : c.inkTertiary,
-                ),
-                child: Row(
-                  children: [
-                    Flexible(
-                      child:
-                          parts.label ?? ExcludeSemantics(child: Text(shown)),
-                    ),
-                    if (parts.required)
-                      ExcludeSemantics(
-                        child: Text(
-                          ' *',
-                          style: t.textTheme.caption.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: c.pigmentInk,
-                          ),
+      builder: (context, parts) => neumorphicSized(
+        look,
+        Padding(
+          padding: look.padding(Directionality.of(context)) ?? EdgeInsets.zero,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if ((parts.labelText ?? (heard ? labelWords : null))
+                  case final shown?)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: DefaultTextStyle.merge(
+                    // The one label style every field names itself in: a text field's, a select's, a date field's.
+                    style: t.textTheme.caption
+                        .copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: parts.enabled ? null : c.inkTertiary,
+                        )
+                        .merge(look.textStyle)
+                        .copyWith(
+                          color: parts.enabled ? look.foreground : null,
                         ),
-                      ),
-                  ],
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: label != null
+                              ? ExcludeSemantics(child: label!)
+                              : parts.label ??
+                                    ExcludeSemantics(child: Text(shown)),
+                        ),
+                        if (parts.required)
+                          ExcludeSemantics(
+                            child: Text(
+                              ' *',
+                              style: t.textTheme.caption.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: c.pigmentInk,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
+              parts.control,
+              // The help or the failure eases in under the field.
+              NeumorphicHintSlot(
+                child: parts.isError && parts.errorText != null
+                    ? NeumorphicErrorLine(
+                        live: false,
+                        child: error ?? parts.error ?? Text(parts.errorText!),
+                      )
+                    : parts.helperText != null
+                    ? DefaultTextStyle.merge(
+                        style: t.textTheme.caption
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foreground),
+                        child: helper != null
+                            ? ExcludeSemantics(child: helper!)
+                            : parts.helper ?? Text(parts.helperText!),
+                      )
+                    : null,
               ),
-            ),
-          parts.control,
-          // The help or the failure eases in under the field.
-          NeumorphicHintSlot(
-            child: parts.invalid && parts.errorText != null
-                ? NeumorphicErrorLine(
-                    live: false,
-                    child: parts.error ?? Text(parts.errorText!),
-                  )
-                : parts.helperText != null
-                ? DefaultTextStyle.merge(
-                    style: t.textTheme.caption,
-                    child: parts.helper ?? Text(parts.helperText!),
-                  )
-                : null,
+            ],
           ),
-        ],
+        ),
       ),
       child: child,
     );
@@ -1381,10 +1454,16 @@ class NeumorphicFormField extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(
         DiagnosticsProperty<bool>('required', required, defaultValue: false),
       )
@@ -1410,9 +1489,18 @@ Widget _reachingEdges(Widget track) => LayoutBuilder(
 
 /// A raised round handle, as the slider's thumb is (a colour's carries its colour as a point); it presses in while held.
 class _Handle extends StatelessWidget {
-  const _Handle({required this.states, this.size = 26, this.point});
+  const _Handle({
+    required this.states,
+    this.size = 26,
+    this.point,
+    this.style,
+    this.themeStyle,
+  });
   final Set<WidgetState> states;
   final double size;
+
+  /// The range slider's style and its part style, for its thumbs' fill, rim, shape and relief.
+  final NeumorphicStyle? style, themeStyle;
 
   /// The colour point on the handle (a colour picker's); null: a plain thumb.
   final Color? point;
@@ -1443,6 +1531,9 @@ class _Handle extends StatelessWidget {
               round: true,
               shape: circle,
               outlined: true,
+              style: style,
+              themeStyle: themeStyle,
+              states: states,
               depression: states.contains(WidgetState.pressed) ? .6 : 0,
               // A plain thumb, as a slider's: the pigment point on a range's handles made two sliders of one kind
               // look apart. Only a colour's handle carries a point, the colour it stands on.
@@ -1471,7 +1562,7 @@ class _Handle extends StatelessWidget {
 /// with the pigment, and each handle takes the arrows on its own.
 ///
 /// ```dart
-/// NeumorphicRangeSlider(label: 'Price', values: const RawRangeValues(60, 140), max: 300, onChanged: setPrice)
+/// NeumorphicRangeSlider(labelText: 'Price', values: const RawRangeValues(60, 140), max: 300, onChanged: setPrice)
 /// ```
 class NeumorphicRangeSlider extends StatelessWidget {
   /// Creates a [NeumorphicRangeSlider].
@@ -1480,6 +1571,7 @@ class NeumorphicRangeSlider extends StatelessWidget {
     required this.values,
     required this.onChanged,
     this.label,
+    this.labelText,
     this.min = 0,
     this.max = 1,
     this.divisions,
@@ -1495,8 +1587,11 @@ class NeumorphicRangeSlider extends StatelessWidget {
   /// Receives the new span; null puts it out of use.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The words above it, with the span's ends beside them.
-  final String? label;
+  /// What is drawn above it, with the span's ends beside it, in place of [labelText]'s words.
+  final Widget? label;
+
+  /// The words above it; a screen reader names the two ends by them (or by [label]'s words when it is a [Text]).
+  final String? labelText;
 
   /// The scale's ends.
   final double min, max;
@@ -1511,68 +1606,93 @@ class NeumorphicRangeSlider extends StatelessWidget {
   final String Function(double value)? valueLabel;
 
   /// Visual overrides before the slider theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    // The words a screen reader names the ends by.
+    final spoken = labelText ?? neumorphicWordsOf(label);
     final local = NeumorphicLocalizations.of(context);
     String say(double v) => valueLabel?.call(v) ?? local.formatNumber(v);
     final live = onChanged != null;
+    final look = neumorphicStyleOf(
+      [style, t.sliderStyle],
+      {if (!live) WidgetState.disabled},
+    );
     return NeumorphicOutOfUse(
       off: !live,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (label != null)
-            ExcludeSemantics(
-              child: Row(
-                children: [
-                  Expanded(child: Text(label!, style: t.textTheme.body)),
-                  Text(
-                    '${say(values.start)} – ${say(values.end)}',
-                    style: t.textTheme.caption.tabular.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: t.colors.ink,
+      child: neumorphicSized(
+        look,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (label != null || labelText != null)
+              ExcludeSemantics(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: neumorphicText(
+                        label ?? Text(labelText!),
+                        style: t.textTheme.body
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foreground),
+                      ),
                     ),
-                  ),
-                ],
+                    Text(
+                      '${say(values.start)} – ${say(values.end)}',
+                      style: t.textTheme.caption.tabular
+                          .copyWith(fontWeight: FontWeight.w700)
+                          .merge(look.textStyle)
+                          .copyWith(color: look.foreground ?? t.colors.ink),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          RawRangeSlider(
-            values: values,
-            onChanged: onChanged,
-            min: min,
-            max: max,
-            divisions: divisions,
-            minGap: minGap,
-            semanticFormatterCallback: say,
-            startLabel: label == null
-                ? local.minimum
-                : '$label, ${local.minimum}',
-            endLabel: label == null
-                ? local.maximum
-                : '$label, ${local.maximum}',
-            trackBuilder: (context, track) => _reachingEdges(
-              SizedBox(
-                height: 8,
-                child: CustomPaint(
-                  painter: _RangeTrack(
-                    colors: t.colors,
-                    elevation: t.relief,
-                    border: t.shapes.capsule,
-                    start: track.start,
-                    end: track.end,
-                    flat: NeumorphicFlatScope.of(context),
-                    direction: Directionality.of(context),
+            RawRangeSlider(
+              values: values,
+              onChanged: onChanged,
+              min: min,
+              max: max,
+              divisions: divisions,
+              minGap: minGap,
+              semanticFormatterCallback: say,
+              startLabel: spoken == null
+                  ? local.minimum
+                  : '$spoken, ${local.minimum}',
+              endLabel: spoken == null
+                  ? local.maximum
+                  : '$spoken, ${local.maximum}',
+              trackBuilder: (context, track) => _reachingEdges(
+                SizedBox(
+                  height: 8,
+                  child: CustomPaint(
+                    painter: _RangeTrack(
+                      colors: t.colors,
+                      elevation: neumorphicElevation(t, look),
+                      border: neumorphicCut(context, look, t.shapes.capsule),
+                      span: look.fill,
+                      start: track.start,
+                      end: track.end,
+                      flat: NeumorphicFlatScope.of(context),
+                      direction: Directionality.of(context),
+                    ),
                   ),
                 ),
               ),
+              thumbBuilder: (context, index, states) => _Handle(
+                states: states,
+                style: style,
+                themeStyle: t.sliderStyle,
+              ),
             ),
-            thumbBuilder: (context, index, states) => _Handle(states: states),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -1588,7 +1708,8 @@ class NeumorphicRangeSlider extends StatelessWidget {
           onChanged,
         ),
       )
-      ..add(StringProperty('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
       ..add(IntProperty('divisions', divisions, defaultValue: null))
@@ -1614,6 +1735,7 @@ class _RangeTrack extends CustomPainter {
     required this.colors,
     required this.elevation,
     required this.border,
+    this.span,
     required this.start,
     required this.end,
     required this.flat,
@@ -1622,6 +1744,9 @@ class _RangeTrack extends CustomPainter {
   final NeumorphicColors colors;
   final NeumorphicReliefDepth elevation;
   final OutlinedBorder border;
+
+  /// The span's colour between the handles; null: the pigment.
+  final Color? span;
   final double start, end;
   final bool flat;
   final TextDirection direction;
@@ -1655,17 +1780,20 @@ class _RangeTrack extends CustomPainter {
     if (b - a <= 0) return;
     // The span is the groove's floor between the handles, under the groove's own shade in the pigment's tones: laid
     // over the groove, it would stand fuller than the groove beside it.
-    final span = Rect.fromLTRB(a, 0, b, size.height);
+    final spanBox = Rect.fromLTRB(a, 0, b, size.height);
     canvas.save();
-    canvas.clipRect(span);
+    canvas.clipRect(spanBox);
     neumorphicPaintPressed(
       canvas,
       shape,
       colors,
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(1, 1), 2),
-      tone: colors.pigment,
-      face: cssLinear(span, 90, [colors.pigment, colors.pigment]),
+      tone: span ?? colors.pigment,
+      face: cssLinear(spanBox, 90, [
+        span ?? colors.pigment,
+        span ?? colors.pigment,
+      ]),
       flat: flat,
       elevation: elevation,
     );
@@ -1677,6 +1805,7 @@ class _RangeTrack extends CustomPainter {
       o.colors != colors ||
       o.elevation != elevation ||
       o.border != border ||
+      o.span != span ||
       o.start != start ||
       o.end != end ||
       o.flat != flat ||
@@ -1700,11 +1829,13 @@ class NeumorphicColorPicker extends StatefulWidget {
   /// Creates a [NeumorphicColorPicker].
   const NeumorphicColorPicker({
     super.key,
+    this.style,
     this.controller,
     this.initialColor = const Color(0xFF000000),
     this.onChanged,
     this.showAlpha = false,
     this.label,
+    this.labelText,
   });
 
   /// The colour, with its hex. The caller keeps it and disposes it; when null, the picker makes its own, starting on
@@ -1720,15 +1851,29 @@ class NeumorphicColorPicker extends StatefulWidget {
   /// Whether an opacity strip shows.
   final bool showAlpha;
 
-  /// The picker's heading.
-  final String? label;
+  /// The picker's heading, drawn in place of [labelText]'s words.
+  final Widget? label;
 
+  /// The picker's heading words.
+  final String? labelText;
+
+  /// The picker's own style, over the theme's [NeumorphicThemeData.colorPickerStyle]: its shape, fill, rim and relief
+  /// are the colour area's well, its fixed, least or most height the area's, its padding the room round the picker and
+  /// its words the code's.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  final NeumorphicStyle? style;
   @override
   State<NeumorphicColorPicker> createState() => _NeumorphicColorPickerState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(
         DiagnosticsProperty<RawColorController>(
@@ -1748,7 +1893,8 @@ class NeumorphicColorPicker extends StatefulWidget {
       ..add(
         DiagnosticsProperty<bool>('showAlpha', showAlpha, defaultValue: false),
       )
-      ..add(StringProperty('label', label, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(StringProperty('labelText', labelText, defaultValue: null));
   }
 }
 
@@ -1804,12 +1950,16 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
   Widget build(BuildContext context) {
     final controller = _controller;
     final showAlpha = widget.showAlpha;
-    final label = widget.label;
+    final label = widget.label ?? neumorphicTextOf(widget.labelText);
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final area = t.shapes.corner(t.shapes.well);
+    final look = neumorphicStyleOf([
+      widget.style,
+      t.colorPickerStyle,
+    ], const {});
+    final area = neumorphicCut(context, look, t.shapes.corner(t.shapes.well));
     final strip = t.shapes.capsule;
-    return Column(
+    final picker = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1817,10 +1967,11 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
         RawColorPicker(
           controller: controller,
           showAlpha: showAlpha,
-          areaHeight: 180,
+          areaHeight: neumorphicSizeConstraints(look).constrainHeight(180),
           areaBuilder: (context, a) => NeumorphicSurface(
             cast: NeumorphicSurfaceLevel.well,
             shape: area,
+            style: neumorphicFaceStyle([widget.style, t.colorPickerStyle]),
             padding: const EdgeInsets.all(4),
             child: ClipPath(
               clipper: ShapeBorderClipper(
@@ -1941,7 +2092,11 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
                         child: DecoratedBox(
                           decoration: ShapeDecoration(
                             color: controller.color,
-                            shape: t.shapes.corner(t.shapes.cap - 3),
+                            // Nested 3 in, round the well's own centres.
+                            shape: NeumorphicShapes.nested(
+                              t.shapes.corner(t.shapes.cap),
+                              3,
+                            ),
                           ),
                         ),
                       ),
@@ -1952,7 +2107,10 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
                         // ui_core's hex carries its own '#'; a code is written left to right in any page (B5624C#).
                         controller.hex,
                         textDirection: TextDirection.ltr,
-                        style: t.textTheme.body.tabular.copyWith(color: c.ink),
+                        style: t.textTheme.body.tabular
+                            .copyWith(color: c.ink)
+                            .merge(look.textStyle)
+                            .copyWith(color: look.foreground),
                         maxLines: 1,
                         softWrap: false,
                         overflow: TextOverflow.ellipsis,
@@ -1966,6 +2124,8 @@ class _NeumorphicColorPickerState extends State<NeumorphicColorPicker> {
         ),
       ],
     );
+    final room = look.padding(Directionality.of(context));
+    return room == null ? picker : Padding(padding: room, child: picker);
   }
 }
 

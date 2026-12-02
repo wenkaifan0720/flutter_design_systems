@@ -109,7 +109,7 @@ void main() {
     await tapLive(tester, find.text('Pickers'));
     expect(find.text('Autocomplete'), findsOneWidget);
   });
-  testWidgets('example preset and appearance change every page', (
+  testWidgets('example colours and appearance change every page', (
     tester,
   ) async {
     await pumpLive(tester, 'navigation');
@@ -118,11 +118,11 @@ void main() {
       (widget) =>
           widget is NeumorphicSelect<String> && widget.labelText == label,
     );
-    await tapLive(tester, select('Preset'));
-    await tapLive(tester, find.text('Siena'));
+    await tapLive(tester, select('Your own colours'));
+    await tapLive(tester, find.text('Sage and berry'));
     expect(
-      tester.widget<NeumorphicSelect<String>>(select('Preset')).value,
-      'siena',
+      tester.widget<NeumorphicSelect<String>>(select('Your own colours')).value,
+      'Sage and berry',
     );
     await tapLive(tester, find.byKey(const Key('gallery-brightness')));
     expect(
@@ -150,7 +150,9 @@ void main() {
       tester
           .getTopLeft(
             find.byWidgetPredicate(
-              (w) => w is NeumorphicSelect<String> && w.labelText == 'Preset',
+              (w) =>
+                  w is NeumorphicSelect<String> &&
+                  w.labelText == 'Your own colours',
             ),
           )
           .dx,

@@ -14,7 +14,10 @@ Future<(Rect, Rect)> _pump(WidgetTester tester, double scale) async {
     neumorphicApp(
       Padding(
         padding: const EdgeInsets.all(16),
-        child: NeumorphicSelectField(value: 'Every weekday', onPressed: () {}),
+        child: NeumorphicSelectField(
+          value: const Text('Every weekday'),
+          onPressed: () {},
+        ),
       ),
       textScale: scale,
     ),

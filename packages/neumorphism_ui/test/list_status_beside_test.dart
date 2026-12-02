@@ -30,17 +30,17 @@ Future<void> _pump(WidgetTester t, double width, double textScale) async {
       ),
       home: NeumorphicScaffold(
         maxWidth: 760,
-        topBar: const NeumorphicAppBar(title: 'Books'),
+        topBar: const NeumorphicAppBar(title: Text('Books')),
         body: NeumorphicListSection(
           children: [
             for (final (title, author, status, live) in _books)
               NeumorphicListTile(
                 leading: NeumorphicMonogram(title.substring(0, 2)),
-                title: title,
-                subtitle: author,
-                trailing: NeumorphicStatus(status, live: live),
+                title: Text(title),
+                subtitle: Text(author),
+                trailing: NeumorphicStatus(label: Text(status), live: live),
                 action: NeumorphicIconButton(
-                  NeumorphicGlyphs.trash2,
+                  const Icon(NeumorphicGlyphs.trash2),
                   semanticLabel: 'Delete $title',
                   onPressed: () {},
                 ),

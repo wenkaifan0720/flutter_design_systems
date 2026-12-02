@@ -1,6 +1,8 @@
 // A thing you set. Star: NeumorphicDial, the fluted dial: a band with its keys on a phone, whole on a desktop, with latches for its mode, level rows
 // for what it drives and a step line for what it did. Copy it for a page where one value is what you came to change.
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 class ControlPage extends StatelessWidget {
   const ControlPage({super.key});
@@ -9,15 +11,18 @@ class ControlPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     const head = NeumorphicPageHead(
-      title: 'The main unit',
-      subtitle: 'Lower level, 6 items',
+      title: Text('The main unit'),
+      subtitle: Text('Lower level, 6 items'),
       chips: [
         NeumorphicChip(
-          'Busy since 19:45',
-          icon: NeumorphicGlyphs.users,
+          label: Text('Busy since 19:45'),
+          icon: Icon(NeumorphicGlyphs.users),
           live: true,
         ),
-        NeumorphicChip('1.1 units today', icon: NeumorphicGlyphs.zap),
+        NeumorphicChip(
+          label: Text('1.1 units today'),
+          icon: Icon(NeumorphicGlyphs.zap),
+        ),
       ],
     );
     final dial = NeumorphicDial(
@@ -29,7 +34,7 @@ class ControlPage extends StatelessWidget {
       major: 10,
       step: 1.25,
       label: 'Rising to',
-      labelIcon: NeumorphicGlyphs.trendingUp,
+      labelIcon: const Icon(NeumorphicGlyphs.trendingUp),
       figure: '72',
       sub: 'Now 68',
       caption: '72 by about 20:25',
@@ -39,50 +44,57 @@ class ControlPage extends StatelessWidget {
     );
     final mode = NeumorphicLatchGroup(
       options: const [
-        NeumorphicLatch('Run', icon: NeumorphicGlyphs.play),
-        NeumorphicLatch('Eco', icon: NeumorphicGlyphs.leaf),
-        NeumorphicLatch('Auto', icon: NeumorphicGlyphs.calendarClock),
-        NeumorphicLatch('Off', icon: NeumorphicGlyphs.power),
+        NeumorphicLatch(label: Text('Run'), icon: Icon(NeumorphicGlyphs.play)),
+        NeumorphicLatch(label: Text('Eco'), icon: Icon(NeumorphicGlyphs.leaf)),
+        NeumorphicLatch(
+          label: Text('Auto'),
+          icon: Icon(NeumorphicGlyphs.calendarClock),
+        ),
+        NeumorphicLatch(label: Text('Off'), icon: Icon(NeumorphicGlyphs.power)),
       ],
       value: 'Run',
       onChanged: (_) {},
     );
     const stats = NeumorphicStats([
-      NeumorphicStat('Humidity', '46', '%'),
-      NeumorphicStat('Air', '720', 'ppm'),
-      NeumorphicStat('At 22:30', '40'),
+      NeumorphicStat(
+        label: Text('Humidity'),
+        value: Text('46'),
+        unit: Text('%'),
+      ),
+      NeumorphicStat(label: Text('Air'), value: Text('720'), unit: Text('ppm')),
+      NeumorphicStat(label: Text('At 22:30'), value: Text('40')),
     ]);
     final levels = NeumorphicCard(
-      title: 'What it drives',
-      subtitle: '2 of 3 on',
+      title: const Text('What it drives'),
+      subtitle: const Text('2 of 3 on'),
       children: [
         NeumorphicList(
           children: [
             NeumorphicLevelRow(
-              icon: NeumorphicGlyphs.fan,
-              title: 'First unit',
-              state: 'Off, was 80%',
+              icon: const Icon(NeumorphicGlyphs.fan),
+              title: const Text('First unit'),
+              state: const Text('Off, was 80%'),
               value: false,
               isFirst: true,
               onChanged: (_) {},
             ),
             NeumorphicLevelRow(
-              icon: NeumorphicGlyphs.gauge,
-              title: 'Second unit',
-              state: 'On, 30%',
+              icon: const Icon(NeumorphicGlyphs.gauge),
+              title: const Text('Second unit'),
+              state: const Text('On, 30%'),
               value: true,
               level: .3,
-              figure: '30%',
+              figure: const Text('30%'),
               onChanged: (_) {},
               onLevelChanged: (_) {},
             ),
             NeumorphicLevelRow(
-              icon: NeumorphicGlyphs.lightbulb,
-              title: 'Third unit',
-              state: 'On, 15%',
+              icon: const Icon(NeumorphicGlyphs.lightbulb),
+              title: const Text('Third unit'),
+              state: const Text('On, 15%'),
               value: true,
               level: .15,
-              figure: '15%',
+              figure: const Text('15%'),
               onChanged: (_) {},
               onLevelChanged: (_) {},
             ),
@@ -91,8 +103,8 @@ class ControlPage extends StatelessWidget {
       ],
     );
     const today = NeumorphicCard(
-      title: 'Today',
-      subtitle: '68 at 20:10',
+      title: Text('Today'),
+      subtitle: Text('68 at 20:10'),
       children: [
         NeumorphicStepLine(
           readings: [
@@ -132,30 +144,30 @@ class ControlPage extends StatelessWidget {
       ],
     );
     final next = const NeumorphicCard(
-      title: 'What it does next',
-      subtitle: 'Next at 22:30',
+      title: Text('What it does next'),
+      subtitle: Text('Next at 22:30'),
       children: [
         NeumorphicWell(
           padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: NeumorphicList(
             children: [
               NeumorphicStepRow(
-                time: '19:45',
-                title: 'Busy, now',
-                value: '72',
+                time: Text('19:45'),
+                title: Text('Busy, now'),
+                value: Text('72'),
                 state: NeumorphicStepStatus.live,
                 isFirst: true,
               ),
               NeumorphicStepRow(
-                time: '22:30',
-                title: 'Closed',
-                value: '40',
+                time: Text('22:30'),
+                title: Text('Closed'),
+                value: Text('40'),
                 state: NeumorphicStepStatus.next,
               ),
               NeumorphicStepRow(
-                time: '06:30',
-                title: 'Open',
-                value: '65',
+                time: Text('06:30'),
+                title: Text('Open'),
+                value: Text('65'),
                 state: NeumorphicStepStatus.next,
               ),
             ],
@@ -167,7 +179,7 @@ class ControlPage extends StatelessWidget {
       topBar: t.desk
           ? null
           : NeumorphicAppBar(
-              title: 'The main unit',
+              title: const Text('The main unit'),
               leading: NeumorphicAppBar.autoLeading(context),
             ),
       body: t.desk

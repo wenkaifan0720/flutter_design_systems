@@ -83,28 +83,26 @@ void main() {
     final library = await _pump(t);
     await t.tap(find.text('Settings').last);
     await t.pumpAndSettle();
-    await t.tap(find.text('Verona'));
+    await t.tap(find.text('Shelf sage'));
     await t.pumpAndSettle();
-    expect(library.palette.id, 'verona');
+    expect(library.palette.id, 'sage');
     expect(
-      NeumorphicTheme.of(t.element(find.text('Verona'))).colors.accent,
-      NeumorphicThemeData.preset('verona', Brightness.light).colors.accent,
+      NeumorphicTheme.of(t.element(find.text('Shelf sage'))).colors.accent,
+      library.theme(Brightness.light).colors.accent,
     );
-    // Each palette shows its colours beside its name, as they show now.
-    List<List<Color>> shown() => [
-      for (final s in t.widgetList<Swatches>(find.byType(Swatches))) s.colors,
+    // Each palette shows its colours beside its name, as they show now: its
+    // swatch follows the appearance on screen.
+    List<String> shown() => [
+      for (final s in t.widgetList<NeumorphicPaletteSwatch>(
+        find.byType(NeumorphicPaletteSwatch),
+      ))
+        if (s.brightness == null) s.palette.id,
     ];
-    expect(shown(), [
-      for (final p in NeumorphicThemeData.palettes)
-        p.swatchesFor(Brightness.light),
-    ]);
+    expect(shown(), [for (final p in Library.palettes) p.id]);
     await t.tap(find.text('Dark'));
     await t.pumpAndSettle();
     expect(library.brightness, Brightness.dark);
-    expect(shown(), [
-      for (final p in NeumorphicThemeData.palettes)
-        p.swatchesFor(Brightness.dark),
-    ]);
-    expect(NeumorphicTheme.of(t.element(find.text('Verona'))).dark, isTrue);
+    expect(shown(), [for (final p in Library.palettes) p.id]);
+    expect(NeumorphicTheme.of(t.element(find.text('Shelf sage'))).dark, isTrue);
   });
 }

@@ -19,12 +19,12 @@ void main() {
           neumorphicApp(
             NeumorphicScaffold(
               maxWidth: 760,
-              topBar: const NeumorphicAppBar(title: 'New book'),
+              topBar: const NeumorphicAppBar(title: Text('New book')),
               body: NeumorphicTextFormField(labelText: 'Title'),
               footer: NeumorphicButton.filled(
-                'Save',
                 wide: true,
                 onPressed: () {},
+                child: const Text('Save'),
               ),
             ),
             width: 1440,

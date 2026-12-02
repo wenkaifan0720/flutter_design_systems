@@ -14,23 +14,35 @@ void main() {
   setUpAll(loadNeumorphicFonts);
   final styled = <String, Widget Function(NeumorphicStyle?)>{
     'view tabs': (style) => NeumorphicTabBar(
-      tabs: const ['Home', 'Week'],
+      tabs: const [Text('Home'), Text('Week')],
       style: style,
       onChanged: (_) {},
     ),
     'navigation bar': (style) => NeumorphicNavigationBar(
       style: style,
       items: const [
-        NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-        NeumorphicNavItem(label: 'Week', icon: NeumorphicGlyphs.calendar),
+        NeumorphicNavItem(
+          label: Text('Home'),
+          icon: Icon(NeumorphicGlyphs.house),
+        ),
+        NeumorphicNavItem(
+          label: Text('Week'),
+          icon: Icon(NeumorphicGlyphs.calendar),
+        ),
       ],
       onDestinationSelected: (_) {},
     ),
     'navigation drawer': (style) => NeumorphicNavigationDrawer(
       style: style,
       items: const [
-        NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-        NeumorphicNavItem(label: 'Week', icon: NeumorphicGlyphs.calendar),
+        NeumorphicNavItem(
+          label: Text('Home'),
+          icon: Icon(NeumorphicGlyphs.house),
+        ),
+        NeumorphicNavItem(
+          label: Text('Week'),
+          icon: Icon(NeumorphicGlyphs.calendar),
+        ),
       ],
       onDestinationSelected: (_) {},
     ),
@@ -40,7 +52,7 @@ void main() {
       tester,
     ) async {
       final theme = NeumorphicThemeData.porcelain().copyWith(
-        segmentedButtonTheme: NeumorphicStyle(
+        segmentedButtonStyle: NeumorphicStyle(
           fill: WidgetStateProperty.resolveWith(
             (states) =>
                 states.contains(WidgetState.pressed) ? Colors.blue : Colors.red,
@@ -76,7 +88,7 @@ void main() {
         await tester.pumpWidget(
           neumorphicApp(
             NeumorphicTabBar(
-              tabs: const ['Overview', 'Activity'],
+              tabs: const [Text('Overview'), Text('Activity')],
               selectedIndex: 1,
               onChanged: (_) {},
             ),
@@ -126,12 +138,19 @@ void main() {
               children: [
                 StatefulBuilder(
                   builder: (context, setState) => NeumorphicTabBar(
-                    tabs: const ['Overview', 'Activity', 'Details'],
+                    tabs: const [
+                      Text('Overview'),
+                      Text('Activity'),
+                      Text('Details'),
+                    ],
                     selectedIndex: selected,
                     onChanged: (v) => setState(() => selected = v),
                   ),
                 ),
-                NeumorphicButton('After', onPressed: () => after++),
+                NeumorphicButton(
+                  onPressed: () => after++,
+                  child: const Text('After'),
+                ),
               ],
             ),
             direction: direction,
@@ -184,7 +203,7 @@ void main() {
                   width: 240,
                   child: StatefulBuilder(
                     builder: (context, setState) => NeumorphicTabBar(
-                      tabs: tabs,
+                      tabs: [for (final tab in tabs) Text(tab)],
                       selectedIndex: selected,
                       onChanged: (v) => setState(() => selected = v),
                     ),
@@ -224,10 +243,13 @@ void main() {
             width: 280,
             child: NeumorphicNavigationDrawer(
               items: const [
-                NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
                 NeumorphicNavItem(
-                  label: 'Activity',
-                  icon: NeumorphicGlyphs.check,
+                  label: Text('Home'),
+                  icon: Icon(NeumorphicGlyphs.house),
+                ),
+                NeumorphicNavItem(
+                  label: Text('Activity'),
+                  icon: Icon(NeumorphicGlyphs.check),
                 ),
               ],
               header: const Text(longLine),
@@ -358,7 +380,7 @@ void main() {
   check(
     'view tabs with long text',
     () => NeumorphicTabBar(
-      tabs: const [longLine, long, 'Details'],
+      tabs: const [Text(longLine), Text(long), Text('Details')],
       onChanged: (_) {},
     ),
   );
@@ -376,7 +398,7 @@ void main() {
     () => const NeumorphicStepProgress(
       count: 120,
       currentStep: 80,
-      name: longLine,
+      name: Text(longLine),
     ),
   );
 }

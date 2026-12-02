@@ -20,8 +20,10 @@ Widget kitEntriesDemo(Brightness brightness) => kitScreen(
     kitSection('Files', children: [kitSpecimenFileDrop()]),
   ],
 );
-Widget kitSpecimenSearchField() => const NeumorphicColumn(
-  gap: 12,
+Widget kitSpecimenSearchField() => const Column(
+  crossAxisAlignment: CrossAxisAlignment.stretch,
+  mainAxisSize: MainAxisSize.min,
+  spacing: 12,
   children: [
     NeumorphicSearchField(hintText: 'Search the shelf'),
     NeumorphicSearchField(hintText: 'Search unavailable', enabled: false),
@@ -47,9 +49,13 @@ Widget kitSpecimenSelect() {
           value: value,
           helperText: 'Choose somewhere quiet.',
           options: const [
-            NeumorphicMenuItem('room', 'Reading room'),
-            NeumorphicMenuItem('window', 'Beside the window'),
-            NeumorphicMenuItem('court', 'Courtyard', enabled: false),
+            NeumorphicMenuItem('room', label: Text('Reading room')),
+            NeumorphicMenuItem('window', label: Text('Beside the window')),
+            NeumorphicMenuItem(
+              'court',
+              label: Text('Courtyard'),
+              enabled: false,
+            ),
           ],
           onChanged: (v) => setState(() => value = v),
         ),
@@ -61,25 +67,27 @@ Widget kitSpecimenSelect() {
 Widget kitSpecimenCheckbox() {
   bool? value = true;
   return StatefulBuilder(
-    builder: (context, setState) => NeumorphicColumn(
-      gap: 8,
+    builder: (context, setState) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
       children: [
         NeumorphicCheckRow(
-          label: 'Remember this space',
+          label: Text('Remember this space'),
           value: value,
           tristate: true,
           onChanged: (v) => setState(() => value = v),
         ),
         NeumorphicCheckRow(
-          label: 'Some reminders',
-          subtitle: 'Mixed, then off on the next press',
+          label: Text('Some reminders'),
+          subtitle: Text('Mixed, then off on the next press'),
           value: null,
           tristate: true,
           onChanged: (_) {},
         ),
-        const NeumorphicCheckRow(label: 'Unavailable', value: false),
+        const NeumorphicCheckRow(label: Text('Unavailable'), value: false),
         NeumorphicCheckRow(
-          label: 'Review this choice',
+          label: Text('Review this choice'),
           value: false,
           isError: true,
           onChanged: (_) {},
@@ -96,9 +104,13 @@ Widget kitSpecimenRadioGroup() {
       semanticLabel: 'Space',
       value: value,
       options: const [
-        NeumorphicRadio('room', 'Reading room', note: 'Near the books'),
-        NeumorphicRadio('window', 'Beside the window'),
-        NeumorphicRadio('court', 'Courtyard', enabled: false),
+        NeumorphicRadio(
+          'room',
+          label: Text('Reading room'),
+          note: Text('Near the books'),
+        ),
+        NeumorphicRadio('window', label: Text('Beside the window')),
+        NeumorphicRadio('court', label: Text('Courtyard'), enabled: false),
       ],
       onChanged: (v) => setState(() => value = v),
     ),
@@ -112,9 +124,9 @@ Widget kitSpecimenSegmented() {
       semanticLabel: 'Period',
       value: value,
       segments: const [
-        NeumorphicButtonSegment('day', 'Day'),
-        NeumorphicButtonSegment('week', 'Week'),
-        NeumorphicButtonSegment('month', 'Month'),
+        NeumorphicButtonSegment('day', label: Text('Day')),
+        NeumorphicButtonSegment('week', label: Text('Week')),
+        NeumorphicButtonSegment('month', label: Text('Month')),
       ],
       onChanged: (v) => setState(() => value = v),
     ),
@@ -124,8 +136,10 @@ Widget kitSpecimenSegmented() {
 Widget kitSpecimenRating() {
   var stars = 4;
   return StatefulBuilder(
-    builder: (context, setState) => NeumorphicColumn(
-      gap: 12,
+    builder: (context, setState) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 12,
       children: [
         NeumorphicRating(
           semanticLabel: 'Your rating',
@@ -146,7 +160,7 @@ Widget kitSpecimenFileDrop() {
   var files = <String>['floor-plan.pdf'];
   return StatefulBuilder(
     builder: (context, setState) => NeumorphicFileUpload(
-      hint: 'PDF or image, up to 10\u00a0MB',
+      hint: Text('PDF or image, up to 10\u00a0MB'),
       files: files,
       onPressed: () =>
           setState(() => files = [...files, 'photo-${files.length}.jpg']),

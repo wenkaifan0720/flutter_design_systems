@@ -48,9 +48,9 @@ void main() {
       t,
       NeumorphicListTile(
         leading: const NeumorphicMonogram('SW'),
-        title: 'Stoner',
-        subtitle: 'John Williams',
-        trailing: const NeumorphicTag('Reading'),
+        title: const Text('Stoner'),
+        subtitle: const Text('John Williams'),
+        trailing: const NeumorphicTag(label: Text('Reading')),
         onPressed: () {},
       ),
     );
@@ -68,12 +68,12 @@ void main() {
     await _pump(
       t,
       NeumorphicListTile(
-        title: 'Stoner',
-        subtitle: 'John Williams',
-        trailing: const NeumorphicStatus('Finished'),
+        title: const Text('Stoner'),
+        subtitle: const Text('John Williams'),
+        trailing: const NeumorphicStatus(label: Text('Finished')),
         onPressed: () => opened++,
         action: NeumorphicIconButton(
-          NeumorphicGlyphs.ellipsis,
+          const Icon(NeumorphicGlyphs.ellipsis),
           semanticLabel: 'More',
           onPressed: () => menus++,
         ),
@@ -100,9 +100,9 @@ void main() {
           t,
           NeumorphicListTile(
             leading: const NeumorphicMonogram('P'),
-            title: 'Piranesi',
-            subtitle: 'Susanna Clarke',
-            trailing: const NeumorphicTag(_long),
+            title: const Text('Piranesi'),
+            subtitle: const Text('Susanna Clarke'),
+            trailing: const NeumorphicTag(label: Text(_long)),
             onPressed: () {},
           ),
           direction: direction,
@@ -125,12 +125,12 @@ void main() {
       'the rule between rows runs under the status and the key (${width.toInt()})',
       (t) async {
         Widget row(String title, {bool first = false}) => NeumorphicListTile(
-          title: title,
+          title: Text(title),
           isFirst: first,
-          trailing: const NeumorphicTag('Due Friday'),
+          trailing: const NeumorphicTag(label: Text('Due Friday')),
           onPressed: () {},
           action: NeumorphicIconButton(
-            NeumorphicGlyphs.ellipsis,
+            const Icon(NeumorphicGlyphs.ellipsis),
             semanticLabel: 'More',
             onPressed: () {},
           ),

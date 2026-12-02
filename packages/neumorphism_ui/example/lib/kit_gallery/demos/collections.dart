@@ -87,9 +87,11 @@ Widget kitSpecimenTreeView() => kitHeld<RawTreeController<String>>(
     semanticLabel: 'Rooms',
     controller: places,
     labelOf: (n) => n,
-    iconOf: (n) => n == 'Upstairs' || n == 'Ground'
-        ? NeumorphicGlyphs.folder
-        : NeumorphicGlyphs.lamp,
+    iconOf: (n) => Icon(
+      n == 'Upstairs' || n == 'Ground'
+          ? NeumorphicGlyphs.folder
+          : NeumorphicGlyphs.lamp,
+    ),
   ),
 );
 
@@ -119,19 +121,25 @@ Widget kitSpecimenReorderableListView() => kitValue<List<String>>(
 // The rows a breath inside the card: a row is square, so at its edge it cut the card's round corners off.
 Widget kitSpecimenSwipeActions() => NeumorphicSlab(
   padding: const EdgeInsets.all(8),
-  child: NeumorphicColumn(
-    gap: 0,
+  child: Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    spacing: 0,
     children: [
       NeumorphicSwipeActions(
         startActions: [RawSwipeAction(label: 'Pin', onPressed: () {})],
         endActions: [
           RawSwipeAction(label: 'Archive', onPressed: () {}),
-          RawSwipeAction(label: 'Delete', destructive: true, onPressed: () {}),
+          RawSwipeAction(
+            label: 'Delete',
+            isDestructiveAction: true,
+            onPressed: () {},
+          ),
         ],
         child: const NeumorphicListTile(
-          title: 'Bedroom',
-          subtitle: 'Two lamps',
-          trailing: NeumorphicStatus('Lit'),
+          title: Text('Bedroom'),
+          subtitle: Text('Two lamps'),
+          trailing: NeumorphicStatus(label: Text('Lit')),
           isFirst: true,
         ),
       ),
@@ -140,12 +148,16 @@ Widget kitSpecimenSwipeActions() => NeumorphicSlab(
         startActions: [RawSwipeAction(label: 'Pin', onPressed: () {})],
         endActions: [
           RawSwipeAction(label: 'Archive', onPressed: () {}),
-          RawSwipeAction(label: 'Delete', destructive: true, onPressed: () {}),
+          RawSwipeAction(
+            label: 'Delete',
+            isDestructiveAction: true,
+            onPressed: () {},
+          ),
         ],
         child: const NeumorphicListTile(
-          title: 'Kitchen',
-          subtitle: 'One lamp over the worktop, on until eleven',
-          trailing: NeumorphicStatus('Lit'),
+          title: Text('Kitchen'),
+          subtitle: Text('One lamp over the worktop, on until eleven'),
+          trailing: NeumorphicStatus(label: Text('Lit')),
         ),
       ),
     ],

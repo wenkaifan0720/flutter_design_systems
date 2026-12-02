@@ -5,13 +5,42 @@ import 'package:flutter/widgets.dart';
 /// The name and optional mark displayed by application chrome.
 class NeumorphicBrand {
   /// Creates a [NeumorphicBrand].
-  const NeumorphicBrand({required this.name, this.mark});
+  const NeumorphicBrand({this.name, this.mark});
 
   /// An app-supplied brand mark; null uses the material's dimple motif.
   final Widget? mark;
 
-  /// The name displayed for this item.
-  final String name;
+  /// The app's name beside the mark; null shows the mark alone.
+  final Widget? name;
+}
+
+/// A destination of a [NeumorphicAppShell]: its name and its icon, any widget (an `Icon`), drawn at the destination's size
+/// and ink.
+///
+/// ```dart
+/// NeumorphicDestination(label: Text('Books'), icon: Icon(NeumorphicGlyphs.house))
+/// ```
+@immutable
+class NeumorphicDestination {
+  /// A destination named [label], showing [icon].
+  const NeumorphicDestination({
+    required this.label,
+    required this.icon,
+    this.selectedIcon,
+    this.enabled = true,
+  });
+
+  /// Its name, and what a screen reader calls it.
+  final Widget label;
+
+  /// Its icon.
+  final Widget icon;
+
+  /// Its icon while it is the destination shown; null: [icon].
+  final Widget? selectedIcon;
+
+  /// Whether it can be chosen; one out of use is skipped by the arrows.
+  final bool enabled;
 }
 
 /// A navigation destination shared by the bar and drawer.
@@ -28,20 +57,20 @@ class NeumorphicNavItem {
     this.key,
   });
 
-  /// `label` on the pilaster and in the tab bar; [short] if the tab needs less.
-  final String label;
+  /// `label` on the sidebar and in the tab bar; [short] if the tab needs less.
+  final Widget label;
 
   /// An abbreviated label for compact navigation.
-  final String? short;
+  final Widget? short;
 
   /// The glyph displayed with the content.
-  final IconData icon;
+  final Widget icon;
 
-  /// A plain figure at the end of the pilaster's row.
-  final String? count;
+  /// A plain figure at the end of the sidebar's row.
+  final Widget? count;
 
-  /// Something waiting on you: a figure on the pigment, on the pilaster's row and over the tab's glyph.
-  final String? badge;
+  /// Something waiting on you: a figure on the accent, on the sidebar's row and over the tab's glyph.
+  final Widget? badge;
 
   /// Spoken description of a badge, such as "3 new".
   final String? badgeLabel;

@@ -11,8 +11,8 @@ void main() {
     await tester.pumpWidget(
       neumorphicApp(
         const NeumorphicErrorState(
-          title: 'Offline',
-          icon: NeumorphicGlyphs.circleAlert,
+          title: Text('Offline'),
+          icon: Icon(NeumorphicGlyphs.circleAlert),
         ),
       ),
     );

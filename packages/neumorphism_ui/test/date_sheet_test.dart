@@ -4,7 +4,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/day_face.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/day_face.dart';
 
 import 'support.dart';
 
@@ -37,13 +37,13 @@ Future<TestGesture> _open(WidgetTester tester, Size size) async {
       Builder(
         builder: (context) => Center(
           child: NeumorphicButton(
-            'Due',
             onPressed: () => showNeumorphicDatePicker(
               context,
               value: DateTime(2026, 11, 20),
               currentDate: DateTime(2026, 11, 18),
               title: 'Due date',
             ),
+            child: const Text('Due'),
           ),
         ),
       ),

@@ -138,7 +138,7 @@ void main() {
                 semanticLabel: 'Rooms',
                 children: [
                   for (final room in ['Hall', 'Kitchen', 'Study'])
-                    NeumorphicPictureCard(title: room),
+                    NeumorphicPictureCard(title: Text(room)),
                 ],
               ),
             ),
@@ -175,7 +175,7 @@ void main() {
             endActions: [
               RawSwipeAction(
                 label: 'Delete',
-                destructive: true,
+                isDestructiveAction: true,
                 onPressed: () {},
               ),
               RawSwipeAction(label: 'Archive', onPressed: () {}),
@@ -282,7 +282,7 @@ void main() {
         const Padding(
           padding: EdgeInsets.all(16),
           child: NeumorphicDisclosure(
-            title: 'Rooms',
+            title: Text('Rooms'),
             child: NeumorphicCard(children: [Text('Hall')]),
           ),
         ),

@@ -5,19 +5,20 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
-import 'glyphs.dart';
-import 'internal/panel.dart';
+import 'helpers/panel.dart';
 import 'localizations.dart';
 import 'raised.dart';
 import 'theme.dart';
+import 'helpers/slot.dart';
+import 'helpers/icon_slot.dart';
 
 /// One choice of a [NeumorphicActionSheet]: its [value], its words, a glyph, whether it destroys something.
 @immutable
 class NeumorphicActionSheetAction<T> {
   /// A choice returning [value], named [label].
   const NeumorphicActionSheetAction(
-    this.value,
-    this.label, {
+    this.value, {
+    required this.label,
     this.icon,
     this.destructive = false,
     this.enabled = true,
@@ -27,10 +28,10 @@ class NeumorphicActionSheetAction<T> {
   final T value;
 
   /// Its words.
-  final String label;
+  final Widget label;
 
   /// A glyph before its words.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether it destroys something: a warning mark after its words, and it stands last before Cancel.
   final bool destructive;
@@ -44,7 +45,7 @@ class NeumorphicActionSheetAction<T> {
 /// slab beneath. Show it with [showNeumorphicActionSheet].
 ///
 /// ```dart
-/// NeumorphicActionSheet<String>(title: 'This booking', actions: const [NeumorphicActionSheetAction('move', 'Move it'), NeumorphicActionSheetAction('cancel', 'Cancel it', destructive: true)], onSelected: act)
+/// NeumorphicActionSheet<String>(title: Text('This booking'), actions: const [NeumorphicActionSheetAction('move', label: Text('Move it')), NeumorphicActionSheetAction('cancel', label: Text('Cancel it'), destructive: true)], onSelected: act)
 /// ```
 class NeumorphicActionSheet<T> extends StatelessWidget {
   /// An action sheet of [actions].
@@ -66,18 +67,22 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
   final ValueChanged<T> onSelected;
 
   /// A heading: what the actions act on.
-  final String? title;
+  final Widget? title;
 
   /// A line more under the heading.
-  final String? message;
+  final Widget? message;
 
   /// Called by Cancel; null: no Cancel.
   final VoidCallback? onCancel;
 
   /// Cancel's words; null: the localized Cancel.
-  final String? cancelLabel;
+  final Widget? cancelLabel;
 
   /// The panels' own style, before the menu theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -86,13 +91,13 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
     final c = t.colors;
     final words = NeumorphicLocalizations.of(context);
     Widget row(
-      String label, {
+      Widget label, {
       required VoidCallback? onPressed,
-      IconData? icon,
+      Widget? icon,
       bool danger = false,
     }) => RawButton(
       onPressed: onPressed,
-      semanticLabel: label,
+      semanticLabel: neumorphicWordsOf(label),
       excludeSemantics: true,
       builder: (context, states, _) => NeumorphicPanelRow(
         label: label,
@@ -118,7 +123,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
             children: [
               NeumorphicPanel(
                 style: style,
-                semanticLabel: title,
+                semanticLabel: neumorphicWordsOf(title),
                 maxHeight: MediaQuery.sizeOf(context).height * .6,
                 child: SingleChildScrollView(
                   child: Column(
@@ -133,7 +138,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
                               if (title != null)
                                 Semantics(
                                   header: true,
-                                  child: Text(
+                                  child: neumorphicText(
                                     title!,
                                     textAlign: TextAlign.center,
                                     style: t.textTheme.caption.copyWith(
@@ -143,7 +148,7 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
                                   ),
                                 ),
                               if (message != null)
-                                Text(
+                                neumorphicText(
                                   message!,
                                   textAlign: TextAlign.center,
                                   style: t.textTheme.micro.copyWith(
@@ -171,9 +176,9 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
                 NeumorphicPanel(
                   style: style,
                   child: row(
-                    cancelLabel ?? words.cancel,
+                    cancelLabel ?? Text(words.cancel),
                     onPressed: onCancel,
-                    icon: NeumorphicGlyphs.close,
+                    icon: neumorphicGlyph(context, RawGlyph.close),
                   ),
                 ),
               ],
@@ -192,10 +197,16 @@ class NeumorphicActionSheet<T> extends StatelessWidget {
         IterableProperty<NeumorphicActionSheetAction<T>>('actions', actions),
       )
       ..add(ObjectFlagProperty<ValueChanged<T>>.has('onSelected', onSelected))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('message', message, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onCancel', onCancel))
-      ..add(StringProperty('cancelLabel', cancelLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'cancelLabel',
+          cancelLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<NeumorphicStyle>(
           'style',
@@ -226,9 +237,9 @@ Future<T?> showNeumorphicActionSheet<T>(
     padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
     child: NeumorphicActionSheet<T>(
       actions: actions,
-      title: title,
-      message: message,
-      cancelLabel: cancelLabel,
+      title: neumorphicTextOf(title),
+      message: neumorphicTextOf(message),
+      cancelLabel: neumorphicTextOf(cancelLabel),
       onSelected: (value) => Navigator.of(context).pop(value),
       onCancel: () => Navigator.of(context).pop(),
     ),

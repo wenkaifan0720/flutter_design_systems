@@ -26,7 +26,10 @@ void main() {
                       Padding(
                         // Tall enough that the last rows start below the bar's top.
                         padding: const EdgeInsets.only(bottom: 180),
-                        child: NeumorphicButton(r, onPressed: () {}),
+                        child: NeumorphicButton(
+                          onPressed: () {},
+                          child: Text(r),
+                        ),
                       ),
                   ],
                 ),
@@ -35,12 +38,12 @@ void main() {
             NeumorphicNavigationBar(
               items: const [
                 NeumorphicNavItem(
-                  label: 'Home',
-                  icon: NeumorphicGlyphs.settings,
+                  label: Text('Home'),
+                  icon: Icon(NeumorphicGlyphs.settings),
                 ),
                 NeumorphicNavItem(
-                  label: 'Shop',
-                  icon: NeumorphicGlyphs.settings,
+                  label: Text('Shop'),
+                  icon: Icon(NeumorphicGlyphs.settings),
                 ),
               ],
               onDestinationSelected: (_) {},

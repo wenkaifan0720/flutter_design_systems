@@ -71,9 +71,9 @@ Future<(_Shot, Rect, Color)> _focused(
                 child: Padding(
                   padding: const EdgeInsets.all(40),
                   child: NeumorphicButton(
-                    label,
                     focusNode: node,
                     onPressed: () {},
+                    child: Text(label),
                   ),
                 ),
               );

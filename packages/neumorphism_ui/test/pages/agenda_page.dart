@@ -1,6 +1,8 @@
 // The first dashboard. Star: NeumorphicDayTray, a day as a pressed tray of raised tiles, under a compact NeumorphicSpanDial that counts what's on now.
 // Copy it for a page about time: what's on, what's next, what's still free. The dial is a band on a phone and whole on a desktop; the tray is the page.
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+// ignore: unnecessary_import
+import 'package:neumorphism_ui/src/neumorphism/helpers/part_layout.dart';
 
 class AgendaPage extends StatelessWidget {
   const AgendaPage({super.key});
@@ -9,14 +11,14 @@ class AgendaPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     const head = NeumorphicPageHead(
-      overline: 'Today, 13:05',
-      title: 'Wednesday 11 November',
+      overline: Text('Today, 13:05'),
+      title: Text('Wednesday 11 November'),
     );
     final view = NeumorphicLatchGroup(
       options: const [
-        NeumorphicLatch('Day'),
-        NeumorphicLatch('Week'),
-        NeumorphicLatch('Month'),
+        NeumorphicLatch(label: Text('Day')),
+        NeumorphicLatch(label: Text('Week')),
+        NeumorphicLatch(label: Text('Month')),
       ],
       value: 'Day',
       onChanged: (_) {},
@@ -89,31 +91,31 @@ class AgendaPage extends StatelessWidget {
       ],
     );
     final todo = NeumorphicCard(
-      title: 'To do today',
-      subtitle: '1 of 4 done',
+      title: const Text('To do today'),
+      subtitle: const Text('1 of 4 done'),
       children: [
         NeumorphicList(
           children: [
             NeumorphicTodoRow(
-              title: 'Pay the invoice, €45',
-              note: 'Due today',
+              title: const Text('Pay the invoice, €45'),
+              note: const Text('Due today'),
               live: true,
               isFirst: true,
               onChanged: (_) {},
             ),
             NeumorphicTodoRow(
-              title: 'Mark up the plan',
-              note: 'Before 17:00',
+              title: const Text('Mark up the plan'),
+              note: const Text('Before 17:00'),
               onChanged: (_) {},
             ),
             NeumorphicTodoRow(
-              title: 'Book the service',
-              note: 'Due Friday',
+              title: const Text('Book the service'),
+              note: const Text('Due Friday'),
               onChanged: (_) {},
             ),
             NeumorphicTodoRow(
-              title: 'Reply to the message',
-              note: 'Done 11:52',
+              title: const Text('Reply to the message'),
+              note: const Text('Done 11:52'),
               value: true,
               onChanged: (_) {},
             ),
@@ -122,15 +124,23 @@ class AgendaPage extends StatelessWidget {
       ],
     );
     final free = NeumorphicCard(
-      title: 'Still free',
-      subtitle: '2 h 45 min',
+      title: const Text('Still free'),
+      subtitle: const Text('2 h 45 min'),
       children: [
         Wrap(
           spacing: 10,
           runSpacing: 10,
           children: [
-            NeumorphicChip('13:15 to 14:00', dense: true, onPressed: () {}),
-            NeumorphicChip('15:00 to 16:30', dense: true, onPressed: () {}),
+            NeumorphicChip(
+              label: const Text('13:15 to 14:00'),
+              dense: true,
+              onPressed: () {},
+            ),
+            NeumorphicChip(
+              label: const Text('15:00 to 16:30'),
+              dense: true,
+              onPressed: () {},
+            ),
           ],
         ),
       ],
@@ -138,7 +148,7 @@ class AgendaPage extends StatelessWidget {
     return NeumorphicScaffold(
       rail: const [
         NeumorphicRailSet(
-          label: 'November 2026',
+          label: Text('November 2026'),
           children: [
             NeumorphicMonth(
               year: 2026,
@@ -151,14 +161,14 @@ class AgendaPage extends StatelessWidget {
         ),
       ],
       railAct: NeumorphicButton.filled(
-        'New',
-        icon: NeumorphicGlyphs.plus,
+        icon: const Icon(NeumorphicGlyphs.plus),
         wide: true,
         onPressed: () {},
+        child: const Text('New'),
       ),
       actions: [
         NeumorphicRoundButton(
-          NeumorphicGlyphs.plus,
+          const Icon(NeumorphicGlyphs.plus),
           semanticLabel: 'New',
           selected: true,
           onPressed: () {},

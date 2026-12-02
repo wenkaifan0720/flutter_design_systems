@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import 'flat_stage.dart';
+import 'palettes.dart';
 import 'support.dart';
 
 void main() {
@@ -20,24 +21,30 @@ void main() {
     // thing met coming in from it. This is the explicitly selected high-contrast mode;
     // default surfaces instead retain the paired light and dark shadows.
     final parts = <String, Widget>{
-      'a resting chip': NeumorphicChip('All', onPressed: () {}),
+      'a resting chip': NeumorphicChip(
+        label: const Text('All'),
+        onPressed: () {},
+      ),
       'a resting choice': NeumorphicChoiceBox(
         onPressed: () {},
         child: const SizedBox(width: 120, height: 48),
       ),
       'a resting round button': NeumorphicRoundButton(
-        NeumorphicGlyphs.plus,
+        const Icon(NeumorphicGlyphs.plus),
         semanticLabel: 'Add',
         onPressed: () {},
       ),
       'stepper keys': NeumorphicNumberField(value: 2, onChanged: (_) {}),
       'an off switch': NeumorphicSwitch(value: false, onChanged: (_) {}),
-      'an open check': NeumorphicRoundCheckbox(onChanged: (_) {}),
+      'an open check': NeumorphicCheckbox.round(onChanged: (_) {}),
       // In use: a bank out of use lies flat, and 3:1 doesn't bind it.
       'an unchosen latch bank': SizedBox(
         width: 300,
         child: NeumorphicLatchGroup(
-          options: const [NeumorphicLatch('One'), NeumorphicLatch('Two')],
+          options: const [
+            NeumorphicLatch(label: Text('One')),
+            NeumorphicLatch(label: Text('Two')),
+          ],
           onChanged: (_) {},
         ),
       ),
@@ -47,7 +54,10 @@ void main() {
       ),
       'a select': SizedBox(
         width: 300,
-        child: NeumorphicSelectField(value: 'A town', onPressed: () {}),
+        child: NeumorphicSelectField(
+          value: const Text('A town'),
+          onPressed: () {},
+        ),
       ),
       'a slider at rest': SizedBox(
         width: 300,
@@ -69,8 +79,8 @@ void main() {
     }
 
     final palettes = <String, NeumorphicThemeData Function(Brightness)>{
-      for (final id in NeumorphicThemeData.palettes.map((p) => p.id))
-        id: (b) => NeumorphicThemeData.preset(id, b),
+      for (final id in neumorphicPalettes.map((p) => p.id))
+        id: (b) => neumorphicPaletteTheme(id, b),
       for (final (name, ground, pigment) in [
         ('custom plum', const Color(0xFFE8E3ED), const Color(0xFF7542A3)),
         ('custom pale', const Color(0xFFEEEEEE), const Color(0xFFFDFAED)),

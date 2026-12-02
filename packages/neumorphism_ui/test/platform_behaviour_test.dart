@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/neumorphism_host.dart';
 
+import 'palettes.dart';
+
 Widget _app(TargetPlatform platform, Widget home) => MaterialApp(
   debugShowCheckedModeBanner: false,
   theme: ThemeData(
@@ -22,7 +24,7 @@ Widget _app(TargetPlatform platform, Widget home) => MaterialApp(
     ),
   ),
   builder: (context, child) => NeumorphicTheme(
-    data: NeumorphicThemeData.preset(
+    data: neumorphicPaletteTheme(
       'porcelain',
       Brightness.light,
     ).atWidth(MediaQuery.sizeOf(context).width),
@@ -38,12 +40,12 @@ class _First extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
     body: Center(
       child: NeumorphicButton(
-        'Open',
         onPressed: () => Navigator.of(context).push(
           MaterialPageRoute<void>(
             builder: (_) => const Scaffold(body: Center(child: Text('Second'))),
           ),
         ),
+        child: const Text('Open'),
       ),
     ),
   );
@@ -193,7 +195,6 @@ void main() {
           builder: (context) => Scaffold(
             body: Center(
               child: NeumorphicButton(
-                'Open',
                 onPressed: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
                     builder: (context) {
@@ -210,8 +211,14 @@ void main() {
                                   labelText: 'Country',
                                   value: 'Austria',
                                   options: const [
-                                    NeumorphicMenuItem('Austria', 'Austria'),
-                                    NeumorphicMenuItem('Belgium', 'Belgium'),
+                                    NeumorphicMenuItem(
+                                      'Austria',
+                                      label: Text('Austria'),
+                                    ),
+                                    NeumorphicMenuItem(
+                                      'Belgium',
+                                      label: Text('Belgium'),
+                                    ),
                                   ],
                                   onChanged: (_) {},
                                 ),
@@ -219,8 +226,8 @@ void main() {
                                   semanticLabel: 'Opening hours',
                                   trigger: (context, toggle) =>
                                       NeumorphicButton(
-                                        'Hours',
                                         onPressed: toggle,
+                                        child: const Text('Hours'),
                                       ),
                                   content: const Text('Nine to six'),
                                 ),
@@ -232,6 +239,7 @@ void main() {
                     },
                   ),
                 ),
+                child: const Text('Open'),
               ),
             ),
           ),
@@ -244,12 +252,12 @@ void main() {
       'Copy': () => showNeumorphicMenu<String>(
         page,
         anchor: const Rect.fromLTWH(40, 100, 120, 40),
-        items: const [NeumorphicMenuItem('copy', 'Copy')],
+        items: const [NeumorphicMenuItem('copy', label: Text('Copy'))],
       ),
       'Side filters': () => showNeumorphicSheet<void>(
         page,
         builder: (context, close) => NeumorphicSheet(
-          title: 'Side filters',
+          title: const Text('Side filters'),
           onClose: close,
           child: const SizedBox(height: 80),
         ),
@@ -257,13 +265,13 @@ void main() {
       'Foot filters': () => showNeumorphicBottomSheet<void>(
         page,
         builder: (context) => const NeumorphicBottomSheet(
-          title: 'Foot filters',
+          title: Text('Foot filters'),
           child: SizedBox(height: 80),
         ),
       ),
       'Keep this?': () => showNeumorphicDialog<void>(
         page,
-        builder: (context) => const NeumorphicDialog(title: 'Keep this?'),
+        builder: (context) => const NeumorphicDialog(title: Text('Keep this?')),
       ),
     };
     // ui_core's own surfaces on the page: a select's open list and a popover. Each back closes the one open.
@@ -311,9 +319,15 @@ void main() {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    NeumorphicButton('Save', onPressed: () {}),
+                    NeumorphicButton(
+                      onPressed: () {},
+                      child: const Text('Save'),
+                    ),
                     const SizedBox(height: 24),
-                    const NeumorphicButton('Out of use', onPressed: null),
+                    const NeumorphicButton(
+                      onPressed: null,
+                      child: Text('Out of use'),
+                    ),
                     const SizedBox(height: 24),
                     const NeumorphicTextField(hintText: 'A name'),
                     const SizedBox(height: 24),
@@ -361,7 +375,12 @@ void main() {
           _app(
             platform,
             Scaffold(
-              body: Center(child: NeumorphicButton('Save', onPressed: () {})),
+              body: Center(
+                child: NeumorphicButton(
+                  onPressed: () {},
+                  child: const Text('Save'),
+                ),
+              ),
             ),
           ),
         );
@@ -400,8 +419,8 @@ void main() {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     NeumorphicButton(
-                      'One',
                       onPressed: () => pressed.add('One'),
+                      child: const Text('One'),
                     ),
                     NeumorphicSwitch(
                       value: on,
@@ -409,8 +428,8 @@ void main() {
                       onChanged: (v) => setState(() => on = v),
                     ),
                     NeumorphicButton(
-                      'Two',
                       onPressed: () => pressed.add('Two'),
+                      child: const Text('Two'),
                     ),
                   ],
                 ),

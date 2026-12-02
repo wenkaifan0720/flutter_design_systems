@@ -5,7 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanel, NeumorphicPanelRow;
 import 'package:neumorphism_ui/src/neumorphism/ornaments.dart'
     show NeumorphicEngraved;
@@ -52,7 +52,7 @@ class _LampState extends State<_Lamp> {
         child: SizedBox(
           width: 300,
           child: NeumorphicCard(
-            title: 'Hall lamp',
+            title: const Text('Hall lamp'),
             trailing: NeumorphicSwitch(
               semanticLabel: 'Hall lamp',
               value: _on,
@@ -119,7 +119,7 @@ void main() {
     await tester.pumpAndSettle();
     NeumorphicPanelRow row(String label) => tester
         .widgetList<NeumorphicPanelRow>(find.byType(NeumorphicPanelRow))
-        .singleWhere((r) => r.label == label);
+        .singleWhere((r) => (r.label as Text).data == label);
     expect(row('Remove').danger, isTrue);
     expect(row('Rename').danger, isFalse);
     expect(find.byIcon(NeumorphicGlyphs.triangleAlert), findsOneWidget);

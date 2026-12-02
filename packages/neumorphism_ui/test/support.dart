@@ -7,8 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/fonts.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart'
     show LeakTesting;
+
+import 'palettes.dart';
 
 const long = 'Donaudampfschifffahrtsgesellschaftskapitänsmütze';
 const longLine =
@@ -83,7 +86,7 @@ Widget neumorphicApp(
   double width = 390,
   double textScale = 1,
 }) {
-  final base = NeumorphicThemeData.preset(
+  final base = neumorphicPaletteTheme(
     preset,
     dark ? Brightness.dark : Brightness.light,
   );

@@ -1,17 +1,19 @@
 // A part's style: ui_core's RawStyle under the look's name.
 import 'package:ui_core/ui_core.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
+export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf, RawStyleSlot;
+export 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
+export 'package:ui_core/ui_core.dart'
+    show RawThemeExtension, RawThemeExtensions;
 // The shape vocabulary a theme's shapeScheme and a style's corners take, so a page needs only the look's import.
 export 'package:ui_core/ui_core.dart'
     show
         RawBand,
         RawCorner,
-        RawCornerFreedom,
         RawCornerScale,
         RawCornerStyle,
         RawCorners,
-        RawShapeLimits,
+        RawShapeRanges,
         RawShapeScheme;
 
 /// How one part looks, as Material's `ButtonStyle` is: every slot resolves for the part's states
@@ -29,7 +31,7 @@ export 'package:ui_core/ui_core.dart'
 /// | [edge] | the rim's colour, at the look's width: off the look's rule (relief is the only edge), as the fine outline is what high contrast draws, so keep it for a high-contrast rim of your own |
 /// | [overlay] | a wash over the face for the states you name; the look draws none (hover changes nothing, a press sinks) |
 /// | [side] | the whole rim, colour and width; it wins over [edge], and is off the look's rule as [edge] is |
-/// | [shape] | the outline, one of Neumorphism's own: a rounded border at least `NeumorphicRadii.least` round, a stadium or a circle (a debug build asserts it: a moulded surface has no sharp corner) |
+/// | [shape] | the outline, drawn as given: Neumorphism's own borders carry the relief (a rounded border, each corner its own if wanted, a stadium, a circle) |
 /// | [padding] | the room between the rim and what stands inside |
 /// | [minimumSize] | the least the face stands; the touch target stays at the touch floor on every platform |
 /// | [textStyle] | the words' style, merged over the look's (its colour comes from [foreground]) |
@@ -41,7 +43,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// ```dart
 /// NeumorphicChip(
-///   'Jazz',
+///   label: Text('Jazz'),
 ///   onPressed: () {},
 ///   style: NeumorphicStyle(
 ///     shape: WidgetStateProperty.resolveWith(

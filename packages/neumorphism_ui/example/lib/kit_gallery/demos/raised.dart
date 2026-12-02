@@ -51,11 +51,19 @@ class _RaisedScreen extends StatelessWidget {
               const ExcludeSemantics(
                 child: Padding(
                   padding: EdgeInsets.all(20),
-                  child: NeumorphicColumn(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      NeumorphicSectionHeader(title: 'Today'),
-                      NeumorphicKvRow('The reading room', '09:00'),
-                      NeumorphicKvRow('An afternoon walk', '14:00'),
+                      NeumorphicSectionHeader(title: Text('Today')),
+                      NeumorphicKvRow(
+                        label: Text('The reading room'),
+                        value: Text('09:00'),
+                      ),
+                      NeumorphicKvRow(
+                        label: Text('An afternoon walk'),
+                        value: Text('14:00'),
+                      ),
                     ],
                   ),
                 ),
@@ -106,11 +114,11 @@ Widget kitSpecimenDialog() => _raised(
   Padding(
     padding: const EdgeInsets.all(kitCastRoom - _dialogInset),
     child: NeumorphicDialog(
-      title: 'Keep this time?',
-      message: 'Your reminder will be ready tomorrow morning.',
+      title: Text('Keep this time?'),
+      message: Text('Your reminder will be ready tomorrow morning.'),
       actions: [
-        NeumorphicButton('Not now', onPressed: () {}),
-        NeumorphicButton.filled('Keep it', onPressed: () {}),
+        NeumorphicButton(onPressed: () {}, child: Text('Not now')),
+        NeumorphicButton.filled(onPressed: () {}, child: Text('Keep it')),
       ],
     ),
   ),
@@ -125,11 +133,15 @@ Widget kitSpecimenSheet() => _raised(
   ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: _sheetWidth),
     child: NeumorphicBottomSheet(
-      title: 'Choose a space',
+      title: Text('Choose a space'),
       onClose: () {},
-      actions: [NeumorphicButton.filled('Choose', onPressed: () {})],
-      child: NeumorphicColumn(
-        gap: 12,
+      actions: [
+        NeumorphicButton.filled(onPressed: () {}, child: Text('Choose')),
+      ],
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 12,
         children: [
           NeumorphicChoiceBox(
             onPressed: () {},
@@ -155,13 +167,22 @@ Widget kitSpecimenSheet() => _raised(
 const _choices = <NeumorphicMenuItem<String>>[
   NeumorphicMenuItem(
     'read',
-    'The reading room',
-    icon: NeumorphicGlyphs.armchair,
+    label: Text('The reading room'),
+    icon: Icon(NeumorphicGlyphs.armchair),
   ),
-  NeumorphicMenuItem('window', 'Beside the window', selected: true),
-  NeumorphicMenuItem('court', 'The courtyard', note: 'Closed', enabled: false),
+  NeumorphicMenuItem(
+    'window',
+    label: Text('Beside the window'),
+    selected: true,
+  ),
+  NeumorphicMenuItem(
+    'court',
+    label: Text('The courtyard'),
+    note: Text('Closed'),
+    enabled: false,
+  ),
   NeumorphicMenuItem.divider(),
-  NeumorphicMenuItem('clear', 'Clear the choice', danger: true),
+  NeumorphicMenuItem('clear', label: Text('Clear the choice'), danger: true),
 ];
 
 // The band's 390 less a cast's room above and below: the field and the open menu show whole.
@@ -170,7 +191,7 @@ Widget kitSpecimenMenu() => SizedBox(
   child: Stack(
     clipBehavior: Clip.none,
     children: [
-      const NeumorphicSelectField(value: 'Beside the window'),
+      const NeumorphicSelectField(value: Text('Beside the window')),
       Positioned(
         top: 60,
         left: 0,
@@ -198,7 +219,7 @@ Widget kitSpecimenTooltip() => const SizedBox(
         NeumorphicTooltipFace(message: 'About this space'),
         SizedBox(height: 12),
         NeumorphicRoundButton(
-          NeumorphicGlyphs.info,
+          Icon(NeumorphicGlyphs.info),
           semanticLabel: 'About this space',
         ),
       ],
@@ -211,9 +232,9 @@ Widget kitSpecimenSnackBar() => _raised(
     // A snack bar's own margin on its small screen: the screen's edge is the display's, which ends its cast.
     padding: const EdgeInsets.all(12),
     child: NeumorphicSnackBar(
-      'Your time is kept',
+      message: Text('Your time is kept'),
       tone: NeumorphicTone.success,
-      actionLabel: 'Undo',
+      actionLabel: Text('Undo'),
       onAction: () {},
       onDismiss: () {},
     ),
@@ -231,44 +252,43 @@ class _Launchers extends StatelessWidget {
     runSpacing: 12,
     children: [
       NeumorphicButton(
-        'Dialog',
         onPressed: () => showNeumorphicDialog<void>(
           context,
           builder: (context) => NeumorphicDialog(
-            title: 'Keep this time?',
-            message: 'A reminder for tomorrow morning.',
+            title: Text('Keep this time?'),
+            message: Text('A reminder for tomorrow morning.'),
             actions: [
               NeumorphicButton(
-                'Cancel',
                 onPressed: () => Navigator.of(context).pop(),
+                child: Text('Cancel'),
               ),
               NeumorphicButton(
-                'Keep',
                 onPressed: () => Navigator.of(context).pop(),
+                child: Text('Keep'),
               ),
             ],
           ),
         ),
+        child: Text('Dialog'),
       ),
       NeumorphicButton(
-        'Sheet',
         onPressed: () => showNeumorphicBottomSheet<void>(
           context,
           builder: (context) => NeumorphicBottomSheet(
-            title: 'Choose a space',
+            title: Text('Choose a space'),
             actions: [
               NeumorphicButton(
-                'Choose',
                 onPressed: () => Navigator.of(context).pop(),
+                child: Text('Choose'),
               ),
             ],
             child: const Text('Choose somewhere quiet for tomorrow morning.'),
           ),
         ),
+        child: Text('Sheet'),
       ),
       Builder(
         builder: (anchorContext) => NeumorphicButton(
-          'Menu',
           onPressed: () {
             final box = anchorContext.findRenderObject()! as RenderBox;
             showNeumorphicMenu<String>(
@@ -277,18 +297,18 @@ class _Launchers extends StatelessWidget {
               items: _choices,
             );
           },
+          child: Text('Menu'),
         ),
       ),
       NeumorphicTooltip(
         message: 'Help is here',
         child: NeumorphicRoundButton(
-          NeumorphicGlyphs.info,
+          const Icon(NeumorphicGlyphs.info),
           semanticLabel: 'Help',
           onPressed: () {},
         ),
       ),
       NeumorphicButton(
-        'Notice',
         onPressed: () => showNeumorphicSnackBar(
           context,
           message: 'Your time is kept',
@@ -296,6 +316,7 @@ class _Launchers extends StatelessWidget {
           actionLabel: 'Undo',
           onAction: () {},
         ),
+        child: Text('Notice'),
       ),
     ],
   );

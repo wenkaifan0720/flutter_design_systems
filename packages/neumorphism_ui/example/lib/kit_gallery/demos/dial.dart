@@ -29,7 +29,7 @@ Widget kitSpecimenDial() => kitHeldPart(
     major: 10,
     step: 1.25,
     label: 'Rising to',
-    labelIcon: NeumorphicGlyphs.trendingUp,
+    labelIcon: const Icon(NeumorphicGlyphs.trendingUp),
     figure: '72',
     sub: 'Now 68',
     caption: '72 by about 20:25',
@@ -80,7 +80,7 @@ Widget kitSpecimenGauge() => const NeumorphicGauge(
   figure: '72',
   name: 'A zone',
   note: 'Rising to 75',
-  noteIcon: NeumorphicGlyphs.trendingUp,
+  noteIcon: Icon(NeumorphicGlyphs.trendingUp),
   live: true,
 );
 

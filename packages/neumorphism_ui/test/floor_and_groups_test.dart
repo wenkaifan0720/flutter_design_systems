@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 Future<void> _pump(
@@ -58,7 +59,7 @@ Rect _face(WidgetTester tester, Finder of) {
 Widget _key({double size = 32}) => Align(
   alignment: AlignmentDirectional.centerStart,
   child: NeumorphicIconButton(
-    NeumorphicGlyphs.chevronLeft,
+    const Icon(NeumorphicGlyphs.chevronLeft),
     semanticLabel: 'Back',
     size: size,
     onPressed: () {},
@@ -73,7 +74,7 @@ void main() {
       Widget themed() => Directionality(
         textDirection: TextDirection.ltr,
         child: NeumorphicTheme(
-          data: NeumorphicThemeData.preset('porcelain', Brightness.light),
+          data: neumorphicPaletteTheme('porcelain', Brightness.light),
           child: Builder(
             builder: (context) {
               seen = RawTapTargets.maybeOf(context);
@@ -204,8 +205,8 @@ void main() {
         await _pump(
           tester,
           NeumorphicSnackBar(
-            'Saved',
-            actionLabel: 'Undo',
+            message: const Text('Saved'),
+            actionLabel: const Text('Undo'),
             onAction: () {},
             onDismiss: () {},
           ),
@@ -245,8 +246,8 @@ void main() {
             minScaleFactor: scale,
             maxScaleFactor: scale,
             child: NeumorphicBanner(
-              'Your plan renews on 1 December.',
-              title: 'Info',
+              message: const Text('Your plan renews on 1 December.'),
+              title: const Text('Info'),
               onDismiss: () {},
             ),
           ),
@@ -288,8 +289,8 @@ void main() {
   Widget trail() => NeumorphicBreadcrumb(
     crumbs: [
       for (final name in places.take(3))
-        NeumorphicCrumb(name, onPressed: () {}),
-      NeumorphicCrumb(places.last),
+        NeumorphicCrumb(label: Text(name), onPressed: () {}),
+      NeumorphicCrumb(label: Text(places.last)),
     ],
   );
 
@@ -300,14 +301,7 @@ void main() {
         await _pump(tester, trail(), width: 380, direction: direction);
         final rtl = direction == TextDirection.rtl;
         final chevrons = [
-          for (final e
-              in find
-                  .byIcon(
-                    rtl
-                        ? NeumorphicGlyphs.chevronLeft
-                        : NeumorphicGlyphs.chevronRight,
-                  )
-                  .evaluate())
+          for (final e in find.byIcon(NeumorphicGlyphs.chevronRight).evaluate())
             tester.getRect(find.byWidget(e.widget)),
         ];
         expect(chevrons, hasLength(3));
@@ -346,9 +340,9 @@ void main() {
           tester,
           NeumorphicBreadcrumb(
             crumbs: [
-              NeumorphicCrumb('Home', onPressed: () {}),
-              NeumorphicCrumb('Up', onPressed: () {}),
-              const NeumorphicCrumb('Kitchen'),
+              NeumorphicCrumb(label: const Text('Home'), onPressed: () {}),
+              NeumorphicCrumb(label: const Text('Up'), onPressed: () {}),
+              const NeumorphicCrumb(label: Text('Kitchen')),
             ],
           ),
           width: 380,
@@ -359,13 +353,7 @@ void main() {
         final chevrons =
             [
               for (final e
-                  in find
-                      .byIcon(
-                        rtl
-                            ? NeumorphicGlyphs.chevronLeft
-                            : NeumorphicGlyphs.chevronRight,
-                      )
-                      .evaluate())
+                  in find.byIcon(NeumorphicGlyphs.chevronRight).evaluate())
                 tester.getRect(find.byWidget(e.widget)),
             ]..sort(
               (a, b) =>
@@ -414,14 +402,7 @@ void main() {
         // Every line starts on the trail's start edge, with a place's words or the chevron before them.
         final trailBox = tester.getRect(find.byType(NeumorphicBreadcrumb));
         final chevrons = [
-          for (final e
-              in find
-                  .byIcon(
-                    direction == TextDirection.rtl
-                        ? NeumorphicGlyphs.chevronLeft
-                        : NeumorphicGlyphs.chevronRight,
-                  )
-                  .evaluate())
+          for (final e in find.byIcon(NeumorphicGlyphs.chevronRight).evaluate())
             tester.getRect(find.byWidget(e.widget)),
         ];
         final lines = <double, List<Rect>>{};

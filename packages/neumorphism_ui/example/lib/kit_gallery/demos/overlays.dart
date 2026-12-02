@@ -85,12 +85,14 @@ Widget kitSpecimenMenuBar() => kitValue<bool>(
 Widget kitSpecimenPopover() => NeumorphicPopover(
   semanticLabel: 'Lights out',
   trigger: (context, toggle) =>
-      NeumorphicButton('Lights out', onPressed: toggle),
+      NeumorphicButton(onPressed: toggle, child: Text('Lights out')),
   content: Builder(
     builder: (context) {
       final t = context.neumorphicTheme;
-      return NeumorphicColumn(
-        gap: 8,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
         children: [
           Text('Every night', style: t.textTheme.title),
           Text(
@@ -108,7 +110,7 @@ Widget kitSpecimenHoverCard() => Align(
   child: NeumorphicHoverCard(
     semanticLabel: 'Marta Rossi',
     content: const Text('Asleep by eleven, most nights.'),
-    child: NeumorphicLink('Marta Rossi', onPressed: () {}),
+    child: NeumorphicLink(onPressed: () {}, child: Text('Marta Rossi')),
   ),
 );
 
@@ -154,8 +156,8 @@ Widget kitSpecimenContextMenu() => kitValue<bool>(
       child: SizedBox(
         width: 320,
         child: NeumorphicCard(
-          title: 'Hall lamp',
-          subtitle: lit ? 'On' : 'Off',
+          title: Text('Hall lamp'),
+          subtitle: Text(lit ? 'On' : 'Off'),
           trailing: NeumorphicSwitch(
             semanticLabel: 'Hall lamp',
             value: lit,
@@ -171,13 +173,14 @@ Widget kitSpecimenSideSheet() => Builder(
   builder: (context) => Align(
     alignment: AlignmentDirectional.centerStart,
     child: NeumorphicButton(
-      'Filters',
       onPressed: () => showNeumorphicSheet<void>(
         context,
         builder: (context, close) => NeumorphicSheet(
-          title: 'Filters',
+          title: Text('Filters'),
           onClose: close,
-          actions: [NeumorphicButton('Show 12 rooms', onPressed: close)],
+          actions: [
+            NeumorphicButton(onPressed: close, child: Text('Show 12 rooms')),
+          ],
           child: const NeumorphicCheckbox(
             value: true,
             semanticLabel: 'Warm white',
@@ -185,6 +188,7 @@ Widget kitSpecimenSideSheet() => Builder(
           ),
         ),
       ),
+      child: Text('Filters'),
     ),
   ),
 );
@@ -192,21 +196,21 @@ Widget kitSpecimenSideSheet() => Builder(
 void _ignore(Object? _) {}
 
 Widget kitSpecimenActionSheet() => NeumorphicActionSheet<String>(
-  title: 'Bedroom',
-  message: 'Two lamps',
+  title: Text('Bedroom'),
+  message: Text('Two lamps'),
   onSelected: _ignore,
   onCancel: () {},
   actions: const [
     NeumorphicActionSheetAction(
       'share',
-      'Share',
-      icon: NeumorphicGlyphs.share2,
+      label: Text('Share'),
+      icon: Icon(NeumorphicGlyphs.share2),
     ),
     // Every action with its glyph at the start, as Share and Cancel have: without one its words stood out of line.
     NeumorphicActionSheetAction(
       'remove',
-      'Remove the room',
-      icon: NeumorphicGlyphs.trash2,
+      label: Text('Remove the room'),
+      icon: Icon(NeumorphicGlyphs.trash2),
       destructive: true,
     ),
   ],
@@ -218,22 +222,22 @@ Widget kitLiveToaster() => Builder(
     runSpacing: 12,
     children: [
       NeumorphicButton(
-        'Show one',
-        onPressed: () => showNeumorphicToast(
+        onPressed: () => showNeumorphicSnackBar(
           context,
           message: 'Scene saved',
           actionLabel: 'Undo',
           onAction: () {},
         ),
+        child: Text('Show one'),
       ),
       NeumorphicButton(
-        'Show a warning',
-        onPressed: () => showNeumorphicToast(
+        onPressed: () => showNeumorphicSnackBar(
           context,
           title: 'The hall lamp',
           message: 'It is changing.',
           tone: NeumorphicTone.warning,
         ),
+        child: Text('Show a warning'),
       ),
     ],
   ),

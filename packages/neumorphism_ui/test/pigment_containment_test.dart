@@ -7,6 +7,7 @@ import 'package:neumorphism_ui/src/neumorphism/theme.dart'
     show NeumorphicPigment;
 
 import 'flat_stage.dart';
+import 'palettes.dart';
 import 'support.dart';
 
 void main() {
@@ -92,6 +93,8 @@ void main() {
       found.remove('NeumorphicBeadPainter');
       // A colour picker's initialColor is the value it picks from, not a colour it is drawn in.
       found.remove('NeumorphicColorPicker');
+      // An app's color is the one the platform shows for it (a task switcher's), not a colour any part is drawn in.
+      found.remove('NeumorphicApp');
       expect(found, isEmpty);
     });
 
@@ -111,7 +114,7 @@ void main() {
       testWidgets('the pigment is a small share of a page, ${b.name}', (
         tester,
       ) async {
-        final t = NeumorphicThemeData.preset('porcelain', b);
+        final t = neumorphicPaletteTheme('porcelain', b);
         tester.view.physicalSize = const Size(390, 844);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
@@ -130,13 +133,16 @@ void main() {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         const NeumorphicPageHead(
-                          title: 'A page',
-                          subtitle: 'A line',
+                          title: Text('A page'),
+                          subtitle: Text('A line'),
                         ),
                         const NeumorphicLatchGroup(
                           options: [
-                            NeumorphicLatch('One', icon: NeumorphicGlyphs.sun),
-                            NeumorphicLatch('Two'),
+                            NeumorphicLatch(
+                              label: Text('One'),
+                              icon: Icon(NeumorphicGlyphs.sun),
+                            ),
+                            NeumorphicLatch(label: Text('Two')),
                           ],
                           value: 'One',
                         ),
@@ -146,7 +152,10 @@ void main() {
                           figure: '40',
                           label: 'A word',
                         ),
-                        NeumorphicButton.filled('Do it', onPressed: () {}),
+                        NeumorphicButton.filled(
+                          onPressed: () {},
+                          child: const Text('Do it'),
+                        ),
                         const NeumorphicLiveText('A state'),
                       ],
                     ),

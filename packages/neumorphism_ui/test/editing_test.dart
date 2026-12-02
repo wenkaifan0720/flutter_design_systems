@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 Finder get _handles => find.byWidgetPredicate(
@@ -234,7 +235,7 @@ void main() {
       expect(find.byType(AdaptiveTextSelectionToolbar), findsNothing);
       expect(find.byType(DesktopTextSelectionToolbar), findsNothing);
       expect(_handles, _touch ? findsWidgets : findsNothing);
-      final day = NeumorphicThemeData.preset('porcelain', Brightness.light);
+      final day = neumorphicPaletteTheme('porcelain', Brightness.light);
       final face = tester.widget<DecoratedBox>(
         find
             .descendant(

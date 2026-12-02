@@ -4,6 +4,7 @@ library;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 import '../kit.dart';
+import '../kit_grid.dart';
 
 Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
@@ -19,42 +20,44 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
           spans: [7, 5],
           children: [
             NeumorphicCard(
-              title: 'Seven',
-              children: [NeumorphicKvRow('Spans', '7 of 12', isFirst: true)],
+              title: Text('Seven'),
+              children: [
+                NeumorphicKvRow(
+                  label: Text('Spans'),
+                  value: Text('7 of 12'),
+                  isFirst: true,
+                ),
+              ],
             ),
             NeumorphicCard(
-              title: 'Five',
-              children: [NeumorphicKvRow('Spans', '5 of 12', isFirst: true)],
+              title: Text('Five'),
+              children: [
+                NeumorphicKvRow(
+                  label: Text('Spans'),
+                  value: Text('5 of 12'),
+                  isFirst: true,
+                ),
+              ],
             ),
           ],
         ),
       ],
     ),
-    kitSection('An object beside its words', children: [kitSpecimenBeside()]),
   ],
 );
 
-/// The six palettes in the page's brightness, for the example's Type and colour page.
+/// The look's palettes in the page's brightness, for the example's Type and colour page.
 Widget kitPaletteSamples() => const _Palettes();
-
-Widget kitSpecimenBeside() => NeumorphicBeside(
-  object: const NeumorphicMonogram('AB', size: 56),
-  child: const NeumorphicColumn(
-    gap: 4,
-    children: [
-      NeumorphicEyebrow('An eyebrow'),
-      NeumorphicKvRow('A label', 'A value', isFirst: true),
-    ],
-  ),
-);
 
 class _Type extends StatelessWidget {
   const _Type();
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context).textTheme;
-    return NeumorphicColumn(
-      gap: 8,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
       children: [
         Text('21.5', style: t.figure),
         Text('A page title', style: t.page),
@@ -83,14 +86,16 @@ class _Swatches extends StatelessWidget {
       ('Third ink', c.inkTertiary),
       ('Lamp', c.art.lamp),
     ];
-    return NeumorphicGridOf(
+    return kitGrid(
       columns: 4,
       gap: 10,
       runGap: 10,
       children: [
         for (final (name, colour) in colours)
-          NeumorphicColumn(
-            gap: 4,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
             children: [
               SizedBox(
                 height: 40,
@@ -110,8 +115,27 @@ class _Swatches extends StatelessWidget {
   }
 }
 
-// Each of the six palettes (NeumorphicThemeData.palettes.map((p) => p.id), the default first) in the page's brightness: its name over its
+// Each of the look's palettes (Porcelain first) in the page's brightness: its swatch and name over its
 // wall, face, well, pigment, the pigment's words and the ink, a hairline between like ones so they stay apart.
+/// Porcelain as a palette choice names it: its accent and its wall, by day and by night.
+final RawNamedPalette kitPorcelainPalette = RawNamedPalette(
+  id: 'porcelain',
+  label: 'Porcelain',
+  swatches: [
+    NeumorphicThemeData.porcelain().colors.accent,
+    NeumorphicThemeData.porcelain().colors.ground,
+  ],
+  darkSwatches: [
+    NeumorphicThemeData.porcelain(Brightness.dark).colors.accent,
+    NeumorphicThemeData.porcelain(Brightness.dark).colors.ground,
+  ],
+);
+
+// A palette's colours by its id in one appearance.
+NeumorphicColors _coloursOf(String id, Brightness brightness) {
+  return NeumorphicThemeData.porcelain(brightness).colors;
+}
+
 class _Palettes extends StatelessWidget {
   const _Palettes();
   @override
@@ -124,16 +148,29 @@ class _Palettes extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
-        child: NeumorphicColumn(
-          gap: 12,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
           children: [
-            for (final id in NeumorphicThemeData.palettes.map((p) => p.id))
-              NeumorphicColumn(
-                gap: 4,
+            for (final palette in [kitPorcelainPalette])
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 4,
                 children: [
-                  Text(
-                    id[0].toUpperCase() + id.substring(1),
-                    style: t.textTheme.caption.copyWith(color: c.ink),
+                  // Its name beside its swatch, as a palette choice shows it.
+                  Row(
+                    spacing: 16,
+                    children: [
+                      NeumorphicPaletteSwatch(palette, size: 20),
+                      Expanded(
+                        child: Text(
+                          palette.id[0].toUpperCase() + palette.id.substring(1),
+                          style: t.textTheme.caption.copyWith(color: c.ink),
+                        ),
+                      ),
+                    ],
                   ),
                   ExcludeSemantics(
                     child: SizedBox(
@@ -150,10 +187,7 @@ class _Palettes extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               for (final (i, colour) in _strip(
-                                NeumorphicThemeData.preset(
-                                  id,
-                                  brightness,
-                                ).colors,
+                                _coloursOf(palette.id, brightness),
                               ).indexed) ...[
                                 if (i > 0)
                                   SizedBox(

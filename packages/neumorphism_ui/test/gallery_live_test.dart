@@ -264,7 +264,9 @@ void main() {
     await tapLive(tester, find.text('15').last);
     await tapLive(tester, find.text('Choose'));
     expect(
-      tester.widget<NeumorphicButton>(find.byKey(const Key('live-date'))).label,
+      (tester.widget<NeumorphicButton>(find.byKey(const Key('live-date'))).child
+              as Text)
+          .data,
       '11/15/2026',
     );
   });
@@ -274,7 +276,9 @@ void main() {
     await tapLive(tester, find.text('11').last);
     await tapLive(tester, find.text('Choose'));
     expect(
-      tester.widget<NeumorphicButton>(find.byKey(const Key('live-time'))).label,
+      (tester.widget<NeumorphicButton>(find.byKey(const Key('live-time'))).child
+              as Text)
+          .data,
       '11:00',
     );
   });

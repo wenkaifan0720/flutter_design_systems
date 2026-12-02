@@ -12,13 +12,17 @@ import 'pages/home_page.dart';
 import 'pages/profile_page.dart';
 import 'pages/shelf_page.dart';
 import 'pages/usage_page.dart';
+import 'palettes.dart';
 import 'support.dart';
 
 const _nav = [
-  NeumorphicNavItem(label: 'Today', icon: NeumorphicGlyphs.house),
-  NeumorphicNavItem(label: 'Places', icon: NeumorphicGlyphs.compass),
+  NeumorphicNavItem(label: Text('Today'), icon: Icon(NeumorphicGlyphs.house)),
+  NeumorphicNavItem(
+    label: Text('Places'),
+    icon: Icon(NeumorphicGlyphs.compass),
+  ),
 ];
-const _brand = NeumorphicBrand(name: 'Your name');
+const _brand = NeumorphicBrand(name: Text('Your name'));
 
 final _pages = <String, Widget Function()>{
   'home': () => const HomePage(),
@@ -94,7 +98,7 @@ void main() {
       (tester) => holds(tester, page.value, 'porcelain', false, 320),
       experimentalLeakTesting: matrixLeakTesting,
     );
-    for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+    for (final preset in neumorphicPalettes.map((p) => p.id)) {
       final turn = subject++;
       var cell = 0;
       for (final dark in const [false, true]) {

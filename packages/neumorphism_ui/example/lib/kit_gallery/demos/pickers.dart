@@ -24,19 +24,19 @@ Widget kitPickersDemo(Brightness brightness) => kitScreen(
             runSpacing: 12,
             children: [
               NeumorphicButton(
-                'Choose a date',
                 onPressed: () => showNeumorphicDatePicker(
                   context,
                   value: DateTime(2026, 11, 6),
                   currentDate: kitPickerToday,
                 ),
+                child: Text('Choose a date'),
               ),
               NeumorphicButton(
-                'Choose a time',
                 onPressed: () => showNeumorphicTimePicker(
                   context,
                   value: const NeumorphicTime(9, 30),
                 ),
+                child: Text('Choose a time'),
               ),
             ],
           ),

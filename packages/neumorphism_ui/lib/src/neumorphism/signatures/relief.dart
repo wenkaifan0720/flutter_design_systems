@@ -11,13 +11,18 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../helpers/icon_slot.dart';
+
 import '../controls.dart';
 import '../frames.dart';
-import '../internal/geometry.dart';
+import '../helpers/geometry.dart';
 import '../heads.dart';
-import '../layout.dart';
+import '../helpers/part_layout.dart';
 import '../ornaments.dart';
 import '../theme.dart';
+import '../component_themes.dart';
+import '../styled.dart';
+import '../helpers/moulded.dart';
 import 'dial.dart';
 
 /// One bay of a course: a figure, a name, a state, and a window that shows how lit it is.
@@ -43,13 +48,13 @@ class NeumorphicBay {
   final String? note;
 
   /// The glyph displayed beside the supporting note.
-  final IconData? noteIcon;
+  final Widget? noteIcon;
 
   /// 0 to 1: how much light is in its window. Over 0 it's live: an LED at the crown, its note in the pigment.
   final double lit;
 
   /// A glyph on the pigment at the window's crown: this one wants you. Use it for one bay.
-  final IconData? flag;
+  final Widget? flag;
 
   /// Called when the item is activated.
   final VoidCallback? onPressed;
@@ -329,7 +334,11 @@ class _BayCell extends StatelessWidget {
                   ),
                 ),
                 child: Center(
-                  child: Icon(bay.flag, size: 14, color: c.onPigment),
+                  child: neumorphicIconSlot(
+                    bay.flag,
+                    size: 14,
+                    color: c.onPigment,
+                  ),
                 ),
               ),
             ),
@@ -358,7 +367,7 @@ class _BayCell extends StatelessWidget {
                     alignment: PlaceholderAlignment.middle,
                     child: Padding(
                       padding: const EdgeInsetsDirectional.only(end: 4),
-                      child: Icon(
+                      child: neumorphicIconSlot(
                         bay.noteIcon,
                         size: 14,
                         color: noteStyle.color,
@@ -639,6 +648,7 @@ class NeumorphicRelief extends StatelessWidget {
   /// Creates a [NeumorphicRelief].
   const NeumorphicRelief({
     super.key,
+    this.style,
     this.focusNode,
     this.autofocus = false,
     required this.title,
@@ -682,6 +692,15 @@ class NeumorphicRelief extends StatelessWidget {
   /// Whether the control takes focus when it first appears.
   final bool autofocus;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.heroStyle].
+  ///
+  /// `side` doesn't apply: the wall, its bays and its sills are moulded by their own painters, with no outline to
+  /// take one.
+  ///
+  /// Reads only `fill`, `foreground`, `overlay`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -689,10 +708,15 @@ class NeumorphicRelief extends StatelessWidget {
     final flat = NeumorphicFlatScope.of(context);
     final desk = t.desk;
     final last = courses.isEmpty ? null : courses.last;
+    final look = neumorphicStyleOf([
+      style,
+      t.heroStyle,
+    ], NeumorphicStatesScope.of(context));
 
     if (compact && !desk) {
       final under = [?subtitle, ?count?.replaceAll('*', '')].join(' · ');
       final band = NeumorphicHeroBand(
+        style: style,
         object: neumorphicPaint(112, 120, (
           c,
           flat,
@@ -714,16 +738,18 @@ class NeumorphicRelief extends StatelessWidget {
             );
     }
 
-    final head = t.textTheme.text(
-      desk ? 48 : 30,
-      desk ? 50 : 32,
-      weight: FontWeight.w300,
-      tracking: -.02,
-    );
-    final sub = (desk ? t.textTheme.caption : t.textTheme.micro).copyWith(
-      fontWeight: FontWeight.w700,
-      color: c.inkSecondary,
-    );
+    final head = t.textTheme
+        .text(
+          desk ? 48 : 30,
+          desk ? 50 : 32,
+          weight: FontWeight.w300,
+          tracking: -.02,
+        )
+        .copyWith(color: look.foreground);
+    final sub = (desk ? t.textTheme.caption : t.textTheme.micro)
+        .copyWith(fontWeight: FontWeight.w700, color: c.inkSecondary)
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     final heading = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -746,14 +772,18 @@ class NeumorphicRelief extends StatelessWidget {
                       .copyWith(
                         fontWeight: FontWeight.w600,
                         color: c.inkSecondary,
-                      ),
+                      )
+                      .merge(look.textStyle)
+                      .copyWith(color: look.foreground),
                 ),
               ),
             ],
           );
     final gable = headerArt == null
         ? Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding:
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: 12),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [heading, ?countLine],
@@ -761,7 +791,10 @@ class NeumorphicRelief extends StatelessWidget {
           )
         : LayoutBuilder(
             builder: (context, constraints) {
-              final width = math.min(1200.0, constraints.maxWidth);
+              final width = math.min(
+                neumorphicMostWidth(look, 1200),
+                constraints.maxWidth,
+              );
               final painter = TextPainter(
                 text: TextSpan(
                   children: [
@@ -780,7 +813,7 @@ class NeumorphicRelief extends StatelessWidget {
                 children: [
                   if (!inline && countLine != null) countLine,
                   NeumorphicFill(
-                    maxWidth: 1200,
+                    maxWidth: neumorphicMostWidth(look, 1200),
                     aspect: 620 / 176,
                     child: Stack(
                       clipBehavior: Clip.none,
@@ -921,6 +954,9 @@ class NeumorphicRelief extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('title', title))
       ..add(StringProperty('subtitle', subtitle, defaultValue: null))
@@ -963,7 +999,7 @@ class NeumorphicGroundNote {
   final String words;
 
   /// The glyph displayed with the content.
-  final IconData? icon;
+  final Widget? icon;
 }
 
 class _GroundText extends StatelessWidget {
@@ -984,7 +1020,11 @@ class _GroundText extends StatelessWidget {
               alignment: PlaceholderAlignment.middle,
               child: Padding(
                 padding: const EdgeInsetsDirectional.only(end: 6),
-                child: Icon(note.icon, size: 16, color: t.colors.inkSecondary),
+                child: neumorphicIconSlot(
+                  note.icon,
+                  size: 16,
+                  color: t.colors.inkSecondary,
+                ),
               ),
             ),
           TextSpan(text: note.words),

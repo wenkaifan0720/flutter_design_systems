@@ -28,39 +28,39 @@ Widget kitSpecimenTimeline() => const NeumorphicTimeline(
   semanticLabel: 'Tonight',
   stops: [
     NeumorphicTimelineStop(
-      time: '19:45',
-      title: 'Lamps dim',
-      body: 'The hall goes first.',
+      time: Text('19:45'),
+      title: Text('Lamps dim'),
+      body: Text('The hall goes first.'),
     ),
     NeumorphicTimelineStop(
-      time: '22:30',
-      title: 'Lights out',
+      time: Text('22:30'),
+      title: Text('Lights out'),
       state: NeumorphicStepStatus.live,
     ),
     NeumorphicTimelineStop(
-      time: '06:45',
-      title: 'Slow dawn',
+      time: Text('06:45'),
+      title: Text('Slow dawn'),
       state: NeumorphicStepStatus.next,
     ),
   ],
 );
 
 Widget kitSpecimenDescriptionList() => const NeumorphicDescriptionList([
-  NeumorphicDescription('Lights out', '22:30'),
-  NeumorphicDescription('Lamps', '2'),
-  NeumorphicDescription('Warmth', '19 degrees'),
+  NeumorphicDescription(term: Text('Lights out'), details: Text('22:30')),
+  NeumorphicDescription(term: Text('Lamps'), details: Text('2')),
+  NeumorphicDescription(term: Text('Warmth'), details: Text('19 degrees')),
 ], semanticLabel: 'Tonight');
 
 Widget kitSpecimenMeter() => const NeumorphicMeter(
-  label: 'Hot water',
+  label: Text('Hot water'),
   value: 18,
   max: 24,
   high: 20,
-  valueLabel: '18 of 24 litres',
+  valueLabel: Text('18 of 24 litres'),
 );
 
 // It takes the height its words need, so a reader's larger text never runs out of it.
 Widget kitSpecimenStatusView() => const NeumorphicStatusView.loading(
-  title: 'Finding the rooms',
-  message: 'This takes a moment.',
+  title: Text('Finding the rooms'),
+  message: Text('This takes a moment.'),
 );

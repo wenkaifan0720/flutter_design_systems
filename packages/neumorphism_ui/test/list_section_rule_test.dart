@@ -20,9 +20,12 @@ void main() {
         neumorphicApp(
           NeumorphicListSection(
             children: [
-              NeumorphicListTile(title: 'Stoner', onPressed: () {}),
-              const NeumorphicListTile(title: 'Pachinko'),
-              const NeumorphicKvRow('Author', 'Min Jin Lee'),
+              NeumorphicListTile(title: const Text('Stoner'), onPressed: () {}),
+              const NeumorphicListTile(title: Text('Pachinko')),
+              const NeumorphicKvRow(
+                label: Text('Author'),
+                value: Text('Min Jin Lee'),
+              ),
             ],
           ),
         ),
@@ -42,10 +45,10 @@ void main() {
     await tester.pumpWidget(
       neumorphicApp(
         const NeumorphicListSection(
-          label: 'Shelf',
+          label: Text('Shelf'),
           children: [
-            NeumorphicListTile(title: 'Stoner'),
-            NeumorphicListTile(title: 'Pachinko'),
+            NeumorphicListTile(title: Text('Stoner')),
+            NeumorphicListTile(title: Text('Pachinko')),
           ],
         ),
       ),

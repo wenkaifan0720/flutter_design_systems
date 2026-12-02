@@ -19,12 +19,12 @@ void main() {
         Column(
           children: [
             const NeumorphicEmptyState(
-              title: 'No tasks here',
-              icon: NeumorphicGlyphs.inbox,
+              title: Text('No tasks here'),
+              icon: Icon(NeumorphicGlyphs.inbox),
             ),
             NeumorphicErrorState(
-              title: 'Couldn’t load the workspace',
-              message: 'Try again to load the team’s latest work.',
+              title: const Text('Couldn’t load the workspace'),
+              message: const Text('Try again to load the team’s latest work.'),
               onRetry: () {},
             ),
           ],

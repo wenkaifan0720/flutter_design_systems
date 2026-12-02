@@ -8,30 +8,33 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'helpers/icon_slot.dart';
+
 import 'controls.dart';
 import 'frames.dart';
-import 'internal/corners.dart';
-import 'internal/beside.dart';
-import 'internal/veil.dart';
+import 'helpers/corners.dart';
+import 'helpers/beside.dart';
+import 'helpers/veil.dart';
 import 'component_themes.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'glyphs.dart';
 import 'localizations.dart';
 import 'theme.dart';
-import 'internal/reach.dart' show NeumorphicFacePlace, neumorphicAtEnd;
-import 'internal/cap_label.dart';
-import 'internal/whole_words.dart';
-import 'internal/actions.dart';
-import 'internal/text_entry.dart' show neumorphicLineHeight;
+import 'helpers/reach.dart' show NeumorphicFacePlace, neumorphicAtEnd;
+import 'helpers/cap_label.dart';
+import 'helpers/whole_words.dart';
+import 'helpers/actions.dart';
+import 'helpers/text_entry.dart' show neumorphicLineHeight;
 import 'chrome_metrics.dart';
-import 'internal/panel.dart';
-import 'internal/field_list.dart' show neumorphicFieldListGap;
-import 'internal/cell_bank.dart'
+import 'helpers/panel.dart';
+import 'helpers/field_list.dart' show neumorphicFieldListGap;
+import 'helpers/cell_bank.dart'
     show NeumorphicChosenBand, neumorphicWideControlMax;
-import 'internal/moulded.dart';
-import 'internal/page_motion.dart' show neumorphicRouteStiffness;
-import 'internal/relief.dart';
+import 'helpers/moulded.dart';
+import 'helpers/page_motion.dart' show neumorphicRouteStiffness;
+import 'helpers/relief.dart';
+import 'helpers/slot.dart';
 
 class _WordsDelegate extends LocalizationsDelegate<NeumorphicLocalizations> {
   const _WordsDelegate(this.words);
@@ -252,7 +255,7 @@ Future<T?> _push<T>(
 /// The future returns the value passed to pop.
 ///
 /// ```dart
-/// showNeumorphicDialog<bool>(context, builder: (context) => NeumorphicDialog(title: 'Keep this?', actions: [NeumorphicButton.filled('Keep', onPressed: () => Navigator.pop(context, true))]))
+/// showNeumorphicDialog<bool>(context, builder: (context) => NeumorphicDialog(title: Text('Keep this?'), actions: [NeumorphicButton.filled(onPressed: () => Navigator.pop(context, true), child: Text('Keep'))]))
 /// ```
 Future<T?> showNeumorphicDialog<T>(
   BuildContext context, {
@@ -305,7 +308,7 @@ class _NeumorphicDialogRoute<T> extends RawModalDialogRoute<T>
 /// that opened it decides (after the keys, not after a pointer or a touch).
 ///
 /// ```dart
-/// NeumorphicDialog(title: 'Save changes?', message: 'Your changes will be kept.', actions: [NeumorphicButton.filled('Save', onPressed: save)])
+/// NeumorphicDialog(title: Text('Save changes?'), message: Text('Your changes will be kept.'), actions: [NeumorphicButton.filled(onPressed: save, child: Text('Save'))])
 /// ```
 class NeumorphicDialog extends StatelessWidget {
   /// Creates a [NeumorphicDialog].
@@ -320,13 +323,17 @@ class NeumorphicDialog extends StatelessWidget {
   });
 
   /// Face, outline and spacing before the component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// The explanatory message.
-  final String? message;
+  final Widget? message;
 
   /// The message-body widgets, in reading order.
   final List<Widget> content;
@@ -360,7 +367,7 @@ class NeumorphicDialog extends StatelessWidget {
                 child: NeumorphicSurface(
                   cast: NeumorphicSurfaceLevel.slab,
                   style: style,
-                  themeStyle: t.dialogTheme,
+                  themeStyle: t.dialogStyle,
                   outlined: true,
                   padding: const EdgeInsets.all(24),
                   child: Column(
@@ -374,15 +381,15 @@ class NeumorphicDialog extends StatelessWidget {
                       Semantics(
                         namesRoute: true,
                         header: true,
-                        // Its words whole at the reader's text size (internal/whole_words.dart).
+                        // Its words whole at the reader's text size (helpers/whole_words.dart).
                         child: LayoutBuilder(
                           builder: (context, box) => neumorphicLabel(
-                            Text(
+                            neumorphicText(
                               title,
                               style: _titleStyle(t),
                               textScaler: neumorphicWholeWordScaler(
                                 context,
-                                title,
+                                neumorphicWordsOf(title) ?? '',
                                 _titleStyle(t),
                                 box.maxWidth,
                               ),
@@ -392,7 +399,7 @@ class NeumorphicDialog extends StatelessWidget {
                       ),
                       if (message != null) ...[
                         const SizedBox(height: 12),
-                        Text(message!, style: t.textTheme.body),
+                        neumorphicText(message!, style: t.textTheme.body),
                       ],
                       if (content.isNotEmpty) ...[
                         const SizedBox(height: 20),
@@ -426,8 +433,10 @@ class NeumorphicDialog extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('message', message, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('message', message, defaultValue: null),
+      );
   }
 }
 
@@ -618,7 +627,7 @@ class _SheetHost extends StatelessWidget {
 /// floats as a slab in the middle of the window. Back, Escape and a dismissible veil close it and return focus.
 ///
 /// ```dart
-/// showNeumorphicBottomSheet<void>(context, builder: (context) => NeumorphicBottomSheet(title: 'Filters', child: filters))
+/// showNeumorphicBottomSheet<void>(context, builder: (context) => NeumorphicBottomSheet(title: Text('Filters'), child: filters))
 /// ```
 Future<T?> showNeumorphicBottomSheet<T>(
   BuildContext context, {
@@ -653,7 +662,7 @@ Future<T?> showNeumorphicBottomSheet<T>(
 /// A soft panel with a grip, a heading, scrolling content and fixed actions.
 ///
 /// ```dart
-/// NeumorphicBottomSheet(title: 'Filters', actions: [NeumorphicButton.filled('Apply', onPressed: apply)], child: filters)
+/// NeumorphicBottomSheet(title: Text('Filters'), actions: [NeumorphicButton.filled(onPressed: apply, child: Text('Apply'))], child: filters)
 /// ```
 class NeumorphicBottomSheet extends StatelessWidget {
   /// Creates a [NeumorphicBottomSheet].
@@ -672,10 +681,14 @@ class NeumorphicBottomSheet extends StatelessWidget {
   }) : assert(child == null || slivers == null);
 
   /// Face, outline and spacing before the component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.
-  final String? title;
+  final Widget? title;
 
   /// The content placed inside this component.
   final Widget? child;
@@ -749,15 +762,15 @@ class NeumorphicBottomSheet extends StatelessWidget {
                   child: Semantics(
                     header: true,
                     namesRoute: !inPlace,
-                    // Its words whole at the reader's text size (internal/whole_words.dart).
+                    // Its words whole at the reader's text size (helpers/whole_words.dart).
                     child: LayoutBuilder(
                       builder: (context, box) => neumorphicLabel(
-                        Text(
-                          title ?? '',
+                        neumorphicText(
+                          title ?? const Text(''),
                           style: _titleStyle(t),
                           textScaler: neumorphicWholeWordScaler(
                             context,
-                            title ?? '',
+                            neumorphicWordsOf(title) ?? '',
                             _titleStyle(t),
                             box.maxWidth,
                           ),
@@ -769,7 +782,7 @@ class NeumorphicBottomSheet extends StatelessWidget {
                 if (showClose)
                   neumorphicAtEnd(
                     NeumorphicRoundButton(
-                      NeumorphicGlyphs.close,
+                      neumorphicGlyph(context, RawGlyph.close),
                       semanticLabel:
                           closeLabel ??
                           NeumorphicLocalizations.of(context).close,
@@ -808,7 +821,7 @@ class NeumorphicBottomSheet extends StatelessWidget {
       child: NeumorphicSurface(
         cast: NeumorphicSurfaceLevel.slab,
         style: style,
-        themeStyle: t.sheetTheme,
+        themeStyle: t.sheetStyle,
         outlined: true,
         child: SafeArea(
           top: false,
@@ -862,7 +875,7 @@ class NeumorphicBottomSheet extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
       ..add(IterableProperty<Widget>('slivers', slivers, defaultValue: null))
       ..add(
         DiagnosticsProperty<ScrollController>(
@@ -885,8 +898,8 @@ class NeumorphicBottomSheet extends StatelessWidget {
 class NeumorphicMenuItem<T> {
   /// Creates a [NeumorphicMenuItem].
   const NeumorphicMenuItem(
-    T this.value,
-    String this.label, {
+    T this.value, {
+    required this.label,
     this.icon,
     this.note,
     this.enabled = true,
@@ -909,13 +922,13 @@ class NeumorphicMenuItem<T> {
   final T? value;
 
   /// The text identifying this item or control.
-  final String? label;
+  final Widget? label;
 
   /// Supporting text displayed with the primary content.
-  final String? note;
+  final Widget? note;
 
   /// The glyph displayed with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// Whether the control accepts user interaction.
   final bool enabled;
@@ -933,7 +946,7 @@ class NeumorphicMenuItem<T> {
 /// A soft menu with arrow-key, Home, End and type-ahead navigation.
 ///
 /// ```dart
-/// NeumorphicMenu<String>(items: const [NeumorphicMenuItem('copy', 'Copy')], onSelected: choose)
+/// NeumorphicMenu<String>(items: const [NeumorphicMenuItem('copy', label: Text('Copy'))], onSelected: choose)
 /// ```
 class NeumorphicMenu<T> extends StatefulWidget {
   /// Creates a [NeumorphicMenu].
@@ -949,6 +962,10 @@ class NeumorphicMenu<T> extends StatefulWidget {
   }) : assert((width ?? 1) > 0);
 
   /// Face, outline and spacing before the component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// Where the field it opens from (a select) starts its value: its options' words start there too, and the chosen
@@ -1084,7 +1101,9 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
       );
       for (var offset = 1; offset <= enabled.length; offset++) {
         final candidate = enabled[(at + offset) % enabled.length];
-        if (widget.items[candidate].label!.toLowerCase().startsWith(_search)) {
+        if ((neumorphicWordsOf(widget.items[candidate].label) ?? '')
+            .toLowerCase()
+            .startsWith(_search)) {
           target = candidate;
           break;
         }
@@ -1107,7 +1126,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final menuLook = neumorphicStyleOf([widget.style, t.menuTheme], const {});
+    final menuLook = neumorphicStyleOf([widget.style, t.menuStyle], const {});
     final own = t.shapes.corner(t.shapes.slab);
     // A field's list whose options carry no glyph starts their words on the field's value.
     final field =
@@ -1124,16 +1143,9 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
           );
     final inset = field?.panel ?? neumorphicMenuInset;
     _inset = inset;
-    // A row's outline, concentric with the menu's: the first row takes the corners an app gives the menu's top, the
-    // last its bottom ones; every other corner is the menu's own, moved in.
+    // A row's outline, concentric with the menu's: the menu's corners, an app's step on them too, moved in.
     OutlinedBorder rowBorderOf(int i) => NeumorphicShapes.inset(
-      neumorphicCut(
-        context,
-        menuLook,
-        own,
-        top: i == 0,
-        bottom: i == widget.items.length - 1,
-      ),
+      neumorphicCut(context, menuLook, own),
       inset +
           (menuLook.shape?.dimensions
                   .resolve(Directionality.of(context))
@@ -1157,7 +1169,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
         child: NeumorphicSurface(
           cast: NeumorphicSurfaceLevel.part,
           style: widget.style,
-          themeStyle: t.menuTheme,
+          themeStyle: t.menuStyle,
           radius: t.shapes.slab,
           outlined: true,
           child: _MenuWidth(
@@ -1198,7 +1210,9 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                           }
                         },
                         child: NeumorphicTap(
-                          semanticLabel: widget.items[i].label,
+                          semanticLabel: neumorphicWordsOf(
+                            widget.items[i].label,
+                          ),
                           shape: rowBorderOf(i),
                           selected: widget.items[i].selected,
                           onPressed:
@@ -1219,7 +1233,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                               final states = NeumorphicStatesScope.of(context);
                               final look = neumorphicStyleOf([
                                 widget.style,
-                                t.menuTheme,
+                                t.menuStyle,
                               ], states);
                               // The chosen row alone is pressed in at rest, under the pigment's wash; a row
                               // held under a finger presses in deeper while it is held; the pointer's row sinks a
@@ -1244,14 +1258,14 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                 painter: held || (chosen && look.fill != null)
                                     ? _MenuRowRelief(
                                         t.colors,
-                                        t.relief,
+                                        neumorphicElevation(t, look),
                                         look.fill ?? t.colors.ground,
                                         rowBorderOf(i),
                                       )
                                     : over || (keys && !chosen)
                                     ? NeumorphicPanelRowRaise(
                                         t.colors,
-                                        t.relief,
+                                        neumorphicElevation(t, look),
                                         rowBorderOf(i),
                                         focus: keys,
                                       )
@@ -1259,7 +1273,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                 foregroundPainter: keys && chosen
                                     ? NeumorphicPanelRowRaise(
                                         t.colors,
-                                        t.relief,
+                                        neumorphicElevation(t, look),
                                         rowBorderOf(i),
                                         rim: true,
                                       )
@@ -1283,8 +1297,9 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                             look.iconSize ?? 20,
                                           ),
                                           child: widget.items[i].selected
-                                              ? Icon(
-                                                  NeumorphicGlyphs.check,
+                                              ? neumorphicGlyph(
+                                                  context,
+                                                  RawGlyph.check,
                                                   color:
                                                       look.foreground ??
                                                       t.colors.pigmentInkLit,
@@ -1302,8 +1317,8 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                                         size: look.iconSize,
                                                       )
                                                     : null)
-                                              : Icon(
-                                                  widget.items[i].icon,
+                                              : neumorphicIconSlot(
+                                                  widget.items[i].icon!,
                                                   color: look.foreground,
                                                   size: look.iconSize,
                                                 ),
@@ -1312,7 +1327,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                       ],
                                       Expanded(
                                         child: neumorphicLabel(
-                                          Text(
+                                          neumorphicText(
                                             widget.items[i].label!,
                                             style: t.textTheme.body
                                                 .copyWith(
@@ -1334,15 +1349,16 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                       if (widget.items[i].danger &&
                                           field != null) ...[
                                         const SizedBox(width: 8),
-                                        const Icon(
-                                          NeumorphicGlyphs.triangleAlert,
+                                        neumorphicGlyph(
+                                          context,
+                                          RawGlyph.warning,
                                           size: 16,
                                         ),
                                       ],
                                       if (widget.items[i].note != null) ...[
                                         const SizedBox(width: 8),
                                         Flexible(
-                                          child: Text(
+                                          child: neumorphicText(
                                             widget.items[i].note!,
                                             style: t.textTheme.micro
                                                 .merge(look.textStyle)
@@ -1355,8 +1371,9 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                                       if (field != null &&
                                           widget.items[i].selected) ...[
                                         const SizedBox(width: 10),
-                                        Icon(
-                                          NeumorphicGlyphs.check,
+                                        neumorphicGlyph(
+                                          context,
+                                          RawGlyph.check,
                                           color:
                                               look.foreground ??
                                               t.colors.pigmentInkLit,
@@ -1531,8 +1548,12 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 /// Its position respects RTL, safe areas and the keyboard.
 ///
 /// ```dart
-/// showNeumorphicMenu<String>(context, anchor: rect, items: const [NeumorphicMenuItem('copy', 'Copy')])
+/// showNeumorphicMenu<String>(context, anchor: rect, items: const [NeumorphicMenuItem('copy', label: Text('Copy'))])
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 Future<T?> showNeumorphicMenu<T>(
   BuildContext context, {
   required Rect anchor,
@@ -1694,6 +1715,10 @@ class NeumorphicTooltipFace extends StatelessWidget {
   const NeumorphicTooltipFace({super.key, required this.message, this.style});
 
   /// Face, outline and spacing before the component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.
@@ -1704,7 +1729,7 @@ class NeumorphicTooltipFace extends StatelessWidget {
     NeumorphicSurface(
       cast: NeumorphicSurfaceLevel.part,
       style: style,
-      themeStyle: NeumorphicTheme.of(context).tooltipTheme,
+      themeStyle: NeumorphicTheme.of(context).tooltipStyle,
       radius: NeumorphicTheme.of(context).shapes.chip,
       outlined: true,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1714,16 +1739,16 @@ class NeumorphicTooltipFace extends StatelessWidget {
             .merge(
               neumorphicStyleOf([
                 style,
-                NeumorphicTheme.of(context).tooltipTheme,
+                NeumorphicTheme.of(context).tooltipStyle,
               ], const {}).textStyle,
             )
-            // The tooltip's one message is read, in the ink: in the caption's quiet ink it would stand about 3:1 by
+            // The tooltip's one message is read, in the ink: in the caption's quiet ink it would read faintly by
             // night.
             .copyWith(
               color:
                   neumorphicStyleOf([
                     style,
-                    NeumorphicTheme.of(context).tooltipTheme,
+                    NeumorphicTheme.of(context).tooltipStyle,
                   ], const {}).foreground ??
                   NeumorphicTheme.of(context).colors.ink,
             ),
@@ -1818,6 +1843,10 @@ void _escapeOverlay(_Overlaid handle) {
 /// ```dart
 /// final tip = showNeumorphicTooltip(context, message: 'Share', anchor: rect);
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 NeumorphicRaised showNeumorphicTooltip(
   BuildContext context, {
   required String message,
@@ -1860,7 +1889,7 @@ NeumorphicRaised showNeumorphicTooltip(
 /// the look's raised face, faded in above the control (below where there is no room), its tail never drawn.
 ///
 /// ```dart
-/// NeumorphicTooltip(message: 'Share', child: NeumorphicRoundButton(NeumorphicGlyphs.info, semanticLabel: 'Share', onPressed: share))
+/// NeumorphicTooltip(message: 'Share', child: NeumorphicRoundButton(Icon(NeumorphicGlyphs.info), semanticLabel: 'Share', onPressed: share))
 /// ```
 class NeumorphicTooltip extends StatelessWidget {
   /// Creates a [NeumorphicTooltip].
@@ -1873,6 +1902,10 @@ class NeumorphicTooltip extends StatelessWidget {
   });
 
   /// State-resolved face styling passed to the raised tooltip.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.
@@ -2009,12 +2042,12 @@ class _NeumorphicTipFadeState extends State<_NeumorphicTipFade>
 /// A soft notice with a tone glyph, an optional action and a dismiss button.
 ///
 /// ```dart
-/// NeumorphicSnackBar('Saved', tone: NeumorphicTone.success, actionLabel: 'Undo', onAction: undo)
+/// NeumorphicSnackBar(message: Text('Saved'), tone: NeumorphicTone.success, actionLabel: Text('Undo'), onAction: undo)
 /// ```
 class NeumorphicSnackBar extends StatelessWidget {
   /// Creates a [NeumorphicSnackBar].
-  const NeumorphicSnackBar(
-    this.message, {
+  const NeumorphicSnackBar({
+    required this.message,
     super.key,
     this.title,
     this.tone = NeumorphicTone.info,
@@ -2030,16 +2063,20 @@ class NeumorphicSnackBar extends StatelessWidget {
   final bool live;
 
   /// Face, outline and spacing before the component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The explanatory message.
-  final String message;
+  final Widget message;
 
   /// The primary heading.
-  final String? title;
+  final Widget? title;
 
   /// The label of the optional action.
-  final String? actionLabel;
+  final Widget? actionLabel;
 
   /// The accessible label for dismissal; null uses localizations.
   final String? dismissLabel;
@@ -2055,12 +2092,12 @@ class NeumorphicSnackBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final look = neumorphicStyleOf([style, t.snackBarTheme], const {});
+    final look = neumorphicStyleOf([style, t.snackBarStyle], const {});
     final icon = switch (tone) {
-      NeumorphicTone.info => NeumorphicGlyphs.info,
-      NeumorphicTone.success => NeumorphicGlyphs.circleCheck,
-      NeumorphicTone.warning => NeumorphicGlyphs.triangleAlert,
-      NeumorphicTone.danger => NeumorphicGlyphs.circleAlert,
+      NeumorphicTone.info => RawGlyph.info,
+      NeumorphicTone.success => RawGlyph.success,
+      NeumorphicTone.warning => RawGlyph.warning,
+      NeumorphicTone.danger => RawGlyph.error,
     };
     final titleStyle = t.textTheme.title
         .merge(look.textStyle)
@@ -2090,8 +2127,8 @@ class NeumorphicSnackBar extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (title != null) Text(title!, style: titleStyle),
-          Text(message, style: messageStyle),
+          if (title != null) neumorphicText(title!, style: titleStyle),
+          neumorphicText(message, style: messageStyle),
         ],
       ),
     );
@@ -2103,7 +2140,7 @@ class NeumorphicSnackBar extends StatelessWidget {
         NeumorphicSurface(
           cast: NeumorphicSurfaceLevel.slab,
           style: style,
-          themeStyle: t.snackBarTheme,
+          themeStyle: t.snackBarStyle,
           radius: t.shapes.well,
           outlined: true,
           padding: const EdgeInsets.all(16),
@@ -2118,7 +2155,11 @@ class NeumorphicSnackBar extends StatelessWidget {
                     padding: EdgeInsets.only(
                       top: lead + math.max(0.0, (firstLine - glyph) / 2),
                     ),
-                    child: Icon(icon, size: glyph, color: look.foreground),
+                    child: neumorphicIconSlot(
+                      neumorphicGlyph(context, icon),
+                      size: glyph,
+                      color: look.foreground,
+                    ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -2127,7 +2168,7 @@ class NeumorphicSnackBar extends StatelessWidget {
                     // twice the text it would hold the end and break the message one word to a line.
                     child: actionLabel == null
                         ? words
-                        : BesideOrUnder(
+                        : NeumorphicBesideOrUnder(
                             need: 0,
                             centre: false,
                             mark: 0,
@@ -2140,8 +2181,8 @@ class NeumorphicSnackBar extends StatelessWidget {
                                   widthFactor: 1,
                                   heightFactor: 1,
                                   child: NeumorphicLink(
-                                    actionLabel!,
                                     onPressed: onAction,
+                                    child: actionLabel!,
                                   ),
                                 ),
                               ),
@@ -2152,7 +2193,7 @@ class NeumorphicSnackBar extends StatelessWidget {
                     const SizedBox(width: 8),
                     neumorphicAtEnd(
                       NeumorphicRoundButton(
-                        NeumorphicGlyphs.close,
+                        neumorphicGlyph(context, RawGlyph.close),
                         semanticLabel:
                             dismissLabel ??
                             NeumorphicLocalizations.of(context).dismiss,
@@ -2181,9 +2222,15 @@ class NeumorphicSnackBar extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('message', message))
-      ..add(StringProperty('title', title, defaultValue: null))
-      ..add(StringProperty('actionLabel', actionLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('message', message))
+      ..add(DiagnosticsProperty<Widget>('title', title, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>(
+          'actionLabel',
+          actionLabel,
+          defaultValue: null,
+        ),
+      )
       ..add(StringProperty('dismissLabel', dismissLabel, defaultValue: null))
       ..add(
         EnumProperty<NeumorphicTone>(
@@ -2199,12 +2246,16 @@ class NeumorphicSnackBar extends StatelessWidget {
 
 final _snackBars = Expando<_Overlaid>();
 
-/// Shows one snack bar per overlay. Hover or focus pauses its timeout; with an
-/// action, accessible navigation leaves it up until dismissed. Escape closes it.
+/// Shows one snack bar per overlay, for 4 s, or 10 s with an action ([duration] when longer). Hover or focus pauses
+/// its timeout; with an action, accessible navigation leaves it up until dismissed. Escape closes it.
 ///
 /// ```dart
 /// showNeumorphicSnackBar(context, message: 'Saved', actionLabel: 'Undo', onAction: undo)
 /// ```
+///
+/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
 NeumorphicRaised showNeumorphicSnackBar(
   BuildContext context, {
   required String message,
@@ -2212,11 +2263,17 @@ NeumorphicRaised showNeumorphicSnackBar(
   NeumorphicTone tone = NeumorphicTone.info,
   String? actionLabel,
   VoidCallback? onAction,
-  Duration duration = const Duration(seconds: 4),
+  Duration? duration,
   double bottom = 0,
   String? dismissLabel,
   NeumorphicStyle? style,
 }) {
+  // Time to read it, and with an act time to reach it: 4 s at least, 10 s with an action; a shorter [duration] is
+  // raised to that.
+  final least = actionLabel == null
+      ? const Duration(seconds: 4)
+      : const Duration(seconds: 10);
+  final shown = duration == null || duration < least ? least : duration;
   // Under a toaster it queues there, where snack bars stack and wait their turn; a call that sets its own placement or
   // style stands on its own in the overlay.
   final toaster = bottom == 0 && dismissLabel == null && style == null
@@ -2230,7 +2287,7 @@ NeumorphicRaised showNeumorphicSnackBar(
           title: title,
           actionLabel: actionLabel,
           onAction: onAction,
-          duration: duration,
+          duration: shown,
           data: tone,
         ),
       ),
@@ -2262,16 +2319,16 @@ NeumorphicRaised showNeumorphicSnackBar(
       _SnackHost(
         handle: handle,
         motion: carried.motion,
-        duration: duration,
+        duration: shown,
         bottom: bottom,
         onClose: close,
         hasAction: onAction != null,
         child: NeumorphicSnackBar(
-          message,
+          message: Text(message),
           style: style,
-          title: title,
+          title: neumorphicTextOf(title),
           tone: tone,
-          actionLabel: actionLabel,
+          actionLabel: neumorphicTextOf(actionLabel),
           onAction: onAction == null
               ? null
               : () {

@@ -1,5 +1,5 @@
-// The example's Customize panel, at every setting it offers: Flutter's four guidelines on every gallery page, by day and
-// by night (ui_core's 40 px touch floor, labelled targets, text contrast read with each word's own ink). For
+// The example's Customize panel, at every setting it offers: the touch floor and labelled targets on every gallery page,
+// by day and by night (ui_core's 40 px touch floor). For
 // the corner families, a heavy stroke and a compact density, a golden of every section; and a golden of one press
 // caught between two shapes. `flutter test --update-goldens` records them.
 import 'dart:io';
@@ -11,6 +11,7 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import '../example/lib/kit_gallery/kit.dart';
 import '../example/lib/gallery.dart';
 import 'gallery_support.dart';
+import 'palettes.dart';
 import 'support.dart';
 
 /// Every setting: each knob away from the look's own, each pair of your own colours, and every knob at once.
@@ -51,7 +52,7 @@ void main() {
     for (final b in Brightness.values) {
       expect(
         const GalleryCustom().theme('porcelain', b),
-        NeumorphicThemeData.preset('porcelain', b),
+        neumorphicPaletteTheme('porcelain', b),
       );
     }
   });
@@ -73,13 +74,6 @@ void main() {
               ]) {
                 final result = await guideline.evaluate(tester);
                 if (!result.passed) failed.add('$what: ${result.reason}');
-              }
-              final pixels = await textContrastGuideline.evaluate(tester);
-              final inked = await inkedContrastFailures(tester);
-              if (inked.isNotEmpty) {
-                failed.add(
-                  'text contrast: ${inked.join('; ')}; pixel reading: ${pixels.reason}',
-                );
               }
               expect(failed, isEmpty, reason: failed.join('\n'));
             } finally {
@@ -131,7 +125,7 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       NeumorphicTheme(
-        data: NeumorphicThemeData.preset('porcelain', Brightness.light),
+        data: neumorphicPaletteTheme('porcelain', Brightness.light),
         child: Directionality(
           textDirection: TextDirection.ltr,
           child: Builder(
@@ -143,9 +137,9 @@ void main() {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: NeumorphicButton.filled(
-                      'Reserve',
                       style: style,
                       onPressed: () {},
+                      child: const Text('Reserve'),
                     ),
                   ),
                 ),

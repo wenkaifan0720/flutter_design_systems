@@ -33,12 +33,12 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
                   child: NeumorphicListTile(
-                    title: 'Proof the studio map',
-                    subtitle: 'Open studio · Nov 20',
-                    note: 'Due Friday · Ana Souza',
+                    title: const Text('Proof the studio map'),
+                    subtitle: const Text('Open studio · Nov 20'),
+                    note: const Text('Due Friday · Ana Souza'),
                     onPressed: () {},
                     action: NeumorphicRoundButton(
-                      NeumorphicGlyphs.ellipsis,
+                      const Icon(NeumorphicGlyphs.ellipsis),
                       size: 40,
                       semanticLabel: 'Task actions',
                       onPressed: () {},

@@ -7,7 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart';
 
 import 'support.dart';
 
@@ -45,9 +45,13 @@ Future<void> _menu(WidgetTester tester, {required bool dark}) async {
         alignment: Alignment.topCenter,
         child: NeumorphicMenu<String>(
           items: const [
-            NeumorphicMenuItem('one', 'First choice', selected: true),
-            NeumorphicMenuItem('two', 'Second choice'),
-            NeumorphicMenuItem('three', 'Third choice'),
+            NeumorphicMenuItem(
+              'one',
+              label: Text('First choice'),
+              selected: true,
+            ),
+            NeumorphicMenuItem('two', label: Text('Second choice')),
+            NeumorphicMenuItem('three', label: Text('Third choice')),
           ],
           onSelected: (_) {},
         ),
@@ -253,7 +257,7 @@ void main() {
               child: SizedBox(
                 width: 320,
                 child: NeumorphicPanelRow(
-                  label: 'Kitchen',
+                  label: const Text('Kitchen'),
                   states: states,
                   checked: checked,
                   checkAtEnd: true,

@@ -125,7 +125,7 @@ void main() {
             await tester.pumpWidget(
               neumorphicApp(
                 NeumorphicScaffold(
-                  topBar: const NeumorphicAppBar(title: 'Details'),
+                  topBar: const NeumorphicAppBar(title: Text('Details')),
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -138,15 +138,18 @@ void main() {
                         semanticLabel: 'Period',
                         value: 'day',
                         segments: const [
-                          NeumorphicButtonSegment('day', 'Day'),
-                          NeumorphicButtonSegment('week', 'Week'),
-                          NeumorphicButtonSegment('month', 'Month'),
+                          NeumorphicButtonSegment('day', label: Text('Day')),
+                          NeumorphicButtonSegment('week', label: Text('Week')),
+                          NeumorphicButtonSegment(
+                            'month',
+                            label: Text('Month'),
+                          ),
                         ],
                         onChanged: (_) {},
                       ),
                       NeumorphicSwitchRow(
-                        label: 'Send reminders',
-                        subtitle: longLine,
+                        label: const Text('Send reminders'),
+                        subtitle: const Text(longLine),
                         value: true,
                         onChanged: (_) {},
                       ),
@@ -154,8 +157,8 @@ void main() {
                     ],
                   ),
                   footer: NeumorphicButton.filled(
-                    'Save changes',
                     onPressed: () => saved++,
+                    child: const Text('Save changes'),
                   ),
                 ),
                 direction: direction,

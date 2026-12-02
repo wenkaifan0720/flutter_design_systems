@@ -7,13 +7,7 @@ dynamic any;
 void constructors() {
   NeumorphicChromeScope(active: any);
   NeumorphicChip(enabled: any);
-  NeumorphicTextField(
-    label: any,
-    hint: any,
-    helper: any,
-    error: any,
-    lines: any,
-  );
+  NeumorphicTextField(lines: any);
   NeumorphicSearchField(label: any, hint: any, error: any);
   NeumorphicTextArea(
     label: any,
@@ -40,10 +34,10 @@ void constructors() {
     error: any,
     displayString: any,
   );
-  NeumorphicFormField(label: any, help: any, error: any);
+  NeumorphicFormField(help: any);
   NeumorphicFormGroup(label: any, help: any);
   NeumorphicNumberField(label: any, note: any);
-  NeumorphicInput(hint: any);
+  NeumorphicInput();
   NeumorphicCommand(hint: any);
   NeumorphicCheckbox(error: any);
   NeumorphicCheckRow(note: any, error: any);
@@ -84,10 +78,6 @@ void fields(
 ) {
   p0.active;
   p1.enabled;
-  p2.label;
-  p2.hint;
-  p2.helper;
-  p2.error;
   p2.lines;
   p3.label;
   p3.hint;
@@ -122,14 +112,11 @@ void fields(
   p10.helper;
   p10.error;
   p10.displayString;
-  p11.label;
   p11.help;
-  p11.error;
   p12.label;
   p12.help;
   p13.label;
   p13.note;
-  p14.hint;
   p15.hint;
   p16.error;
   p17.note;
@@ -142,4 +129,9 @@ void fields(
   p21.itemLabel;
   p22.onLevel;
   p23.alwaysShown;
+}
+
+// 1.0.0: the toast's call is the snack bar's.
+void snackBar(dynamic context) {
+  showNeumorphicToast(context, message: any);
 }

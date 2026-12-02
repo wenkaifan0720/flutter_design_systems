@@ -17,7 +17,10 @@ void main() {
         neumorphicApp(
           Column(
             children: [
-              NeumorphicButton('Above the preview', onPressed: () {}),
+              NeumorphicButton(
+                onPressed: () {},
+                child: const Text('Above the preview'),
+              ),
               const SizedBox(
                 height: 480,
                 child: NeumorphicPreview(child: Text('In the preview')),

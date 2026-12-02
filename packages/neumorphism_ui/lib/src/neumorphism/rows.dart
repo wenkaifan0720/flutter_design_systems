@@ -1,6 +1,7 @@
 // Rows and small sets: the engraved list, its rows, stats in small wells, the one figure, the nudge. Every number that
 // aligns in a column is tabular; a figure standing alone stays proportional.
 import 'component_themes.dart';
+import 'helpers/icon_slot.dart';
 
 import 'dart:math' as math;
 
@@ -13,20 +14,26 @@ import 'chrome_metrics.dart';
 import 'controls.dart';
 import 'frames.dart';
 import 'heads.dart';
-import 'internal/beside.dart';
-import 'internal/cell_bank.dart';
-import 'internal/geometry.dart';
-import 'internal/group_rows.dart';
-import 'layout.dart';
+import 'helpers/beside.dart';
+import 'helpers/cell_bank.dart';
+import 'helpers/geometry.dart';
+import 'helpers/group_rows.dart';
+import 'entries.dart' show NeumorphicCheckbox;
+import 'helpers/part_layout.dart';
 import 'ornaments.dart';
 import 'theme.dart';
-import 'internal/cap_label.dart';
+import 'helpers/cap_label.dart';
+import 'helpers/slot.dart';
+import 'helpers/corners.dart';
+import 'helpers/moulded.dart';
+import 'styled.dart';
 
 class _TopRule extends CustomPainter {
-  _TopRule(this.c, this.flat, this.thickness);
+  _TopRule(this.c, this.flat, this.thickness, this.crease);
   final double thickness;
   final NeumorphicColors c;
   final bool flat;
+  final Color? crease;
   @override
   void paint(Canvas canvas, Size s) => neumorphicPaintEngraved(
     canvas,
@@ -35,10 +42,14 @@ class _TopRule extends CustomPainter {
     c,
     flat: flat,
     thickness: thickness,
+    crease: crease,
   );
   @override
   bool shouldRepaint(_TopRule o) =>
-      o.c != c || o.flat != flat || o.thickness != thickness;
+      o.c != c ||
+      o.flat != flat ||
+      o.thickness != thickness ||
+      o.crease != crease;
 }
 
 /// A child under the one line the look has: a crease over a catch-light. [rule] off: the first of a list.
@@ -48,16 +59,32 @@ class _TopRule extends CustomPainter {
 /// ```
 class NeumorphicRuled extends StatelessWidget {
   /// Creates a [NeumorphicRuled].
-  const NeumorphicRuled({super.key, required this.child, this.rule = true});
+  const NeumorphicRuled({
+    super.key,
+    this.style,
+    required this.child,
+    this.rule = true,
+  });
 
   /// The content placed inside this component.
   final Widget child;
 
   /// Whether to draw the leading separator.
   final bool rule;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.dividerStyle].
+  ///
+  /// Reads only `side` and `padding`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    const width = neumorphicRuleWidth;
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.dividerStyle,
+    ], NeumorphicStatesScope.of(context));
+    // A style's side is the rule's crease, its width and its colour.
+    final width = look.side?.width ?? neumorphicRuleWidth;
     // The first row of a grouped card stands under the card's rim, which already closes it: a rule there read as a
     // stray line over the list. A rule inside that row is the row's own and stays.
     final first =
@@ -70,7 +97,9 @@ class NeumorphicRuled extends StatelessWidget {
       fit: StackFit.passthrough,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: width),
+          padding:
+              look.padding(Directionality.of(context)) ??
+              EdgeInsets.only(top: width),
           child: child,
         ),
         PositionedDirectional(
@@ -80,9 +109,10 @@ class NeumorphicRuled extends StatelessWidget {
           height: 2 * width,
           child: CustomPaint(
             painter: _TopRule(
-              NeumorphicTheme.of(context).colors,
+              t.colors,
               NeumorphicFlatScope.of(context),
               width,
+              look.side?.color,
             ),
           ),
         ),
@@ -93,6 +123,9 @@ class NeumorphicRuled extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties.add(DiagnosticsProperty<bool>('rule', rule, defaultValue: true));
   }
 }
@@ -100,7 +133,7 @@ class NeumorphicRuled extends StatelessWidget {
 /// Rows on the column they're given: each row draws its own rule.
 ///
 /// ```dart
-/// NeumorphicList(children: [NeumorphicKvRow('A', '1', isFirst: true), NeumorphicKvRow('B', '2')])
+/// NeumorphicList(children: [NeumorphicKvRow(label: Text('A'), value: Text('1'), isFirst: true), NeumorphicKvRow(label: Text('B'), value: Text('2'))])
 /// ```
 class NeumorphicList extends StatelessWidget {
   /// Creates a [NeumorphicList].
@@ -116,54 +149,75 @@ class NeumorphicList extends StatelessWidget {
 /// and reads from the start, as the label does.
 ///
 /// ```dart
-/// NeumorphicKvRow('A label', 'A value', isFirst: true)
+/// NeumorphicKvRow(label: Text('A label'), value: Text('A value'), isFirst: true)
 /// ```
 class NeumorphicKvRow extends StatelessWidget {
   /// Creates a [NeumorphicKvRow].
-  const NeumorphicKvRow(
-    this.label,
-    this.value, {
+  const NeumorphicKvRow({
+    required this.label,
+    required this.value,
     super.key,
+    this.style,
     this.isFirst = false,
     this.live = false,
   });
 
   /// The text identifying this item or control.
-  final String label;
+  final Widget label;
 
   /// The formatted value paired with the label.
-  final String value;
+  final Widget value;
 
   /// No line above: the first row of a list.
   final bool isFirst;
 
   /// The value is live: pigment words.
   final bool live;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `textStyle` and `iconSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
     return NeumorphicRuled(
       rule: !isFirst,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.symmetric(vertical: 12),
         child: NeumorphicSplit(
           gap: 12,
-          start: Text(
+          start: neumorphicText(
             label,
-            style: t.textTheme.caption.copyWith(color: t.colors.inkSecondary),
+            style: t.textTheme.caption
+                .copyWith(color: t.colors.inkSecondary)
+                .merge(look.textStyle)
+                .copyWith(color: look.foreground),
           ),
           end: live
-              ? NeumorphicLiveText(value, large: true)
+              ? neumorphicWordsOr(
+                  value,
+                  (words) =>
+                      NeumorphicLiveText(words, large: true, style: style),
+                )
               // A value that wraps has dropped under (it was laid out the row's width), so its lines start where
               // the label's do; on one line beside the label it stands at the end either way.
-              : Text(
+              : neumorphicText(
                   value,
                   style: t.textTheme.caption
                       .copyWith(
                         fontWeight: FontWeight.w700,
                         color: t.colors.ink,
                       )
-                      .tabular,
+                      .tabular
+                      .merge(look.textStyle)
+                      .copyWith(color: look.foreground),
                 ),
         ),
       ),
@@ -173,9 +227,12 @@ class NeumorphicKvRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('value', value))
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('value', value))
       ..add(DiagnosticsProperty<bool>('isFirst', isFirst, defaultValue: false))
       ..add(DiagnosticsProperty<bool>('live', live, defaultValue: false));
   }
@@ -184,27 +241,53 @@ class NeumorphicKvRow extends StatelessWidget {
 /// A list's last line: what it adds up to, in the value size.
 ///
 /// ```dart
-/// NeumorphicTotalRow('Total', '1,204')
+/// NeumorphicTotalRow(label: Text('Total'), value: Text('1,204'))
 /// ```
 class NeumorphicTotalRow extends StatelessWidget {
   /// Creates a [NeumorphicTotalRow].
-  const NeumorphicTotalRow(this.label, this.value, {super.key});
+  const NeumorphicTotalRow({
+    required this.label,
+    required this.value,
+    super.key,
+    this.style,
+  });
 
   /// The text identifying this item or control.
-  final String label;
+  final Widget label;
 
   /// The formatted total paired with the label.
-  final String value;
+  final Widget value;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
     return NeumorphicRuled(
       child: Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 4),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            const EdgeInsets.only(top: 12, bottom: 4),
         child: NeumorphicSplit(
           gap: 12,
-          start: Text(label, style: t.textTheme.title),
-          end: Text(value, style: t.textTheme.value.tabular),
+          start: neumorphicText(
+            label,
+            style: t.textTheme.title
+                .merge(look.textStyle)
+                .copyWith(color: look.foreground),
+          ),
+          end: neumorphicText(
+            value,
+            style: t.textTheme.value.tabular
+                .merge(look.textStyle)
+                .copyWith(color: look.foreground),
+          ),
         ),
       ),
     );
@@ -213,9 +296,12 @@ class NeumorphicTotalRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('label', label))
-      ..add(StringProperty('value', value));
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DiagnosticsProperty<Widget>('value', value));
   }
 }
 
@@ -235,12 +321,13 @@ enum NeumorphicStepStatus {
 /// One timed step of a list: a time, a dot, the words, a value. The live one goes to the pigment whole. Put them in a `NeumorphicWell`.
 ///
 /// ```dart
-/// NeumorphicStepRow(time: '19:45', title: 'A step, now', value: '21.5', state: NeumorphicStepStatus.live)
+/// NeumorphicStepRow(time: Text('19:45'), title: Text('A step, now'), value: Text('21.5'), state: NeumorphicStepStatus.live)
 /// ```
 class NeumorphicStepRow extends StatelessWidget {
   /// Creates a [NeumorphicStepRow].
   const NeumorphicStepRow({
     super.key,
+    this.style,
     required this.time,
     required this.title,
     this.value,
@@ -249,48 +336,67 @@ class NeumorphicStepRow extends StatelessWidget {
   });
 
   /// The displayed time of this step.
-  final String time;
+  final Widget time;
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// An optional formatted value at the end of the row.
-  final String? value;
+  final Widget? value;
 
   /// Whether this step is past, current or upcoming.
   final NeumorphicStepStatus state;
 
   /// Whether this is the first row, without a preceding separator.
   final bool isFirst;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
     final live = state == NeumorphicStepStatus.live;
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
     final strong = t.textTheme.caption
         .copyWith(
           fontWeight: FontWeight.w700,
           color: live ? c.pigmentInk : c.ink,
         )
-        .tabular;
-    final words = t.textTheme.caption.copyWith(
-      color: live ? c.pigmentInk : c.inkSecondary,
-      fontWeight: live ? FontWeight.w700 : FontWeight.w500,
-    );
+        .tabular
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
+    final words = t.textTheme.caption
+        .copyWith(
+          color: live ? c.pigmentInk : c.inkSecondary,
+          fontWeight: live ? FontWeight.w700 : FontWeight.w500,
+        )
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     final scaler = MediaQuery.textScalerOf(context);
     final timeWidth = neumorphicWidestWord(
-      time,
+      neumorphicWordsOf(time) ?? '',
       strong,
       textScaler: scaler,
     ).clamp(44.0, 96.0);
     final valueWidth = value == null
         ? 0.0
         : neumorphicWidestWord(
-            value!,
+            neumorphicWordsOf(value) ?? '',
             strong,
             textScaler: scaler,
           ).clamp(0.0, 112.0);
-    final titleWidth = neumorphicWidestWord(title, words, textScaler: scaler);
+    final titleWidth = neumorphicWidestWord(
+      neumorphicWordsOf(title) ?? '',
+      words,
+      textScaler: scaler,
+    );
     final dot = neumorphicPaint(8, 8, (c, state), (canvas, s) {
       final mid = s.center(Offset.zero);
       switch (state) {
@@ -304,61 +410,67 @@ class NeumorphicStepRow extends StatelessWidget {
     });
     return NeumorphicRuled(
       rule: !isFirst,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            // A desktop sidebar can be narrower than a phone. Keep the
-            // title's longest word intact by moving its facts above it.
-            final needed =
-                timeWidth +
-                32 +
-                titleWidth +
-                (value == null ? 0 : 12 + valueWidth);
-            if (box.maxWidth < needed) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+      child: neumorphicSized(
+        look,
+        Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(vertical: 10),
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // A desktop sidebar can be narrower than a phone. Keep the
+              // title's longest word intact by moving its facts above it.
+              final needed =
+                  timeWidth +
+                  32 +
+                  titleWidth +
+                  (value == null ? 0 : 12 + valueWidth);
+              if (box.maxWidth < needed) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        neumorphicText(time, style: strong),
+                        dot,
+                        if (value != null)
+                          neumorphicText(value!, style: strong),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    neumorphicText(title, style: words),
+                  ],
+                );
+              }
+              return Row(
                 children: [
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      Text(time, style: strong),
-                      dot,
-                      if (value != null) Text(value!, style: strong),
-                    ],
+                  SizedBox(
+                    width: timeWidth,
+                    child: neumorphicText(time, style: strong),
                   ),
-                  const SizedBox(height: 6),
-                  Text(title, style: words),
+                  const SizedBox(width: 12),
+                  dot,
+                  const SizedBox(width: 12),
+                  Expanded(child: neumorphicText(title, style: words)),
+                  if (value != null) ...[
+                    const SizedBox(width: 12),
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 112),
+                      child: neumorphicText(
+                        value!,
+                        textAlign: TextAlign.end,
+                        style: strong,
+                      ),
+                    ),
+                  ],
                 ],
               );
-            }
-            return Row(
-              children: [
-                SizedBox(
-                  width: timeWidth,
-                  child: Text(time, style: strong),
-                ),
-                const SizedBox(width: 12),
-                dot,
-                const SizedBox(width: 12),
-                Expanded(child: Text(title, style: words)),
-                if (value != null) ...[
-                  const SizedBox(width: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 112),
-                    child: Text(
-                      value!,
-                      textAlign: TextAlign.end,
-                      style: strong,
-                    ),
-                  ),
-                ],
-              ],
-            );
-          },
+            },
+          ),
         ),
       ),
     );
@@ -367,10 +479,13 @@ class NeumorphicStepRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('time', time))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('value', value, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('time', time))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('value', value, defaultValue: null))
       ..add(
         EnumProperty<NeumorphicStepStatus>(
           'state',
@@ -385,12 +500,13 @@ class NeumorphicStepRow extends StatelessWidget {
 /// A person: a monogram, a name, a line about them. Their LED says they're here.
 ///
 /// ```dart
-/// NeumorphicWhoRow(initials: 'MA', name: 'A name', note: 'Here since 17:40', led: true, isFirst: true)
+/// NeumorphicWhoRow(initials: 'MA', name: Text('A name'), note: Text('Here since 17:40'), led: true, isFirst: true)
 /// ```
 class NeumorphicWhoRow extends StatelessWidget {
   /// Creates a [NeumorphicWhoRow].
   const NeumorphicWhoRow({
     super.key,
+    this.style,
     required this.initials,
     required this.name,
     this.note,
@@ -402,46 +518,71 @@ class NeumorphicWhoRow extends StatelessWidget {
   final String initials;
 
   /// The name displayed for this item.
-  final String name;
+  final Widget name;
 
   /// Supporting text displayed with the primary content.
-  final String? note;
+  final Widget? note;
 
   /// Whether to show the live indicator.
   final bool led;
 
   /// Whether this is the first row, without a preceding separator.
   final bool isFirst;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
     // Up and down only: its monogram starts on the list's keyline, as every row's first item does. It stands under the
     // list's one line and keeps a row's height, as its neighbours do: at 6 up and down and with no line it would read
     // as a squeezed head of the row under it.
     return NeumorphicRuled(
       rule: !isFirst,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 11),
-        child: NeumorphicFitRow(
-          fill: 1,
-          gap: 14,
-          children: [
-            // The list's one leading slot: a mark of any width, its words on the same line as every row's.
-            SizedBox(
-              width: 44,
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: NeumorphicMonogram(initials, led: led),
+      child: neumorphicSized(
+        look,
+        Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              const EdgeInsets.symmetric(vertical: 11),
+          child: NeumorphicFitRow(
+            fill: 1,
+            gap: 14,
+            children: [
+              // The list's one leading slot: a mark of any width, its words on the same line as every row's.
+              SizedBox(
+                width: 44,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: NeumorphicMonogram(initials, led: led),
+                ),
               ),
-            ),
-            NeumorphicColumn(
-              children: [
-                Text(name, style: t.textTheme.title),
-                if (note != null)
-                  Text(note!, style: t.textTheme.caption.tabular),
-              ],
-            ),
-          ],
+              NeumorphicColumn(
+                children: [
+                  neumorphicText(
+                    name,
+                    style: t.textTheme.title
+                        .merge(look.textStyle)
+                        .copyWith(color: look.foreground),
+                  ),
+                  if (note != null)
+                    neumorphicText(
+                      note!,
+                      style: t.textTheme.caption.tabular
+                          .merge(look.textStyle)
+                          .copyWith(color: look.foreground),
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -450,10 +591,13 @@ class NeumorphicWhoRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('initials', initials))
-      ..add(StringProperty('name', name))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('name', name))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('led', led, defaultValue: false))
       ..add(DiagnosticsProperty<bool>('isFirst', isFirst, defaultValue: false));
   }
@@ -469,12 +613,13 @@ const double _wordsBesideFigure = 7;
 /// bank's chosen cell does.
 ///
 /// ```dart
-/// NeumorphicListTile(title: 'A title', subtitle: 'A small line', leading: const NeumorphicIconWell(NeumorphicGlyphs.lock, live: true), trailing: const NeumorphicStatus('Held'), action: NeumorphicButton('Open', onPressed: () {}))
+/// NeumorphicListTile(title: Text('A title'), subtitle: Text('A small line'), leading: const NeumorphicIconWell(Icon(NeumorphicGlyphs.lock), live: true), trailing: const NeumorphicStatus(label: Text('Held')), action: NeumorphicButton(onPressed: () {}, child: Text('Open')))
 /// ```
 class NeumorphicListTile extends StatelessWidget {
   /// Creates a [NeumorphicListTile].
   const NeumorphicListTile({
     super.key,
+    this.style,
     this.focusNode,
     this.autofocus = false,
     required this.title,
@@ -492,13 +637,13 @@ class NeumorphicListTile extends StatelessWidget {
   });
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Secondary information displayed beside the heading.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// Supporting text displayed with the primary content.
-  final String? note;
+  final Widget? note;
 
   /// The accessible name for a tappable row. By default it is the title, subtitle and note, and the [trailing]
   /// status's words (a [NeumorphicStatus], a [NeumorphicTag] or a [Text]), in reading order; the [leading] mark
@@ -548,15 +693,30 @@ class NeumorphicListTile extends StatelessWidget {
   /// Whether the control takes focus when it first appears.
   final bool autofocus;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final titleStyle = dense
-        ? t.textTheme.caption.copyWith(
-            fontWeight: FontWeight.w700,
-            color: t.colors.ink,
-          )
-        : t.textTheme.title;
+    final look = neumorphicStyleOf(
+      [style, t.listTileStyle],
+      {
+        ...NeumorphicStatesScope.of(context),
+        if (selected) WidgetState.selected,
+      },
+    );
+    final titleStyle =
+        (dense
+                ? t.textTheme.caption.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: t.colors.ink,
+                  )
+                : t.textTheme.title)
+            .merge(look.textStyle)
+            .copyWith(color: look.foreground);
     // A row that opens and holds a control of its own: the press lies under the row as its own key, and the words
     // and mark only show, so the control stays a key a screen reader reaches, inside the row's band.
     final split = onPressed != null && action != null;
@@ -569,15 +729,22 @@ class NeumorphicListTile extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // A one-line row's title stands on the row's middle by its capitals.
-          neumorphicLabel(Text(title, style: titleStyle)),
+          neumorphicLabel(neumorphicText(title, style: titleStyle)),
           if (subtitle != null)
-            Text(
+            neumorphicText(
               subtitle!,
-              style: (dense ? t.textTheme.micro : t.textTheme.caption).tabular,
+              style: (dense ? t.textTheme.micro : t.textTheme.caption).tabular
+                  .merge(look.textStyle)
+                  .copyWith(color: look.foreground),
             ),
           if (note != null) ...[
             const SizedBox(height: 6),
-            Text(note!, style: t.textTheme.caption),
+            neumorphicText(
+              note!,
+              style: t.textTheme.caption
+                  .merge(look.textStyle)
+                  .copyWith(color: look.foreground),
+            ),
           ],
         ],
       ),
@@ -597,7 +764,9 @@ class NeumorphicListTile extends StatelessWidget {
         return h;
       }
 
-      final metaStyle = dense ? t.textTheme.micro : t.textTheme.caption;
+      final metaStyle = (dense ? t.textTheme.micro : t.textTheme.caption).merge(
+        look.textStyle,
+      );
       // Words this tall run to three lines (a title and two of its meta's): the mark and the key stand at the top.
       final threeTall = lineOf(titleStyle) + 2 * lineOf(metaStyle) - 1;
       // A title, its line and a note are three lines: the figure beside them stands at their top, as the mark does.
@@ -607,7 +776,7 @@ class NeumorphicListTile extends StatelessWidget {
       // The title's widest word at the reader's size: the room the words keep beside a figure or a key.
       late final need =
           neumorphicWidestWord(
-            title,
+            neumorphicWordsOf(title) ?? '',
             DefaultTextStyle.of(context).style.merge(titleStyle),
             textScaler: MediaQuery.textScalerOf(context),
           ) +
@@ -630,7 +799,7 @@ class NeumorphicListTile extends StatelessWidget {
               ],
             )
           // Beside three lines it stands on the title's first line, where the mark and a key stand.
-          : BesideOrUnder(
+          : NeumorphicBesideOrUnder(
               need: need,
               centre: !top,
               topFrom: threeTall,
@@ -694,12 +863,23 @@ class NeumorphicListTile extends StatelessWidget {
     Widget row = action == null
         ? Padding(
             // Its air takes the density's step, 2 a side, as a control's height does.
-            padding: EdgeInsets.symmetric(
-              vertical: math.max(0, _tilePadding + t.density.heightDelta / 2),
-            ),
+            padding:
+                look.padding(Directionality.of(context)) ??
+                EdgeInsets.symmetric(
+                  vertical: math.max(
+                    0,
+                    _tilePadding + t.density.heightDelta / 2,
+                  ),
+                ),
             child: LayoutBuilder(builder: layout),
           )
         : LayoutBuilder(builder: layout);
+    // The row's band: a control's corners, or the style's shape.
+    final band = neumorphicCut(
+      context,
+      look,
+      t.shapes.corner(t.shapes.control),
+    );
     // In a grouped list the row is a band of the card, a breath inside its rim: the focus lift goes round that band, as a
     // bank's cell's does, and the press sinks the whole band; both follow the card's corners where they meet them. A chosen
     // row outside a group takes a band of its own, a control's corners, 12 past it on each side, and its lift and press
@@ -711,8 +891,9 @@ class NeumorphicListTile extends StatelessWidget {
       // floor), so its face fills its tap and it shares a line's height with the controls beside it: a shorter face
       // would be centred in the target and stand a pixel off the card's padding.
       row = ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: NeumorphicChromeMetrics.lineOf(context),
+        constraints: neumorphicSizeConstraints(
+          look,
+          BoxConstraints(minHeight: NeumorphicChromeMetrics.lineOf(context)),
         ),
         child: row,
       );
@@ -724,15 +905,15 @@ class NeumorphicListTile extends StatelessWidget {
         semanticLabel:
             semanticLabel ??
             [
-              title,
-              ?subtitle,
-              ?note,
+              ?neumorphicWordsOf(title),
+              ?neumorphicWordsOf(subtitle),
+              ?neumorphicWordsOf(note),
               ?_wordsOf(trailing),
             ].where((text) => text.isNotEmpty).join(', '),
         selected: selected,
         // The chosen band is already in; a press on another row shows it going in.
         pressRelief: !selected,
-        shape: cell?.border ?? t.shapes.corner(t.shapes.control),
+        shape: cell?.border ?? band,
         faceOutset: cell?.outset ?? const EdgeInsets.symmetric(horizontal: 12),
         focusReach: cell == null ? 1 : .5,
         child: split ? const SizedBox.expand() : row,
@@ -745,12 +926,13 @@ class NeumorphicListTile extends StatelessWidget {
               ],
             )
           : press;
-    } else if (selected) {
-      row = Semantics(selected: true, child: row);
+    } else {
+      row = neumorphicSized(look, row);
+      if (selected) row = Semantics(selected: true, child: row);
     }
     row = NeumorphicChosenBand(
       chosen: selected,
-      border: cell?.border ?? t.shapes.corner(t.shapes.control),
+      border: cell?.border ?? band,
       outset: cell?.outset ?? const EdgeInsets.symmetric(horizontal: 12),
       child: row,
     );
@@ -760,10 +942,15 @@ class NeumorphicListTile extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(
@@ -788,10 +975,9 @@ class NeumorphicListTile extends StatelessWidget {
 /// The words [part] draws, when it is words: a status, a tag or a text; null for a figure of its own (an amount, a
 /// glyph), which a row that names itself leaves out.
 String? _wordsOf(Widget? part) => switch (part) {
-  NeumorphicStatus(:final words) => words,
-  NeumorphicTag(:final text) => text,
-  Text(:final data?) => data,
-  _ => null,
+  NeumorphicStatus(:final label) => neumorphicWordsOf(label),
+  NeumorphicTag(:final label) => neumorphicWordsOf(label),
+  _ => neumorphicWordsOf(part),
 };
 
 /// A list tile's padding above and below its words.
@@ -1220,7 +1406,7 @@ class _RenderActionRow extends RenderBox
 /// target takes taps.
 ///
 /// What yields as the row narrows or the text grows: first the title wraps, word by word, down to its widest word, and
-/// a figure beside the words goes under them ([BesideOrUnder]); the key keeps its place at the row's end and its whole
+/// a figure beside the words goes under them ([NeumorphicBesideOrUnder]); the key keeps its place at the row's end and its whole
 /// target. Only when even the title's widest word no longer fits beside the key does the key go under the words, at
 /// their start, where a wider action stands, and the words take the row's whole width. That is the better failure: a
 /// word broken where its line runs out, with no hyphen, is the one failure that costs reading, while a key under the
@@ -1486,12 +1672,13 @@ class _RenderWordsAndAction extends RenderBox
 /// A thing to do: a round check and its words. Done: pressed, with an ink tick, its words struck. [live]: the note is due now.
 ///
 /// ```dart
-/// NeumorphicTodoRow(title: 'A thing to do', note: 'Due today', live: true, onChanged: (v) {})
+/// NeumorphicTodoRow(title: Text('A thing to do'), note: Text('Due today'), live: true, onChanged: (v) {})
 /// ```
 class NeumorphicTodoRow extends StatelessWidget {
   /// Creates a [NeumorphicTodoRow].
   const NeumorphicTodoRow({
     super.key,
+    this.style,
     required this.title,
     this.note,
     this.value = false,
@@ -1501,10 +1688,10 @@ class NeumorphicTodoRow extends StatelessWidget {
   });
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Supporting text displayed with the primary content.
-  final String? note;
+  final Widget? note;
 
   /// Whether the task is complete.
   final bool value;
@@ -1517,63 +1704,87 @@ class NeumorphicTodoRow extends StatelessWidget {
 
   /// Whether this is the first row, without a preceding separator.
   final bool isFirst;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
     return MergeSemantics(
       child: NeumorphicRuled(
         rule: !isFirst,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 11),
-          child: Row(
-            children: [
-              // The list's one leading slot, so the title stands where every row's does (44 and 14 on): here as wide
-              // as the check's whole target, which it is laid out at.
-              SizedBox(
-                width: NeumorphicChromeMetrics.targetOf(context).width,
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: NeumorphicRoundCheckbox(
-                    value: value,
-                    onChanged: onChanged,
+        child: neumorphicSized(
+          look,
+          Padding(
+            padding:
+                look.padding(Directionality.of(context)) ??
+                const EdgeInsets.symmetric(vertical: 11),
+            child: Row(
+              children: [
+                // The list's one leading slot, so the title stands where every row's does (44 and 14 on): here as wide
+                // as the check's whole target, which it is laid out at.
+                SizedBox(
+                  width: NeumorphicChromeMetrics.targetOf(context).width,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: NeumorphicCheckbox.round(
+                      value: value,
+                      onChanged: onChanged == null
+                          ? null
+                          : (bool? v) => onChanged!(v ?? false),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(
-                width: math.max(
-                  0.0,
-                  _leadingSlot +
-                      _leadingGap -
-                      NeumorphicChromeMetrics.targetOf(context).width,
+                SizedBox(
+                  width: math.max(
+                    0.0,
+                    _leadingSlot +
+                        _leadingGap -
+                        NeumorphicChromeMetrics.targetOf(context).width,
+                  ),
                 ),
-              ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      style: t.textTheme.title.copyWith(
-                        color: value ? c.inkTertiary : c.ink,
-                        decoration: value ? TextDecoration.lineThrough : null,
-                        decorationColor: c.inkTertiary,
-                      ),
-                    ),
-                    if (note != null)
-                      Text(
-                        note!,
-                        style: t.textTheme.caption
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      neumorphicText(
+                        title,
+                        style: t.textTheme.title
                             .copyWith(
-                              color: live ? c.pigmentInk : c.inkTertiary,
+                              color: value ? c.inkTertiary : c.ink,
+                              decoration: value
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              decorationColor: c.inkTertiary,
                             )
-                            .tabular,
+                            .merge(look.textStyle)
+                            .copyWith(color: value ? null : look.foreground),
                       ),
-                  ],
+                      if (note != null)
+                        neumorphicText(
+                          note!,
+                          style: t.textTheme.caption
+                              .copyWith(
+                                color: live ? c.pigmentInk : c.inkTertiary,
+                              )
+                              .tabular
+                              .merge(look.textStyle)
+                              .copyWith(color: look.foreground),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -1583,9 +1794,12 @@ class NeumorphicTodoRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('value', value, defaultValue: false))
       ..add(DiagnosticsProperty<bool>('live', live, defaultValue: false))
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
@@ -1597,12 +1811,13 @@ class NeumorphicTodoRow extends StatelessWidget {
 /// figure. On reads three ways with no shadow: the pigment in the icon and the words, the words themselves, the filled slot.
 ///
 /// ```dart
-/// NeumorphicLevelRow(icon: NeumorphicGlyphs.lamp, title: 'A lamp', state: 'On, 30%', value: true, level: .3, figure: '30%', onChanged: (v) {}, onLevelChanged: (v) {})
+/// NeumorphicLevelRow(icon: Icon(NeumorphicGlyphs.lamp), title: Text('A lamp'), state: Text('On, 30%'), value: true, level: .3, figure: Text('30%'), onChanged: (v) {}, onLevelChanged: (v) {})
 /// ```
 class NeumorphicLevelRow extends StatelessWidget {
   /// Creates a [NeumorphicLevelRow].
   const NeumorphicLevelRow({
     super.key,
+    this.style,
     this.focusNode,
     this.autofocus = false,
     required this.icon,
@@ -1617,13 +1832,13 @@ class NeumorphicLevelRow extends StatelessWidget {
   }) : assert((level ?? 0) >= 0 && (level ?? 0) <= 1);
 
   /// The glyph displayed with the content.
-  final IconData icon;
+  final Widget icon;
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// A short description of the current setting.
-  final String state;
+  final Widget state;
 
   /// Whether the setting is on.
   final bool value;
@@ -1632,7 +1847,7 @@ class NeumorphicLevelRow extends StatelessWidget {
   final double? level;
 
   /// The level in words, at the slider's end.
-  final String? figure;
+  final Widget? figure;
 
   /// Reports a user-requested value change; update the supplied value to reflect it.
   final ValueChanged<bool>? onChanged;
@@ -1649,6 +1864,11 @@ class NeumorphicLevelRow extends StatelessWidget {
   /// Whether the control takes focus when it first appears.
   final bool autofocus;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
+  ///
+  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -1656,89 +1876,107 @@ class NeumorphicLevelRow extends StatelessWidget {
     // Under a level the row's foot is the slider's own target below its thumb: 14 more would leave 50 of dead floor
     // under the thumb against 14 under a row's words.
     final leveled = value && level != null;
+    final look = neumorphicStyleOf([
+      style,
+      t.listTileStyle,
+    ], NeumorphicStatesScope.of(context));
     return NeumorphicRuled(
       rule: !isFirst,
-      child: Padding(
-        padding: EdgeInsets.only(top: 14, bottom: leveled ? 3 : 14),
-        child: NeumorphicColumn(
-          gap: 12,
-          children: [
-            Row(
-              children: [
-                NeumorphicIconWell(icon, live: value),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(title, style: t.textTheme.title),
-                      Text(
-                        state,
-                        style: t.textTheme.caption
-                            .copyWith(
-                              color: value ? c.pigmentInk : c.inkTertiary,
-                              fontWeight: value
-                                  ? FontWeight.w600
-                                  : FontWeight.w500,
-                            )
-                            .tabular,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 14),
-                NeumorphicSwitch(
-                  focusNode: focusNode,
-                  autofocus: autofocus,
-                  semanticLabel: title,
-                  value: value,
-                  onChanged: onChanged,
-                ),
-              ],
-            ),
-            // The level stands under the words: a keyline of its own, after the well.
-            if (leveled)
-              RawKeylineRegion(
-                label: 'level',
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 58),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: NeumorphicSlider(
-                          semanticLabel: title,
-                          value: level!,
-                          onChanged: onLevelChanged,
+      child: neumorphicSized(
+        look,
+        Padding(
+          padding:
+              look.padding(Directionality.of(context)) ??
+              EdgeInsets.only(top: 14, bottom: leveled ? 3 : 14),
+          child: NeumorphicColumn(
+            gap: 12,
+            children: [
+              Row(
+                children: [
+                  NeumorphicIconWell(icon, live: value),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        neumorphicText(
+                          title,
+                          style: t.textTheme.title
+                              .merge(look.textStyle)
+                              .copyWith(color: look.foreground),
                         ),
-                      ),
-                      if (figure != null) ...[
-                        const SizedBox(width: 14),
-                        SizedBox(
-                          width: neumorphicWidestWord(
-                            figure!,
-                            t.textTheme.caption
-                                .copyWith(fontWeight: FontWeight.w700)
-                                .tabular,
-                            textScaler: MediaQuery.textScalerOf(context),
-                          ).clamp(40.0, 96.0),
-                          child: Text(
-                            figure!,
-                            textAlign: TextAlign.end,
-                            style: t.textTheme.caption
-                                .copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: c.ink,
-                                )
-                                .tabular,
-                          ),
+                        neumorphicText(
+                          state,
+                          style: t.textTheme.caption
+                              .copyWith(
+                                color: value ? c.pigmentInk : c.inkTertiary,
+                                fontWeight: value
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                              )
+                              .tabular
+                              .merge(look.textStyle)
+                              .copyWith(color: look.foreground),
                         ),
                       ],
-                    ],
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  NeumorphicSwitch(
+                    focusNode: focusNode,
+                    autofocus: autofocus,
+                    semanticLabel: neumorphicWordsOf(title),
+                    value: value,
+                    onChanged: onChanged,
+                  ),
+                ],
+              ),
+              // The level stands under the words: a keyline of its own, after the well.
+              if (leveled)
+                RawKeylineRegion(
+                  label: 'level',
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 58),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: NeumorphicSlider(
+                            semanticLabel: neumorphicWordsOf(title) ?? '',
+                            value: level!,
+                            onChanged: onLevelChanged,
+                          ),
+                        ),
+                        if (figure != null) ...[
+                          const SizedBox(width: 14),
+                          SizedBox(
+                            width: neumorphicWidestWord(
+                              neumorphicWordsOf(figure) ?? '',
+                              t.textTheme.caption
+                                  .copyWith(fontWeight: FontWeight.w700)
+                                  .tabular,
+                              textScaler: MediaQuery.textScalerOf(context),
+                            ).clamp(40.0, 96.0),
+                            child: neumorphicText(
+                              figure!,
+                              textAlign: TextAlign.end,
+                              style: t.textTheme.caption
+                                  .copyWith(
+                                    fontWeight: FontWeight.w700,
+                                    color: c.ink,
+                                  )
+                                  .tabular
+                                  .merge(look.textStyle)
+                                  .copyWith(color: look.foreground),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1747,13 +1985,16 @@ class NeumorphicLevelRow extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('state', state))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('state', state))
       ..add(DiagnosticsProperty<bool>('value', value, defaultValue: false))
       ..add(DoubleProperty('level', level, defaultValue: null))
-      ..add(StringProperty('figure', figure, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('figure', figure, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<bool>>.has('onChanged', onChanged))
       ..add(
         ObjectFlagProperty<ValueChanged<double>>.has(
@@ -1778,22 +2019,22 @@ class NeumorphicLevelRow extends StatelessWidget {
 /// One stat of a [NeumorphicStats].
 class NeumorphicStat {
   /// Creates a [NeumorphicStat].
-  const NeumorphicStat(this.label, this.value, [this.unit]);
+  const NeumorphicStat({required this.label, required this.value, this.unit});
 
   /// The text identifying this item or control.
-  final String label;
+  final Widget label;
 
   /// The formatted numeric value.
-  final String value;
+  final Widget value;
 
   /// A unit displayed alongside the value.
-  final String? unit;
+  final Widget? unit;
 }
 
 /// A few stats, each in a small pressed well: a label over a figure and its unit. As many on a row as hold their widest words.
 ///
 /// ```dart
-/// NeumorphicStats(const [NeumorphicStat('Using now', '1.8', 'kW'), NeumorphicStat('Made', '3.0', 'kWh')])
+/// NeumorphicStats(const [NeumorphicStat(label: Text('Using now'), value: Text('1.8'), unit: Text('kW')), NeumorphicStat(label: Text('Made'), value: Text('3.0'), unit: Text('kWh'))])
 /// ```
 class NeumorphicStats extends StatelessWidget {
   /// Creates a [NeumorphicStats].
@@ -1807,6 +2048,10 @@ class NeumorphicStats extends StatelessWidget {
        assert(side >= 0);
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The statistics, in display order.
@@ -1828,7 +2073,7 @@ class NeumorphicStats extends StatelessWidget {
           need = math.max(
             need,
             neumorphicWidestWord(
-              e.label,
+              neumorphicWordsOf(e.label) ?? '',
               t.textTheme.micro,
               textScaler: MediaQuery.textScalerOf(context),
             ),
@@ -1836,7 +2081,7 @@ class NeumorphicStats extends StatelessWidget {
           need = math.max(
             need,
             neumorphicWidestWord(
-              e.value,
+              neumorphicWordsOf(e.value) ?? '',
               t.textTheme.value,
               textScaler: MediaQuery.textScalerOf(context),
             ),
@@ -1874,15 +2119,16 @@ class NeumorphicStats extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(e.label, style: t.textTheme.micro),
+                      neumorphicText(e.label, style: t.textTheme.micro),
                       const SizedBox(height: 2),
                       Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: e.value),
+                            neumorphicSpanOf(e.value),
                             if (e.unit != null)
                               TextSpan(
-                                text: ' ${e.unit}',
+                                text: ' ',
+                                children: [neumorphicSpanOf(e.unit!)],
                                 style: t.textTheme.caption.copyWith(
                                   fontWeight: FontWeight.w600,
                                   color: t.colors.inkSecondary,
@@ -1922,37 +2168,47 @@ class NeumorphicStats extends StatelessWidget {
 /// A card's one hero number: 48 at weight 300, its unit, and what it did. One a card. It stays proportional, not tabular.
 ///
 /// ```dart
-/// NeumorphicFigure('17.8', unit: 'kWh used', delta: '9% below yesterday', icon: NeumorphicGlyphs.trendingDown)
+/// NeumorphicFigure(value: Text('17.8'), unit: Text('kWh used'), delta: Text('9% below yesterday'), icon: Icon(NeumorphicGlyphs.trendingDown))
 /// ```
 class NeumorphicFigure extends StatelessWidget {
   /// Creates a [NeumorphicFigure].
-  const NeumorphicFigure(
-    this.value, {
+  const NeumorphicFigure({
+    required this.value,
     super.key,
+    this.style,
     this.unit,
     this.delta,
     this.icon,
   });
 
   /// The main formatted value.
-  final String value;
+  final Widget value;
 
   /// A unit displayed alongside the value.
-  final String? unit;
+  final Widget? unit;
 
   /// An optional formatted change from a prior value.
-  final String? delta;
+  final Widget? delta;
 
   /// The glyph displayed with the content.
-  final IconData? icon;
+  final Widget? icon;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  ///
+  /// Reads only `foreground`, `textStyle` and `iconSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final style = t.textTheme.caption.copyWith(
-      fontWeight: FontWeight.w700,
-      color: c.ink,
-    );
+    final look = neumorphicStyleOf([
+      style,
+      t.chartStyle,
+    ], NeumorphicStatesScope.of(context));
+    final type = t.textTheme.caption
+        .copyWith(fontWeight: FontWeight.w700, color: c.ink)
+        .merge(look.textStyle)
+        .copyWith(color: look.foreground);
     return NeumorphicColumn(
       gap: 2,
       children: [
@@ -1962,14 +2218,19 @@ class NeumorphicFigure extends StatelessWidget {
           shrink: true,
           align: NeumorphicFitAlign.baseline,
           children: [
-            Text(value, style: t.textTheme.figure),
+            neumorphicText(
+              value,
+              style: t.textTheme.figure
+                  .merge(look.textStyle)
+                  .copyWith(color: look.foreground),
+            ),
             if (unit != null)
-              Text(
+              neumorphicText(
                 unit!,
-                style: t.textTheme.value.copyWith(
-                  color: c.inkSecondary,
-                  letterSpacing: 0,
-                ),
+                style: t.textTheme.value
+                    .copyWith(color: c.inkSecondary, letterSpacing: 0)
+                    .merge(look.textStyle)
+                    .copyWith(color: look.foreground),
               ),
           ],
         ),
@@ -1979,8 +2240,13 @@ class NeumorphicFigure extends StatelessWidget {
             gap: 6,
             shrink: true,
             children: [
-              if (icon != null) Icon(icon, size: 16, color: c.ink),
-              Text(delta!, style: style),
+              if (icon != null)
+                neumorphicIconSlot(
+                  icon,
+                  size: look.iconSize ?? 16,
+                  color: look.foreground ?? c.ink,
+                ),
+              neumorphicText(delta!, style: type),
             ],
           ),
       ],
@@ -1990,11 +2256,14 @@ class NeumorphicFigure extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('value', value))
-      ..add(StringProperty('unit', unit, defaultValue: null))
-      ..add(StringProperty('delta', delta, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('value', value))
+      ..add(DiagnosticsProperty<Widget>('unit', unit, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('delta', delta, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null));
   }
 }
 
@@ -2002,7 +2271,7 @@ class NeumorphicFigure extends StatelessWidget {
 /// phone its icon well stands first and the act drops under the words.
 ///
 /// ```dart
-/// NeumorphicNudge(title: 'This has been on since 16:10.', note: 'Nobody is using it.', icon: NeumorphicGlyphs.lamp, action: NeumorphicButton.filled('Turn off', icon: NeumorphicGlyphs.power, onPressed: () {}))
+/// NeumorphicNudge(title: Text('This has been on since 16:10.'), note: Text('Nobody is using it.'), icon: Icon(NeumorphicGlyphs.lamp), action: NeumorphicButton.filled(icon: Icon(NeumorphicGlyphs.power), onPressed: () {}, child: Text('Turn off')))
 /// ```
 class NeumorphicNudge extends StatelessWidget {
   /// Creates a [NeumorphicNudge].
@@ -2017,19 +2286,23 @@ class NeumorphicNudge extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// A short introductory line inside the same face as the heading.
-  final String? eyebrow;
+  final Widget? eyebrow;
 
   /// Supporting text displayed with the primary content.
-  final String? note;
+  final Widget? note;
 
   /// The glyph displayed with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// An optional action beside the message.
   final Widget? action;
@@ -2042,10 +2315,10 @@ class NeumorphicNudge extends StatelessWidget {
         if (eyebrow != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: NeumorphicEyebrow(eyebrow!),
+            child: neumorphicWordsOr(eyebrow!, NeumorphicEyebrow.new),
           ),
-        Text(title, style: t.textTheme.title),
-        if (note != null) Text(note!, style: t.textTheme.caption),
+        neumorphicText(title, style: t.textTheme.title),
+        if (note != null) neumorphicText(note!, style: t.textTheme.caption),
       ],
     );
     return NeumorphicSlab(
@@ -2097,10 +2370,10 @@ class NeumorphicNudge extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('eyebrow', eyebrow, defaultValue: null))
-      ..add(StringProperty('note', note, defaultValue: null))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('eyebrow', eyebrow, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('note', note, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null));
   }
 }
 
@@ -2114,6 +2387,7 @@ class NeumorphicFormGroup extends StatelessWidget {
   /// Creates a [NeumorphicFormGroup].
   const NeumorphicFormGroup({
     super.key,
+    this.style,
     required this.labelText,
     this.helperText,
     required this.child,
@@ -2127,9 +2401,18 @@ class NeumorphicFormGroup extends StatelessWidget {
 
   /// The content placed inside this component.
   final Widget child;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.formFieldStyle].
+  ///
+  /// Reads only `foreground` and `textStyle`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.formFieldStyle,
+    ], NeumorphicStatesScope.of(context));
     // ui_core's decorator names the control by the label (or a group of them, each keeping its node) and reads the
     // help as its hint.
     return RawInputDecorator(
@@ -2139,12 +2422,18 @@ class NeumorphicFormGroup extends StatelessWidget {
         gap: 8,
         children: [
           DefaultTextStyle.merge(
-            style: t.textTheme.caption.copyWith(fontWeight: FontWeight.w700),
+            style: t.textTheme.caption
+                .copyWith(fontWeight: FontWeight.w700)
+                .merge(look.textStyle)
+                .copyWith(color: look.foreground),
             child: parts.label!,
           ),
           parts.control,
           if (parts.helper case final helper?)
-            DefaultTextStyle.merge(style: t.textTheme.caption, child: helper),
+            DefaultTextStyle.merge(
+              style: t.textTheme.caption.copyWith(color: look.foreground),
+              child: helper,
+            ),
         ],
       ),
       child: child,
@@ -2154,6 +2443,9 @@ class NeumorphicFormGroup extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('labelText', labelText))
       ..add(StringProperty('helperText', helperText, defaultValue: null));
@@ -2163,7 +2455,7 @@ class NeumorphicFormGroup extends StatelessWidget {
 /// A section with nothing in it yet: the look's mark in a well, a title, a line. A chart with no data draws this, not an empty axis.
 ///
 /// ```dart
-/// NeumorphicEmptyState(title: 'Nothing here yet', body: 'It will show up here when the first one comes in.')
+/// NeumorphicEmptyState(title: Text('Nothing here yet'), body: Text('It will show up here when the first one comes in.'))
 /// ```
 class NeumorphicEmptyState extends StatelessWidget {
   /// Creates a [NeumorphicEmptyState].
@@ -2176,16 +2468,20 @@ class NeumorphicEmptyState extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Supporting text explaining the empty state.
-  final String? body;
+  final Widget? body;
 
   /// A glyph set on the mark's dome that says what is empty (a search's, a list's); null leaves the mark bare.
-  final IconData? icon;
+  final Widget? icon;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -2205,13 +2501,21 @@ class NeumorphicEmptyState extends StatelessWidget {
                       alignment: Alignment.center,
                       children: [
                         const NeumorphicMark(size: 44),
-                        Icon(glyph, size: 14, color: t.colors.inkSecondary),
+                        neumorphicIconSlot(
+                          glyph,
+                          size: 14,
+                          color: t.colors.inkSecondary,
+                        ),
                       ],
                     ),
             ),
-            Text(title, textAlign: TextAlign.center, style: t.textTheme.title),
+            neumorphicText(
+              title,
+              textAlign: TextAlign.center,
+              style: t.textTheme.title,
+            ),
             if (body != null)
-              Text(
+              neumorphicText(
                 body!,
                 textAlign: TextAlign.center,
                 style: t.textTheme.caption,
@@ -2233,9 +2537,9 @@ class NeumorphicEmptyState extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('body', body, defaultValue: null))
-      ..add(IconDataProperty('icon', icon, ifNull: 'none'));
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(DiagnosticsProperty<Widget>('body', body, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, ifNull: 'none'));
   }
 }
 

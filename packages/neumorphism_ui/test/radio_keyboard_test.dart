@@ -31,10 +31,10 @@ void main() {
                 child: NeumorphicRadioGroup<String>(
                   semanticLabel: 'Plan',
                   options: const [
-                    NeumorphicRadio('A', 'A'),
-                    NeumorphicRadio('B', 'B', enabled: false),
-                    NeumorphicRadio('C', 'C'),
-                    NeumorphicRadio('D', 'D'),
+                    NeumorphicRadio('A', label: Text('A')),
+                    NeumorphicRadio('B', label: Text('B'), enabled: false),
+                    NeumorphicRadio('C', label: Text('C')),
+                    NeumorphicRadio('D', label: Text('D')),
                   ],
                   value: chosen,
                   onChanged: (next) => setState(() => chosen = next),

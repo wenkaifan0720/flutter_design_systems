@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/field_hooks.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/field_hooks.dart';
 
 import 'support.dart';
 
@@ -240,8 +240,8 @@ void main() {
             child: NeumorphicNavigationBar(
               items: [
                 NeumorphicNavItem(
-                  label: 'Home',
-                  icon: NeumorphicGlyphs.house,
+                  label: const Text('Home'),
+                  icon: const Icon(NeumorphicGlyphs.house),
                   onPressed: () => item++,
                 ),
               ],
@@ -261,8 +261,8 @@ void main() {
             child: NeumorphicNavigationBar(
               items: [
                 NeumorphicNavItem(
-                  label: 'Home',
-                  icon: NeumorphicGlyphs.house,
+                  label: const Text('Home'),
+                  icon: const Icon(NeumorphicGlyphs.house),
                   onPressed: () => item++,
                 ),
               ],
@@ -308,7 +308,7 @@ void main() {
       initialValue: longLine,
       errorText: longLine,
       helperText: 'Helper',
-      counter: '12 / 120',
+      counterText: '12 / 120',
       maxLines: 3,
     ),
   );

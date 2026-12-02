@@ -6,13 +6,17 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'helpers/icon_slot.dart';
+
 import 'frames.dart';
 import 'component_themes.dart';
 import 'shapes.dart';
-import 'internal/geometry.dart';
-import 'layout.dart';
+import 'helpers/geometry.dart';
+import 'helpers/part_layout.dart';
 import 'theme.dart';
-import 'internal/moulded.dart';
+import 'helpers/moulded.dart';
+import 'styled.dart';
+import 'helpers/relief.dart';
 
 class _Paint extends CustomPainter {
   _Paint(this.fn, this.key);
@@ -44,21 +48,38 @@ Widget neumorphicPaint(
 /// ```
 class NeumorphicLed extends StatelessWidget {
   /// Creates a [NeumorphicLed].
-  const NeumorphicLed({super.key, this.size = 8}) : assert(size > 0);
+  const NeumorphicLed({super.key, this.style, this.size = 8})
+    : assert(size > 0);
 
   /// The indicator diameter in logical pixels.
   final double size;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
+  ///
+  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    final c = NeumorphicTheme.of(context).colors;
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.markStyle,
+    ], NeumorphicStatesScope.of(context));
+    final box = neumorphicSizeOf(look, Size.square(size));
+    final tone = look.fill;
     final flat = NeumorphicFlatScope.of(context);
-    return neumorphicPaint(size, size, (c, size, flat), (canvas, s) {
+    return neumorphicPaint(box.width, box.height, (c, box, tone, flat), (
+      canvas,
+      s,
+    ) {
       neumorphicPaintLed(
         canvas,
         s.center(Offset.zero),
-        s.width / 2,
+        s.shortestSide / 2,
         c,
         flat: flat,
+        tone: tone,
       );
     });
   }
@@ -66,6 +87,9 @@ class NeumorphicLed extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties.add(DoubleProperty('size', size, defaultValue: 8));
   }
 }
@@ -77,8 +101,14 @@ void neumorphicPaintLed(
   double r,
   NeumorphicColors c, {
   bool flat = false,
+  Color? tone,
 }) {
-  if (!flat) canvas.drawCircle(at, r + 3, neumorphicFillPaint(c.ledGlow));
+  // An app's own colour lights the LED: its glow and its dome in that colour, lit as the pigment's are.
+  final glow = tone == null ? c.ledGlow : tone.withValues(alpha: c.ledGlow.a);
+  final hi = tone == null
+      ? c.pigmentHi
+      : Color.lerp(tone, const Color(0xFFFFFFFF), .3)!;
+  if (!flat) canvas.drawCircle(at, r + 3, neumorphicFillPaint(glow));
   final box = Rect.fromCircle(center: at, radius: r);
   canvas.drawCircle(
     at,
@@ -89,7 +119,7 @@ void neumorphicPaintLed(
         box,
         c.litAcross(.35),
         .35,
-        [c.pigmentHi, c.pigment],
+        [hi, tone ?? c.pigment],
         const [0, .7],
       ),
   );
@@ -99,13 +129,14 @@ void neumorphicPaintLed(
 /// ('On, 30%', 'Since 19:45'), and only for what's live.
 ///
 /// ```dart
-/// NeumorphicLiveText('On, 30%', icon: NeumorphicGlyphs.flame)
+/// NeumorphicLiveText('On, 30%', icon: Icon(NeumorphicGlyphs.flame))
 /// ```
 class NeumorphicLiveText extends StatelessWidget {
   /// Creates a [NeumorphicLiveText].
   const NeumorphicLiveText(
     this.words, {
     super.key,
+    this.style,
     this.icon,
     this.large = false,
     this.led = false,
@@ -116,7 +147,7 @@ class NeumorphicLiveText extends StatelessWidget {
   final String words;
 
   /// The glyph displayed with the content.
-  final IconData? icon;
+  final Widget? icon;
 
   /// A caption's size, not a micro's.
   final bool large;
@@ -126,19 +157,33 @@ class NeumorphicLiveText extends StatelessWidget {
 
   /// Standing on a wash of the pigment: a deeper ink.
   final bool lit;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.labelStyle].
+  ///
+  /// Reads only `foreground`, `textStyle` and `iconSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final c = t.colors;
-    final ink = lit ? c.pigmentInkLit : c.pigmentInk;
-    final style = (large ? t.textTheme.caption : t.textTheme.micro).copyWith(
-      color: ink,
-      fontWeight: large ? FontWeight.w600 : FontWeight.w700,
-    );
+    final look = neumorphicStyleOf([
+      style,
+      t.labelStyle,
+    ], NeumorphicStatesScope.of(context));
+    final ink = look.foreground ?? (lit ? c.pigmentInkLit : c.pigmentInk);
+    final type = (large ? t.textTheme.caption : t.textTheme.micro)
+        .copyWith(fontWeight: large ? FontWeight.w600 : FontWeight.w700)
+        .merge(look.textStyle)
+        .copyWith(color: ink);
     final parts = [
       if (led) const NeumorphicLed(),
-      if (icon != null) Icon(icon, size: large ? 16 : 14, color: ink),
-      Text(words, style: style.tabular),
+      if (icon != null)
+        neumorphicIconSlot(
+          icon,
+          size: look.iconSize ?? (large ? 16 : 14),
+          color: ink,
+        ),
+      Text(words, style: type.tabular),
     ];
     return NeumorphicFitRow(
       fill: parts.length - 1,
@@ -151,9 +196,12 @@ class NeumorphicLiveText extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('words', words))
-      ..add(DiagnosticsProperty<IconData>('icon', icon, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('icon', icon, defaultValue: null))
       ..add(DiagnosticsProperty<bool>('large', large, defaultValue: false))
       ..add(DiagnosticsProperty<bool>('led', led, defaultValue: false))
       ..add(DiagnosticsProperty<bool>('lit', lit, defaultValue: false));
@@ -180,7 +228,7 @@ enum NeumorphicMarkShape {
 /// ```
 class NeumorphicShapeMark extends StatelessWidget {
   /// Creates a [NeumorphicShapeMark].
-  const NeumorphicShapeMark(this.shape, {super.key, this.size = 10})
+  const NeumorphicShapeMark(this.shape, {super.key, this.style, this.size = 10})
     : assert(size > 0);
 
   /// The geometric mark used to distinguish this category.
@@ -188,32 +236,39 @@ class NeumorphicShapeMark extends StatelessWidget {
 
   /// The square mark size in logical pixels.
   final double size;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    final c = NeumorphicTheme.of(context).colors;
-    return neumorphicPaint(size, size, (c, shape, size), (canvas, s) {
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.markStyle,
+    ], NeumorphicStatesScope.of(context));
+    final ink = look.foreground ?? c.inkSecondary;
+    final box = neumorphicSizeOf(look, Size.square(size));
+    return neumorphicPaint(box.width, box.height, (ink, shape, box), (
+      canvas,
+      s,
+    ) {
       final mid = s.center(Offset.zero);
-      final r = s.width / 2;
+      final r = s.shortestSide / 2;
       switch (shape) {
         case NeumorphicMarkShape.solid:
-          canvas.drawCircle(mid, r, neumorphicFillPaint(c.inkSecondary));
+          canvas.drawCircle(mid, r, neumorphicFillPaint(ink));
         case NeumorphicMarkShape.ring:
-          canvas.drawCircle(
-            mid,
-            r - 1,
-            neumorphicStrokePaint(c.inkSecondary, 2),
-          );
+          canvas.drawCircle(mid, r - 1, neumorphicStrokePaint(ink, 2));
         case NeumorphicMarkShape.half:
-          canvas.drawCircle(
-            mid,
-            r - 1,
-            neumorphicStrokePaint(c.inkSecondary, 2),
-          );
+          canvas.drawCircle(mid, r - 1, neumorphicStrokePaint(ink, 2));
           canvas.drawPath(
             Path()
               ..addArc(Rect.fromCircle(center: mid, radius: r), 1.5708, 3.14159)
               ..close(),
-            neumorphicFillPaint(c.inkSecondary),
+            neumorphicFillPaint(ink),
           );
       }
     });
@@ -222,6 +277,9 @@ class NeumorphicShapeMark extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(EnumProperty<NeumorphicMarkShape>('shape', shape))
       ..add(DoubleProperty('size', size, defaultValue: 10));
@@ -244,6 +302,10 @@ class NeumorphicMonogram extends StatelessWidget {
   }) : assert(size > 0);
 
   /// Cap and initials before the avatar component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The initials shown when no usable image is available.
@@ -257,7 +319,7 @@ class NeumorphicMonogram extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
-    final look = neumorphicStyleOf([style, t.avatarTheme], const {});
+    final look = neumorphicStyleOf([style, t.avatarStyle], const {});
     final words = t.textTheme.micro
         .copyWith(fontWeight: FontWeight.w700, color: t.colors.inkSecondary)
         .merge(look.textStyle)
@@ -309,7 +371,7 @@ class NeumorphicMonogram extends StatelessWidget {
         children: [
           NeumorphicSurface(
             style: style,
-            themeStyle: t.avatarTheme,
+            themeStyle: t.avatarStyle,
             shape: shape,
             cast: NeumorphicSurfaceLevel.part,
             round: true,
@@ -352,7 +414,7 @@ class NeumorphicMonogram extends StatelessWidget {
 /// The glyph grows with the reader's text, and the well round it.
 ///
 /// ```dart
-/// NeumorphicIconWell(NeumorphicGlyphs.lock, live: true)
+/// NeumorphicIconWell(Icon(NeumorphicGlyphs.lock), live: true)
 /// ```
 class NeumorphicIconWell extends StatelessWidget {
   /// Creates a [NeumorphicIconWell].
@@ -366,10 +428,14 @@ class NeumorphicIconWell extends StatelessWidget {
   }) : assert(size > 0);
 
   /// Mark face before the icon-button component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The glyph displayed with the content.
-  final IconData icon;
+  final Widget icon;
 
   /// Whether to emphasize the active state with the pigment colour.
   final bool live;
@@ -383,7 +449,7 @@ class NeumorphicIconWell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context), c = t.colors;
     final look = neumorphicStyleOf(
-      [style, t.iconButtonTheme],
+      [style, t.iconButtonStyle],
       {if (live) WidgetState.selected},
     );
     // The glyph grows with the reader's text, as the words beside it do, and the well grows round it, keeping its
@@ -401,7 +467,7 @@ class NeumorphicIconWell extends StatelessWidget {
       height: diameter,
       child: NeumorphicSurface(
         style: style,
-        themeStyle: t.iconButtonTheme,
+        themeStyle: t.iconButtonStyle,
         shape: shape,
         states: {if (live) WidgetState.selected},
         cast: NeumorphicSurfaceLevel.groove,
@@ -409,7 +475,7 @@ class NeumorphicIconWell extends StatelessWidget {
         radius: square ? t.shapes.control : null,
         live: live,
         child: Center(
-          child: Icon(
+          child: neumorphicIconSlot(
             icon,
             size: glyph,
             color: look.foreground ?? (live ? c.pigment : c.inkSecondary),
@@ -430,7 +496,7 @@ class NeumorphicIconWell extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<IconData>('icon', icon))
+      ..add(DiagnosticsProperty<Widget>('icon', icon))
       ..add(DiagnosticsProperty<bool>('live', live, defaultValue: false))
       ..add(DoubleProperty('size', size, defaultValue: 44))
       ..add(DiagnosticsProperty<bool>('square', square, defaultValue: false));
@@ -445,38 +511,70 @@ class NeumorphicIconWell extends StatelessWidget {
 /// ```
 class NeumorphicBrandMark extends StatelessWidget {
   /// Creates a [NeumorphicBrandMark].
-  const NeumorphicBrandMark({super.key, this.size = 36}) : assert(size > 0);
+  const NeumorphicBrandMark({super.key, this.style, this.size = 36})
+    : assert(size > 0);
 
   /// The square dimple motif size in logical pixels.
   final double size;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
+  ///
+  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    final c = NeumorphicTheme.of(context).colors;
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.markStyle,
+    ], NeumorphicStatesScope.of(context));
+    final box = neumorphicSizeOf(look, Size.square(size));
+    final relief = neumorphicElevation(t, look);
+    final fill = look.fill;
     final flat = NeumorphicFlatScope.of(context);
-    return neumorphicPaint(size, size, (c, size, flat), (canvas, s) {
-      final mid = s.center(Offset.zero);
-      final k = s.width / 36;
-      neumorphicPaintCast(
-        canvas,
-        Path()..addOval(Offset.zero & s),
-        NeumorphicDraw.part,
-        c,
-        flat: flat,
-      );
-      neumorphicPaintPressed(
-        canvas,
-        Path()..addOval(Rect.fromCircle(center: mid, radius: 8 * k)),
-        c,
-        light: (const Offset(-2, -2), 4),
-        dark: (const Offset(2, 2), 4),
-        flat: flat,
-      );
-    });
+    return neumorphicPaint(
+      box.width,
+      box.height,
+      (c, box, relief, fill, flat),
+      (canvas, s) {
+        final mid = s.center(Offset.zero);
+        final k = s.shortestSide / 36;
+        neumorphicPaintCast(
+          canvas,
+          Path()..addOval(Offset.zero & s),
+          NeumorphicDraw.part,
+          c,
+          flat: flat,
+          base: fill,
+          elevation: relief,
+        );
+        neumorphicPaintPressed(
+          canvas,
+          Path()..addOval(Rect.fromCircle(center: mid, radius: 8 * k)),
+          c,
+          light: (const Offset(-2, -2), 4),
+          dark: (const Offset(2, 2), 4),
+          flat: flat,
+          base: fill,
+          // The dimple keeps the relief's own pair: an app's shadows are the cap's.
+          elevation: NeumorphicReliefDepth(
+            depth: relief.depth,
+            strength: relief.strength,
+            blur: relief.blur,
+          ),
+        );
+      },
+    );
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties.add(DoubleProperty('size', size, defaultValue: 36));
   }
 }
@@ -489,21 +587,39 @@ class NeumorphicBrandMark extends StatelessWidget {
 /// ```
 class NeumorphicMark extends StatelessWidget {
   /// Creates a [NeumorphicMark].
-  const NeumorphicMark({super.key, this.size = 44}) : assert(size > 0);
+  const NeumorphicMark({super.key, this.style, this.size = 44})
+    : assert(size > 0);
 
   /// The square inset mark size in logical pixels.
   final double size;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.markStyle].
+  ///
+  /// Reads only `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
+  /// `shadows`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    final c = NeumorphicTheme.of(context).colors;
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.markStyle,
+    ], NeumorphicStatesScope.of(context));
+    final box = neumorphicSizeOf(look, Size.square(size));
+    final relief = neumorphicElevation(t, look);
     final flat = NeumorphicFlatScope.of(context);
-    return neumorphicPaint(size, size, (c, size, flat), (canvas, s) {
+    return neumorphicPaint(box.width, box.height, (c, box, relief, flat), (
+      canvas,
+      s,
+    ) {
       neumorphicPaintDimple(
         canvas,
         s.center(Offset.zero),
-        s.width / 2,
+        s.shortestSide / 2,
         c,
         flat: flat,
+        elevation: relief,
       );
     });
   }
@@ -511,6 +627,9 @@ class NeumorphicMark extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties.add(DoubleProperty('size', size, defaultValue: 44));
   }
 }
@@ -522,8 +641,15 @@ void neumorphicPaintDimple(
   double r,
   NeumorphicColors c, {
   bool flat = false,
+  NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
   final outer = Rect.fromCircle(center: at, radius: r);
+  // The moat takes the relief; an app's own shadows are the dome's, the mark's raised face.
+  final moat = NeumorphicReliefDepth(
+    depth: elevation.depth,
+    strength: elevation.strength,
+    blur: elevation.blur,
+  );
   neumorphicPaintPressed(
     canvas,
     Path()..addOval(outer),
@@ -531,10 +657,19 @@ void neumorphicPaintDimple(
     light: (const Offset(-2, -2), 5),
     dark: (const Offset(2, 2), 5),
     flat: flat,
+    elevation: moat,
   );
   if (flat) canvas.drawCircle(at, r - .5, neumorphicStrokePaint(c.quiet, 1));
   final dome = Rect.fromCircle(center: at, radius: r * .58);
-  neumorphicPaintDome(canvas, dome, c, flat: flat, light: 3, dark: 4);
+  neumorphicPaintDome(
+    canvas,
+    dome,
+    c,
+    flat: flat,
+    light: 3,
+    dark: 4,
+    elevation: elevation,
+  );
 }
 
 /// A glossy dome in [box]: a knob's cap, a gauge's centre. Its shadow is small and soft, and doesn't need the wall's.
@@ -545,6 +680,7 @@ void neumorphicPaintDome(
   bool flat = false,
   double light = 3,
   double dark = 4,
+  NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
   neumorphicPaintRaised(
     canvas,
@@ -561,6 +697,7 @@ void neumorphicPaintDome(
       const [0, .5, 1],
     ),
     flat: flat,
+    elevation: elevation,
   );
   if (flat) canvas.drawOval(box.deflate(.5), neumorphicStrokePaint(c.quiet, 1));
 }
@@ -572,14 +709,38 @@ void neumorphicPaintDome(
 /// ```
 class NeumorphicEngraved extends StatelessWidget {
   /// Creates a [NeumorphicEngraved].
-  const NeumorphicEngraved({super.key});
+  const NeumorphicEngraved({super.key, this.style});
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.dividerStyle].
+  ///
+  /// Reads only `side`.
+  final NeumorphicStyle? style;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final theme = NeumorphicTheme.of(context);
-    final c = theme.colors;
-    const width = neumorphicRuleWidth;
+    final t = NeumorphicTheme.of(context);
+    final c = t.colors;
+    final look = neumorphicStyleOf([
+      style,
+      t.dividerStyle,
+    ], NeumorphicStatesScope.of(context));
+    // A style's side is the crease: its width and its colour; the catch-light under it stays the wall's.
+    final side = look.side;
+    final width = side?.width ?? neumorphicRuleWidth;
+    final crease = side?.color;
     final flat = NeumorphicFlatScope.of(context);
-    return neumorphicPaint(null, 2 * width, (c, flat, width), (canvas, s) {
+    return neumorphicPaint(null, 2 * width, (c, flat, width, crease), (
+      canvas,
+      s,
+    ) {
       neumorphicPaintEngraved(
         canvas,
         Offset.zero,
@@ -587,6 +748,7 @@ class NeumorphicEngraved extends StatelessWidget {
         c,
         flat: flat,
         thickness: width,
+        crease: crease,
       );
     });
   }
@@ -600,10 +762,11 @@ void neumorphicPaintEngraved(
   NeumorphicColors c, {
   bool flat = false,
   double thickness = 1,
+  Color? crease,
 }) {
   canvas.drawRect(
     at & Size(width, thickness),
-    neumorphicFillPaint(flat ? c.quiet : c.crease),
+    neumorphicFillPaint(crease ?? (flat ? c.quiet : c.crease)),
   );
   if (!flat) {
     canvas.drawRect(

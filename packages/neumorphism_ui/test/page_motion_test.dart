@@ -74,11 +74,11 @@ void main() {
           expect(builders[platform], isNotNull, reason: '$platform');
           expect(
             builders[platform]!.transitionDuration,
-            const NeumorphicMotion().travel,
+            NeumorphicMotion.look.travel,
           );
           expect(
             builders[platform]!.reverseTransitionDuration,
-            const NeumorphicMotion().leave,
+            NeumorphicMotion.look.leave,
           );
         }
       }
@@ -160,7 +160,7 @@ void main() {
     await _onStage(tester);
     expect(_left(tester), inInclusiveRange(15, 16.01));
     expect(_opacity(tester), lessThan(.05));
-    await tester.pump(const NeumorphicMotion().travel);
+    await tester.pump(NeumorphicMotion.look.travel);
     await tester.pump();
     expect(_left(tester), 0);
     expect(_opacity(tester), 1);

@@ -25,8 +25,14 @@ void main() {
                   key: const ValueKey('box'),
                   width: width,
                   child: const NeumorphicDescriptionList([
-                    NeumorphicDescription('Author', 'George Eliot'),
-                    NeumorphicDescription('Started', 'Not yet'),
+                    NeumorphicDescription(
+                      term: Text('Author'),
+                      details: Text('George Eliot'),
+                    ),
+                    NeumorphicDescription(
+                      term: Text('Started'),
+                      details: Text('Not yet'),
+                    ),
                   ]),
                 ),
               ),

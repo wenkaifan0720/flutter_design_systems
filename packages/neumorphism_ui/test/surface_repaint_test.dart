@@ -40,7 +40,7 @@ void main() {
               content = GlobalKey();
           var parentPaints = 0, contentPaints = 0;
           final theme = NeumorphicThemeData.porcelain(mode).copyWith(
-            cardTheme: custom
+            cardStyle: custom
                 ? const NeumorphicStyle(
                     shape: WidgetStatePropertyAll(
                       NeumorphicRoundedBorder(radius: 20),
@@ -64,7 +64,7 @@ void main() {
                           () => parentPaints++,
                         ),
                         child: NeumorphicCard(
-                          title: 'A stable surface',
+                          title: const Text('A stable surface'),
                           children: [
                             ValueListenableBuilder<Color>(
                               valueListenable: contentColor,

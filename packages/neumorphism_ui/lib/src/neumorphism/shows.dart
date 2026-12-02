@@ -9,10 +9,10 @@ import 'controls.dart';
 import 'frames.dart';
 import 'component_themes.dart';
 import 'shapes.dart';
-import 'layout.dart';
+import 'helpers/part_layout.dart';
 import 'localizations.dart';
 import 'theme.dart';
-import 'internal/moulded.dart';
+import 'helpers/moulded.dart';
 
 String _initials(String value) => value.characters.take(3).toString();
 double _diameter(BuildContext context, String initials, double size) {
@@ -49,6 +49,10 @@ class NeumorphicAvatar extends StatelessWidget {
   }) : assert(size > 0);
 
   /// Portrait frame and fallback words before the avatar theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The initials shown when no usable image is available.
@@ -70,7 +74,7 @@ class NeumorphicAvatar extends StatelessWidget {
     final t = NeumorphicTheme.of(context);
     final letters = _initials(initials);
     final states = {if (selected) WidgetState.selected};
-    final look = neumorphicStyleOf([style, t.avatarTheme], states);
+    final look = neumorphicStyleOf([style, t.avatarStyle], states);
     final words = t.textTheme.micro
         .copyWith(fontWeight: FontWeight.w700, color: t.colors.ink)
         .merge(look.textStyle)
@@ -109,6 +113,9 @@ class NeumorphicAvatar extends StatelessWidget {
       );
     }
     measure.dispose();
+    // An app's size wins where its style gives one, and its most caps the face.
+    final given = neumorphicSizeOf(look, Size.square(diameter));
+    diameter = math.max(given.width, given.height);
     if (shape is NeumorphicBorder) shape = shape.fit(Size.square(diameter));
     final fallback = Center(child: Text(letters, maxLines: 1, style: words));
     final portrait = image == null
@@ -139,7 +146,7 @@ class NeumorphicAvatar extends StatelessWidget {
           height: diameter,
           child: NeumorphicSurface(
             style: style,
-            themeStyle: t.avatarTheme,
+            themeStyle: t.avatarStyle,
             shape: shape,
             states: states,
             padding: padding,
@@ -220,6 +227,10 @@ class NeumorphicAvatarGroup extends StatelessWidget {
 
   /// The cluster's face and the words of its initials and count, before the avatar theme. The cluster keeps its own
   /// round outline: a shape is for a lone [NeumorphicAvatar].
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The available face data, in display order.
@@ -259,7 +270,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
     if (all == 0) return const SizedBox.shrink();
     final words = NeumorphicLocalizations.of(context);
     final t = NeumorphicTheme.of(context);
-    final look = neumorphicStyleOf([style, t.avatarTheme], const {});
+    final look = neumorphicStyleOf([style, t.avatarStyle], const {});
     final shown = faces.take(most).toList();
     final rest = all - shown.length;
     final count = '+${words.formatNumber(rest, maximumFractionDigits: 0)}';
@@ -330,7 +341,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
       height: diameter,
       child: NeumorphicSurface(
         style: style,
-        themeStyle: t.avatarTheme,
+        themeStyle: t.avatarStyle,
         shape: cluster,
         cast: NeumorphicSurfaceLevel.part,
         outlined: true,

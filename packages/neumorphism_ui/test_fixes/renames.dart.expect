@@ -7,13 +7,7 @@ dynamic any;
 void constructors() {
   NeumorphicChromeScope(selectedIndex: any);
   NeumorphicChip(isEnabled: any);
-  NeumorphicTextField(
-    labelText: any,
-    hintText: any,
-    helperText: any,
-    errorText: any,
-    maxLines: any,
-  );
+  NeumorphicTextField(maxLines: any);
   NeumorphicSearchField(labelText: any, hintText: any, errorText: any);
   NeumorphicTextArea(
     labelText: any,
@@ -40,10 +34,10 @@ void constructors() {
     errorText: any,
     displayStringForOption: any,
   );
-  NeumorphicFormField(labelText: any, helperText: any, errorText: any);
+  NeumorphicFormField(helperText: any);
   NeumorphicFormGroup(labelText: any, helperText: any);
   NeumorphicNumberField(labelText: any, helperText: any);
-  NeumorphicInput(hintText: any);
+  NeumorphicTextField();
   NeumorphicCommand(hintText: any);
   NeumorphicCheckbox(isError: any);
   NeumorphicCheckRow(subtitle: any, isError: any);
@@ -71,7 +65,7 @@ void fields(
   NeumorphicFormField p11,
   NeumorphicFormGroup p12,
   NeumorphicNumberField p13,
-  NeumorphicInput p14,
+  NeumorphicTextField p14,
   NeumorphicCommand p15,
   NeumorphicCheckbox p16,
   NeumorphicCheckRow p17,
@@ -84,10 +78,6 @@ void fields(
 ) {
   p0.selectedIndex;
   p1.isEnabled;
-  p2.labelText;
-  p2.hintText;
-  p2.helperText;
-  p2.errorText;
   p2.maxLines;
   p3.labelText;
   p3.hintText;
@@ -122,14 +112,11 @@ void fields(
   p10.helperText;
   p10.errorText;
   p10.displayStringForOption;
-  p11.labelText;
   p11.helperText;
-  p11.errorText;
   p12.labelText;
   p12.helperText;
   p13.labelText;
   p13.helperText;
-  p14.hintText;
   p15.hintText;
   p16.isError;
   p17.subtitle;
@@ -142,4 +129,9 @@ void fields(
   p21.displayStringForOption;
   p22.onLevelChanged;
   p23.thumbVisibility;
+}
+
+// 1.0.0: the toast's call is the snack bar's.
+void snackBar(dynamic context) {
+  showNeumorphicSnackBar(context, message: any);
 }

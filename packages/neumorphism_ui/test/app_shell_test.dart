@@ -6,11 +6,24 @@ import 'dart:ui' show SemanticsRole;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/chrome.dart'
+    show neumorphicPilasterWidth;
+
+import 'palettes.dart';
 
 const _places = [
-  RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.file),
-  RawNavigationDestination(label: 'Search', icon: NeumorphicGlyphs.search),
-  RawNavigationDestination(label: 'Settings', icon: NeumorphicGlyphs.settings),
+  NeumorphicDestination(
+    label: Text('Books'),
+    icon: Icon(NeumorphicGlyphs.file),
+  ),
+  NeumorphicDestination(
+    label: Text('Search'),
+    icon: Icon(NeumorphicGlyphs.search),
+  ),
+  NeumorphicDestination(
+    label: Text('Settings'),
+    icon: Icon(NeumorphicGlyphs.settings),
+  ),
 ];
 
 Future<List<GlobalKey<NavigatorState>>> _pump(
@@ -31,13 +44,13 @@ Future<List<GlobalKey<NavigatorState>>> _pump(
         child: NeumorphicHost(brightness: brightness, child: page!),
       ),
       home: NeumorphicAppShell(
-        header: const NeumorphicBrandRow('Shelf'),
+        header: const NeumorphicBrandRow(name: Text('Shelf')),
         navigatorKeys: keys,
         destinations: _places,
         branches: [
           for (final place in _places)
             (context) => NeumorphicScaffold(
-              body: Center(child: Text('${place.label} root')),
+              body: Center(child: Text('${(place.label as Text).data} root')),
             ),
         ],
       ),
@@ -65,9 +78,13 @@ void main() {
     );
     final root = t.getRect(find.text('Books root'));
     for (final place in _places) {
-      final r = t.getRect(find.text(place.label));
-      expect(r.top, greaterThan(844 - 100), reason: place.label);
-      expect(r.top, greaterThan(root.bottom), reason: place.label);
+      final r = t.getRect(find.text((place.label as Text).data!));
+      expect(r.top, greaterThan(844 - 100), reason: (place.label as Text).data);
+      expect(
+        r.top,
+        greaterThan(root.bottom),
+        reason: (place.label as Text).data,
+      );
     }
     await t.tap(find.text('Search'));
     await t.pumpAndSettle();
@@ -167,7 +184,10 @@ void main() {
 
   testWidgets('a toast stands clear of the tab bar', (t) async {
     await _pump(t);
-    showNeumorphicToast(t.element(find.text('Books root')), message: 'Saved');
+    showNeumorphicSnackBar(
+      t.element(find.text('Books root')),
+      message: 'Saved',
+    );
     await t.pumpAndSettle();
     final toast = t.getRect(find.text('Saved'));
     expect(toast.bottom, lessThan(t.getRect(find.text('Books')).top));
@@ -177,8 +197,8 @@ void main() {
 
   testWidgets("by night the bar's shoulders stand on the wall", (t) async {
     await _pump(t, brightness: Brightness.dark);
-    final wall = NeumorphicThemeData.preset(
-      NeumorphicThemeData.palettes.first.id,
+    final wall = neumorphicPaletteTheme(
+      neumorphicPalettes.first.id,
       Brightness.dark,
     ).colors.ground;
     // Nothing between the host's wall and the bar paints the app's own

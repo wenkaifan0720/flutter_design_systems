@@ -4,5 +4,5 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 dynamic any;
 
 void sheet() {
-  NeumorphicSheet(title: any, edge: any, child: any);
+  NeumorphicSheet(title: Text(any), edge: any, child: any);
 }

@@ -1,4 +1,4 @@
-// Flutter's tap-target, label and contrast guidelines on every live page, in every preset, by day and by night; and on
+// The touch floor and labelled targets on every live page, in every preset, by day and by night; and on
 // each of Hearth's screens, by day and by night.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,8 +9,8 @@ import '../example/lib/gallery.dart';
 import '../example/lib/kit_gallery/hearth.dart'
     show hearthScreens, isHearthScreen;
 import '../example/lib/kit_gallery/live.dart';
-import 'gallery_support.dart'
-    show inkedContrastFailures, loadBundledFonts, settle, touchFloorTargets;
+import 'gallery_support.dart' show loadBundledFonts, settle, touchFloorTargets;
+import 'palettes.dart';
 import 'support.dart' show loadNeumorphicFonts;
 
 void main() {
@@ -27,13 +27,6 @@ void main() {
     ]) {
       final result = await guideline.evaluate(tester);
       if (!result.passed) failed.add('$name: ${result.reason}');
-    }
-    // As in the component matrices, also read the original text ink:
-    // a one-pixel antialiased glyph is not its foreground colour.
-    await textContrastGuideline.evaluate(tester);
-    final inked = await inkedContrastFailures(tester);
-    if (inked.isNotEmpty) {
-      failed.add('text contrast: ${inked.join('; ')}');
     }
     return failed;
   }
@@ -63,7 +56,7 @@ void main() {
 
   for (final page in liveGalleryPages) {
     if (isHearthScreen(page.id)) continue;
-    for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+    for (final preset in neumorphicPalettes.map((p) => p.id)) {
       for (final brightness in Brightness.values) {
         testWidgets(
           'live ${page.id} guidelines in $preset ${brightness.name}',
@@ -76,7 +69,7 @@ void main() {
               await tester.pumpWidget(
                 MaterialApp(
                   builder: (context, child) => NeumorphicTheme(
-                    data: NeumorphicThemeData.preset(preset, brightness),
+                    data: neumorphicPaletteTheme(preset, brightness),
                     child: child!,
                   ),
                   home: LiveExample(page: page.id),

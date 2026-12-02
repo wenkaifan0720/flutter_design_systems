@@ -30,7 +30,7 @@ Widget kitSpecimenRelief() => kitHeldPart(
           figure: '31',
           note: 'On, 80%',
           lit: .8,
-          flag: NeumorphicGlyphs.bell,
+          flag: Icon(NeumorphicGlyphs.bell),
         ),
         NeumorphicBay(name: 'Office', figure: '7', note: 'Free'),
       ]),
@@ -50,6 +50,8 @@ Widget kitSpecimenRelief() => kitHeldPart(
         ),
       ]),
     ],
-    ground: [NeumorphicGroundNote('Outside 7°', icon: NeumorphicGlyphs.trees)],
+    ground: [
+      NeumorphicGroundNote('Outside 7°', icon: Icon(NeumorphicGlyphs.trees)),
+    ],
   ),
 );

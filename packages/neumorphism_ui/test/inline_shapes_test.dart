@@ -12,29 +12,29 @@ void main() {
   final parts = <String, _Part>{
     // The buttons are pills at their small size; the medium and large ones are the control's rounded rectangle.
     'act': (label, style) => NeumorphicButton.filled(
-      label,
       size: NeumorphicButtonSize.small,
       style: style,
       onPressed: () {},
+      child: Text(label),
     ),
     'line': (label, style) => NeumorphicButton(
-      label,
       size: NeumorphicButtonSize.small,
       style: style,
       onPressed: () {},
+      child: Text(label),
     ),
     'chip': (label, style) =>
-        NeumorphicChip(label, style: style, onPressed: () {}),
-    'tag': (label, style) => NeumorphicTag(label, style: style),
+        NeumorphicChip(label: Text(label), style: style, onPressed: () {}),
+    'tag': (label, style) => NeumorphicTag(label: Text(label), style: style),
     'segments': (label, style) => NeumorphicSegmentedButton<int>(
       semanticLabel: 'Settings',
-      segments: [NeumorphicButtonSegment(1, label)],
+      segments: [NeumorphicButtonSegment(1, label: Text(label))],
       value: 1,
       style: style,
       onChanged: (_) {},
     ),
     'latches': (label, style) => NeumorphicLatchGroup(
-      options: [NeumorphicLatch(label)],
+      options: [NeumorphicLatch(label: Text(label))],
       value: label,
       style: style,
       onChanged: (_) {},
@@ -111,7 +111,7 @@ void main() {
       await mount(
         tester,
         NeumorphicSwitchRow(
-          label: 'Setting',
+          label: const Text('Setting'),
           value: true,
           onChanged: enabled ? (_) {} : null,
           style: NeumorphicStyle(

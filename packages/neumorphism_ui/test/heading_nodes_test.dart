@@ -9,7 +9,7 @@ void main() {
   const content = Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      NeumorphicSectionHeader(title: 'Morning'),
+      NeumorphicSectionHeader(title: Text('Morning')),
       Text('Walk before breakfast'),
     ],
   );

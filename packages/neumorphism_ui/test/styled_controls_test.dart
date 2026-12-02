@@ -89,38 +89,54 @@ void main() {
   final parts = <(String, _Build, bool)>[
     (
       'act',
-      (s, p) => NeumorphicButton.filled('Control', style: s, onPressed: p),
+      (s, p) => NeumorphicButton.filled(
+        style: s,
+        onPressed: p,
+        child: const Text('Control'),
+      ),
       false,
     ),
     (
       'line',
-      (s, p) => NeumorphicButton('Control', style: s, onPressed: p),
+      (s, p) => NeumorphicButton(
+        style: s,
+        onPressed: p,
+        child: const Text('Control'),
+      ),
       false,
     ),
     (
       'quiet',
-      (s, p) => NeumorphicButton.text('Control', style: s, onPressed: p),
+      (s, p) => NeumorphicButton.text(
+        style: s,
+        onPressed: p,
+        child: const Text('Control'),
+      ),
       false,
     ),
     (
       'danger',
       (s, p) => NeumorphicButton(
-        'Control',
         isDestructiveAction: true,
         style: s,
         onPressed: p,
+        child: const Text('Control'),
       ),
       false,
     ),
     (
       'button',
-      (s, p) => NeumorphicButton('Control', style: s, onPressed: p),
+      (s, p) => NeumorphicButton(
+        style: s,
+        onPressed: p,
+        child: const Text('Control'),
+      ),
       false,
     ),
     (
       'icon',
       (s, p) => NeumorphicIconButton(
-        NeumorphicGlyphs.plus,
+        const Icon(NeumorphicGlyphs.plus),
         semanticLabel: 'Control',
         style: s,
         onPressed: p,
@@ -130,7 +146,7 @@ void main() {
     (
       'round act',
       (s, p) => NeumorphicRoundButton.filled(
-        NeumorphicGlyphs.plus,
+        const Icon(NeumorphicGlyphs.plus),
         semanticLabel: 'Control',
         style: s,
         onPressed: p,
@@ -140,7 +156,7 @@ void main() {
     (
       'round',
       (s, p) => NeumorphicRoundButton(
-        NeumorphicGlyphs.plus,
+        const Icon(NeumorphicGlyphs.plus),
         semanticLabel: 'Control',
         style: s,
         onPressed: p,

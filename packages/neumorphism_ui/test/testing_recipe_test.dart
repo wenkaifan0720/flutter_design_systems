@@ -16,17 +16,23 @@ void main() {
           mainAxisSize: MainAxisSize.min,
           children: [
             NeumorphicListTile(
-              title: 'Stoner',
-              subtitle: 'John Williams',
-              trailing: const NeumorphicStatus('Reading', live: true),
+              title: const Text('Stoner'),
+              subtitle: const Text('John Williams'),
+              trailing: const NeumorphicStatus(
+                label: Text('Reading'),
+                live: true,
+              ),
               action: NeumorphicIconButton(
-                NeumorphicGlyphs.trash2,
+                const Icon(NeumorphicGlyphs.trash2),
                 semanticLabel: 'Delete Stoner',
                 onPressed: () {},
               ),
               onPressed: () => opened++,
             ),
-            NeumorphicButton.filled('Save', onPressed: () => saved++),
+            NeumorphicButton.filled(
+              onPressed: () => saved++,
+              child: const Text('Save'),
+            ),
           ],
         ),
       ),

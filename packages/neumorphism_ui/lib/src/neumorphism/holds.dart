@@ -9,14 +9,17 @@ import 'package:flutter/widgets.dart';
 
 import 'controls.dart';
 import 'frames.dart';
-import 'glyphs.dart';
 import 'heads.dart';
-import 'internal/group_rows.dart';
-import 'layout.dart';
+import 'helpers/group_rows.dart';
+import 'helpers/part_layout.dart';
 import 'ornaments.dart';
 import 'rows.dart';
 import 'theme.dart';
-import 'internal/out_of_use.dart';
+import 'helpers/out_of_use.dart';
+import 'helpers/slot.dart';
+import 'helpers/moulded.dart';
+import 'styled.dart';
+import 'helpers/icon_slot.dart';
 
 /// The engraved separator used by lists, with optional space on either side.
 ///
@@ -27,6 +30,7 @@ class NeumorphicDivider extends StatelessWidget {
   /// Creates a [NeumorphicDivider].
   const NeumorphicDivider({
     super.key,
+    this.style,
     this.space = 16,
     this.indent = 0,
     this.endIndent = 0,
@@ -42,18 +46,30 @@ class NeumorphicDivider extends StatelessWidget {
 
   /// The logical end inset of the line.
   final double endIndent;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.dividerStyle].
+  ///
+  /// Reads only `side` and `padding`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
-    final height = 2 * neumorphicRuleWidth;
+    final t = NeumorphicTheme.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.dividerStyle,
+    ], NeumorphicStatesScope.of(context));
+    final height = 2 * (look.side?.width ?? neumorphicRuleWidth);
     return ExcludeSemantics(
       child: Padding(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          indent,
-          math.max(0.0, (space - height) / 2),
-          endIndent,
-          math.max(0.0, (space - height) / 2),
-        ),
-        child: const NeumorphicEngraved(),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            EdgeInsetsDirectional.fromSTEB(
+              indent,
+              math.max(0.0, (space - height) / 2),
+              endIndent,
+              math.max(0.0, (space - height) / 2),
+            ),
+        child: NeumorphicEngraved(style: style),
       ),
     );
   }
@@ -61,6 +77,9 @@ class NeumorphicDivider extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(DoubleProperty('space', space, defaultValue: 16))
       ..add(DoubleProperty('indent', indent, defaultValue: 0))
@@ -71,7 +90,7 @@ class NeumorphicDivider extends StatelessWidget {
 /// Related rows on one slab, with a heading and an optional explanation below.
 ///
 /// ```dart
-/// NeumorphicListSection(label: 'Account', children: [NeumorphicListTile(title: 'Profile', onPressed: open)])
+/// NeumorphicListSection(label: Text('Account'), children: [NeumorphicListTile(title: Text('Profile'), onPressed: open)])
 /// ```
 class NeumorphicListSection extends StatelessWidget {
   /// Creates a [NeumorphicListSection].
@@ -84,13 +103,17 @@ class NeumorphicListSection extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The text identifying this item or control.
-  final String? label;
+  final Widget? label;
 
   /// Optional text beneath the grouped rows.
-  final String? footer;
+  final Widget? footer;
 
   /// The content widgets, in reading order.
   final List<Widget> children;
@@ -120,7 +143,10 @@ class NeumorphicListSection extends StatelessWidget {
           ),
         ),
         if (footer != null)
-          Text(footer!, style: NeumorphicTheme.of(context).textTheme.caption),
+          neumorphicText(
+            footer!,
+            style: NeumorphicTheme.of(context).textTheme.caption,
+          ),
       ],
     ),
   );
@@ -136,20 +162,21 @@ class NeumorphicListSection extends StatelessWidget {
           defaultValue: null,
         ),
       )
-      ..add(StringProperty('label', label, defaultValue: null))
-      ..add(StringProperty('footer', footer, defaultValue: null));
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('footer', footer, defaultValue: null));
   }
 }
 
 /// A heading that opens in place. The child keeps its state while it is hidden.
 ///
 /// ```dart
-/// NeumorphicDisclosure(title: 'What is included?', child: Text(details))
+/// NeumorphicDisclosure(title: Text('What is included?'), child: Text(details))
 /// ```
 class NeumorphicDisclosure extends StatefulWidget {
   /// Creates a [NeumorphicDisclosure].
   const NeumorphicDisclosure({
     super.key,
+    this.style,
     this.autofocus = false,
     required this.title,
     this.subtitle,
@@ -163,10 +190,10 @@ class NeumorphicDisclosure extends StatefulWidget {
   });
 
   /// The primary heading.
-  final String title;
+  final Widget title;
 
   /// Supporting text displayed with the primary content.
-  final String? subtitle;
+  final Widget? subtitle;
 
   /// The content placed inside this component.
   final Widget child;
@@ -192,15 +219,27 @@ class NeumorphicDisclosure extends StatefulWidget {
   /// Whether the control takes focus when it first appears.
   final bool autofocus;
 
+  /// The part's own style, over the theme's [NeumorphicThemeData.disclosureStyle].
+  ///
+  /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
+  final NeumorphicStyle? style;
   @override
   State<NeumorphicDisclosure> createState() => _NeumorphicDisclosureState();
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
-      ..add(StringProperty('title', title))
-      ..add(StringProperty('subtitle', subtitle, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('title', title))
+      ..add(
+        DiagnosticsProperty<Widget>('subtitle', subtitle, defaultValue: null),
+      )
       ..add(
         DiagnosticsProperty<bool>(
           'initiallyExpanded',
@@ -263,8 +302,16 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
     final enabled =
         widget.enabled &&
         (widget.expanded == null || widget.onExpansionChanged != null);
+    // The rule over the head takes the style's side.
+    final rule = neumorphicStyleOf([
+      widget.style,
+      t.disclosureStyle,
+    ], const {}).side;
     return NeumorphicRuled(
       rule: !widget.isFirst,
+      style: rule == null
+          ? null
+          : NeumorphicStyle(side: WidgetStatePropertyAll(rule)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -272,43 +319,69 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
           NeumorphicTap(
             autofocus: widget.autofocus,
             semanticLabel: [
-              widget.title,
-              if (widget.subtitle != null) widget.subtitle!,
+              ?neumorphicWordsOf(widget.title),
+              ?neumorphicWordsOf(widget.subtitle),
             ].join(', '),
             expanded: _open,
             focusNode: _headFocus,
             onPressed: enabled ? _toggle : null,
+            style: widget.style,
+            themeStyle: t.disclosureStyle,
             child: NeumorphicOutOfUse(
               off: !enabled,
               // On the column's keyline, as every ruled row's words are: 6 in, its title would stand off the rows
               // beside it.
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(widget.title, style: t.textTheme.title),
-                          if (widget.subtitle != null)
-                            Text(widget.subtitle!, style: t.textTheme.caption),
-                        ],
-                      ),
+              child: Builder(
+                builder: (context) {
+                  final look = neumorphicStyleOf(
+                    [widget.style, t.disclosureStyle],
+                    {
+                      ...NeumorphicStatesScope.of(context),
+                      if (_open) WidgetState.selected,
+                    },
+                  );
+                  return Padding(
+                    padding:
+                        look.padding(Directionality.of(context)) ??
+                        const EdgeInsets.symmetric(vertical: 14),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              neumorphicText(
+                                widget.title,
+                                style: t.textTheme.title
+                                    .merge(look.textStyle)
+                                    .copyWith(color: look.foreground),
+                              ),
+                              if (widget.subtitle != null)
+                                neumorphicText(
+                                  widget.subtitle!,
+                                  style: t.textTheme.caption
+                                      .merge(look.textStyle)
+                                      .copyWith(color: look.foreground),
+                                ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        AnimatedRotation(
+                          turns: _open ? .5 : 0,
+                          duration: motion.move,
+                          child: neumorphicGlyph(
+                            context,
+                            RawGlyph.expand,
+                            color: look.foreground ?? t.colors.ink,
+                            size: look.iconSize ?? 20,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 12),
-                    AnimatedRotation(
-                      turns: _open ? .5 : 0,
-                      duration: motion.move,
-                      child: Icon(
-                        NeumorphicGlyphs.chevronDown,
-                        color: t.colors.ink,
-                        size: 20,
-                      ),
-                    ),
-                  ],
-                ),
+                  );
+                },
               ),
             ),
           ),
@@ -371,11 +444,14 @@ class _FootCut extends CustomClipper<Rect> {
 @immutable
 class NeumorphicTableColumn {
   /// Creates a [NeumorphicTableColumn].
-  const NeumorphicTableColumn(this.label, {this.numeric = false, this.flex = 1})
-    : assert(flex > 0);
+  const NeumorphicTableColumn({
+    required this.label,
+    this.numeric = false,
+    this.flex = 1,
+  }) : assert(flex > 0);
 
   /// The text identifying this item or control.
-  final String label;
+  final Widget label;
 
   /// Whether to align the column as numeric data.
   final bool numeric;
@@ -415,7 +491,7 @@ class NeumorphicTableRow {
 /// Records in columns, becoming labelled cards when width or text size needs it.
 ///
 /// ```dart
-/// NeumorphicTable(columns: const [NeumorphicTableColumn('Item'), NeumorphicTableColumn('Paid', numeric: true)], rows: const [NeumorphicTableRow(['Dinner', '84.00'])])
+/// NeumorphicTable(columns: const [NeumorphicTableColumn(label: Text('Item')), NeumorphicTableColumn(label: Text('Paid'), numeric: true)], rows: const [NeumorphicTableRow(['Dinner', '84.00'])])
 /// ```
 class NeumorphicTable extends StatelessWidget {
   /// Creates a [NeumorphicTable].
@@ -429,6 +505,11 @@ class NeumorphicTable extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The column descriptions, in display order.
@@ -480,7 +561,8 @@ class NeumorphicTable extends StatelessWidget {
       row.semanticLabel ??
       [
         for (var i = 0; i < row.cells.length && i < columns.length; i++)
-          if (row.cells[i] is! Widget) '${columns[i].label}: ${row.cells[i]}',
+          if (row.cells[i] is! Widget)
+            '${neumorphicWordsOf(columns[i].label) ?? ''}: ${row.cells[i]}',
       ].join(', ');
   Widget _row(
     BuildContext context,
@@ -495,7 +577,7 @@ class NeumorphicTable extends StatelessWidget {
     final face = row.selected
         ? NeumorphicSurface(
             style: style,
-            themeStyle: NeumorphicTheme.of(context).cardTheme,
+            themeStyle: NeumorphicTheme.of(context).cardStyle,
             cast: NeumorphicSurfaceLevel.groove,
             outlined: true,
             child: body,
@@ -557,7 +639,7 @@ class NeumorphicTable extends StatelessWidget {
                     for (final column in columns)
                       Semantics(
                         header: true,
-                        child: Text(
+                        child: neumorphicText(
                           column.label,
                           style: t.textTheme.caption,
                           textAlign: column.numeric
@@ -581,7 +663,7 @@ class NeumorphicTable extends StatelessWidget {
                             for (var i = 0; i < columns.length; i++) ...[
                               if (i > 0) const SizedBox(height: 8),
                               NeumorphicSplit(
-                                start: Text(
+                                start: neumorphicText(
                                   columns[i].label,
                                   style: t.textTheme.caption,
                                 ),

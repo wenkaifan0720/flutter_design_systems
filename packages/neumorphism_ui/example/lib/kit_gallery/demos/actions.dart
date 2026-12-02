@@ -24,9 +24,9 @@ List<Widget> kitActionsSections() => [
 Widget kitSpecimenButtonGroup() => NeumorphicButtonGroup(
   semanticLabel: 'Week',
   items: [
-    NeumorphicButtonGroupItem('Previous', onPressed: () {}),
-    NeumorphicButtonGroupItem('Today', onPressed: () {}),
-    NeumorphicButtonGroupItem('Next', onPressed: () {}),
+    NeumorphicButtonGroupItem(label: Text('Previous'), onPressed: () {}),
+    NeumorphicButtonGroupItem(label: Text('Today'), onPressed: () {}),
+    NeumorphicButtonGroupItem(label: Text('Next'), onPressed: () {}),
   ],
 );
 
@@ -37,19 +37,19 @@ Widget kitSpecimenToggleGroup() => kitValue<Set<String>>(
     selected: on,
     onChanged: change,
     items: const [
-      NeumorphicButtonSegment('bed', 'Bedroom'),
-      NeumorphicButtonSegment('kitchen', 'Kitchen'),
-      NeumorphicButtonSegment('study', 'Study'),
+      NeumorphicButtonSegment('bed', label: Text('Bedroom')),
+      NeumorphicButtonSegment('kitchen', label: Text('Kitchen')),
+      NeumorphicButtonSegment('study', label: Text('Study')),
     ],
   ),
 );
 
 Widget kitSpecimenSplitButton() => NeumorphicSplitButton(
-  'Start now',
+  label: Text('Start now'),
   onPressed: () {},
   actions: [
-    NeumorphicSplitAction('Start at dusk', onPressed: () {}),
-    NeumorphicSplitAction('Start tomorrow', onPressed: () {}),
+    NeumorphicSplitAction(label: Text('Start at dusk'), onPressed: () {}),
+    NeumorphicSplitAction(label: Text('Start tomorrow'), onPressed: () {}),
   ],
 );
 

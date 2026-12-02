@@ -11,13 +11,9 @@
 /// {@canonicalFor host.NeumorphicPreview}
 /// {@canonicalFor host.NeumorphicSheetPage}
 /// {@canonicalFor host.NeumorphicShellAction}
-/// {@canonicalFor inventory}
-/// {@canonicalFor inventory.NeumorphicInventoryGallery}
-/// {@canonicalFor inventory.neumorphicInventory}
-/// {@canonicalFor inventory.neumorphicInventoryHeights}
+/// {@canonicalFor host.NeumorphicTab}
 library;
 
 export 'package:ui_core/host.dart';
 
 export 'src/neumorphism/host.dart';
-export 'src/neumorphism/inventory.dart';

@@ -1,0 +1,14 @@
+// Before `dart fix --apply`: 0.10.0's names (see lib/fix_data.yaml).
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+NeumorphicThemeData branded(NeumorphicThemeData theme) => theme.copyWith(
+  buttonStyle: const NeumorphicStyle(fixedSize: Size.fromHeight(48)),
+  textFieldStyle: theme.textFieldStyle,
+  switchStyle: theme.switchStyle,
+);
+
+NeumorphicStyle? buttonsOf(NeumorphicThemeData theme) => theme.buttonStyle;
+
+final bands = NeumorphicThemeData.shapeRanges;
+
+RawStyleOf? lookOf(RawStyleOf? look) => look;

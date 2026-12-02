@@ -15,9 +15,10 @@ import 'package:neumorphism_ui/src/neumorphism/chart.dart' show NeumorphicChart;
 import 'package:neumorphism_ui/src/neumorphism/ornaments.dart'
     show NeumorphicMark;
 
-import 'package:neumorphism_ui/src/neumorphism/internal/error_mark.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/error_mark.dart'
     show NeumorphicErrorMark;
 
+import 'palettes.dart';
 import 'support.dart';
 // The demo art is the example's; a test or page that draws it reads it from there.
 // ignore: avoid_relative_lib_imports
@@ -55,7 +56,7 @@ final _fixed = <String, _Fixed>{
   ),
   'NeumorphicIconWell': _Fixed(
     const Size(44, 44),
-    () => const NeumorphicIconWell(NeumorphicGlyphs.house),
+    () => const NeumorphicIconWell(Icon(NeumorphicGlyphs.house)),
   ),
   'NeumorphicBrandMark': _Fixed(
     const Size(36, 36),
@@ -64,15 +65,11 @@ final _fixed = <String, _Fixed>{
   'NeumorphicMark': _Fixed(const Size(44, 44), () => const NeumorphicMark()),
   'NeumorphicRoundButton': _Fixed(
     const Size(48, 48),
-    () => const NeumorphicRoundButton(NeumorphicGlyphs.plus),
+    () => const NeumorphicRoundButton(Icon(NeumorphicGlyphs.plus)),
   ),
   'NeumorphicSwitch': _Fixed(
     const Size(56, 40),
     () => const NeumorphicSwitch(value: true),
-  ),
-  'NeumorphicRoundCheckbox': _Fixed(
-    const Size(40, 40),
-    () => const NeumorphicRoundCheckbox(value: true),
   ),
   'NeumorphicSendButton': _Fixed(
     const Size(40, 40),
@@ -90,6 +87,10 @@ final _fixed = <String, _Fixed>{
     const Size(104, 104),
     () => const NeumorphicMiniDial(value: 40, figure: '40'),
     wordsCentred: true,
+  ),
+  'NeumorphicPaletteSwatch': _Fixed(
+    const Size(24, 24),
+    () => NeumorphicPaletteSwatch(neumorphicPalettes.first),
   ),
   // A wrong field's mark: a bead at the field's end.
   'NeumorphicErrorMark': _Fixed(
@@ -149,7 +150,10 @@ final _fills = <String, _Fill>{
   ),
   'NeumorphicPictureCard': _Fill(
     480,
-    () => const NeumorphicPictureCard(slotId: 'nothing-here', title: 'A piece'),
+    () => const NeumorphicPictureCard(
+      slotId: 'nothing-here',
+      title: Text('A piece'),
+    ),
     aspect: null,
   ),
   'NeumorphicPieChart': _Fill(
@@ -303,8 +307,8 @@ Widget _stage(
   double height, {
   bool dark = false,
 }) {
-  final theme = NeumorphicThemeData.preset(
-    NeumorphicThemeData.palettes.first.id,
+  final theme = neumorphicPaletteTheme(
+    neumorphicPalettes.first.id,
     dark ? Brightness.dark : Brightness.light,
   );
   const stretch = CrossAxisAlignment.stretch;

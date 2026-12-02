@@ -13,14 +13,23 @@ void main() {
   final parts = <(String, Widget Function())>[
     (
       'view tabs',
-      () => NeumorphicTabBar(tabs: const ['Home', 'Week'], onChanged: (_) {}),
+      () => NeumorphicTabBar(
+        tabs: const [Text('Home'), Text('Week')],
+        onChanged: (_) {},
+      ),
     ),
     (
       'navigation bar',
       () => NeumorphicNavigationBar(
         items: const [
-          NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-          NeumorphicNavItem(label: 'Week', icon: NeumorphicGlyphs.calendar),
+          NeumorphicNavItem(
+            label: Text('Home'),
+            icon: Icon(NeumorphicGlyphs.house),
+          ),
+          NeumorphicNavItem(
+            label: Text('Week'),
+            icon: Icon(NeumorphicGlyphs.calendar),
+          ),
         ],
         onDestinationSelected: (_) {},
       ),
@@ -29,8 +38,14 @@ void main() {
       'navigation drawer',
       () => NeumorphicNavigationDrawer(
         items: const [
-          NeumorphicNavItem(label: 'Home', icon: NeumorphicGlyphs.house),
-          NeumorphicNavItem(label: 'Week', icon: NeumorphicGlyphs.calendar),
+          NeumorphicNavItem(
+            label: Text('Home'),
+            icon: Icon(NeumorphicGlyphs.house),
+          ),
+          NeumorphicNavItem(
+            label: Text('Week'),
+            icon: Icon(NeumorphicGlyphs.calendar),
+          ),
         ],
         onDestinationSelected: (_) {},
       ),
@@ -44,28 +59,43 @@ void main() {
       ], total: 3),
     ),
     ('monogram', () => const NeumorphicMonogram('NWA')),
-    ('icon well', () => const NeumorphicIconWell(NeumorphicGlyphs.plus)),
+    ('icon well', () => const NeumorphicIconWell(Icon(NeumorphicGlyphs.plus))),
     ('badge', () => const NeumorphicBadge(123)),
-    ('tag', () => const NeumorphicTag('Content')),
-    ('notice', () => const NeumorphicBanner('Content', title: 'Title')),
+    ('tag', () => const NeumorphicTag(label: Text('Content'))),
+    (
+      'notice',
+      () => const NeumorphicBanner(
+        message: Text('Content'),
+        title: Text('Title'),
+      ),
+    ),
     (
       'grouped list',
       () => const NeumorphicListSection(
-        label: 'Group',
+        label: Text('Group'),
         children: [Text('Content')],
       ),
     ),
     (
       'table',
       () => const NeumorphicTable(
-        columns: [NeumorphicTableColumn('Key')],
+        columns: [NeumorphicTableColumn(label: Text('Key'))],
         rows: [
           NeumorphicTableRow(['Content'], selected: true),
         ],
       ),
     ),
-    ('nudge', () => const NeumorphicNudge(title: 'Content', note: 'Note')),
-    ('empty', () => const NeumorphicEmptyState(title: 'Content', body: 'Note')),
+    (
+      'nudge',
+      () => const NeumorphicNudge(title: Text('Content'), note: Text('Note')),
+    ),
+    (
+      'empty',
+      () => const NeumorphicEmptyState(
+        title: Text('Content'),
+        body: Text('Note'),
+      ),
+    ),
     ('note', () => const NeumorphicNote(title: 'Content', subtitle: 'Note')),
     (
       'choice with default padding',
@@ -74,8 +104,8 @@ void main() {
     (
       'stats',
       () => const NeumorphicStats([
-        NeumorphicStat('Hours', '8', 'h'),
-        NeumorphicStat('Tasks', '4'),
+        NeumorphicStat(label: Text('Hours'), value: Text('8'), unit: Text('h')),
+        NeumorphicStat(label: Text('Tasks'), value: Text('4')),
       ]),
     ),
     (
@@ -91,9 +121,9 @@ void main() {
     (
       'picture card',
       () => const NeumorphicPictureCard(
-        title: 'Room',
-        subtitle: 'Quiet',
-        glyph: NeumorphicGlyphs.house,
+        title: Text('Room'),
+        subtitle: Text('Quiet'),
+        glyph: Icon(NeumorphicGlyphs.house),
       ),
     ),
     (
@@ -136,13 +166,13 @@ void main() {
       () => NeumorphicPushGroup(
         items: [
           NeumorphicPush(
-            icon: NeumorphicGlyphs.sun,
+            icon: const Icon(NeumorphicGlyphs.sun),
             label: 'Day',
             note: 'Until six',
             onPressed: () {},
           ),
           NeumorphicPush(
-            icon: NeumorphicGlyphs.moon,
+            icon: const Icon(NeumorphicGlyphs.moon),
             label: 'Night',
             selected: true,
             onPressed: () {},

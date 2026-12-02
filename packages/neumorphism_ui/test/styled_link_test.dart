@@ -12,7 +12,7 @@ void main() {
     (tester) async {
       var presses = 0;
       final theme = NeumorphicThemeData.porcelain().copyWith(
-        segmentedButtonTheme: const NeumorphicStyle(
+        segmentedButtonStyle: const NeumorphicStyle(
           foreground: WidgetStatePropertyAll(Colors.red),
           textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 19)),
           padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
@@ -31,12 +31,13 @@ void main() {
           BorderSide(color: Colors.black, width: 2),
         ),
         shape: const WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 8)),
+        minimumSize: const WidgetStatePropertyAll(Size(100, 72)),
       );
       await mount(
         tester,
         NeumorphicRailLink(
-          label: 'Room',
-          figure: '21',
+          label: const Text('Room'),
+          figure: const Text('21'),
           selected: true,
           style: style,
           onPressed: () => presses++,
@@ -47,8 +48,10 @@ void main() {
         expect(tester.widget<Text>(find.text(label)).style!.color, Colors.red);
         expect(tester.widget<Text>(find.text(label)).style!.fontSize, 19);
       }
+      // The link's own style sizes it; the theme's segment sizes are a segment's, not a destination's
+      // (nav_segment_size_test).
       final face = find.byType(NeumorphicSurface);
-      expect(tester.getSize(face).height, greaterThanOrEqualTo(64));
+      expect(tester.getSize(face).height, greaterThanOrEqualTo(72));
       final gesture = await tester.startGesture(
         tester.getCenter(find.text('Room')),
       );
@@ -67,11 +70,11 @@ void main() {
     var presses = 0;
     const leading = Icon(Icons.star, key: ValueKey('mark'));
     final theme = NeumorphicThemeData.porcelain().copyWith(
-      buttonTheme: const NeumorphicStyle(
+      buttonStyle: const NeumorphicStyle(
         foreground: WidgetStatePropertyAll(Colors.red),
         iconSize: WidgetStatePropertyAll(22),
       ),
-      textButtonTheme: const NeumorphicStyle(
+      textButtonStyle: const NeumorphicStyle(
         textStyle: WidgetStatePropertyAll(TextStyle(fontSize: 19)),
         padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
       ),
@@ -90,10 +93,10 @@ void main() {
     await mount(
       tester,
       NeumorphicLink(
-        'Details',
         style: local,
         leading: leading,
         onPressed: () => presses++,
+        child: const Text('Details'),
       ),
       theme,
     );
@@ -140,13 +143,13 @@ void main() {
             await mount(
               tester,
               NeumorphicLink(
-                'More details about your home',
                 leading: const Icon(Icons.info),
                 style: const NeumorphicStyle(
                   fill: WidgetStatePropertyAll(Colors.white),
                   padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
                 ),
                 onPressed: () {},
+                child: const Text('More details about your home'),
               ),
               NeumorphicThemeData.porcelain().copyWith(density: density),
               width: width,

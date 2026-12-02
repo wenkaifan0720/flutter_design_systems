@@ -26,11 +26,11 @@ void main() {
                 children: [
                   NeumorphicListTile(
                     leading: const NeumorphicMonogram('OH'),
-                    title: title,
-                    subtitle: 'Gabriel García Márquez',
+                    title: Text(title),
+                    subtitle: const Text('Gabriel García Márquez'),
                     trailing: const Text('Done'),
                     action: NeumorphicIconButton(
-                      NeumorphicGlyphs.trash2,
+                      const Icon(NeumorphicGlyphs.trash2),
                       semanticLabel: 'Delete',
                       onPressed: () {},
                     ),

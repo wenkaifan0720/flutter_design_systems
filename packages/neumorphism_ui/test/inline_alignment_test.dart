@@ -15,7 +15,7 @@ void _tap() {}
 void _drop(Object? _) {}
 
 /// The look as an app's page gets it: the app's MaterialApp, the look's host at [density], a page.
-DesignAlignmentTheme _look(
+DesignThemeWrap _look(
   NeumorphicDensity density, {
   double scale = 1,
   InputDecorationTheme? host,
@@ -42,7 +42,7 @@ DesignAlignmentTheme _look(
 
 /// Each density the look offers by name. The adaptive default is one of these per platform (compact on a desktop), as
 /// Material's is, so it is checked as the three it can be.
-final _densities = <String, DesignAlignmentTheme>{
+final _densities = <String, DesignThemeWrap>{
   'standard': _look(NeumorphicDensity.standard),
   'comfortable': _look(NeumorphicDensity.comfortable),
   'compact': _look(NeumorphicDensity.compact),
@@ -59,15 +59,15 @@ final neumorphicAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.button,
           (context, label) => NeumorphicButton(
-            label,
             size: NeumorphicButtonSize.small,
             onPressed: _tap,
+            child: Text(label),
           ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.iconButton,
           (context, label) => NeumorphicIconButton(
-            NeumorphicGlyphs.plus,
+            const Icon(NeumorphicGlyphs.plus),
             semanticLabel: label,
             size: 36,
             onPressed: _tap,
@@ -77,7 +77,8 @@ final neumorphicAlignment = DesignAlignmentMatrix(
         // controls' 16 px labels its 14 px label could not share their baseline.
         DesignAlignmentEntry(
           DesignInlineControl.chip,
-          (context, label) => NeumorphicChip(label, onPressed: _tap),
+          (context, label) =>
+              NeumorphicChip(label: Text(label), onPressed: _tap),
         ),
       ],
     ),
@@ -86,12 +87,13 @@ final neumorphicAlignment = DesignAlignmentMatrix(
       entries: [
         DesignAlignmentEntry(
           DesignInlineControl.button,
-          (context, label) => NeumorphicButton(label, onPressed: _tap),
+          (context, label) =>
+              NeumorphicButton(onPressed: _tap, child: Text(label)),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.iconButton,
           (context, label) => NeumorphicIconButton(
-            NeumorphicGlyphs.plus,
+            const Icon(NeumorphicGlyphs.plus),
             semanticLabel: label,
             onPressed: _tap,
           ),
@@ -103,7 +105,7 @@ final neumorphicAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.select,
           (context, label) => NeumorphicSelect<String>(
-            options: [NeumorphicMenuItem(label, label)],
+            options: [NeumorphicMenuItem(label, label: Text(label))],
             value: label,
             onChanged: _drop,
           ),
@@ -118,8 +120,8 @@ final neumorphicAlignment = DesignAlignmentMatrix(
             semanticLabel: 'Choice',
             value: 0,
             segments: [
-              NeumorphicButtonSegment(0, label),
-              NeumorphicButtonSegment(1, label),
+              NeumorphicButtonSegment(0, label: Text(label)),
+              NeumorphicButtonSegment(1, label: Text(label)),
             ],
             onChanged: _drop,
           ),
@@ -131,18 +133,24 @@ final neumorphicAlignment = DesignAlignmentMatrix(
         ),
         DesignAlignmentEntry(
           DesignInlineControl.labeledCheckbox,
-          (context, label) =>
-              NeumorphicCheckRow(label: label, value: false, onChanged: _drop),
+          (context, label) => NeumorphicCheckRow(
+            label: Text(label),
+            value: false,
+            onChanged: _drop,
+          ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.labeledSwitch,
-          (context, label) =>
-              NeumorphicSwitchRow(label: label, value: false, onChanged: _drop),
+          (context, label) => NeumorphicSwitchRow(
+            label: Text(label),
+            value: false,
+            onChanged: _drop,
+          ),
         ),
         DesignAlignmentEntry(
           DesignInlineControl.listTile,
           (context, label) => NeumorphicListTile(
-            title: label,
+            title: Text(label),
             isFirst: true,
             leading: const Icon(NeumorphicGlyphs.lamp, size: 22),
             trailing: Text(label),
@@ -157,9 +165,9 @@ final neumorphicAlignment = DesignAlignmentMatrix(
         DesignAlignmentEntry(
           DesignInlineControl.button,
           (context, label) => NeumorphicButton(
-            label,
             size: NeumorphicButtonSize.large,
             onPressed: _tap,
+            child: Text(label),
           ),
         ),
       ],

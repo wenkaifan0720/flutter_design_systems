@@ -20,9 +20,9 @@ Future<Map<String, Rect>> _marks(WidgetTester t, double scale) async {
         child: const Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            NeumorphicTag('Reading'),
+            NeumorphicTag(label: Text('Reading')),
             NeumorphicMonogram('SW'),
-            NeumorphicIconWell(NeumorphicGlyphs.lock),
+            NeumorphicIconWell(Icon(NeumorphicGlyphs.lock)),
           ],
         ),
       ),

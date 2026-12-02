@@ -4,11 +4,10 @@
 // after a pointer opened it. The combobox's, the tag input's and the menu bar's keys are ui_core's, held here in the
 // look's own wrappers.
 import 'package:flutter/gestures.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart';
 
 import 'support.dart';
 
@@ -34,7 +33,9 @@ class _SelectState extends State<_Select> {
         labelText: 'Country',
         focusNode: widget.node,
         value: value,
-        options: [for (final c in _countries) NeumorphicMenuItem(c, c)],
+        options: [
+          for (final c in _countries) NeumorphicMenuItem(c, label: Text(c)),
+        ],
         onChanged: (v) {
           widget.chosen.add(v);
           setState(() => value = v);
@@ -274,7 +275,7 @@ void main() {
       await mouse.moveTo(
         tester.getCenter(
           find.byWidgetPredicate(
-            (w) => w is NeumorphicPanelRow && w.label == label,
+            (w) => w is NeumorphicPanelRow && (w.label as Text).data == label,
           ),
         ),
       );
@@ -389,7 +390,7 @@ List<String?> _hovered() => [
           .byType(NeumorphicPanelRow)
           .evaluate()
           .map((e) => e.widget as NeumorphicPanelRow))
-    if (row.states.contains(WidgetState.hovered)) row.label,
+    if (row.states.contains(WidgetState.hovered)) (row.label as Text).data,
 ];
 
 /// The label of the list row holding the keys' place ([among] the countries, unless null), or null with none.
@@ -398,8 +399,8 @@ String? _place(WidgetTester tester, {List<String>? among = _countries}) {
     find.byType(NeumorphicPanelRow),
   )) {
     if (row.states.contains(WidgetState.focused) &&
-        (among == null || among.contains(row.label))) {
-      return row.label;
+        (among == null || among.contains((row.label as Text).data))) {
+      return (row.label as Text).data;
     }
   }
   return null;
@@ -409,7 +410,7 @@ bool _out(String label) => find
     .byWidgetPredicate(
       (w) =>
           w is NeumorphicPanelRow &&
-          w.label == label &&
+          (w.label as Text).data == label &&
           w.states.contains(WidgetState.disabled),
     )
     .evaluate()

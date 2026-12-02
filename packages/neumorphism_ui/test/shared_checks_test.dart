@@ -12,11 +12,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:neumorphism_ui/src/neumorphism/internal/panel.dart'
+import 'package:neumorphism_ui/src/neumorphism/helpers/panel.dart'
     show NeumorphicPanel, NeumorphicPanelRow;
 import 'package:ui_core_review/ui_core_review.dart'
     show
-        DesignAlignmentReport,
+        DesignReport,
         DesignRowCheck,
         DesignWidthCheck,
         DesignWidthKind,
@@ -84,9 +84,9 @@ void main() {
     await settle(tester);
   }
 
-  Future<DesignAlignmentReport> read(
+  Future<DesignReport> read(
     WidgetTester tester,
-    Future<DesignAlignmentReport> Function() check,
+    Future<DesignReport> Function() check,
   ) async {
     // A picture finishing its decoding while the screen is read repaints it: let it land and read again, at most
     // three times. A lazy list's rows built past the view are never painted: the view grows to hold the page.
@@ -240,8 +240,8 @@ void main() {
             await settle(tester);
           }
           // The list's options start their words on the field's value, the chosen one's check at its end
-          // (internal/panel.dart, neumorphicFieldListInsets).
-          Future<DesignAlignmentReport> list() => read(
+          // (helpers/panel.dart, neumorphicFieldListInsets).
+          Future<DesignReport> list() => read(
             tester,
             () => const DesignWidthCheck(look: _look).checkList(
               // An entry's field is its editable's well; a select's, the select.

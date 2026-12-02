@@ -2,11 +2,8 @@
 // over the navigator (light, dark or the platform's, the palette, and the
 // toasts), the shell with three places, a list with a pushed detail, a form
 // with validation and a date, a dialog popped with its answer, and settings
-// with the six palettes. Copy it, rename it, and grow it.
-import 'dart:math' as math;
+// with a palette choice. Copy it, rename it, and grow it.
 
-import 'package:flutter/foundation.dart' show listEquals;
-import 'package:material_ui/material_ui.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 Future<void> main() async {
@@ -117,8 +114,22 @@ class Library extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The palette, one of [NeumorphicThemeData.palettes].
-  RawNamedPalette palette = NeumorphicThemeData.palettes.first;
+  /// The palettes Shelf offers: Neumorphism's own, Porcelain, and Shelf's
+  /// sage, every role drawn from a wall colour and an accent
+  /// ([NeumorphicThemeData.from]).
+  static final List<RawNamedPalette> palettes = [
+    _named('porcelain', 'Porcelain', NeumorphicThemeData.porcelain),
+    _named('sage', 'Shelf sage', _sage),
+  ];
+
+  /// The palette, one of [palettes]; an app would store its id and find it
+  /// again in the list.
+  RawNamedPalette palette = palettes.first;
+
+  /// The chosen palette's theme in [brightness].
+  NeumorphicThemeData theme(Brightness brightness) => palette.id == 'sage'
+      ? _sage(brightness)
+      : NeumorphicThemeData.porcelain(brightness);
 
   /// Light or dark; null follows the platform.
   Brightness? brightness;
@@ -145,6 +156,34 @@ class Library extends ChangeNotifier {
   }
 }
 
+/// Shelf's sage: a green-grey wall and a malachite accent, by day and by
+/// night, each built once.
+NeumorphicThemeData _sage(Brightness brightness) =>
+    _sageThemes[brightness] ??= NeumorphicThemeData.from(
+      ground: const Color(0xFFE3E9E3),
+      pigment: const Color(0xFF14694F),
+      brightness: brightness,
+    );
+
+final Map<Brightness, NeumorphicThemeData> _sageThemes = {};
+
+/// A palette as a palette choice names it: its theme's accent and wall by day
+/// and by night, for [NeumorphicPaletteSwatch].
+RawNamedPalette _named(
+  String id,
+  String label,
+  NeumorphicThemeData Function(Brightness brightness) theme,
+) {
+  final day = theme(Brightness.light).colors;
+  final night = theme(Brightness.dark).colors;
+  return RawNamedPalette(
+    id: id,
+    label: label,
+    swatches: [day.accent, day.ground],
+    darkSwatches: [night.accent, night.ground],
+  );
+}
+
 /// How wide a page's column grows on a wide window.
 const double _measure = 760;
 
@@ -158,24 +197,15 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    builder: (context, _) => MaterialApp(
+    // The app: the palette by day and by night (easing between them), the
+    // look's page change, its words in ui_core's 30 languages, and the toasts.
+    builder: (context, _) => NeumorphicApp(
       title: 'Shelf',
       debugShowCheckedModeBanner: false,
-      // The parts' own words in 30 languages, and Material's: material_ui
-      // brings Flutter's translations, so no flutter_localizations.
-      localizationsDelegates: const [
-        RawWidgetsLocalizations.delegate,
-        NeumorphicLocalizations.delegate,
-        ...GlobalMaterialLocalizations.delegates,
-      ],
       supportedLocales: RawWidgetsLocalizations.supportedLocales,
-      // The one mount: the palette by day and by night (easing between
-      // them), Neumorphism's page motion, and the toasts.
-      builder: (context, child) => NeumorphicHost(
-        palette: library.palette,
-        brightness: library.brightness,
-        child: child!,
-      ),
+      theme: library.theme(Brightness.light),
+      darkTheme: library.theme(Brightness.dark),
+      brightness: library.brightness,
       home: Shell(library: library),
     ),
   );
@@ -195,16 +225,19 @@ class _ShellState extends State<Shell> {
 
   @override
   Widget build(BuildContext context) => NeumorphicAppShell(
-    header: const NeumorphicBrandRow('Shelf'),
+    header: const NeumorphicBrandRow(name: Text('Shelf')),
     destinations: const [
-      RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.layers),
-      RawNavigationDestination(
-        label: 'Reading',
-        icon: NeumorphicGlyphs.bookOpen,
+      NeumorphicDestination(
+        label: Text('Books'),
+        icon: Icon(NeumorphicGlyphs.layers),
       ),
-      RawNavigationDestination(
-        label: 'Settings',
-        icon: NeumorphicGlyphs.settings,
+      NeumorphicDestination(
+        label: Text('Reading'),
+        icon: Icon(NeumorphicGlyphs.bookOpen),
+      ),
+      NeumorphicDestination(
+        label: Text('Settings'),
+        icon: Icon(NeumorphicGlyphs.settings),
       ),
     ],
     selectedIndex: _place,
@@ -282,14 +315,14 @@ class BooksPage extends StatelessWidget {
   ) => NeumorphicScaffold(
     maxWidth: _measure,
     topBar: NeumorphicAppBar(
-      title: title,
-      subtitle: books.length == 1 ? '1 book' : '${books.length} books',
+      title: Text(title),
+      subtitle: Text(books.length == 1 ? '1 book' : '${books.length} books'),
       actions: [
         NeumorphicIconButton(
-          NeumorphicGlyphs.plus,
+          const Icon(NeumorphicGlyphs.plus),
           semanticLabel: 'Add a book',
           onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(
+            NeumorphicPageRoute<void>(
               builder: (context) => BookForm(library: library),
             ),
           ),
@@ -298,22 +331,22 @@ class BooksPage extends StatelessWidget {
     ),
     body: books.isEmpty
         ? const NeumorphicEmptyState(
-            title: 'Nothing here yet',
-            body: 'Books you add show up here.',
+            title: Text('Nothing here yet'),
+            body: Text('Books you add show up here.'),
           )
         : NeumorphicListSection(
             children: [
               for (final book in books)
                 NeumorphicListTile(
                   leading: NeumorphicMonogram(book.initials),
-                  title: book.title,
-                  subtitle: book.author,
-                  trailing: NeumorphicTag(book.status.label),
+                  title: Text(book.title),
+                  subtitle: Text(book.author),
+                  trailing: NeumorphicTag(label: Text(book.status.label)),
                   selected: book == open,
                   onPressed: open != null
                       ? () => library.select(book)
                       : () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
+                          NeumorphicPageRoute<void>(
                             builder: (context) =>
                                 BookPage(library: library, book: book),
                           ),
@@ -336,17 +369,17 @@ Future<void> deleteBook(
   final sure = await showNeumorphicDialog<bool>(
     context,
     builder: (context) => NeumorphicDialog(
-      title: 'Delete "${book.title}"?',
-      message: 'It leaves your shelf. This cannot be undone.',
+      title: Text('Delete "${book.title}"?'),
+      message: Text('It leaves your shelf. This cannot be undone.'),
       actions: [
         NeumorphicButton(
-          'Keep',
           onPressed: () => Navigator.of(context).pop(false),
+          child: Text('Keep'),
         ),
         NeumorphicButton.filled(
-          'Delete',
           isDestructiveAction: true,
           onPressed: () => Navigator.of(context).pop(true),
+          child: Text('Delete'),
         ),
       ],
     ),
@@ -354,7 +387,7 @@ Future<void> deleteBook(
   if (sure != true || !context.mounted) return;
   library.delete(book);
   if (leave) Navigator.of(context).pop();
-  showNeumorphicToast(context, message: 'Deleted "${book.title}"');
+  showNeumorphicSnackBar(context, message: 'Deleted "${book.title}"');
 }
 
 class BookPage extends StatelessWidget {
@@ -371,13 +404,13 @@ class BookPage extends StatelessWidget {
       return NeumorphicScaffold(
         maxWidth: _measure,
         topBar: NeumorphicAppBar(
-          title: book.title,
+          title: Text(book.title),
           actions: [
             NeumorphicIconButton(
-              NeumorphicGlyphs.pencil,
+              const Icon(NeumorphicGlyphs.pencil),
               semanticLabel: 'Edit',
               onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
+                NeumorphicPageRoute<void>(
                   builder: (context) => BookForm(library: library, book: book),
                 ),
               ),
@@ -385,26 +418,34 @@ class BookPage extends StatelessWidget {
           ],
         ),
         body: NeumorphicDescriptionList([
-          NeumorphicDescription('Author', book.author),
+          NeumorphicDescription(
+            term: Text('Author'),
+            details: Text(book.author),
+          ),
           // What you are reading now is live: it takes the pigment.
           NeumorphicDescription(
-            'Status',
-            book.status.label,
+            term: Text('Status'),
+            details: Text(book.status.label),
             live: book.status == Status.reading,
           ),
           NeumorphicDescription(
-            'Started',
-            started == null
-                ? 'Not yet'
-                : NeumorphicFormat.mediumDate(context, started),
+            term: Text('Started'),
+            details: Text(
+              started == null
+                  ? 'Not yet'
+                  : NeumorphicFormat.mediumDate(context, started),
+            ),
           ),
-          NeumorphicDescription('Favourite', book.favourite ? 'Yes' : 'No'),
+          NeumorphicDescription(
+            term: Text('Favourite'),
+            details: Text(book.favourite ? 'Yes' : 'No'),
+          ),
         ]),
         footer: NeumorphicButton(
-          'Delete',
           isDestructiveAction: true,
           wide: true,
           onPressed: () => deleteBook(context, library, book, leave: true),
+          child: Text('Delete'),
         ),
       );
     },
@@ -466,7 +507,7 @@ class _BookFormState extends State<BookForm> {
       ..notes = _notes.text.trim();
     widget.library.save(book);
     if (!widget.beside) Navigator.of(context).pop();
-    showNeumorphicToast(context, message: 'Saved "${book.title}"');
+    showNeumorphicSnackBar(context, message: 'Saved "${book.title}"');
   }
 
   /// Puts every field back to the book as saved.
@@ -486,17 +527,19 @@ class _BookFormState extends State<BookForm> {
   Widget build(BuildContext context) => NeumorphicScaffold(
     maxWidth: _measure,
     topBar: NeumorphicAppBar(
-      title: widget.beside
-          ? widget.book!.title
-          : widget.book == null
-          ? 'New book'
-          : 'Edit',
+      title: Text(
+        widget.beside
+            ? widget.book!.title
+            : widget.book == null
+            ? 'New book'
+            : 'Edit',
+      ),
       // Beside the list the open book's Delete stands in its bar; on a phone
       // the book's own page has it.
       actions: [
         if (widget.beside)
           NeumorphicIconButton(
-            NeumorphicGlyphs.trash2,
+            const Icon(NeumorphicGlyphs.trash2),
             semanticLabel: 'Delete',
             onPressed: () => deleteBook(context, widget.library, widget.book!),
           ),
@@ -527,7 +570,7 @@ class _BookFormState extends State<BookForm> {
             value: _draft.status,
             options: [
               for (final status in Status.values)
-                NeumorphicMenuItem(status, status.label),
+                NeumorphicMenuItem(status, label: Text(status.label)),
             ],
             onChanged: (value) => setState(() => _draft.status = value),
           ),
@@ -539,7 +582,7 @@ class _BookFormState extends State<BookForm> {
             onChanged: (value) => setState(() => _draft.started = value),
           ),
           NeumorphicSwitchRow(
-            label: 'Favourite',
+            label: Text('Favourite'),
             value: _draft.favourite,
             onChanged: (value) => setState(() => _draft.favourite = value),
           ),
@@ -553,21 +596,25 @@ class _BookFormState extends State<BookForm> {
             children: [
               Expanded(
                 child: NeumorphicButton(
-                  'Cancel',
                   wide: true,
                   onPressed: _revert,
+                  child: Text('Cancel'),
                 ),
               ),
               Expanded(
                 child: NeumorphicButton.filled(
-                  'Save',
                   wide: true,
                   onPressed: _save,
+                  child: Text('Save'),
                 ),
               ),
             ],
           )
-        : NeumorphicButton.filled('Save', wide: true, onPressed: _save),
+        : NeumorphicButton.filled(
+            wide: true,
+            onPressed: _save,
+            child: Text('Save'),
+          ),
   );
 }
 
@@ -582,12 +629,9 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
     builder: (context, _) {
-      final brightness = NeumorphicTheme.of(context).dark
-          ? Brightness.dark
-          : Brightness.light;
       return NeumorphicScaffold(
         maxWidth: _measure,
-        topBar: const NeumorphicAppBar(title: 'Settings'),
+        topBar: const NeumorphicAppBar(title: Text('Settings')),
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 28,
@@ -597,9 +641,9 @@ class SettingsPage extends StatelessWidget {
               child: NeumorphicSegmentedButton<String>(
                 semanticLabel: 'Appearance',
                 segments: const [
-                  NeumorphicButtonSegment('system', 'System'),
-                  NeumorphicButtonSegment('light', 'Light'),
-                  NeumorphicButtonSegment('dark', 'Dark'),
+                  NeumorphicButtonSegment('system', label: Text('System')),
+                  NeumorphicButtonSegment('light', label: Text('Light')),
+                  NeumorphicButtonSegment('dark', label: Text('Dark')),
                 ],
                 value: library.brightness?.name ?? 'system',
                 onChanged: (value) => value == 'system'
@@ -615,18 +659,16 @@ class SettingsPage extends StatelessWidget {
                 semanticLabel: 'Palette',
                 value: library.palette.id,
                 onChanged: (id) => library.setAppearance(
-                  palette: NeumorphicThemeData.palettes.firstWhere(
-                    (p) => p.id == id,
-                  ),
+                  palette: Library.palettes.firstWhere((p) => p.id == id),
                 ),
                 // Each palette by its name and its colours, as they show by
                 // day or by night.
                 options: [
-                  for (final palette in NeumorphicThemeData.palettes)
+                  for (final palette in Library.palettes)
                     NeumorphicRadio(
                       palette.id,
-                      palette.label,
-                      suffix: Swatches(palette.swatchesFor(brightness)),
+                      label: Text(palette.label),
+                      suffix: NeumorphicPaletteSwatch(palette),
                     ),
                 ],
               ),
@@ -636,58 +678,4 @@ class SettingsPage extends StatelessWidget {
       );
     },
   );
-}
-
-/// A palette's colours as a picker shows them, as Material's palette
-/// pickers do: one disc split between them, the most telling on top, in a
-/// hairline so a pale colour reads on a pale wall and a dark one on a dark
-/// wall.
-class Swatches extends StatelessWidget {
-  const Swatches(this.colors, {super.key});
-
-  final List<Color> colors;
-
-  @override
-  Widget build(BuildContext context) => SizedBox.square(
-    dimension: 24,
-    child: CustomPaint(
-      painter: _SplitDisc(
-        colors,
-        NeumorphicTheme.of(context).colors.inkSecondary,
-      ),
-    ),
-  );
-}
-
-class _SplitDisc extends CustomPainter {
-  _SplitDisc(this.colors, this.ring);
-
-  final List<Color> colors;
-  final Color ring;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final disc = Offset.zero & size;
-    final share = 2 * math.pi / colors.length;
-    for (final (i, color) in colors.indexed) {
-      canvas.drawArc(
-        disc,
-        -3 * math.pi / 4 + share * i,
-        share,
-        true,
-        Paint()..color = color,
-      );
-    }
-    canvas.drawCircle(
-      disc.center,
-      size.shortestSide / 2 - .5,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = ring,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SplitDisc old) =>
-      !listEquals(old.colors, colors) || old.ring != ring;
 }

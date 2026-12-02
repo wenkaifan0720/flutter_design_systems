@@ -9,7 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'frames.dart';
 import 'format.dart';
-import 'layout.dart';
+import 'helpers/part_layout.dart';
 import 'controls.dart' show NeumorphicTapFace;
 import 'localizations.dart';
 import 'raised.dart';
@@ -17,8 +17,8 @@ import 'rows.dart';
 import 'tell.dart';
 import 'styled.dart';
 import 'theme.dart';
-import 'internal/geometry.dart' show neumorphicRoundStep;
-import 'internal/moulded.dart';
+import 'helpers/geometry.dart' show neumorphicRoundStep;
+import 'helpers/moulded.dart';
 
 /// A continuous line with gaps, the same line over a filled area, or grouped columns.
 /// The geometry used to display chart samples.
@@ -103,6 +103,10 @@ class NeumorphicChart extends StatelessWidget {
   }) : assert(height >= 60);
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The accessible name of the chart.
@@ -152,7 +156,7 @@ class NeumorphicChart extends StatelessWidget {
     ];
     if (values.isEmpty) {
       return NeumorphicEmptyState(
-        title: NeumorphicLocalizations.of(context).nothingToShow,
+        title: Text(NeumorphicLocalizations.of(context).nothingToShow),
       );
     }
     final least = math.min(
@@ -218,7 +222,7 @@ class NeumorphicChart extends StatelessWidget {
     final direction = Directionality.of(context);
     final wellLook = neumorphicStyleOf([
       style,
-      t.cardTheme,
+      t.cardStyle,
     ], NeumorphicStatesScope.of(context));
     // The plot's inset inside the well, as the well resolves it: its padding and its shape's own width.
     final inset =
@@ -1041,6 +1045,10 @@ class NeumorphicPieChart extends StatefulWidget {
   final bool loading;
 
   /// Frame styling before the shared card component theme.
+  ///
+  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicPieChart> createState() => _NeumorphicDonutState();
@@ -1092,7 +1100,7 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
         (double value) => NeumorphicFormat.number(context, value);
     final sum = widget.slices.fold<double>(0, (n, s) => n + s.value);
     if (sum <= 0) {
-      return NeumorphicEmptyState(title: words.nothingToShow);
+      return NeumorphicEmptyState(title: Text(words.nothingToShow));
     }
     final selected = _selected != null && _selected! < widget.slices.length
         ? _selected
@@ -1399,13 +1407,14 @@ class NeumorphicSparkline extends StatelessWidget {
   /// Creates a [NeumorphicSparkline].
   const NeumorphicSparkline({
     super.key,
+    this.style,
     required this.semanticLabel,
     required this.values,
     this.summary,
     this.width = 96,
     this.height = 32,
     this.format,
-  }) : assert(width >= 32 && height >= 16);
+  });
 
   /// The accessible name of the trend.
   final String semanticLabel;
@@ -1424,11 +1433,21 @@ class NeumorphicSparkline extends StatelessWidget {
 
   /// Formats values for semantics.
   final String Function(double value)? format;
+
+  /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
+  ///
+  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
     final fmt =
         format ?? (double value) => NeumorphicFormat.number(context, value);
+    final look = neumorphicStyleOf([
+      style,
+      t.chartStyle,
+    ], NeumorphicStatesScope.of(context));
+    final area = neumorphicSizeOf(look, Size(width, height));
     final points = [
       for (final v in values)
         if (v != null && v.isFinite) v,
@@ -1439,13 +1458,14 @@ class NeumorphicSparkline extends StatelessWidget {
       value: summary ?? points.map(fmt).join(', '),
       child: ExcludeSemantics(
         child: neumorphicOwnSize(
-          width: width,
-          height: height,
+          width: area.width,
+          height: area.height,
           child: CustomPaint(
             painter: _SparkPainter(
               points,
               t.colors,
               rtl: Directionality.of(context) == TextDirection.rtl,
+              ink: look.foreground,
             ),
           ),
         ),
@@ -1456,6 +1476,9 @@ class NeumorphicSparkline extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<NeumorphicStyle>('style', style, defaultValue: null),
+    );
     properties
       ..add(StringProperty('semanticLabel', semanticLabel))
       ..add(IterableProperty<double?>('values', values))
@@ -1469,17 +1492,20 @@ class NeumorphicSparkline extends StatelessWidget {
 }
 
 class _SparkPainter extends CustomPainter {
-  _SparkPainter(List<double> points, this.colors, {this.rtl = false})
+  _SparkPainter(List<double> points, this.colors, {this.rtl = false, this.ink})
     : points = List.unmodifiable(points);
   final List<double> points;
   final NeumorphicColors colors;
+
+  /// The line's ink; null: the first chart ink.
+  final Color? ink;
 
   /// Whether the line runs right to left, the latest value at the left.
   final bool rtl;
   @override
   void paint(Canvas canvas, Size size) {
     final area = (Offset.zero & size).deflate(4);
-    final ink = _seriesInk(colors, 0);
+    final ink = this.ink ?? _seriesInk(colors, 0);
     if (points.length < 2) {
       canvas.drawLine(
         area.centerLeft,
@@ -1517,5 +1543,8 @@ class _SparkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_SparkPainter old) =>
-      !listEquals(points, old.points) || colors != old.colors || rtl != old.rtl;
+      !listEquals(points, old.points) ||
+      colors != old.colors ||
+      rtl != old.rtl ||
+      ink != old.ink;
 }

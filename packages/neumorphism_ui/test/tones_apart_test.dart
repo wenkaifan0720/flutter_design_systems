@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_parts.dart' show NeumorphicPigment;
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
+import 'palettes.dart';
+
 // CIE Lab (D65) and CIEDE2000, so a pair is told apart as a reader tells it: by the difference, and by the hue.
 List<double> _lab(Color c) {
   double lin(double v) =>
@@ -89,9 +91,9 @@ String _say(Color p, Color q) =>
 
 void main() {
   test('the danger stands apart from the pigment and its ink', () {
-    for (final p in NeumorphicThemeData.palettes) {
+    for (final p in neumorphicPalettes) {
       for (final b in Brightness.values) {
-        final c = NeumorphicThemeData.preset(p.id, b).colors;
+        final c = neumorphicPaletteTheme(p.id, b).colors;
         for (final (name, act) in [
           ('pigment', c.pigment),
           ('pigment ink', c.pigmentInk),

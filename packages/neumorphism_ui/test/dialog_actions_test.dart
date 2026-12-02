@@ -28,19 +28,21 @@ Future<void> _show(
       Builder(
         builder: (context) => Center(
           child: NeumorphicButton(
-            'Open',
             onPressed: () {
               final keys = [
                 for (final (i, label) in labels.indexed)
                   i == labels.length - 1
-                      ? NeumorphicButton.filled(label, onPressed: () {})
-                      : NeumorphicButton(label, onPressed: () {}),
+                      ? NeumorphicButton.filled(
+                          onPressed: () {},
+                          child: Text(label),
+                        )
+                      : NeumorphicButton(onPressed: () {}, child: Text(label)),
               ];
               sheet
                   ? showNeumorphicSheet<void>(
                       context,
                       builder: (context, close) => NeumorphicSheet(
-                        title: 'Remove this item?',
+                        title: const Text('Remove this item?'),
                         actions: keys,
                         child: const Text(_message),
                       ),
@@ -48,12 +50,13 @@ Future<void> _show(
                   : showNeumorphicDialog<void>(
                       context,
                       builder: (context) => NeumorphicDialog(
-                        title: 'Remove this item?',
-                        message: _message,
+                        title: const Text('Remove this item?'),
+                        message: const Text(_message),
                         actions: keys,
                       ),
                     );
             },
+            child: const Text('Open'),
           ),
         ),
       ),

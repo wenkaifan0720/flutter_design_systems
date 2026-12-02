@@ -61,8 +61,10 @@ void main() {
             children: [
               SizedBox(height: above),
               Builder(
-                builder: (context) =>
-                    NeumorphicButton('Due', onPressed: () => open(context)),
+                builder: (context) => NeumorphicButton(
+                  onPressed: () => open(context),
+                  child: const Text('Due'),
+                ),
               ),
             ],
           ),

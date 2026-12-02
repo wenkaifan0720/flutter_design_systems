@@ -11,10 +11,31 @@ import 'localizations.dart';
 import 'theme.dart';
 import 'chrome.dart';
 import 'chrome_items.dart';
-import 'internal/veil.dart';
-import 'internal/page_motion.dart';
+import 'helpers/veil.dart';
+import 'helpers/page_motion.dart';
+import 'helpers/slot.dart';
 
-/// The app-level act beside the tabs: a small round key in the tab bar's middle on a phone, the pilaster's wide act on a desktop.
+/// One tab of an app's shell: its glyph, its label and an optional [key] for its hit target, to find it in a test.
+///
+/// ```dart
+/// NeumorphicTab(Icon(NeumorphicGlyphs.house), 'Today', ValueKey('open-today'))
+/// ```
+@immutable
+class NeumorphicTab {
+  /// Creates a [NeumorphicTab].
+  const NeumorphicTab(this.icon, this.label, [this.key]);
+
+  /// The glyph displayed with the content.
+  final Widget icon;
+
+  /// The text identifying this item or control.
+  final String label;
+
+  /// The identity of this item when building its widget.
+  final Key? key;
+}
+
+/// The app-level act beside the tabs: a small round key in the tab bar's middle on a phone, the sidebar's wide act on a desktop.
 /// A plain moulded key when [accent] is off.
 class NeumorphicShellAction extends ShellAction {
   /// Creates a [NeumorphicShellAction].
@@ -28,10 +49,10 @@ class NeumorphicShellAction extends ShellAction {
   });
 }
 
-/// What every page under the shell reads: the app's name and its places.
+/// What every page under the shell reads: the app's name and its destinations.
 ///
 /// ```dart
-/// NeumorphicChromeScope(brand: NeumorphicBrand(name: 'Home'), nav: const [], selectedIndex: 0, child: Text('Page content'))
+/// NeumorphicChromeScope(brand: NeumorphicBrand(name: Text('Home')), nav: const [], selectedIndex: 0, child: Text('Page content'))
 /// ```
 class NeumorphicChromeScope extends InheritedWidget {
   /// Creates a [NeumorphicChromeScope].
@@ -336,7 +357,7 @@ class NeumorphicPreview extends StatelessWidget {
     final nav = [
       for (final tab in tabs)
         NeumorphicNavItem(
-          label: tab.label,
+          label: Text(tab.label),
           icon: tab.icon,
           key: tab.key,
           onPressed: () {},
@@ -345,7 +366,7 @@ class NeumorphicPreview extends StatelessWidget {
     Widget scoped(Widget page) => tabs.isEmpty
         ? page
         : NeumorphicChromeScope(
-            brand: NeumorphicBrand(name: brand ?? ''),
+            brand: NeumorphicBrand(name: neumorphicTextOf(brand)),
             nav: nav,
             selectedIndex: activeIndex,
             action: action,

@@ -146,7 +146,7 @@ void main() {
         await tester.pumpWidget(
           neumorphicApp(
             Center(
-              child: NeumorphicRoundCheckbox(value: value, onChanged: (_) {}),
+              child: NeumorphicCheckbox.round(value: value, onChanged: (_) {}),
             ),
           ),
         );
@@ -174,7 +174,7 @@ void main() {
           child: StatefulBuilder(
             builder: (context, setState) {
               update = setState;
-              return NeumorphicRoundCheckbox(value: value, onChanged: (_) {});
+              return NeumorphicCheckbox.round(value: value, onChanged: (_) {});
             },
           ),
         ),
@@ -203,7 +203,7 @@ void main() {
       neumorphicApp(
         Center(
           child: NeumorphicRoundButton.filled(
-            NeumorphicGlyphs.plus,
+            const Icon(NeumorphicGlyphs.plus),
             semanticLabel: 'Add',
             onPressed: () {},
           ),
@@ -223,7 +223,7 @@ void main() {
       neumorphicApp(
         Center(
           child: NeumorphicRoundButton(
-            Icons.add,
+            const Icon(Icons.add),
             semanticLabel: 'Add',
             onPressed: () => presses++,
           ),
@@ -247,13 +247,13 @@ void main() {
     var presses = 0;
     for (final part in <Widget>[
       NeumorphicRoundButton(
-        Icons.add,
+        const Icon(Icons.add),
         semanticLabel: 'Add',
         size: 28,
         onPressed: () => presses++,
       ),
-      NeumorphicRoundCheckbox(onChanged: (_) => presses++),
-      NeumorphicLink('Go', onPressed: () => presses++),
+      NeumorphicCheckbox.round(onChanged: (_) => presses++),
+      NeumorphicLink(onPressed: () => presses++, child: const Text('Go')),
       NeumorphicNumberField(value: 2, onChanged: (_) => presses++),
     ]) {
       // A page's margin round the part: a target reaches past its face's box (the number field's keys stand on its
@@ -290,7 +290,12 @@ void main() {
       neumorphicApp(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: Center(child: NeumorphicButton('Save', onPressed: () {})),
+          child: Center(
+            child: NeumorphicButton(
+              onPressed: () {},
+              child: const Text('Save'),
+            ),
+          ),
         ),
       ),
     );
@@ -305,15 +310,27 @@ void main() {
   });
 
   final parts = <(String, Widget Function(VoidCallback?))>[
-    ('act button', (go) => NeumorphicButton.filled('Book', onPressed: go)),
-    ('line button', (go) => NeumorphicButton('Book', onPressed: go)),
-    ('text link', (go) => NeumorphicLink('Book', onPressed: go)),
+    (
+      'act button',
+      (go) => NeumorphicButton.filled(onPressed: go, child: const Text('Book')),
+    ),
+    (
+      'line button',
+      (go) => NeumorphicButton(onPressed: go, child: const Text('Book')),
+    ),
+    (
+      'text link',
+      (go) => NeumorphicLink(onPressed: go, child: const Text('Book')),
+    ),
     (
       'round button',
-      (go) =>
-          NeumorphicRoundButton(Icons.add, semanticLabel: 'Add', onPressed: go),
+      (go) => NeumorphicRoundButton(
+        const Icon(Icons.add),
+        semanticLabel: 'Add',
+        onPressed: go,
+      ),
     ),
-    ('chip', (go) => NeumorphicChip('Book', onPressed: go)),
+    ('chip', (go) => NeumorphicChip(label: const Text('Book'), onPressed: go)),
   ];
 
   for (final (name, make) in parts) {

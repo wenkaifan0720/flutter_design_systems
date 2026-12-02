@@ -25,13 +25,13 @@ Future<void> _row(
       home: Align(
         alignment: Alignment.topCenter,
         child: NeumorphicListTile(
-          title: 'Proof the studio map',
-          subtitle: 'Open studio',
-          note: note,
+          title: const Text('Proof the studio map'),
+          subtitle: const Text('Open studio'),
+          note: note == null ? null : Text(note),
           leading: const SizedBox(key: _mark, width: 40, height: 40),
           action: action
               ? NeumorphicIconButton(
-                  NeumorphicGlyphs.share2,
+                  const Icon(NeumorphicGlyphs.share2),
                   key: _key,
                   semanticLabel: 'Share',
                   onPressed: () {},

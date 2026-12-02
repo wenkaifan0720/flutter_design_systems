@@ -24,48 +24,55 @@ var _faced = <String>{};
 var _sank = false;
 
 final _parts = <String, Widget Function()>{
-  'NeumorphicButton': () => const NeumorphicButton('Save', onPressed: _hit),
+  'NeumorphicButton': () =>
+      const NeumorphicButton(onPressed: _hit, child: Text('Save')),
   'NeumorphicButton.filled': () =>
-      const NeumorphicButton.filled('Save', onPressed: _hit),
+      const NeumorphicButton.filled(onPressed: _hit, child: Text('Save')),
   'NeumorphicButton.text': () =>
-      const NeumorphicButton.text('Later', onPressed: _hit),
+      const NeumorphicButton.text(onPressed: _hit, child: Text('Later')),
   'NeumorphicButton (destructive)': () => const NeumorphicButton(
-    'Delete',
     isDestructiveAction: true,
     onPressed: _hit,
+    child: Text('Delete'),
   ),
   'NeumorphicIconButton': () => const NeumorphicIconButton(
-    NeumorphicGlyphs.plus,
+    Icon(NeumorphicGlyphs.plus),
     semanticLabel: 'Add',
     onPressed: _hit,
   ),
   'NeumorphicRoundButton': () => const NeumorphicRoundButton(
-    NeumorphicGlyphs.plus,
+    Icon(NeumorphicGlyphs.plus),
     semanticLabel: 'Add',
     onPressed: _hit,
   ),
-  'NeumorphicChip': () => const NeumorphicChip('Quiet', onPressed: _hit),
+  'NeumorphicChip': () =>
+      const NeumorphicChip(label: Text('Quiet'), onPressed: _hit),
   'NeumorphicCheckbox': () => NeumorphicCheckbox(
     value: false,
     semanticLabel: 'Agree',
     onChanged: (_) {},
   ),
-  'NeumorphicCheckRow': () =>
-      NeumorphicCheckRow(label: 'Agree', value: false, onChanged: (_) {}),
-  'NeumorphicRoundCheckbox': () => NeumorphicRoundCheckbox(onChanged: (_) {}),
+  'NeumorphicCheckRow': () => NeumorphicCheckRow(
+    label: const Text('Agree'),
+    value: false,
+    onChanged: (_) {},
+  ),
   'NeumorphicSwitch': () => NeumorphicSwitch(
     value: false,
     semanticLabel: 'Alerts',
     onChanged: (_) {},
   ),
-  'NeumorphicSwitchRow': () =>
-      NeumorphicSwitchRow(label: 'Alerts', value: false, onChanged: (_) {}),
+  'NeumorphicSwitchRow': () => NeumorphicSwitchRow(
+    label: const Text('Alerts'),
+    value: false,
+    onChanged: (_) {},
+  ),
   'NeumorphicRadioGroup': () => NeumorphicRadioGroup<int>(
     semanticLabel: 'Delivery',
     value: 0,
     options: const [
-      NeumorphicRadio(0, 'Standard'),
-      NeumorphicRadio(1, 'Express'),
+      NeumorphicRadio(0, label: Text('Standard')),
+      NeumorphicRadio(1, label: Text('Express')),
     ],
     onChanged: (_) {},
   ),
@@ -73,33 +80,38 @@ final _parts = <String, Widget Function()>{
     semanticLabel: 'Period',
     value: 0,
     segments: const [
-      NeumorphicButtonSegment(0, 'Day'),
-      NeumorphicButtonSegment(1, 'Week'),
+      NeumorphicButtonSegment(0, label: Text('Day')),
+      NeumorphicButtonSegment(1, label: Text('Week')),
     ],
     onChanged: (_) {},
   ),
   'NeumorphicLatchGroup': () => NeumorphicLatchGroup(
-    options: const [NeumorphicLatch('Day'), NeumorphicLatch('Night')],
+    options: const [
+      NeumorphicLatch(label: Text('Day')),
+      NeumorphicLatch(label: Text('Night')),
+    ],
     value: 'Day',
     onChanged: (_) {},
   ),
-  'NeumorphicTabBar': () =>
-      NeumorphicTabBar(tabs: const ['Overview', 'Activity'], onChanged: (_) {}),
+  'NeumorphicTabBar': () => NeumorphicTabBar(
+    tabs: const [Text('Overview'), Text('Activity')],
+    onChanged: (_) {},
+  ),
   'NeumorphicSelect': () => NeumorphicSelect<int>(
     labelText: 'Country',
     value: 0,
-    options: const [NeumorphicMenuItem(0, 'Canada')],
+    options: const [NeumorphicMenuItem(0, label: Text('Canada'))],
     onChanged: (_) {},
   ),
   'NeumorphicSelectField': () =>
-      const NeumorphicSelectField(value: 'Canada', onPressed: _hit),
+      const NeumorphicSelectField(value: Text('Canada'), onPressed: _hit),
   'NeumorphicTextField': () => const NeumorphicTextField(labelText: 'Name'),
   'NeumorphicSearchField': () =>
       const NeumorphicSearchField(hintText: 'Search'),
   'NeumorphicTextArea': () => const NeumorphicTextArea(labelText: 'Notes'),
   'NeumorphicInputOtp': () => const NeumorphicInputOtp(length: 4),
   'NeumorphicListTile': () =>
-      const NeumorphicListTile(title: 'Profile', onPressed: _hit),
+      const NeumorphicListTile(title: Text('Profile'), onPressed: _hit),
   'NeumorphicChoiceBox': () => const NeumorphicChoiceBox(
     selected: false,
     onPressed: _hit,
@@ -108,7 +120,7 @@ final _parts = <String, Widget Function()>{
   'NeumorphicNumberField': () =>
       NeumorphicNumberField(value: 2, onChanged: (_) => _hit()),
   'NeumorphicDisclosure': () => NeumorphicDisclosure(
-    title: 'Details',
+    title: const Text('Details'),
     expanded: false,
     onExpansionChanged: (_) {},
     child: const Text('More'),
@@ -125,8 +137,8 @@ final _parts = <String, Widget Function()>{
       NeumorphicPagination(count: 12, page: 5, onChanged: (_) {}),
   'NeumorphicBreadcrumb': () => NeumorphicBreadcrumb(
     crumbs: [
-      const NeumorphicCrumb('Home', onPressed: _hit),
-      const NeumorphicCrumb('Kitchen'),
+      const NeumorphicCrumb(label: Text('Home'), onPressed: _hit),
+      const NeumorphicCrumb(label: Text('Kitchen')),
     ],
   ),
   'NeumorphicRating': () =>
@@ -159,11 +171,15 @@ const _hoverShows = {
 
 /// Disabled parts: the arrow, and no change under it either.
 final _disabled = <String, Widget Function()>{
-  'NeumorphicButton': () => const NeumorphicButton('Save'),
-  'NeumorphicButton.filled': () => const NeumorphicButton.filled('Save'),
-  'NeumorphicIconButton': () =>
-      const NeumorphicIconButton(NeumorphicGlyphs.plus, semanticLabel: 'Add'),
-  'NeumorphicChip': () => const NeumorphicChip('Quiet', isEnabled: false),
+  'NeumorphicButton': () => const NeumorphicButton(child: Text('Save')),
+  'NeumorphicButton.filled': () =>
+      const NeumorphicButton.filled(child: Text('Save')),
+  'NeumorphicIconButton': () => const NeumorphicIconButton(
+    Icon(NeumorphicGlyphs.plus),
+    semanticLabel: 'Add',
+  ),
+  'NeumorphicChip': () =>
+      const NeumorphicChip(label: Text('Quiet'), isEnabled: false),
   'NeumorphicSwitch': () =>
       const NeumorphicSwitch(value: true, semanticLabel: 'On'),
   'NeumorphicCheckbox': () =>
@@ -174,8 +190,8 @@ final _disabled = <String, Widget Function()>{
     semanticLabel: 'Period',
     value: 0,
     segments: [
-      NeumorphicButtonSegment(0, 'Day'),
-      NeumorphicButtonSegment(1, 'Week'),
+      NeumorphicButtonSegment(0, label: Text('Day')),
+      NeumorphicButtonSegment(1, label: Text('Week')),
     ],
   ),
 };
@@ -501,7 +517,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final theme = NeumorphicThemeData.porcelain().copyWith(
-        buttonTheme: NeumorphicStyle(
+        buttonStyle: NeumorphicStyle(
           overlay: WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.hovered)
                 ? const Color(0x40000000)
@@ -516,7 +532,10 @@ void main() {
             child: Center(
               child: RepaintBoundary(
                 key: _shot,
-                child: const NeumorphicButton('Save', onPressed: _hit),
+                child: const NeumorphicButton(
+                  onPressed: _hit,
+                  child: Text('Save'),
+                ),
               ),
             ),
           ),

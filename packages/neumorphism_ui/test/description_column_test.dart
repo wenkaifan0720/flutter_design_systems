@@ -21,16 +21,24 @@ void main() {
             neumorphicApp(
               const NeumorphicScaffold(
                 maxWidth: 760,
-                topBar: NeumorphicAppBar(title: 'Middlemarch'),
+                topBar: NeumorphicAppBar(title: Text('Middlemarch')),
                 body: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     NeumorphicListSection(
-                      children: [NeumorphicListTile(title: 'George Eliot')],
+                      children: [
+                        NeumorphicListTile(title: Text('George Eliot')),
+                      ],
                     ),
                     NeumorphicDescriptionList([
-                      NeumorphicDescription('Author', 'George Eliot'),
-                      NeumorphicDescription('Started', 'Not yet'),
+                      NeumorphicDescription(
+                        term: Text('Author'),
+                        details: Text('George Eliot'),
+                      ),
+                      NeumorphicDescription(
+                        term: Text('Started'),
+                        details: Text('Not yet'),
+                      ),
                     ]),
                   ],
                 ),

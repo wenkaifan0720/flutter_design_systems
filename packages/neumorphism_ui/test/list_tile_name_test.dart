@@ -28,9 +28,9 @@ void main() {
       await tester.pumpWidget(
         neumorphicApp(
           NeumorphicListTile(
-            title: 'Profile',
-            subtitle: subtitle,
-            note: note,
+            title: const Text('Profile'),
+            subtitle: subtitle == null ? null : Text(subtitle),
+            note: note == null ? null : Text(note),
             semanticLabel: override,
             onPressed: () => taps++,
           ),

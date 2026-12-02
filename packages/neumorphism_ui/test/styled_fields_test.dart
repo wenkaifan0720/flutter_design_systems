@@ -31,17 +31,19 @@ void main() {
     ),
     (
       'select',
-      (s) =>
-          NeumorphicSelectField(value: 'Content', style: s, onPressed: () {}),
+      (s) => NeumorphicSelectField(
+        value: const Text('Content'),
+        style: s,
+        onPressed: () {},
+      ),
       false,
     ),
-    ('input', (s) => NeumorphicInput(initialValue: 'Content', style: s), false),
     ('code', (s) => NeumorphicInputOtp(length: 4, style: s), false),
   ];
   for (final (name, build, _) in parts) {
     testWidgets('$name uses field theme and local fill', (tester) async {
       final theme = NeumorphicThemeData.porcelain().copyWith(
-        textFieldTheme: const NeumorphicStyle(
+        textFieldStyle: const NeumorphicStyle(
           fill: WidgetStatePropertyAll(Colors.red),
         ),
       );
@@ -166,7 +168,11 @@ void main() {
     );
     await mount(
       tester,
-      NeumorphicSelectField(value: 'Content', style: style, onPressed: () {}),
+      NeumorphicSelectField(
+        value: const Text('Content'),
+        style: style,
+        onPressed: () {},
+      ),
       NeumorphicThemeData.porcelain(),
     );
     final gesture = await tester.startGesture(

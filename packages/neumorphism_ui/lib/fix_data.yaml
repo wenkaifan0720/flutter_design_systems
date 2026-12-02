@@ -50,56 +50,8 @@ transforms:
       inClass: 'NeumorphicTextField'
     changes:
       - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-      - kind: 'renameParameter'
-        oldName: 'helper'
-        newName: 'helperText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-      - kind: 'renameParameter'
         oldName: 'lines'
         newName: 'maxLines'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'NeumorphicTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'NeumorphicTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
-  - title: "Rename to 'helperText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'helper'
-      inClass: 'NeumorphicTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'NeumorphicTextField'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
   - title: "Rename to 'maxLines'"
     date: 2026-11-22
     element:
@@ -569,23 +521,8 @@ transforms:
       inClass: 'NeumorphicFormField'
     changes:
       - kind: 'renameParameter'
-        oldName: 'label'
-        newName: 'labelText'
-      - kind: 'renameParameter'
         oldName: 'help'
         newName: 'helperText'
-      - kind: 'renameParameter'
-        oldName: 'error'
-        newName: 'errorText'
-  - title: "Rename to 'labelText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'label'
-      inClass: 'NeumorphicFormField'
-    changes:
-      - kind: 'rename'
-        newName: 'labelText'
   - title: "Rename to 'helperText'"
     date: 2026-11-22
     element:
@@ -595,15 +532,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'helperText'
-  - title: "Rename to 'errorText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'error'
-      inClass: 'NeumorphicFormField'
-    changes:
-      - kind: 'rename'
-        newName: 'errorText'
   - title: "Use NeumorphicFormGroup's new parameter names"
     date: 2026-11-22
     element:
@@ -666,25 +594,6 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'helperText'
-  - title: "Use NeumorphicInput's new parameter names"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      constructor: ''
-      inClass: 'NeumorphicInput'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'hint'
-        newName: 'hintText'
-  - title: "Rename to 'hintText'"
-    date: 2026-11-22
-    element:
-      uris: *uris
-      field: 'hint'
-      inClass: 'NeumorphicInput'
-    changes:
-      - kind: 'rename'
-        newName: 'hintText'
   - title: "Use NeumorphicCommand's new parameter names"
     date: 2026-11-22
     element:
@@ -1820,3 +1729,327 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'layered'
+  # 1.0.0: one text field. NeumorphicInput was NeumorphicTextField without a label, and took the same arguments.
+  - title: "Use NeumorphicTextField"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      class: 'NeumorphicInput'
+    changes:
+      - kind: 'rename'
+        newName: 'NeumorphicTextField'
+  # 1.0.0: one snack bar. showNeumorphicToast queued into the toaster on the same arguments; showNeumorphicSnackBar
+  # does so too.
+  - title: "Use showNeumorphicSnackBar"
+    date: 2026-11-29
+    element:
+      uris: *uris
+      function: 'showNeumorphicToast'
+    changes:
+      - kind: 'rename'
+        newName: 'showNeumorphicSnackBar'
+  # 2.0.0: a part's theme slot is its style (Material's ButtonStyle and its button themes take the same name on the
+  # theme), and reads null where the app sets none.
+  - title: "Use the theme's part styles"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      method: 'copyWith'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'buttonTheme'
+        newName: 'buttonStyle'
+      - kind: 'renameParameter'
+        oldName: 'filledButtonTheme'
+        newName: 'filledButtonStyle'
+      - kind: 'renameParameter'
+        oldName: 'textButtonTheme'
+        newName: 'textButtonStyle'
+      - kind: 'renameParameter'
+        oldName: 'iconButtonTheme'
+        newName: 'iconButtonStyle'
+      - kind: 'renameParameter'
+        oldName: 'textFieldTheme'
+        newName: 'textFieldStyle'
+      - kind: 'renameParameter'
+        oldName: 'chipTheme'
+        newName: 'chipStyle'
+      - kind: 'renameParameter'
+        oldName: 'segmentedButtonTheme'
+        newName: 'segmentedButtonStyle'
+      - kind: 'renameParameter'
+        oldName: 'checkboxTheme'
+        newName: 'checkboxStyle'
+      - kind: 'renameParameter'
+        oldName: 'radioTheme'
+        newName: 'radioStyle'
+      - kind: 'renameParameter'
+        oldName: 'switchTheme'
+        newName: 'switchStyle'
+      - kind: 'renameParameter'
+        oldName: 'sliderTheme'
+        newName: 'sliderStyle'
+      - kind: 'renameParameter'
+        oldName: 'cardTheme'
+        newName: 'cardStyle'
+      - kind: 'renameParameter'
+        oldName: 'dialogTheme'
+        newName: 'dialogStyle'
+      - kind: 'renameParameter'
+        oldName: 'sheetTheme'
+        newName: 'sheetStyle'
+      - kind: 'renameParameter'
+        oldName: 'menuTheme'
+        newName: 'menuStyle'
+      - kind: 'renameParameter'
+        oldName: 'snackBarTheme'
+        newName: 'snackBarStyle'
+      - kind: 'renameParameter'
+        oldName: 'tooltipTheme'
+        newName: 'tooltipStyle'
+      - kind: 'renameParameter'
+        oldName: 'badgeTheme'
+        newName: 'badgeStyle'
+      - kind: 'renameParameter'
+        oldName: 'avatarTheme'
+        newName: 'avatarStyle'
+      - kind: 'renameParameter'
+        oldName: 'optionTheme'
+        newName: 'optionStyle'
+      - kind: 'renameParameter'
+        oldName: 'stepperTheme'
+        newName: 'stepperStyle'
+      - kind: 'renameParameter'
+        oldName: 'datePickerTheme'
+        newName: 'datePickerStyle'
+      - kind: 'renameParameter'
+        oldName: 'timePickerTheme'
+        newName: 'timePickerStyle'
+  - title: "Rename to 'buttonStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'buttonTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'buttonStyle'
+  - title: "Rename to 'filledButtonStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'filledButtonTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'filledButtonStyle'
+  - title: "Rename to 'textButtonStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'textButtonTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'textButtonStyle'
+  - title: "Rename to 'iconButtonStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'iconButtonTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'iconButtonStyle'
+  - title: "Rename to 'textFieldStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'textFieldTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'textFieldStyle'
+  - title: "Rename to 'chipStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'chipTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'chipStyle'
+  - title: "Rename to 'segmentedButtonStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'segmentedButtonTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'segmentedButtonStyle'
+  - title: "Rename to 'checkboxStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'checkboxTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'checkboxStyle'
+  - title: "Rename to 'radioStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'radioTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'radioStyle'
+  - title: "Rename to 'switchStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'switchTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'switchStyle'
+  - title: "Rename to 'sliderStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'sliderTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'sliderStyle'
+  - title: "Rename to 'cardStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'cardTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'cardStyle'
+  - title: "Rename to 'dialogStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'dialogTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'dialogStyle'
+  - title: "Rename to 'sheetStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'sheetTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'sheetStyle'
+  - title: "Rename to 'menuStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'menuTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'menuStyle'
+  - title: "Rename to 'snackBarStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'snackBarTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'snackBarStyle'
+  - title: "Rename to 'tooltipStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'tooltipTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'tooltipStyle'
+  - title: "Rename to 'badgeStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'badgeTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'badgeStyle'
+  - title: "Rename to 'avatarStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'avatarTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'avatarStyle'
+  - title: "Rename to 'optionStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'optionTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'optionStyle'
+  - title: "Rename to 'stepperStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'stepperTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'stepperStyle'
+  - title: "Rename to 'datePickerStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'datePickerTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'datePickerStyle'
+  - title: "Rename to 'timePickerStyle'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'timePickerTheme'
+      inClass: 'NeumorphicThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'timePickerStyle'
+  # 2.0.0: nothing clamps a theme's corners; the look's own ranges are named, not held.
+  - title: "Rename to 'shapeRanges'"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      field: 'shapeLimits'
+      inClass: 'NeumorphicThemeData'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'shapeRanges'
+  # 2.0.0: NeumorphicStyleOf was ui_core's RawStyleOf under a second name; the package exports ui_core.
+  - title: "Use RawStyleOf"
+    date: 2026-12-01
+    element:
+      uris: *uris
+      typedef: 'NeumorphicStyleOf'
+    changes:
+      - kind: 'rename'
+        newName: 'RawStyleOf'

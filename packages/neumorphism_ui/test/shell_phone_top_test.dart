@@ -8,8 +8,14 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'support.dart' show loadNeumorphicFonts;
 
 const _places = [
-  RawNavigationDestination(label: 'Books', icon: NeumorphicGlyphs.bookOpen),
-  RawNavigationDestination(label: 'Settings', icon: NeumorphicGlyphs.settings),
+  NeumorphicDestination(
+    label: Text('Books'),
+    icon: Icon(NeumorphicGlyphs.bookOpen),
+  ),
+  NeumorphicDestination(
+    label: Text('Settings'),
+    icon: Icon(NeumorphicGlyphs.settings),
+  ),
 ];
 
 Future<GlobalKey<NavigatorState>> _pump(
@@ -17,7 +23,7 @@ Future<GlobalKey<NavigatorState>> _pump(
   double width = 390,
   double maxWidth = 1200,
   Widget? lead,
-  Widget? header = const NeumorphicBrandRow('Shelf'),
+  Widget? header = const NeumorphicBrandRow(name: Text('Shelf')),
 }) async {
   t.view.physicalSize = Size(width, 844);
   t.view.devicePixelRatio = 1;
@@ -37,12 +43,12 @@ Future<GlobalKey<NavigatorState>> _pump(
             lead: lead,
             actions: [
               NeumorphicIconButton(
-                NeumorphicGlyphs.plus,
+                const Icon(NeumorphicGlyphs.plus),
                 semanticLabel: 'Add a book',
                 onPressed: () {},
               ),
             ],
-            topBar: const NeumorphicAppBar(title: 'Books'),
+            topBar: const NeumorphicAppBar(title: Text('Books')),
             body: const Text('Every book'),
           ),
           (context) => const NeumorphicScaffold(body: Text('Settings page')),
@@ -105,12 +111,12 @@ void main() {
         builder: (context) => NeumorphicScaffold(
           actions: [
             NeumorphicIconButton(
-              NeumorphicGlyphs.trash2,
+              const Icon(NeumorphicGlyphs.trash2),
               semanticLabel: 'Delete',
               onPressed: () {},
             ),
           ],
-          topBar: const NeumorphicAppBar(title: 'Stoner'),
+          topBar: const NeumorphicAppBar(title: Text('Stoner')),
           body: const Text('A book'),
         ),
       ),

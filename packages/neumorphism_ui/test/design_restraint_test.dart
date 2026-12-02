@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
+import 'palettes.dart';
 import 'support.dart';
 
 void _tap() {}
@@ -25,18 +26,20 @@ void main() {
               home: NeumorphicTheme(
                 data: NeumorphicThemeData.porcelain(brightness),
                 child: NeumorphicDialog(
-                  title: 'Save your changes?',
-                  message: 'Your preferences will be used on all your devices.',
+                  title: const Text('Save your changes?'),
+                  message: const Text(
+                    'Your preferences will be used on all your devices.',
+                  ),
                   actions: [
                     NeumorphicButton.text(
-                      'Cancel',
                       key: const Key('cancel'),
                       onPressed: () {},
+                      child: const Text('Cancel'),
                     ),
                     NeumorphicButton.filled(
-                      'Save changes',
                       key: const Key('save'),
                       onPressed: () {},
+                      child: const Text('Save changes'),
                     ),
                   ],
                 ),
@@ -68,12 +71,12 @@ void main() {
       );
     }
   }
-  for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+  for (final preset in neumorphicPalettes.map((p) => p.id)) {
     for (final brightness in Brightness.values) {
       testWidgets('$preset ${brightness.name}: strong outlines are opt-in', (
         tester,
       ) async {
-        final base = NeumorphicThemeData.preset(preset, brightness);
+        final base = neumorphicPaletteTheme(preset, brightness);
         final stage = GlobalKey();
         final ratios = <double>[];
         for (final strong in [false, true]) {
@@ -156,12 +159,12 @@ void main() {
   }
 
   for (final kind in ['linear', 'circular']) {
-    for (final preset in NeumorphicThemeData.palettes.map((p) => p.id)) {
+    for (final preset in neumorphicPalettes.map((p) => p.id)) {
       for (final brightness in Brightness.values) {
         testWidgets(
           '$kind progress in $preset ${brightness.name}: track outline is opt-in',
           (tester) async {
-            final base = NeumorphicThemeData.preset(preset, brightness);
+            final base = neumorphicPaletteTheme(preset, brightness);
             final stage = GlobalKey();
             final ratios = <double>[];
             for (final strong in [false, true, false]) {
@@ -183,7 +186,7 @@ void main() {
                                       width: 200,
                                       child: NeumorphicLinearProgressIndicator(
                                         value: 0,
-                                        label: 'Upload',
+                                        label: Text('Upload'),
                                         quiet: true,
                                       ),
                                     )
@@ -262,28 +265,28 @@ void main() {
                     children: [
                       Expanded(
                         child: NeumorphicButton.text(
-                          'Cancel',
                           key: const Key('quiet'),
                           wide: true,
                           onPressed: () {},
+                          child: const Text('Cancel'),
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: NeumorphicButton(
-                          'Preview',
                           key: const Key('line'),
                           wide: true,
                           onPressed: () {},
+                          child: const Text('Preview'),
                         ),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: NeumorphicButton.filled(
-                          'Save',
                           key: const Key('filled'),
                           wide: true,
                           onPressed: () {},
+                          child: const Text('Save'),
                         ),
                       ),
                     ],

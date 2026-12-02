@@ -33,9 +33,9 @@ class _FormState extends State<_Form> {
         child: NeumorphicSegmentedButton<String>(
           semanticLabel: 'Priority',
           segments: const [
-            NeumorphicButtonSegment('low', 'Low'),
-            NeumorphicButtonSegment('normal', 'Normal'),
-            NeumorphicButtonSegment('high', 'High'),
+            NeumorphicButtonSegment('low', label: Text('Low')),
+            NeumorphicButtonSegment('normal', label: Text('Normal')),
+            NeumorphicButtonSegment('high', label: Text('High')),
           ],
           value: _priority,
           onChanged: (v) {
@@ -51,7 +51,7 @@ class _FormState extends State<_Form> {
           children: [
             for (final l in ['Planning', 'Review', 'Fieldwork'])
               NeumorphicChip(
-                l,
+                label: Text(l),
                 selected: _labels.contains(l),
                 onPressed: () {
                   _say('label $l');

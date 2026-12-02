@@ -25,13 +25,13 @@ void _phone(WidgetTester tester) {
 
 const _bar = NeumorphicNavigationBar(
   items: [
-    NeumorphicNavItem(label: 'Today', icon: NeumorphicGlyphs.house),
-    NeumorphicNavItem(label: 'Rooms', icon: NeumorphicGlyphs.house),
+    NeumorphicNavItem(label: Text('Today'), icon: Icon(NeumorphicGlyphs.house)),
+    NeumorphicNavItem(label: Text('Rooms'), icon: Icon(NeumorphicGlyphs.house)),
   ],
 );
 
 Future<void> _toast(WidgetTester tester, String on) async {
-  showNeumorphicToast(tester.element(find.text(on)), message: 'Saved');
+  showNeumorphicSnackBar(tester.element(find.text(on)), message: 'Saved');
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 600));
 }
@@ -81,7 +81,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         NeumorphicScaffold(
-          footer: NeumorphicButton('Save', onPressed: () {}),
+          footer: NeumorphicButton(onPressed: () {}, child: const Text('Save')),
           body: const Text('Form'),
         ),
       ),
