@@ -1,3 +1,8 @@
+## 2.0.1
+
+- A screen reader hears which of `TermPageDots`' dots (with `onChanged`) is the page shown: that dot reads selected
+  and the others not, as `TermPagination`'s pages do.
+
 ## 2.0.0
 
 - **2.0: make it yours.** Every part takes a `style:` over its slot in the theme, and Terminal's signature elements

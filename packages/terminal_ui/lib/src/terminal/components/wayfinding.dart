@@ -414,6 +414,9 @@ class TermPageDots extends StatelessWidget {
                 child: RawButton(
                   onPressed: () => onChanged!(i),
                   selected: i == index,
+                  // The shown page reads selected, the others not, as the
+                  // pagination's pages do.
+                  semanticSelected: i == index,
                   semanticLabel: words.pageLabel(i + 1),
                   excludeSemantics: true,
                   mouseCursor: termMouseCursor([
