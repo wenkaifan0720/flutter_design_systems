@@ -195,6 +195,7 @@ class _GroupButton extends StatelessWidget {
                 painter: LacquerPlatePainter(
                   LacquerPlate(
                     shape: const RoundedRectangleBorder(),
+                    side: off ? lacquerStateSide(layered, theme) : null,
                     colors: c,
                     overlay: lacquerPlateOverlay(
                       v,
@@ -333,7 +334,11 @@ class LacquerToggleGroup<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([style, theme.toggleStyle], const {});
+    final layered = RawStyleOf(
+      [style, theme.toggleStyle],
+      {if (onSelectionChanged == null) WidgetState.disabled},
+    );
+    final side = lacquerStateSide(layered, theme);
     final change = onSelectionChanged;
     final byValue = {for (final t in toggles) t.value: t};
     final shape = lacquerShape(
@@ -342,7 +347,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
       corners: layered.corners,
       shape: layered.shape,
       borderRadius: layered.borderRadius,
-      styleSide: layered.side,
+      styleSide: side,
       side: BorderSide(
         color: change == null
             ? Color.lerp(c.ground, c.ink, 0.14)!
@@ -354,7 +359,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
         layered.shape != null ||
         layered.borderRadius != null ||
         layered.corners != null ||
-        layered.side != null;
+        side != null;
     return RawSegmentedButton<T>(
       options: [for (final t in toggles) t.value],
       selected: selected,
@@ -411,16 +416,19 @@ class LacquerToggleGroup<T> extends StatelessWidget {
         return LacquerStateSprings(
           states: states,
           builder: (context, v, _) {
+            final at = RawStyleOf([style, theme.toggleStyle], states);
             final plate = lacquerSelectionPlate(
               theme,
               v,
               off: states.contains(WidgetState.disabled),
               shape: const RoundedRectangleBorder(),
+              side: states.contains(WidgetState.disabled)
+                  ? lacquerStateSide(at, theme)
+                  : null,
               rim: false,
               lacquer: true,
             );
             final ink = layered.foreground ?? plate.ink;
-            final at = RawStyleOf([style, theme.toggleStyle], states);
             return lacquerTarget(
               at,
               CustomPaint(
@@ -634,6 +642,9 @@ class LacquerSplitButton extends StatelessWidget {
                     painter: LacquerPlatePainter(
                       LacquerPlate(
                         shape: const RoundedRectangleBorder(),
+                        side: off
+                            ? lacquerStateSide(layered.at(states), theme)
+                            : null,
                         colors: c,
                         overlay: lacquerPlateOverlay(
                           v,

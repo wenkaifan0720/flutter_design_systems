@@ -399,7 +399,7 @@ class _LacquerEntryWellState extends State<LacquerEntryWell> {
                   corners: layered.corners,
                   shape: layered.shape,
                   borderRadius: layered.borderRadius,
-                  side: layered.side,
+                  side: lacquerStateSide(layered, theme),
                   minHeight: height,
                   child: Row(
                     crossAxisAlignment: oneLine

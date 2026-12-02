@@ -155,7 +155,7 @@ class LacquerButton extends StatelessWidget {
             fill: layered.fill ?? look.fill,
             brass: look.brass && layered.fill == null ? 1 : 0,
             edge: layered.edge ?? look.edge,
-            side: layered.side,
+            side: lacquerStateSide(layered, theme),
             stroke: theme.stroke,
             inlayInset: LacquerTheme.of(context).metrics.inlayInset,
             inlay: look.inlay,
@@ -416,7 +416,7 @@ class LacquerIconButton extends StatelessWidget {
                       colors: c,
                       fill: layered.fill,
                       edge: layered.edge ?? const Color(0x00000000),
-                      side: layered.side,
+                      side: lacquerStateSide(layered, theme),
                       overlay: lacquerPlateOverlay(
                         v,
                         c.ink,

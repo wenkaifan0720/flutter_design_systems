@@ -721,7 +721,7 @@ class LacquerOtpField extends StatelessWidget {
                   corners: layered.corners,
                   shape: layered.shape,
                   borderRadius: layered.borderRadius,
-                  side: layered.side,
+                  side: lacquerStateSide(layered, theme),
                   minHeight: box.height,
                   child: Padding(
                     padding:
@@ -892,7 +892,7 @@ class LacquerNumberField extends StatelessWidget {
                             corners: layered.corners,
                             shape: layered.shape,
                             borderRadius: layered.borderRadius,
-                            side: layered.side,
+                            side: lacquerStateSide(layered, theme),
                             minHeight: box.height,
                             child: Padding(
                               padding:
@@ -1496,7 +1496,7 @@ class _TagWellState extends State<_TagWell> {
               corners: layered.corners,
               shape: layered.shape,
               borderRadius: layered.borderRadius,
-              side: layered.side,
+              side: lacquerStateSide(layered, theme),
               minHeight: 48,
               child: Padding(
                 padding: const EdgeInsets.all(LacquerSpacing.tight),
@@ -1719,7 +1719,19 @@ class LacquerFileDrop extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final enabled = onChoose != null;
-    final look = RawStyleOf([style], {if (!enabled) WidgetState.disabled});
+    final look = RawStyleOf(
+      [style],
+      {
+        if (!enabled) WidgetState.disabled,
+        if (errorText != null) WidgetState.error,
+      },
+    );
+    final side = !enabled || errorText != null
+        ? lacquerStateSide(
+            RawStyleOf([style, theme.textFieldStyle], look.states),
+            theme,
+          )
+        : null;
     final words = RawWidgetsLocalizations.of(context);
     return LacquerField(
       labelText: labelText,
@@ -1736,10 +1748,13 @@ class LacquerFileDrop extends StatelessWidget {
             CustomPaint(
               painter: _DashedRim(
                 color:
+                    side?.color ??
                     look.edge ??
                     (enabled ? c.metal.withValues(alpha: 0.7) : c.line),
                 fill: look.fill ?? (enabled ? c.sunk : c.disabled),
-                stroke: theme.stroke,
+                stroke: side?.style == BorderStyle.none
+                    ? 0
+                    : side?.width ?? theme.stroke,
                 radius: theme.shapeScheme.corners.small,
               ),
               child: Padding(
@@ -1852,6 +1867,7 @@ class _DashedRim extends CustomPainter {
       Radius.circular(radius),
     );
     canvas.drawRRect(r, Paint()..color = fill);
+    if (stroke <= 0) return;
     final rim = Paint()
       ..color = color
       ..style = PaintingStyle.stroke

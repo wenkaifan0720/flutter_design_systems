@@ -385,6 +385,15 @@ class _LacquerCalendarState extends State<LacquerCalendar> {
                                 borderRadius: look.borderRadius,
                               ),
                               ink: ink,
+                              side: !day.enabled
+                                  ? lacquerStateSide(
+                                      look.at({
+                                        ...look.states,
+                                        WidgetState.disabled,
+                                      }),
+                                      theme,
+                                    )
+                                  : null,
                               chosen: v.select,
                             ),
                             Directionality.of(context),
@@ -543,7 +552,14 @@ class _PickerWell extends StatelessWidget {
                   corners: look.corners,
                   shape: look.shape,
                   borderRadius: look.borderRadius,
-                  side: look.side,
+                  side: lacquerStateSide(
+                    look.at({
+                      ...states,
+                      if (!enabled) WidgetState.disabled,
+                      if (error) WidgetState.error,
+                    }),
+                    theme,
+                  ),
                   minHeight: height,
                   child: Padding(
                     padding:
@@ -1003,7 +1019,13 @@ class LacquerTimeField extends StatelessWidget {
                     corners: layered.corners,
                     shape: layered.shape,
                     borderRadius: layered.borderRadius,
-                    side: layered.side,
+                    side: lacquerStateSide(
+                      layered.at({
+                        ...states,
+                        if (errorText != null) WidgetState.error,
+                      }),
+                      theme,
+                    ),
                     minHeight: height,
                     child: Padding(
                       padding:

@@ -162,7 +162,7 @@ class LacquerCheckFace extends StatelessWidget {
                       borderRadius: layered.borderRadius,
                     )
                   : null,
-              side: layered.side,
+              side: lacquerStateSide(layered, theme),
               stroke: theme.stroke,
               edge: layered.edge,
               well: layered.fill,
@@ -439,7 +439,7 @@ class LacquerRadioFace extends StatelessWidget {
             v: v,
             edge: layered.edge,
             well: layered.fill,
-            side: layered.side,
+            side: lacquerStateSide(layered, theme),
             // A disc unless the style gives an outline.
             outline:
                 layered.shape != null ||
@@ -849,7 +849,7 @@ class LacquerSwitchFace extends StatelessWidget {
             knob: theme.metrics.knob * scale,
             knobStop: theme.metrics.knobStop * scale,
             edge: layered.edge,
-            side: layered.side,
+            side: lacquerStateSide(layered, theme, fade: 0.18),
             // A capsule unless the style gives an outline.
             outline:
                 layered.shape != null ||
@@ -1340,7 +1340,7 @@ class LacquerChip extends StatelessWidget {
                 shape: layered.shape,
                 borderRadius: layered.borderRadius,
               ),
-              side: layered.side,
+              side: lacquerStateSide(layered, theme),
             );
             return Transform.translate(
               offset: Offset(0, v.press),
@@ -1807,7 +1807,8 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
     final c = theme.colors;
     final change = onChanged;
     final styles = [style, theme.tabStyle];
-    final look = RawStyleOf(styles, const {});
+    final look = RawStyleOf(styles, {if (change == null) WidgetState.disabled});
+    final side = lacquerStateSide(look, theme);
     final shape = lacquerShape(
       theme,
       RawCorner.small,
@@ -1848,13 +1849,13 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
           foregroundPainter: _SegmentRims(
             shape: shape,
             rim:
-                look.side?.color ??
+                side?.color ??
                 (change == null
                     ? Color.lerp(c.ground, c.ink, 0.14)!
                     : look.edge ?? c.lineStrong),
             line: c.line,
             count: items.length,
-            stroke: switch (look.side) {
+            stroke: switch (side) {
               null => theme.stroke,
               final s when s.style == BorderStyle.none => 0,
               final s => s.width,
@@ -2360,12 +2361,14 @@ class _LacquerTabBarState<T> extends State<LacquerTabBar<T>>
         );
       },
     );
-    final rest = RawStyleOf(styles, const {});
+    final rest = RawStyleOf(styles, {
+      if (widget.onChanged == null) WidgetState.disabled,
+    });
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(
           bottom:
-              rest.side ??
+              lacquerStateSide(rest, theme) ??
               BorderSide(color: rest.edge ?? c.metal, width: theme.stroke),
         ),
       ),

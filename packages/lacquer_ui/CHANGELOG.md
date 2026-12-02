@@ -1,3 +1,8 @@
+## 2.0.1
+
+- A plain app rim keeps its requested width. Errors use the danger colour, and disabled
+  controls fade the app colour into the page. An explicit state colour still takes precedence.
+
 ## 2.0.0
 
 - **2.0: make Lacquer yours.** Every value Lacquer draws is open, and a widget goes wherever words did. An app that

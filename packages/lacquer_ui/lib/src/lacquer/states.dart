@@ -171,11 +171,13 @@ LacquerPlate lacquerPlaque(
   required ShapeBorder shape,
   required Color ink,
   double chosen = 0,
+  BorderSide? side,
 }) {
   final c = theme.colors;
   final t = chosen.clamp(0.0, 1.0);
   return LacquerPlate(
     shape: shape,
+    side: side,
     colors: c,
     fill: t > 0
         ? Color.lerp(c.lacquer.withValues(alpha: 0), c.lacquer, t)

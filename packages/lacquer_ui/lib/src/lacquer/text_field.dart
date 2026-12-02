@@ -942,7 +942,14 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                       corners: look.corners,
                       shape: look.shape,
                       borderRadius: look.borderRadius,
-                      side: look.side,
+                      side: lacquerStateSide(
+                        look.at({
+                          ...states,
+                          if (widget.errorText != null || widget.error != null)
+                            WidgetState.error,
+                        }),
+                        theme,
+                      ),
                       child: Padding(
                         padding:
                             look.padding(Directionality.of(context)) ??
@@ -1251,16 +1258,17 @@ class LacquerMenuRow extends StatelessWidget {
             : isDestructiveAction
             ? c.danger
             : c.ink);
+    final side = lacquerStateSide(layered, theme);
     // The lit row's polish: Lacquer's, or in the style's outline and side.
     final outline =
         layered.shape != null ||
             layered.borderRadius != null ||
             layered.corners != null ||
-            layered.side != null
+            side != null
         ? lacquerShape(
             theme,
             RawCorner.small,
-            styleSide: layered.side,
+            styleSide: side,
             corners: layered.corners,
             shape: layered.shape,
             borderRadius: layered.borderRadius,

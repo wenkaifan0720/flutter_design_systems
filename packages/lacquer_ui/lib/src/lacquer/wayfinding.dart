@@ -385,6 +385,9 @@ class _PageKey extends StatelessWidget {
                         borderRadius: layered.borderRadius,
                       ),
                       ink: ink,
+                      side: onPressed == null && !current
+                          ? lacquerStateSide(layered, theme)
+                          : null,
                       chosen: v.select,
                     ),
                     Directionality.of(context),

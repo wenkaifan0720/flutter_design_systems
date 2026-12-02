@@ -240,6 +240,39 @@ void main() {
     expect(deltaE(shot.atOffset(row.center), _ink), greaterThan(20));
   });
 
+  // A lone row draws the outline its theme's borderRadius or corners give,
+  // its side a rim round it (read through lacquerOutlineStyle, the outline a
+  // group hands its rows).
+  for (final (name, slot) in [
+    (
+      'borderRadius',
+      LacquerStyle(borderRadius: _all(BorderRadius.circular(12))),
+    ),
+    (
+      'corners',
+      LacquerStyle(corners: _all(const RawCorners.all(RawCorner.large))),
+    ),
+  ]) {
+    testWidgets("a row draws its theme's $name round its rim", (tester) async {
+      final shot = await _show(
+        tester,
+        SizedBox(
+          width: 320,
+          child: LacquerListTile(title: const Text('Letters'), onTap: () {}),
+        ),
+        theme: _night.copyWith(
+          listTileStyle: slot.merge(
+            LacquerStyle(side: _all(const BorderSide(color: _ink, width: 2))),
+          ),
+        ),
+      );
+      final row = tester.getRect(find.byType(LacquerListTile));
+      expect(countNear(shot, row, _ink), greaterThan(400));
+      expect(_bare(shot, row, _night), isTrue);
+      expect(_bare(shot, row, _night, end: true), isTrue);
+    });
+  }
+
   group('control height', () {
     testWidgets('a button is as tall as its style says', (tester) async {
       Future<double> height(LacquerThemeData theme) async {

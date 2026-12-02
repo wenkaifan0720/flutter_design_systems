@@ -47,6 +47,37 @@ OutlinedBorder lacquerShape(
   );
 }
 
+/// Resolves the rim of an error or disabled control. A plain app rim
+/// supplies its width. A state-specific colour takes precedence over the
+/// native error or the app colour blended into the page like an idle rim.
+BorderSide? lacquerStateSide(
+  RawStyleOf style,
+  LacquerThemeData theme, {
+  double fade = 0.14,
+}) {
+  final side = style.side;
+  final error = style.states.contains(WidgetState.error);
+  final disabled = style.states.contains(WidgetState.disabled);
+  if (!error && !disabled) return side;
+  final edge = style.edge;
+  if (side == null && edge == null) return null;
+  final rest = style.at(
+    {...style.states}..removeAll({WidgetState.error, WidgetState.disabled}),
+  );
+  if (side != null && side != rest.side) return side;
+  final rim = side ?? BorderSide(width: theme.stroke);
+  if (edge != null && edge != rest.edge) return rim.copyWith(color: edge);
+  final ordinary = side?.color ?? edge!;
+  final color = error
+      ? theme.colors.danger
+      : Color.lerp(
+          theme.colors.ground,
+          ordinary.withValues(alpha: 1),
+          fade,
+        )!.withValues(alpha: ordinary.a);
+  return rim.copyWith(color: color);
+}
+
 /// A large part's Deco cut at [step] on [theme]'s scheme: the step's radius
 /// is the cut's size.
 double lacquerCut(LacquerThemeData theme, RawCorner step) =>
